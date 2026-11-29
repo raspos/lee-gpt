@@ -39,8 +39,8 @@ export const RollingSuggestion: React.FC<Props> = ({ paused, onPick }) => {
       t2 = window.setTimeout(() => {
         setIdx((i) => (i + 1) % list.length);
         setPhase('in');
-      }, 260);
-    }, 3600);
+      }, 220);
+    }, 2500);
     return () => {
       window.clearInterval(t);
       if (t2) window.clearTimeout(t2);
