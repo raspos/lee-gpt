@@ -38,5 +38,9 @@ jobs:
           summary=request(base,{'task':'explain','question':'제공된 예시 발언의 핵심은?','evidence':[{'n':1,'date':'2026-11-29','kind':'테스트 자료','excerpt':'[합성 테스트 발언] 주택 공급을 늘리고 전월세 시장의 안정을 위해 노력하겠습니다.'}]})
           print('Explanation:',json.dumps(summary,ensure_ascii=False),flush=True)
           assert summary.get('summary') and summary.get('sources')==[1]
+          breakdown=request(base,{'task':'subtopics','question':'좀 더 세분화해줘','parents':[{'parent':'trade','label':'수출·통상','terms':['수출','관세','통상','공급망']},{'parent':'housing','label':'부동산 정책','terms':['주택공급','재건축','전세','월세','다주택']}]})
+          print('Subtopics:',json.dumps(breakdown,ensure_ascii=False),flush=True)
+          assert {x['parent'] for x in breakdown['subtopics']}=={'trade','housing'}
+          assert all(x['label'] and x['terms'] for x in breakdown['subtopics'])
           print('LIVE AI SMOKE PASSED',flush=True)
           PY
