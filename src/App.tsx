@@ -1,6 +1,19 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import {
+  Activity,
+  Archive,
+  CheckCircle2,
+  Clock,
+  Database,
+  ExternalLink,
+  MessageSquare,
+  PanelLeft,
+  Plus,
+  Trash2,
+  X,
+} from 'lucide-react';
 import { ArchiveView } from './components/ArchiveView';
-import { AskView } from './components/AskView';
+import { AskView, ConversationTurn } from './components/AskView';
 import { DataTransparencyView } from './components/DataTransparencyView';
 import { SignalView } from './components/SignalView';
 import { SpeechDetailModal } from './components/SpeechDetailModal';
@@ -13,26 +26,34 @@ import {
   SearchParagraph,
   SignalDataset,
   StatsVerificationDataset,
-  StructuredAnswer,
   TimelinesDataset,
   TrackerDataset,
 } from './types';
 
-type TabId = 'ASK' | 'SIGNAL' | 'TIMELINE' | 'TRACKER' | 'ARCHIVE' | 'DATA';
+type ViewId = 'ASK' | 'SIGNAL' | 'TIMELINE' | 'TRACKER' | 'ARCHIVE' | 'DATA';
 
-const MENU_ITEMS: { id: TabId; ko: string; desc: string }[] = [
-  { id: 'ASK', ko: '정책에 묻다', desc: '자연어 질문 및 근거 발언 검색' },
-  { id: 'SIGNAL', ko: '정책 신호', desc: '정책별 발언 비중과 변화 분석' },
-  { id: 'TIMELINE', ko: '발언의 흐름', desc: '정책 메시지의 시간적 변화' },
-  { id: 'TRACKER', ko: '정책 이행', desc: '대통령 지시와 후속 정책 추적' },
-  { id: 'ARCHIVE', ko: '발언 기록', desc: '전체 공개 발언 데이터베이스' },
-  { id: 'DATA', ko: '데이터 현황', desc: '수집 범위·방법론·검증 결과' },
+interface RecentQuestionItem {
+  id: string;
+  query: string;
+  timestamp: string;
+}
+
+const HISTORY_STORAGE_KEY = 'lee_gpt_recent_questions_v1';
+
+const EXPLORE_MENUS: { id: ViewId; label: string; icon: React.ReactNode }[] = [
+  { id: 'SIGNAL', label: '정책 신호', icon: <Activity className="w-4 h-4" /> },
+  { id: 'TIMELINE', label: '발언 타임라인', icon: <Clock className="w-4 h-4" /> },
+  { id: 'TRACKER', label: '정책 이행 추적', icon: <CheckCircle2 className="w-4 h-4" /> },
+  { id: 'ARCHIVE', label: '발언 아카이브', icon: <Archive className="w-4 h-4" /> },
 ];
 
 export const App: React.FC = () => {
-  const [activeTab, setActiveTab] = useState<TabId>('ASK');
+  const [activeView, setActiveView] = useState<ViewId>('ASK');
+  const [sidebarOpen, setSidebarOpen] = useState<boolean>(false); // Starts collapsed per Section 3
   const [query, setQuery] = useState<string>('');
-  const [answer, setAnswer] = useState<StructuredAnswer | null>(null);
+  const [conversation, setConversation] = useState<ConversationTurn[]>([]);
+  const [recentQuestions, setRecentQuestions] = useState<RecentQuestionItem[]>([]);
+
   const [timelineSlug, setTimelineSlug] = useState<string>('real-estate');
   const [selectedTrackerId, setSelectedTrackerId] = useState<string>('TRK-2025-001');
   const [archiveFilterMode, setArchiveFilterMode] = useState<string>('');
@@ -52,6 +73,63 @@ export const App: React.FC = () => {
   const [transparencyData, setTransparencyData] =
     useState<DataTransparencyDataset | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
+
+  // Load recent questions from localStorage
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem(HISTORY_STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed)) {
+          setRecentQuestions(parsed);
+        }
+      }
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
+
+  const saveRecentQuestion = useCallback((q: string) => {
+    setRecentQuestions((prev) => {
+      const filtered = prev.filter((item) => item.query !== q);
+      const next: RecentQuestionItem[] = [
+        {
+          id: `rq-${Date.now()}`,
+          query: q,
+          timestamp: new Date().toISOString(),
+        },
+        ...filtered,
+      ].slice(0, 30);
+      try {
+        window.localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(next));
+      } catch {
+        // ignore
+      }
+      return next;
+    });
+  }, []);
+
+  const handleDeleteRecentQuestion = (id: string, e: React.MouseEvent) => {
+    e.stopPropagation();
+    setRecentQuestions((prev) => {
+      const next = prev.filter((item) => item.id !== id);
+      try {
+        window.localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(next));
+      } catch {
+        // ignore
+      }
+      return next;
+    });
+  };
+
+  const handleClearAllRecentQuestions = () => {
+    setRecentQuestions([]);
+    try {
+      window.localStorage.removeItem(HISTORY_STORAGE_KEY);
+    } catch {
+      // ignore
+    }
+  };
 
   // Load initial JSON bundles
   useEffect(() => {
@@ -83,85 +161,108 @@ export const App: React.FC = () => {
       });
   }, []);
 
-  // Execute search query against loaded corpus
+  // Execute search query and append to conversational stream (or restore single question)
   const handleExecuteQuery = useCallback(
-    (q: string, categoryFilter?: string) => {
-      if (!q.trim()) {
-        setAnswer(null);
+    (q: string, replaceConversation: boolean = false) => {
+      const trimmed = q.trim();
+      if (!trimmed) {
+        setConversation([]);
         window.location.hash = 'ask';
         return;
       }
       if (!taxonomy || paragraphs.length === 0) return;
 
       const res = executeAskQuery(
-        q.trim(),
+        trimmed,
         paragraphs,
         taxonomy,
         trackerData?.policies || [],
-        statsData?.indicators || [],
-        categoryFilter ? { categoryFilter } : undefined
+        statsData?.indicators || []
       );
-      setAnswer(res);
-      setActiveTab('ASK');
-      window.location.hash = `ask?q=${encodeURIComponent(q.trim())}`;
-      document.title = `${q.trim()} — 이재명GPT | LEE GPT`;
+      const newTurn: ConversationTurn = {
+        id: `turn-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        query: trimmed,
+        answer: res,
+        createdAt: new Date().toISOString(),
+      };
+
+      setConversation((prev) =>
+        replaceConversation ? [newTurn] : [...prev, newTurn]
+      );
+      saveRecentQuestion(trimmed);
+      setActiveView('ASK');
+      window.location.hash = `ask?q=${encodeURIComponent(trimmed)}`;
+      document.title = `${trimmed} — 이재명GPT`;
     },
-    [taxonomy, paragraphs, trackerData, statsData]
+    [taxonomy, paragraphs, trackerData, statsData, saveRecentQuestion]
   );
 
-  // Hash-based URL router for deep-linking & social sharing (Section 7-3 & 17)
+  // Hash-based URL router for deep-linking & social sharing (Section 8)
   useEffect(() => {
     if (isLoading || !taxonomy) return;
 
     const applyHashRoute = () => {
       const rawHash = window.location.hash.replace(/^#/, '');
-      if (!rawHash) return;
+      if (!rawHash || rawHash === 'ask') {
+        return;
+      }
 
       if (rawHash.startsWith('ask')) {
-        setActiveTab('ASK');
+        setActiveView('ASK');
         const qIndex = rawHash.indexOf('?q=');
         if (qIndex !== -1) {
           const decodedQ = decodeURIComponent(rawHash.slice(qIndex + 3));
           if (decodedQ) {
-            setQuery(decodedQ);
-            const res = executeAskQuery(
-              decodedQ,
-              paragraphs,
-              taxonomy,
-              trackerData?.policies || [],
-              statsData?.indicators || []
-            );
-            setAnswer(res);
-            document.title = `${decodedQ} — 이재명GPT | LEE GPT`;
+            setConversation((prev) => {
+              if (prev.length > 0 && prev[prev.length - 1].query === decodedQ) {
+                return prev;
+              }
+              const res = executeAskQuery(
+                decodedQ,
+                paragraphs,
+                taxonomy,
+                trackerData?.policies || [],
+                statsData?.indicators || []
+              );
+              return [
+                {
+                  id: `turn-hash-${Date.now()}`,
+                  query: decodedQ,
+                  answer: res,
+                  createdAt: new Date().toISOString(),
+                },
+              ];
+            });
+            document.title = `${decodedQ} — 이재명GPT`;
           }
         }
       } else if (rawHash.startsWith('signal')) {
-        setActiveTab('SIGNAL');
-        document.title = '정책 신호 (SIGNAL) — 이재명GPT | LEE GPT';
+        setActiveView('SIGNAL');
+        document.title = '정책 신호 — 이재명GPT';
       } else if (rawHash.startsWith('timeline')) {
-        setActiveTab('TIMELINE');
+        setActiveView('TIMELINE');
         const parts = rawHash.split('/');
         if (parts[1]) {
           setTimelineSlug(decodeURIComponent(parts[1]));
         }
-        document.title = '발언의 흐름 (TIMELINE) — 이재명GPT | LEE GPT';
+        document.title = '발언 타임라인 — 이재명GPT';
       } else if (rawHash.startsWith('tracker')) {
-        setActiveTab('TRACKER');
+        setActiveView('TRACKER');
         const parts = rawHash.split('/');
         if (parts[1]) {
           setSelectedTrackerId(decodeURIComponent(parts[1]));
         }
-        document.title = '정책 이행 (TRACKER) — 이재명GPT | LEE GPT';
+        document.title = '정책 이행 추적 — 이재명GPT';
       } else if (rawHash.startsWith('archive')) {
-        setActiveTab('ARCHIVE');
+        setActiveView('ARCHIVE');
         const parts = rawHash.split('/');
         if (parts[1]) {
           setModalDocId(decodeURIComponent(parts[1]));
         }
-        document.title = '발언 기록 (ARCHIVE) — 이재명GPT | LEE GPT';
+        document.title = '발언 아카이브 — 이재명GPT';
       } else if (rawHash.startsWith('data')) {
-        setActiveTab('DATA');
-        document.title = '데이터 현황 (DATA) — 이재명GPT | LEE GPT';
+        setActiveView('DATA');
+        document.title = '데이터 및 방법론 — 이재명GPT';
       }
     };
 
@@ -170,25 +271,37 @@ export const App: React.FC = () => {
     return () => window.removeEventListener('hashchange', applyHashRoute);
   }, [isLoading, taxonomy, paragraphs, trackerData, statsData]);
 
-  const handleNavigateTab = (tab: TabId, param?: string) => {
-    setActiveTab(tab);
+  const handleStartNewQuestion = () => {
+    setConversation([]);
+    setQuery('');
+    setActiveView('ASK');
+    setSidebarOpen(false);
+    window.location.hash = '';
+    document.title = '이재명GPT';
+  };
+
+  const handleNavigateView = (view: ViewId, param?: string) => {
+    setActiveView(view);
+    setSidebarOpen(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
 
-    if (tab === 'TIMELINE' && param) {
+    if (view === 'TIMELINE' && param) {
       const matchedDom = timelinesData?.domains.find(
         (d) => d.slug === param || d.name === param || d.majors.includes(param)
       );
       const slug = matchedDom ? matchedDom.slug : 'real-estate';
       setTimelineSlug(slug);
       window.location.hash = `timeline/${slug}`;
-    } else if (tab === 'TRACKER' && param) {
+    } else if (view === 'TRACKER' && param) {
       setSelectedTrackerId(param);
       window.location.hash = `tracker/${param}`;
-    } else if (tab === 'ARCHIVE' && param) {
+    } else if (view === 'ARCHIVE' && param) {
       setArchiveFilterMode(param);
       window.location.hash = 'archive';
+    } else if (view === 'ASK') {
+      window.location.hash = 'ask';
     } else {
-      window.location.hash = tab.toLowerCase();
+      window.location.hash = view.toLowerCase();
     }
   };
 
@@ -201,129 +314,226 @@ export const App: React.FC = () => {
     documents.find((d) => d.doc_id === modalDocId) || null;
 
   return (
-    <div className="min-h-screen flex flex-col bg-white text-neutral-950">
-      {/* TOP NAVIGATION HEADER (Minimalist Neutral Design per Section 13-1 & 13-7) */}
-      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-neutral-900">
-        <div className="max-w-7xl mx-auto px-3 sm:px-6">
-          <div className="flex items-center justify-between h-14 sm:h-16 gap-2">
-            {/* Brand Logo */}
-            <button
-              type="button"
-              onClick={() => {
-                setActiveTab('ASK');
-                setAnswer(null);
-                setQuery('');
-                window.location.hash = 'ask';
-              }}
-              className="flex items-baseline gap-2 text-left shrink-0 py-2"
-            >
-              <span className="text-lg sm:text-xl font-extrabold tracking-tight text-neutral-950">
-                이재명GPT
-              </span>
-              <span className="text-xs font-mono tracking-widest text-neutral-500 hidden sm:inline">
-                LEE GPT
-              </span>
-              <span className="text-[10px] font-mono px-1.5 py-0.5 border border-neutral-300 text-neutral-600">
-                databrew
-              </span>
-            </button>
+    <div className="min-h-screen flex flex-col bg-[#FFFFFF] text-[#171717]">
+      {/* COLLAPSIBLE LEFT SIDEBAR DRAWER (Section 3 & Section 6) */}
+      {sidebarOpen && (
+        <div
+          className="fixed inset-0 z-40 bg-black/25 transition-opacity"
+          onClick={() => setSidebarOpen(false)}
+          aria-hidden="true"
+        />
+      )}
 
-            {/* Desktop Navigation */}
-            <nav
-              aria-label="주요 메뉴"
-              className="hidden md:flex items-center space-x-1"
-            >
-              {MENU_ITEMS.map((item) => {
-                const isActive = activeTab === item.id;
+      <aside
+        aria-label="사이드바 메뉴"
+        className={`fixed top-0 left-0 z-50 h-full w-[268px] bg-[#F9F9F9] border-r border-[#E5E5E5] flex flex-col transition-transform duration-200 ease-out ${
+          sidebarOpen ? 'translate-x-0' : '-translate-x-full'
+        }`}
+      >
+        {/* Top Sidebar Bar */}
+        <div className="h-14 px-3.5 flex items-center justify-between border-b border-[#E5E5E5]">
+          <button
+            type="button"
+            onClick={() => setSidebarOpen(false)}
+            aria-label="사이드바 닫기"
+            className="p-2 rounded-lg text-[#737373] hover:text-[#171717] hover:bg-[#E5E5E5]/60 transition-colors"
+          >
+            <PanelLeft className="w-5 h-5" />
+          </button>
+          <span className="text-sm font-semibold text-[#171717]">이재명GPT</span>
+          <button
+            type="button"
+            onClick={() => setSidebarOpen(false)}
+            aria-label="닫기"
+            className="p-2 rounded-lg text-[#737373] hover:text-[#171717] sm:hidden"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+
+        {/* ＋ 새 질문 Button */}
+        <div className="p-3">
+          <button
+            type="button"
+            onClick={handleStartNewQuestion}
+            className="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-[#FFFFFF] border border-[#E5E5E5] hover:bg-[#F4F4F4] text-sm font-semibold text-[#171717] transition-colors"
+          >
+            <Plus className="w-4 h-4 stroke-[2.2]" />
+            <span>새 질문</span>
+          </button>
+        </div>
+
+        {/* Scrollable Middle: 탐색 & 최근 질문 */}
+        <div className="flex-1 overflow-y-auto px-3 py-2 space-y-6">
+          {/* 탐색 (Explore) — Pure Korean labels only */}
+          <div>
+            <div className="px-2.5 mb-1.5 text-xs font-medium text-[#737373]">
+              탐색
+            </div>
+            <nav className="space-y-0.5">
+              {EXPLORE_MENUS.map((item) => {
+                const isActive = activeView === item.id;
                 return (
                   <button
                     key={item.id}
                     type="button"
-                    onClick={() => handleNavigateTab(item.id)}
-                    className={`px-3.5 py-2 text-xs font-mono transition-colors ${
+                    onClick={() => handleNavigateView(item.id)}
+                    className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm transition-colors ${
                       isActive
-                        ? 'bg-neutral-950 text-white font-bold'
-                        : 'text-neutral-700 hover:text-neutral-950 hover:bg-neutral-100'
+                        ? 'bg-[#E5E5E5]/80 font-semibold text-[#171717]'
+                        : 'text-[#171717] hover:bg-[#E5E5E5]/50'
                     }`}
                   >
-                    <span className="tracking-wider">{item.id}</span>
-                    <span className="font-sans ml-1.5 font-medium">{item.ko}</span>
+                    <span className="text-[#737373]">{item.icon}</span>
+                    <span>{item.label}</span>
                   </button>
                 );
               })}
             </nav>
           </div>
 
-          {/* Mobile Navigation Bar (390px optimized, zero horizontal overflow) */}
-          <nav
-            aria-label="모바일 메뉴"
-            className="grid grid-cols-6 md:hidden border-t border-neutral-200 -mx-3 px-1"
-          >
-            {MENU_ITEMS.map((item) => {
-              const isActive = activeTab === item.id;
-              return (
+          {/* 최근 질문 (Recent Questions from localStorage) */}
+          <div>
+            <div className="px-2.5 mb-1.5 flex items-center justify-between text-xs font-medium text-[#737373]">
+              <span>최근 질문</span>
+              {recentQuestions.length > 0 && (
                 <button
-                  key={item.id}
                   type="button"
-                  onClick={() => handleNavigateTab(item.id)}
-                  className={`py-2 px-0.5 text-center transition-colors min-h-[44px] flex flex-col items-center justify-center ${
-                    isActive
-                      ? 'bg-neutral-950 text-white font-bold'
-                      : 'text-neutral-700 hover:bg-neutral-100'
-                  }`}
+                  onClick={handleClearAllRecentQuestions}
+                  className="text-[11px] text-[#737373] hover:text-[#171717] underline"
                 >
-                  <span className="text-[10px] font-mono leading-tight tracking-tighter">
-                    {item.id}
-                  </span>
-                  <span className="text-[11px] leading-tight mt-0.5 truncate max-w-full">
-                    {item.ko}
-                  </span>
+                  전체 삭제
                 </button>
-              );
-            })}
-          </nav>
+              )}
+            </div>
+
+            {recentQuestions.length > 0 ? (
+              <div className="space-y-0.5">
+                {recentQuestions.map((rq) => (
+                  <div
+                    key={rq.id}
+                    onClick={() => {
+                      setSidebarOpen(false);
+                      handleExecuteQuery(rq.query, true);
+                    }}
+                    className="group flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-sm text-[#171717] hover:bg-[#E5E5E5]/50 cursor-pointer transition-colors"
+                  >
+                    <div className="flex items-center gap-2 min-w-0">
+                      <MessageSquare className="w-3.5 h-3.5 text-[#737373] shrink-0" />
+                      <span className="truncate text-xs">{rq.query}</span>
+                    </div>
+                    <button
+                      type="button"
+                      aria-label="질문 기록 삭제"
+                      onClick={(e) => handleDeleteRecentQuestion(rq.id, e)}
+                      className="opacity-0 group-hover:opacity-100 p-1 text-[#737373] hover:text-[#171717] transition-opacity shrink-0"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="px-3 py-2 text-xs text-[#737373]">
+                검색한 질문 기록이 여기에 저장됩니다.
+              </p>
+            )}
+          </div>
         </div>
+
+        {/* Bottom Sidebar: 데이터 및 방법론 & DataBrew */}
+        <div className="p-3 border-t border-[#E5E5E5] space-y-1">
+          <button
+            type="button"
+            onClick={() => handleNavigateView('DATA')}
+            className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm transition-colors ${
+              activeView === 'DATA'
+                ? 'bg-[#E5E5E5]/80 font-semibold text-[#171717]'
+                : 'text-[#171717] hover:bg-[#E5E5E5]/50'
+            }`}
+          >
+            <Database className="w-4 h-4 text-[#737373]" />
+            <span>데이터 및 방법론</span>
+          </button>
+
+          <a
+            href="https://raspos.github.io/databrew/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm text-[#737373] hover:text-[#171717] hover:bg-[#E5E5E5]/50 transition-colors"
+          >
+            <span>DataBrew</span>
+            <ExternalLink className="w-3.5 h-3.5" />
+          </a>
+        </div>
+      </aside>
+
+      {/* MINIMAL TOP BAR: Only Sidebar Toggle & Small '이재명GPT' Title (Section 1) */}
+      <header className="sticky top-0 z-30 h-14 px-3 sm:px-5 flex items-center justify-between bg-[#FFFFFF]/90 backdrop-blur">
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setSidebarOpen((prev) => !prev)}
+            aria-label="사이드바 열기"
+            className="p-2 rounded-lg text-[#737373] hover:text-[#171717] hover:bg-[#F4F4F4] transition-colors"
+          >
+            <PanelLeft className="w-5 h-5" />
+          </button>
+
+          <button
+            type="button"
+            onClick={handleStartNewQuestion}
+            className="text-[15px] font-semibold text-[#171717] hover:opacity-80 transition-opacity px-1 py-1"
+          >
+            이재명GPT
+          </button>
+        </div>
+
+        {(activeView !== 'ASK' || conversation.length > 0) && (
+          <button
+            type="button"
+            onClick={handleStartNewQuestion}
+            aria-label="새 질문"
+            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium text-[#737373] hover:text-[#171717] hover:bg-[#F4F4F4] transition-colors"
+          >
+            <Plus className="w-3.5 h-3.5" />
+            <span>새 질문</span>
+          </button>
+        )}
       </header>
 
-      {/* MAIN CONTENT VIEWPORT */}
-      <main className="flex-1 w-full">
+      {/* MAIN VIEWPORT */}
+      <main className="flex-1 flex flex-col w-full">
         {isLoading ? (
-          <div className="max-w-4xl mx-auto px-4 py-20 text-center space-y-3">
-            <div className="inline-block w-6 h-6 border-2 border-neutral-950 border-t-transparent rounded-full animate-spin" />
-            <p className="text-sm font-mono text-neutral-600">
-              2025.06.04 취임 이후 대통령 공개 발언 데이터베이스를 초기화하고 있습니다...
-            </p>
+          <div className="flex-1 flex items-center justify-center px-4">
+            <div className="w-5 h-5 border-2 border-[#171717] border-t-transparent rounded-full animate-spin" />
           </div>
         ) : (
           <>
-            {activeTab === 'ASK' && (
+            {activeView === 'ASK' && (
               <AskView
                 query={query}
                 onQueryChange={setQuery}
-                onExecuteQuery={handleExecuteQuery}
-                answer={answer}
-                signalData={signalData}
-                trackerData={trackerData}
-                transparencyData={transparencyData}
+                onExecuteQuery={(q) => handleExecuteQuery(q, false)}
+                conversation={conversation}
                 onOpenDocument={handleOpenDocument}
-                onNavigateTab={handleNavigateTab}
+                onNavigateView={handleNavigateView}
               />
             )}
 
-            {activeTab === 'SIGNAL' && (
+            {activeView === 'SIGNAL' && (
               <SignalView
                 signalData={signalData}
                 documents={documents}
                 onOpenDocument={handleOpenDocument}
                 onAskCategoryQuestion={(kwOrCat) => {
-                  const q = `${kwOrCat} 관련 대통령의 주요 발언과 정책 지시는 무엇인가요?`;
-                  setQuery(q);
-                  handleExecuteQuery(q);
+                  const q = `${kwOrCat}에 대한 대통령의 주요 발언과 지시는?`;
+                  handleExecuteQuery(q, true);
                 }}
               />
             )}
 
-            {activeTab === 'TIMELINE' && (
+            {activeView === 'TIMELINE' && (
               <TimelineView
                 timelinesData={timelinesData}
                 documents={documents}
@@ -333,11 +543,13 @@ export const App: React.FC = () => {
                   window.location.hash = `timeline/${slug}`;
                 }}
                 onOpenDocument={handleOpenDocument}
-                onNavigateTracker={(policyId) => handleNavigateTab('TRACKER', policyId)}
+                onNavigateTracker={(policyId) =>
+                  handleNavigateView('TRACKER', policyId)
+                }
               />
             )}
 
-            {activeTab === 'TRACKER' && (
+            {activeView === 'TRACKER' && (
               <TrackerView
                 trackerData={trackerData}
                 selectedPolicyId={selectedTrackerId}
@@ -349,7 +561,7 @@ export const App: React.FC = () => {
               />
             )}
 
-            {activeTab === 'ARCHIVE' && (
+            {activeView === 'ARCHIVE' && (
               <ArchiveView
                 documents={documents}
                 taxonomy={taxonomy}
@@ -359,7 +571,7 @@ export const App: React.FC = () => {
               />
             )}
 
-            {activeTab === 'DATA' && (
+            {activeView === 'DATA' && (
               <DataTransparencyView data={transparencyData} />
             )}
           </>
@@ -374,55 +586,8 @@ export const App: React.FC = () => {
         trackerPolicies={trackerData?.policies || []}
         onClose={() => setModalDocId('')}
         onSelectDocument={(id, kw) => handleOpenDocument(id, kw)}
-        onNavigateTracker={(policyId) => handleNavigateTab('TRACKER', policyId)}
+        onNavigateTracker={(policyId) => handleNavigateView('TRACKER', policyId)}
       />
-
-      {/* FOOTER (Explicit Non-Official Service Disclaimer & Neutral Principles per Section 2) */}
-      <footer className="border-t-2 border-neutral-950 bg-neutral-50 mt-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10 space-y-4 text-xs text-neutral-600">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-neutral-300 pb-4">
-            <div>
-              <span className="font-bold text-neutral-950 text-sm">
-                이재명GPT | LEE GPT
-              </span>
-              <span className="mx-2">·</span>
-              <span>대통령의 말에서 국정의 방향을 읽다.</span>
-            </div>
-            <div className="flex flex-wrap items-center gap-4 font-mono">
-              <a
-                href="https://raspos.github.io/databrew/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="underline text-neutral-900 hover:text-black"
-              >
-                databrew 허브 ↗
-              </a>
-              <button
-                type="button"
-                onClick={() => handleNavigateTab('DATA')}
-                className="underline text-neutral-900 hover:text-black"
-              >
-                데이터 수집·검증 방법론
-              </button>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 leading-relaxed">
-            <p>
-              <strong>[독립 데이터저널리즘 서비스 고지]</strong> 본 서비스는 대한민국 대통령실(청와대)이나
-              정부 기관의 공식 서비스가 아닙니다. 대통령을 흉내 내거나 1인칭 화법으로 답변하는 챗봇이
-              아니며, 2025년 6월 4일 취임 이후 공개된 공식 발언 원문과 정부 정책 자료를 근거로 국정 운영의
-              흐름을 분석하는 <strong>databrew</strong>의 독립 데이터저널리즘 플랫폼입니다.
-            </p>
-            <p>
-              <strong>[데이터 및 분석 원칙]</strong> 성남시장·경기도지사·국회의원·당대표·대선 후보 시절 자료는
-              모두 제외했습니다. 외부 생성형 AI API(OpenAI, Gemini, Claude 등)를 일절 사용하지 않고,
-              한국어 형태소 분석(Kiwi)과 BM25 전문 검색·동의어 확장 엔진으로 실제 원문만 연결합니다.
-              대통령 개인에 대한 평가 점수나 정치적 등급을 산출하지 않습니다.
-            </p>
-          </div>
-        </div>
-      </footer>
     </div>
   );
 };

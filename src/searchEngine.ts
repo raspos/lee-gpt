@@ -49,19 +49,19 @@ const INTENT_LABELS: Record<QuestionIntent, string> = {
   multi_policy: '복합 정책 분야 교차 분석',
 };
 
-export const RECOMMENDED_QUESTIONS: { category: string; question: string }[] = [
-  { category: '부동산', question: '대통령은 부동산 가격 상승을 어떻게 바라보고 있나요?' },
-  { category: '부동산', question: '부동산 공급 확대에 대해 어떤 발언을 했나요?' },
-  { category: '부동산', question: '최근 한 달간 부동산 관련 발언은 어떻게 달라졌나요?' },
-  { category: '금융', question: '금융권의 이자 장사에 대해 어떤 문제의식을 제기했나요?' },
-  { category: '금융', question: '가계부채에 대한 대통령의 입장은 무엇인가요?' },
-  { category: '자본시장', question: '자본시장 활성화를 위해 어떤 정책을 추진하고 있나요?' },
-  { category: 'AI', question: 'AI 산업 육성을 위해 어떤 지시를 했나요?' },
-  { category: '재정', question: '재정 확대와 국가채무에 대해 어떤 발언을 했나요?' },
-  { category: '복지', question: '기본사회와 관련한 주요 발언은 무엇인가요?' },
-  { category: '경제', question: '최근 대통령이 반복적으로 강조한 경제정책은 무엇인가요?' },
-  { category: '정책지시', question: '대통령이 추진 기한을 명시한 정책은 무엇인가요?' },
-  { category: '노동', question: '산업재해와 관련해 어떤 정책 지시를 했나요?' },
+export const RECOMMENDED_QUESTIONS: { category: string; question: string; shortQuestion: string }[] = [
+  { category: '부동산', question: '이재명 대통령의 부동산 정책 방향은?', shortQuestion: '대통령의 부동산 정책 방향은?' },
+  { category: '금융', question: '금융권의 이자 장사에 대해 뭐라고 했나요?', shortQuestion: '이자 장사에 대해 뭐라고 했나요?' },
+  { category: '자본시장', question: '코스피 5000에 대한 대통령의 생각은?', shortQuestion: '코스피 5000에 대한 대통령의 생각은?' },
+  { category: '에너지·환경', question: '원전 정책에 대한 발언은 어떻게 달라졌나요?', shortQuestion: '원전 정책 발언은 어떻게 달라졌나요?' },
+  { category: 'AI·과학기술', question: 'AI 산업 육성을 위해 어떤 지시를 했나요?', shortQuestion: 'AI 산업 육성을 위해 어떤 지시를 했나요?' },
+  { category: '경제', question: '대통령이 가장 많이 언급한 경제 정책은?', shortQuestion: '가장 많이 언급한 경제 정책은?' },
+  { category: '행정·사법', question: '국무회의에서 최근 어떤 지시를 했나요?', shortQuestion: '국무회의에서 최근 어떤 지시를 했나요?' },
+  { category: '금융', question: '가계부채 문제를 어떻게 보고 있나요?', shortQuestion: '가계부채 문제를 어떻게 보고 있나요?' },
+  { category: '부동산', question: '부동산 공급 확대에 대해 어떤 발언을 했나요?', shortQuestion: '부동산 공급 확대 관련 발언은?' },
+  { category: '자본시장', question: '자본시장 활성화를 위해 어떤 정책을 추진하고 있나요?', shortQuestion: '자본시장 활성화 정책은 무엇인가요?' },
+  { category: '재정·조세', question: '재정 확대와 국가채무에 대해 어떤 발언을 했나요?', shortQuestion: '재정 확대와 국가채무 관련 발언은?' },
+  { category: '노동', question: '산업재해와 관련해 어떤 정책 지시를 했나요?', shortQuestion: '산업재해 관련해 어떤 지시를 했나요?' },
 ];
 
 export function tokenizeKoreanQuery(q: string): string[] {
@@ -166,7 +166,7 @@ export function expandQueryWithSynonyms(
     expanded.add('공적주택');
     expanded.add('속도전');
   }
-  if (/반복적으로\s*강조한\s*경제/.test(query)) {
+  if (/반복적으로\s*강조한\s*경제|가장\s*많이\s*언급한\s*경제/.test(query)) {
     matchedCats.add('경제');
     matchedCats.add('자본시장');
     matchedCats.add('부동산');
@@ -174,6 +174,28 @@ export function expandQueryWithSynonyms(
     expanded.add('성장');
     expanded.add('소비');
     expanded.add('담합');
+  }
+  if (/국무회의에서\s*최근|최근\s*어떤\s*지시/.test(query)) {
+    expanded.add('국무회의');
+    expanded.add('지시');
+    expanded.add('주문');
+    expanded.add('당부');
+  }
+  if (/코스피\s*5000|코스피/.test(query)) {
+    matchedCats.add('자본시장');
+    expanded.add('자본시장');
+    expanded.add('주식시장');
+    expanded.add('증시');
+    expanded.add('주주');
+    expanded.add('코리아 프리미엄');
+  }
+  if (/원전/.test(query)) {
+    matchedCats.add('에너지·환경');
+    expanded.add('원전');
+    expanded.add('원자력');
+    expanded.add('공론화');
+    expanded.add('실용주의');
+    expanded.add('재생에너지');
   }
 
   return {
@@ -328,12 +350,19 @@ export function executeAskQuery(
   }
 
   // Build ② 핵심 발언 (Core Quotes)
-  const coreQuotes: StructuredAnswer['coreQuotes'] = uniqueScored.slice(0, 8).map(({ score, p }) => ({
+  const coreQuotes: StructuredAnswer['coreQuotes'] = uniqueScored.slice(0, 6).map(({ score, p }) => ({
     paragraphId: p.id,
     docId: p.doc_id,
     date: p.date,
     title: p.title,
     event: p.event,
+    location: p.type.includes('국무회의')
+      ? '대통령실 국무회의장'
+      : p.type.includes('외교')
+      ? '정상회담장'
+      : p.src.includes('X') || p.src.includes('SNS')
+      ? '공식 SNS'
+      : '대통령실·공식 행사장',
     speechType: p.type,
     quote:
       p.quotes && p.quotes.length > 0 && p.quotes[0].length >= 25

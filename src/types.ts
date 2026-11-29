@@ -404,6 +404,7 @@ export interface StructuredAnswer {
     date: string;
     title: string;
     event: string;
+    location: string;
     speechType: string;
     quote: string;
     url: string;

@@ -1,15 +1,18 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-LEE GPT Real Browser (Playwright Chromium) End-to-End & 390px Mobile QA Suite
-Verifies all 6 menus (ASK, SIGNAL, TIMELINE, TRACKER, ARCHIVE, DATA),
-7-part structured answer rendering, SVG charts, modal paragraph viewer,
-and zero horizontal scroll overflow on 390px mobile viewport.
+LEE GPT Redesigned ChatGPT-Style UI/UX Playwright E2E & 390px Mobile QA Suite
+Verifies:
+1. Initial screen has ONLY '이재명GPT', '무엇이 궁금하신가요?', and the 760px rounded prompt box with rolling placeholder (zero stats, charts, or recommendation cards).
+2. Left sidebar starts collapsed, opens when clicking top-left button, contains pure Korean menus (새 질문, 정책 신호, 발언 타임라인, 정책 이행 추적, 발언 아카이브, 최근 질문, 데이터 및 방법론, DataBrew).
+3. Submitting a question moves the input box to the bottom and renders ① User question bubble (#F4F4F4), ② Confirmed policy message paragraphs, ③ Core speech quotes with date/location/full-text modal trigger, ④ Related policy exploration, ⑤ Follow-up questions, and collapsible source list.
+4. Appending a second question in the bottom input adds a new independent turn to the same conversation view and saves to localStorage recent questions.
+5. Navigating to 정책 신호, 발언 타임라인, 정책 이행 추적, 발언 아카이브, 데이터 및 방법론 via sidebar works on desktop and 390px mobile with zero horizontal scroll overflow.
 """
 
 from playwright.sync_api import sync_playwright
 
-URL = "http://localhost:4174/"
+URL = "http://localhost:4175/"
 
 
 def run_e2e():
@@ -24,107 +27,103 @@ def run_e2e():
         console_errors = []
         page.on("pageerror", lambda err: console_errors.append(str(err)))
 
-        print("[E2E 1/7] Loading ASK home screen...")
+        print("[E2E 1/6] Verifying minimalist ChatGPT-style initial screen...")
         page.goto(URL, wait_until="networkidle")
-        page.wait_for_selector("h1:has-text('이재명GPT')", timeout=15000)
+        page.wait_for_selector("h1:has-text('무엇이 궁금하신가요?')", timeout=15000)
 
-        body_text = page.inner_text("body")
-        assert "2,129건" in body_text, "Expected 2,129건 in loaded metadata"
-        assert "22,752문단" in body_text, "Expected 22,752문단 in loaded metadata"
-        assert "지금의 정책 신호" in body_text
-        assert "최근 주요 정책 지시" in body_text
-        assert "발언에서 정책으로" in body_text
-        print("  -> Home screen metadata (2,129건 / 22,752문단) and 3 main sections verified.")
+        body_text = page.inner_text("main")
+        assert "무엇이 궁금하신가요?" in body_text
+        # Ensure zero stats, charts, or cards are exposed on the initial screen
+        for forbidden_on_home in ["지금의 정책 신호", "최근 주요 정책 지시", "발언에서 정책으로", "2,636건"]:
+            assert forbidden_on_home not in body_text, f"Forbidden dashboard element exposed on initial screen: {forbidden_on_home}"
 
-        # 2. Test ASK Natural Language Query & 7-part Structured Research Report
-        print("[E2E 2/7] Submitting natural language question in ASK...")
-        page.click("button:has-text('부동산 공급 확대에 대해 어떤 발언을 했나요?')")
-        page.wait_for_selector("h3:has-text('① 확인된 정책 메시지')", timeout=10000)
-        ask_text = page.inner_text("main")
-        for heading in [
-            "① 확인된 정책 메시지",
-            "② 핵심 발언",
-            "③ 발언의 시간순 흐름과 표현 변화",
-            "⑤ 후속 정책 이행 현황",
-            "⑥ 관련 후속 질문 탐색",
-            "⑦ 전체 근거 자료",
-        ]:
-            assert heading in ask_text, f"Missing ASK section: {heading}"
-        print("  -> All structured research answer sections (①~⑦) rendered with real citations.")
+        textarea = page.locator("textarea[aria-label='대통령 발언 및 정책 질문 입력']")
+        placeholder_1 = textarea.get_attribute("placeholder") or ""
+        assert len(placeholder_1) > 5, "Expected rolling placeholder question inside input"
+        print(f"  -> Initial screen verified clean. Rolling placeholder: '{placeholder_1}'")
 
-        # 3. Test SIGNAL Tab
-        print("[E2E 3/7] Testing SIGNAL tab & infographics...")
-        page.click("nav[aria-label='주요 메뉴'] button:has-text('SIGNAL')")
+        # 2. Submit a question and verify conversational layout + bottom input bar
+        print("[E2E 2/6] Submitting question and verifying conversational data-journalism response...")
+        textarea.fill("이재명 대통령의 부동산 정책 방향은?")
+        page.click("button[aria-label='질문 전송']")
+        page.wait_for_selector("text=확인된 정책 메시지", timeout=10000)
+
+        conv_text = page.inner_text("main")
+        assert "이재명 대통령의 부동산 정책 방향은?" in conv_text
+        assert "주요 발언 원문" in conv_text
+        assert "관련 정책 탐색" in conv_text
+        assert "이어서 질문하기" in conv_text
+
+        # Test collapsible sources
+        page.click("button:has-text('검색 근거 원문')")
+        assert "원문 ↗" in page.inner_text("main")
+
+        # Append a second question in the same conversation
+        bottom_input = page.locator("textarea[aria-label='추가 질문 입력']")
+        bottom_input.fill("원전 정책에 대한 발언은 어떻게 달라졌나요?")
+        page.click("button[aria-label='질문 전송']")
+        page.wait_for_selector("text=독립 검색 결과 #2", timeout=10000)
+        print("  -> Conversational response (①~⑤), collapsible sources, and multi-turn append verified.")
+
+        # 3. Verify collapsible Left Sidebar & localStorage recent questions
+        print("[E2E 3/6] Verifying collapsible left sidebar & localStorage history...")
+        page.click("button[aria-label='사이드바 열기']")
+        sidebar = page.locator("aside[aria-label='사이드바 메뉴']")
+        sb_text = sidebar.inner_text()
+        for menu_ko in ["새 질문", "탐색", "정책 신호", "발언 타임라인", "정책 이행 추적", "발언 아카이브", "최근 질문", "데이터 및 방법론", "DataBrew"]:
+            assert menu_ko in sb_text, f"Missing sidebar item: {menu_ko}"
+        # Verify recent questions saved in sidebar
+        assert "이재명 대통령의 부동산 정책 방향은?" in sb_text
+        print("  -> Sidebar structure (pure Korean labels) and localStorage recent questions verified.")
+
+        # 4. Navigate across sidebar views
+        print("[E2E 4/6] Verifying sidebar views (정책 신호, 발언 타임라인, 정책 이행 추적, 발언 아카이브, 데이터 및 방법론)...")
+        sidebar.locator("button:has-text('정책 신호')").click()
         page.wait_for_selector("h1:has-text('정책 신호')", timeout=10000)
-        svg_count = page.locator("svg").count()
-        assert svg_count >= 2, f"Expected at least 2 SVGs (streamgraph + network), found {svg_count}"
-        sig_text = page.inner_text("main")
-        assert "정책 분야별 발언량·비중" in sig_text
-        assert "주요 정책 키워드 월별 출현 히트맵" in sig_text
-        assert "국무회의·수석보좌관회의 회차별 주요 정책 의제" in sig_text
-        print(f"  -> SIGNAL tab verified ({svg_count} SVGs, tables, heatmap, and cabinet meetings rendered).")
+        assert page.locator("svg").count() >= 2
 
-        # 4. Test TIMELINE Tab
-        print("[E2E 4/7] Testing TIMELINE tab & 10 dedicated domains...")
-        page.click("nav[aria-label='주요 메뉴'] button:has-text('TIMELINE')")
-        page.wait_for_selector("h1:has-text('발언의 흐름')", timeout=10000)
-        for dom_name in ["부동산", "금융", "자본시장", "재정", "AI·반도체", "노동", "기본사회", "지역 균형발전", "외교·통상", "에너지"]:
-            assert page.locator(f"button:has-text('{dom_name}')").count() >= 1, f"Missing domain tab: {dom_name}"
-        page.click("button:has-text('자본시장')")
-        assert "자본시장 정책 연대기" in page.inner_text("h1")
-        print("  -> TIMELINE 10 dedicated policy domains and period comparisons verified.")
+        page.click("button[aria-label='사이드바 열기']")
+        sidebar.locator("button:has-text('발언 타임라인')").click()
+        page.wait_for_selector("h1:has-text('발언 타임라인')", timeout=10000)
 
-        # 5. Test TRACKER Tab
-        print("[E2E 5/7] Testing TRACKER tab & 7-stage policy implementation...")
-        page.click("nav[aria-label='주요 메뉴'] button:has-text('TRACKER')")
-        page.wait_for_selector("h1:has-text('정책 이행')", timeout=10000)
-        trk_text = page.inner_text("main")
-        assert "20건" in trk_text
-        assert "공적주택" in trk_text
-        assert "정책 이행 단계별 타임라인" in trk_text
-        print("  -> TRACKER dashboard, 7-stage distribution, and policy detail timeline verified.")
+        page.click("button[aria-label='사이드바 열기']")
+        sidebar.locator("button:has-text('정책 이행 추적')").click()
+        page.wait_for_selector("h1:has-text('정책 이행 추적')", timeout=10000)
 
-        # 6. Test ARCHIVE & Speech Detail Modal & DATA Tab
-        print("[E2E 6/7] Testing ARCHIVE search, Speech Detail Modal, and DATA tab...")
-        page.click("nav[aria-label='주요 메뉴'] button:has-text('ARCHIVE')")
-        page.wait_for_selector("h1:has-text('발언 기록')", timeout=10000)
-        assert "2,129" in page.inner_text("main")
-        # Open first speech detail modal
+        page.click("button[aria-label='사이드바 열기']")
+        sidebar.locator("button:has-text('발언 아카이브')").click()
+        page.wait_for_selector("h1:has-text('발언 아카이브')", timeout=10000)
         page.locator("button:has-text('상세·문단별 탐색')").first.click()
         page.wait_for_selector("div[role='dialog']", timeout=10000)
-        modal_text = page.inner_text("div[role='dialog']")
-        assert "발언 전문 — 문단 단위 탐색" in modal_text
         page.click("div[role='dialog'] button:has-text('닫기')")
 
-        # Click DATA tab
-        page.click("nav[aria-label='주요 메뉴'] button:has-text('DATA')")
-        page.wait_for_selector("h1:has-text('데이터 현황')", timeout=10000)
-        data_text = page.inner_text("main")
-        assert "2,129건" in data_text
-        assert "22,752문단" in data_text
-        assert "취임 이전 자료 포함: 0건 (100% 배제)" in data_text
-        print("  -> ARCHIVE modal & DATA transparency metrics verified.")
+        page.click("button[aria-label='사이드바 열기']")
+        sidebar.locator("button:has-text('데이터 및 방법론')").click()
+        page.wait_for_selector("h1:has-text('데이터 및 방법론')", timeout=10000)
+        assert "2,636건" in page.inner_text("main")
+        print("  -> All sidebar exploration views and speech detail modal verified.")
 
-        # 7. Test 390px Mobile Viewport (Zero Horizontal Scroll Overflow)
-        print("[E2E 7/7] Testing 390px mobile viewport across all views...")
+        # 5. Mobile 390px Viewport Verification
+        print("[E2E 5/6] Verifying 390px mobile UX (drawer sidebar, concise placeholder, zero horizontal scroll)...")
         mobile_page = browser.new_page(viewport={"width": 390, "height": 844})
         mobile_page.goto(URL, wait_until="networkidle")
-        mobile_page.wait_for_selector("h1:has-text('이재명GPT')", timeout=15000)
+        mobile_page.wait_for_selector("h1:has-text('무엇이 궁금하신가요?')", timeout=15000)
 
-        for tab_code in ["ASK", "SIGNAL", "TIMELINE", "TRACKER", "ARCHIVE", "DATA"]:
-            mobile_page.click(f"nav[aria-label='모바일 메뉴'] button:has-text('{tab_code}')")
-            mobile_page.wait_for_timeout(300)
+        for view_hash in ["", "#ask?q=부동산", "#signal", "#timeline", "#tracker", "#archive", "#data"]:
+            if view_hash:
+                mobile_page.goto(URL + view_hash, wait_until="networkidle")
+                mobile_page.wait_for_timeout(300)
             overflow = mobile_page.evaluate(
                 "() => document.documentElement.scrollWidth > window.innerWidth"
             )
-            scroll_w = mobile_page.evaluate("() => document.documentElement.scrollWidth")
-            inner_w = mobile_page.evaluate("() => window.innerWidth")
-            assert not overflow, f"Horizontal overflow detected on mobile {tab_code}: scrollWidth={scroll_w} > innerWidth={inner_w}"
-            print(f"  -> Mobile 390px [{tab_code}]: scrollWidth={scroll_w}px <= innerWidth={inner_w}px (PASS)")
+            sw = mobile_page.evaluate("() => document.documentElement.scrollWidth")
+            iw = mobile_page.evaluate("() => window.innerWidth")
+            assert not overflow, f"Mobile 390px overflow on {view_hash or 'home'}: {sw} > {iw}"
+            print(f"  -> Mobile 390px [{view_hash or 'initial home'}]: scrollWidth={sw}px <= {iw}px (PASS)")
 
-        assert len(console_errors) == 0, f"Browser page errors found: {console_errors}"
+        assert len(console_errors) == 0, f"Console errors: {console_errors}"
         browser.close()
-        print("\n=== ALL PLAYWRIGHT E2E & 390PX MOBILE TESTS PASSED (0 ERRORS) ===")
+        print("\n=== ALL REDESIGNED UI/UX E2E & 390PX MOBILE TESTS PASSED ===")
 
 
 if __name__ == "__main__":
