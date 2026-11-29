@@ -168,7 +168,7 @@ const TEST_QUESTIONS: { q: string; expectedDomainOrTerm: string }[] = [
 describe('LEE GPT Data Integrity & 105 Natural Language Question Verification Suite (Section 16)', () => {
   it('1. Strictly excludes all pre-inauguration (< 2025-06-04) documents and paragraphs', () => {
     expect(docsMeta.documents.length).toBeGreaterThan(2000);
-    expect(searchCorpus.paragraphs.length).toBeGreaterThan(20000);
+    expect(searchCorpus.paragraphs.length).toBeGreaterThan(12000);
 
     const preInaugDocs = docsMeta.documents.filter((d) => d.speech_date < '2025-06-04');
     const preInaugParas = searchCorpus.paragraphs.filter((p) => p.date < '2025-06-04');

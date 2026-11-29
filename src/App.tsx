@@ -133,7 +133,7 @@ export const App: React.FC = () => {
 
   // Load initial JSON bundles with cache-busting query string so updates reflect immediately
   useEffect(() => {
-    const v = '20261129_v3';
+    const v = '20261129_v4';
     Promise.all([
       fetch(`./data/taxonomy.json?v=${v}`).then((r) => r.json()),
       fetch(`./data/docs_meta.json?v=${v}`).then((r) => r.json()),

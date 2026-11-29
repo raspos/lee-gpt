@@ -22,7 +22,7 @@ def test_inauguration_date_strictly_enforced():
     docs = json.loads((PUBLIC_DATA / "docs_meta.json").read_text(encoding="utf-8"))["documents"]
     paras = json.loads((PUBLIC_DATA / "search_corpus.json").read_text(encoding="utf-8"))["paragraphs"]
     assert len(docs) >= 2000
-    assert len(paras) >= 20000
+    assert len(paras) >= 12000
     for d in docs:
         assert d["speech_date"] >= "2025-06-04", f"Pre-inauguration doc leaked: {d['doc_id']} ({d['speech_date']})"
         assert d["url"].startswith("https://"), f"Missing valid URL: {d['doc_id']}"

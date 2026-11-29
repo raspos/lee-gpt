@@ -94,6 +94,101 @@ def extract_location_and_event(title: str, paragraphs: List[str], speech_type: s
     return location, event_name
 
 
+def is_external_news_headline_or_excerpt(p: str) -> bool:
+    """Detect shared news link preview titles or quoted newspaper body excerpts in SNS posts."""
+    s = p.strip()
+    if not s:
+        return True
+    # E.g. "코스피 불장에 국민연금 고갈 24년 늦춰졌다 | 다음 - 조선일보" or "... - 한겨레"
+    if re.search(r"(\|\s*다음|\|\s*네이버|\s-\s*(조선일보|중앙일보|동아일보|한겨레|경향신문|매일경제|한국경제|머니투데이|서울신문|문화일보|세계일보|국민일보|파이낸셜뉴스|헤럴드경제|아시아경제|뉴시스|뉴스1|연합뉴스|SBS|KBS|MBC|JTBC|YTN|MBN|채널A|TV조선))\s*$", s):
+        return True
+    # E.g. "정치테마가 된 코스피, 오를까 떨어질까[김유성의 통캐스트]"
+    if re.search(r"\[[^\]]*(칼럼|통캐스트|시론|사설|데스크|기자|특파원|단독|초점|기획|르포|인터뷰)[^\]]*\]\s*$", s):
+        return True
+    # E.g. '"(기사 본문중)...'
+    if s.startswith('"(기사') or s.startswith("'(기사") or s.startswith("(기사 본문"):
+        return True
+    # E.g. Single short headline line with ellipsis and quotation marks typical of portal news cards
+    if len(s) < 60 and "…" in s and not s.endswith(("다.", "요.", "까?", "다>", "요>", "까?>")):
+        return True
+    return False
+
+
+def clean_sns_paragraphs(paragraphs: List[str], title: str) -> Tuple[str, List[str]]:
+    """
+    In President Lee's X posts, he often writes his own commentary inside <...>
+    and attaches a news link whose headline or excerpt appears at the bottom.
+    Strip the attached news headline/excerpt and clean the < > brackets so only
+    the President's actual remarks remain.
+    """
+    full_joined = "\n\n".join(paragraphs).strip()
+    # If the post has <...> spanning multiple paragraphs followed by a news headline/excerpt outside <...>
+    m_angle_block = re.match(r"^<([\s\S]+?)>\s*(?:\n\n([\s\S]+))?$", full_joined)
+    if m_angle_block:
+        inside = m_angle_block.group(1).strip()
+        outside = (m_angle_block.group(2) or "").strip()
+        inside_paras = [p.strip() for p in inside.split("\n\n") if p.strip()]
+        # Check if inside is just a short title (<대한민국, 북극항로 시대를 맞이합니다>) and outside is the President's speech body
+        if len(inside) < 65 and outside and not is_external_news_headline_or_excerpt(outside.split("\n\n")[0]):
+            clean_title = inside
+            body_paras = [
+                p.strip().lstrip("<").rstrip(">").strip()
+                for p in outside.split("\n\n")
+                if p.strip() and not is_external_news_headline_or_excerpt(p)
+            ]
+            return clean_title, (body_paras if body_paras else [inside])
+        else:
+            # Inside <...> IS the President's full commentary, and outside is the shared news article headline/excerpt!
+            first_line = inside_paras[0].split("\n")[0].strip()
+            clean_title = first_line[:60] + ("…" if len(first_line) > 60 else "")
+            return clean_title, inside_paras
+
+    cleaned_paras = []
+    for p in paragraphs:
+        if is_external_news_headline_or_excerpt(p):
+            continue
+        cp = p.strip()
+        if cp.startswith("<") and cp.endswith(">") and len(cp) > 2:
+            cp = cp[1:-1].strip()
+        elif cp.startswith("<"):
+            cp = cp[1:].strip()
+        elif cp.endswith(">"):
+            cp = cp[:-1].strip()
+        if cp:
+            cleaned_paras.append(cp)
+
+    clean_t = title.strip().lstrip("<").rstrip(">").strip()
+    if is_external_news_headline_or_excerpt(clean_t) and cleaned_paras:
+        clean_t = cleaned_paras[0][:60]
+    return clean_t, cleaned_paras
+
+
+def merge_short_speech_lines(paragraphs: List[str]) -> List[str]:
+    """
+    Speeches on president.go.kr/speeches are often formatted with line breaks after every clause
+    (e.g. '주식시장은 코스피 4,000을 돌파했고' / '수출은 연간 7,000억 달러의 새로운 기록을 세웠습니다.').
+    Merge consecutive short lines into complete sentences/paragraphs.
+    """
+    merged = []
+    buf = ""
+    for p in paragraphs:
+        s = p.strip()
+        if not s:
+            continue
+        if not buf:
+            buf = s
+        else:
+            # If buffer doesn't end with sentence-ending punctuation or is shorter than 95 chars, merge with next clause
+            if len(buf) < 95 or not buf.endswith(("다.", "요.", "까?", "다!", "십시오.", "니다.", "시다.", "?”", ".”")):
+                buf = f"{buf} {s}"
+            else:
+                merged.append(buf)
+                buf = s
+    if buf:
+        merged.append(buf)
+    return merged
+
+
 def is_presidential_paragraph(para: str, source_type: str) -> Tuple[bool, str, List[str]]:
     """
     Strictly separate President's remarks from spokesperson metadata, reporter questions,
@@ -101,7 +196,7 @@ def is_presidential_paragraph(para: str, source_type: str) -> Tuple[bool, str, L
     Returns: (is_included, speaker_role, direct_quotes)
     """
     p = para.strip()
-    if len(p) < 10:
+    if len(p) < 12:
         return False, "excluded", []
 
     # Exclude signature lines at end of briefings
@@ -112,6 +207,8 @@ def is_presidential_paragraph(para: str, source_type: str) -> Tuple[bool, str, L
 
     # For direct presidential speeches or official X posts, the speaker is the President directly
     if source_type in ("president_speeches", "koreakr_speeches", "official_x", "president_sns_board"):
+        if is_external_news_headline_or_excerpt(p):
+            return False, "external_news_link", []
         # Check if a Q&A transcript has reporter questions
         if re.match(r"^(질문|기자|사회자|진행자|Q\.|\[질문\])\s*[:：>]", p):
             return False, "reporter_question", []
@@ -122,7 +219,7 @@ def is_presidential_paragraph(para: str, source_type: str) -> Tuple[bool, str, L
     quotes = re.findall(r"[“\"]([^”\"]{8,})[”\"]", p)
 
     has_pres_subj = any(k in p for k in [
-        "이재명 대통령", "이 대통령", "李대통령", "대통령은", "대통령께서", "대통령이", "주재했습니다", "주재한"
+        "이재명 대통령은", "이재명 대통령이", "이재명 대통령께서", "이 대통령은", "이 대통령이", "李대통령은", "李대통령이", "대통령은", "대통령께서", "대통령이"
     ])
     has_pres_action = any(k in p for k in [
         "강조했", "말했", "지시했", "주문했", "당부했",
@@ -130,6 +227,10 @@ def is_presidential_paragraph(para: str, source_type: str) -> Tuple[bool, str, L
         "평가했", "덧붙였", "촉구했", "설명했", "답했",
         "진단했", "지적했", "내비쳤", "거론했", "소개했"
     ])
+    # Exclude pure spokesperson commentary / portfolio evaluation paragraphs that don't report a speech or directive
+    if not quotes and not has_pres_action:
+        return False, "spokesperson_background", []
+
     other_speaker_only = (
         not has_pres_subj
         and any(k in p for k in ["참석자는", "참석자들은", "사장은", "장관은", "위원장은", "총리는", "의원은", "대표는"])
@@ -138,16 +239,12 @@ def is_presidential_paragraph(para: str, source_type: str) -> Tuple[bool, str, L
     if other_speaker_only:
         return False, "other_speaker", []
 
-    if has_pres_subj or has_pres_action or quotes:
+    if (has_pres_subj and has_pres_action) or quotes:
         if source_type == "yonhap_news":
             role = "대통령 직접 인용 보도(연합뉴스)" if quotes else "대통령 발언·지시 보도(연합뉴스)"
         else:
             role = "대통령 직접 인용 브리핑" if quotes else "대통령 발언·지시 브리핑"
         return True, role, quotes
-
-    # Context paragraph in presidential briefing (e.g., agenda summary of Cabinet meeting chaired by President)
-    if any(k in p for k in ["국무회의", "수석보좌관회의", "심의, 의결", "국정과제", "보고와 함께"]):
-        return True, "국무회의·행사 공식 기록", []
 
     return False, "excluded", []
 
@@ -367,8 +464,15 @@ def main():
 
     for idx, doc in enumerate(documents, 1):
         doc_id = f"DOC-{doc['speech_date'].replace('-', '')}-{idx:04d}"
-        s_type = infer_speech_type(doc["title"], doc["source_type"], doc["full_text"])
-        location, event_name = extract_location_and_event(doc["title"], doc["paragraphs"], s_type)
+        raw_title = doc["title"]
+        raw_paras = doc["paragraphs"]
+        if doc["source_type"] in ("official_x", "president_sns_board"):
+            raw_title, raw_paras = clean_sns_paragraphs(raw_paras, raw_title)
+        elif doc["source_type"] in ("president_speeches", "koreakr_speeches"):
+            raw_paras = merge_short_speech_lines(raw_paras)
+
+        s_type = infer_speech_type(raw_title, doc["source_type"], doc["full_text"])
+        location, event_name = extract_location_and_event(raw_title, raw_paras, s_type)
 
         doc_paras_out = []
         doc_direct_quotes = []
@@ -378,13 +482,13 @@ def main():
         doc_orgs = []
         doc_persons = []
 
-        for p_idx, raw_p in enumerate(doc["paragraphs"], 1):
+        for p_idx, raw_p in enumerate(raw_paras, 1):
             included, speaker_role, quotes = is_presidential_paragraph(raw_p, doc["source_type"])
             if not included:
                 continue
 
             para_id = f"{doc_id}-P{p_idx:02d}"
-            p_majors, p_subs, p_kws = classify_policy(raw_p, doc["title"], taxonomy)
+            p_majors, p_subs, p_kws = classify_policy(raw_p, raw_title, taxonomy)
             is_dir, dir_types, dir_sents = detect_directives(raw_p, taxonomy)
             p_nums = extract_numbers_and_units(raw_p)
             p_deadlines = extract_deadlines(raw_p)
@@ -409,7 +513,7 @@ def main():
                 "location": location,
                 "event_name": event_name,
                 "speech_type": s_type,
-                "title": doc["title"],
+                "title": raw_title,
                 "text": raw_p,
                 "direct_quotes": quotes,
                 "policy_major": p_majors,
@@ -455,7 +559,7 @@ def main():
         if not doc_paras_out:
             continue
 
-        d_majors, d_subs, d_kws = classify_policy(doc["full_text"], doc["title"], taxonomy)
+        d_majors, d_subs, d_kws = classify_policy(doc["full_text"], raw_title, taxonomy)
         specificity_score = (1 if doc_numbers else 0) + (1 if doc_deadlines else 0) + (1 if doc_orgs else 0)
 
         doc_record = {
@@ -467,7 +571,7 @@ def main():
             "location": location,
             "event_name": event_name,
             "speech_type": s_type,
-            "title": doc["title"],
+            "title": raw_title,
             "full_text": "\n\n".join(p["text"] for p in doc_paras_out),
             "paragraph_count": len(doc_paras_out),
             "paragraph_ids": [p["paragraph_id"] for p in doc_paras_out],

@@ -328,12 +328,9 @@ export function executeAskQuery(
   for (const { p } of uniqueScored) {
     if (usedDocsForMsg.has(p.doc_id)) continue;
     usedDocsForMsg.add(p.doc_id);
+    // For briefings/news, p.text provides the full sentence ("이 대통령은 ~라고 강조했다"), while for direct speeches/SNS p.text is the President's direct remark
     const quoteOrText =
-      p.quotes && p.quotes.length > 0 && p.quotes[0].length >= 25
-        ? `“${p.quotes[0]}” (${p.event})`
-        : p.text.length > 210
-        ? `${p.text.slice(0, 210)}…`
-        : p.text;
+      p.text.length > 230 ? `${p.text.slice(0, 230)}…` : p.text;
     confirmedMessagesRaw.push({
       summary: quoteOrText,
       citationId: p.id,
@@ -356,7 +353,10 @@ export function executeAskQuery(
       docId: p.doc_id,
       date: p.date,
       title: p.title,
-      event: p.event,
+      event:
+        p.src.includes('X') || p.src.includes('SNS')
+          ? '대통령 공식 SNS 메시지'
+          : p.event,
       location: p.type.includes('국무회의')
         ? '대통령실 국무회의장'
         : p.type.includes('외교')

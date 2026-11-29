@@ -3,7 +3,7 @@
   "methodology_note": "대통령의 공개 지시 문장이 포함된 발언과 관계 부처의 공식 보도자료·법령·예산 자료를 키워드·소관 부처·날짜 선후 관계·공식 문서 내 대통령 지시 인용 여부로 연결합니다. 명시적인 공식 문서 근거가 확보된 경우에만 확정 연결로 분류하며, 후속 자료가 아직 확인되지 않았다고 해서 정책 실패나 미이행으로 단정하지 않습니다. 대통령의 국정 운영 성과를 단일 점수로 환산하지 않으며 진행 상태별 집계 기준과 분모(전체 추적 대상 20대 핵심 정책 지시 과제 및 전체 지시성 발언 문단)를 투명하게 공개합니다.",
   "summary": {
     "total_tracked_policies": 20,
-    "total_directive_paragraphs_in_corpus": 2015,
+    "total_directive_paragraphs_in_corpus": 1466,
     "followup_confirmed_count": 18,
     "followup_unconfirmed_count": 2,
     "avg_days_to_followup_announcement": 304.8,
@@ -473,38 +473,6 @@
           "deadlines": []
         },
         {
-          "doc_id": "DOC-20261003-0452",
-          "paragraph_id": "DOC-20261003-0452-P04",
-          "speech_date": "2026-10-03",
-          "title": "이재명 대통령, 청송군·영양군 현장 방문 및 주민 간담회 관련 김성완 대변인 서면 브리핑",
-          "event_name": "이재명 대통령, 청송군·영양군 현장 방문 및 주민 간담회",
-          "speech_type": "현장 방문 및 간담회",
-          "quote": "면 지역에서 창업하기 쉽지 않았을텐데, 용기가 필요했겠다",
-          "url": "https://www.president.go.kr/briefings/3yL0CRPk",
-          "source_org": "대통령실 홈페이지 (브리핑)",
-          "mentioned_orgs": [],
-          "mentioned_numbers": [
-            "3개",
-            "1500명",
-            "3천명"
-          ],
-          "deadlines": []
-        },
-        {
-          "doc_id": "DOC-20261001-0553",
-          "paragraph_id": "DOC-20261001-0553-P01",
-          "speech_date": "2026-10-01",
-          "title": "국민주권정부의 인구전략 비전선포식",
-          "event_name": "국민주권정부의 인구전략 비전선포식",
-          "speech_type": "공식 SNS 메시지",
-          "quote": "인구 문제는 단순히 출생아 수를 늘리는 것만으로 해결할 수 없습니다. 양육 부담과 미래에 대한 불안을 덜고, 누구나 자신의 삶과 미래를 설계할 수 있는 사회를 만들어야 합니다.",
-          "url": "https://www.president.go.kr/social-media/a2u5OLXS",
-          "source_org": "대통령 공식 SNS (청와대 아카이브)",
-          "mentioned_orgs": [],
-          "mentioned_numbers": [],
-          "deadlines": []
-        },
-        {
           "doc_id": "DOC-20260901-0864",
           "paragraph_id": "DOC-20260901-0864-P07",
           "speech_date": "2026-09-01",
@@ -514,6 +482,36 @@
           "quote": "이 대통령은 인구문제가 출생과 고령화뿐만 아니라 균형발전, 가족형태 다양화, 청년 일자리, 일·가정 양립 등과 연계해 종합적으로 대책에 반영해 줄 것을 주문하고 최근의 출생아 증가 흐름이 인구구조의 근본적 전환으로 이어질 수 있도록 실질적인 해법을 적극 발굴해 달라 당부했습니다.",
           "url": "https://www.president.go.kr/briefings/MKVsT9SG",
           "source_org": "대통령실 홈페이지 (브리핑)",
+          "mentioned_orgs": [],
+          "mentioned_numbers": [],
+          "deadlines": []
+        },
+        {
+          "doc_id": "DOC-20251202-2006",
+          "paragraph_id": "DOC-20251202-2006-P07",
+          "speech_date": "2025-12-02",
+          "title": "우리 어르신들의 노고와 헌신에 머리 숙여 존경을 표합니다",
+          "event_name": "우리 어르신들의 노고와 헌신에 머리 숙여 존경을 표합니다",
+          "speech_type": "취임사 및 주요 연설",
+          "quote": "2025년, 우리 대한민국은 노인 인구가 전체 인구의 20%를 넘어서는 초고령 사회에 진입했습니다. 이제는 어르신 정책이 곧 국민 모두를 위한 정책이 됐습니다. 우리 정부는 어르신들이 건강하고 존엄한 노년을 보낼 수 있도록 다양한 정책을 추진하고 있습니다. 내년 3월부터 지역사회 통합돌봄 제도가 전국적으로 시행됩니다. 사시는 곳, 익숙한 공간에서 의료, 요양, 돌봄 서비스를 통합적으로 받으실 수 있게 됩니다.",
+          "url": "https://www.korea.kr/briefing/speechView.do?newsId=132038319",
+          "source_org": "대한민국 정책브리핑 (연설문)",
+          "mentioned_orgs": [],
+          "mentioned_numbers": [
+            "20%"
+          ],
+          "deadlines": []
+        },
+        {
+          "doc_id": "DOC-20251101-2138",
+          "paragraph_id": "DOC-20251101-2138-P09",
+          "speech_date": "2025-11-01",
+          "title": "APEC 정상회의 의장국 기자회견 모두 발언",
+          "event_name": "APEC 정상회의 의장국 기자회견 모두 발언",
+          "speech_type": "외교 정상회담 및 공동 기자회견",
+          "quote": "셋째,「APEC 인구구조 변화 대응 공동 프레임워크」입니다. 저출생, 고령화로 인한 인구구조 변화에 대응할 APEC 회원들의 여러 정책을 제시하고 있습니다. 회복력 있는 사회를 위한 경제 시스템 구축, 기술 혁신을 통한 보건 및 돌봄 서비스 강화, 미래 노동 수요에 대응하는 인적자원 개발 등 범정부 차원의 종합적 정책 방향과 협력 방안들이 제시되었습니다.",
+          "url": "https://www.president.go.kr/speeches/HpwcYgN9",
+          "source_org": "대통령실 홈페이지 (연설문)",
           "mentioned_orgs": [],
           "mentioned_numbers": [],
           "deadlines": []
@@ -628,68 +626,74 @@
       "related_speeches": [
         {
           "doc_id": "DOC-20261102-0164",
-          "paragraph_id": "DOC-20261102-0164-P151",
+          "paragraph_id": "DOC-20261102-0164-P35",
           "speech_date": "2026-11-02",
           "title": "11/2(월) 2027년 예산안 시정연설",
           "event_name": "2027년 예산안 시정연설",
           "speech_type": "취임사 및 주요 연설",
-          "quote": "소상공인·자영업자들과 골목상권의 매출 기반을 더욱 확고하게 넓혀 나갈 것입니다.",
+          "quote": "고용보험에 가입하지 못한 자영업자·프리랜서들에게는 육아수당 150만 원을 새로 지급하게 됩니다. 지역사랑상품권 25조 6천억 원, 온누리상품권 4조 5천억 원을 발행해서 소상공인·자영업자들과 골목상권의 매출 기반을 더욱 확고하게 넓혀 나갈 것입니다.",
           "url": "https://www.president.go.kr/speeches/TBnRP9k3",
           "source_org": "대통령실 홈페이지 (연설문)",
           "mentioned_orgs": [],
-          "mentioned_numbers": [],
+          "mentioned_numbers": [
+            "150만 원"
+          ],
           "deadlines": []
         },
         {
-          "doc_id": "DOC-20261002-0510",
-          "paragraph_id": "DOC-20261002-0510-P15",
+          "doc_id": "DOC-20261002-0493",
+          "paragraph_id": "DOC-20261002-0493-P02",
           "speech_date": "2026-10-02",
-          "title": "이재명 대통령, 계양산전통시장 방문 및 민생현장 목소리 청취 관련 강유정 수석대변인 서면 브리핑",
-          "event_name": "이재명 대통령, 계양산전통시장 방문 및 민생현장 목소리 청취",
-          "speech_type": "경제 관련 회의",
-          "quote": "홍의희 계양구 소상공인연합회 회장은 나이가 많은 소상공인의 경우 소상공인 확인서를 발급받는 데에 어려움이 크다며 이를 대체할 수 있는 방법을 검토해 달라 건의했고, 하준경 정책실장은 검토해 보겠다고 답했습니다.",
-          "url": "https://www.president.go.kr/briefings/JbtxGY9Z",
+          "title": "오랜만에 계양산전통시장을 찾았습니다. 마치 고향에 온 듯 반갑고 정겨웠습니다. 자주 찾던 가게들을 둘러보고,",
+          "event_name": "오랜만에 계양산전통시장을 찾았습니다. 마치 고향에 온 듯 반갑고 정겨웠습니다. 자주 찾던 가게들을 둘러보고,",
+          "speech_type": "공식 SNS 메시지",
+          "quote": "상인 간담회에서는 경기 침체로 어려움을 겪는 전통시장과 골목상권의 현실을 살폈습니다. 지역이나 여건이 다르다는 이유로 꼭 필요한 지원에서 소외되는 일 없도록 더욱 세심히 살피겠다 말씀드렸습니다.",
+          "url": "https://www.president.go.kr/social-media/Owkr4tAX",
+          "source_org": "대통령 공식 SNS (청와대 아카이브)",
+          "mentioned_orgs": [],
+          "mentioned_numbers": [],
+          "deadlines": []
+        },
+        {
+          "doc_id": "DOC-20261002-0504",
+          "paragraph_id": "DOC-20261002-0504-P06",
+          "speech_date": "2026-10-02",
+          "title": "제46회 국무회의 결과 관련 강유정 수석대변인 서면 브리핑",
+          "event_name": "제46회 국무회의 결과",
+          "speech_type": "국무회의 토론 및 지시",
+          "quote": "지역경제와 골목상권 활성화에 올해 남은 기간 동안 대책을 집중 시행해 달라",
+          "url": "https://www.president.go.kr/briefings/mg4nvBz8",
           "source_org": "대통령실 홈페이지 (브리핑)",
           "mentioned_orgs": [],
           "mentioned_numbers": [],
           "deadlines": []
         },
         {
-          "doc_id": "DOC-20250902-2323",
-          "paragraph_id": "DOC-20250902-2323-P10",
-          "speech_date": "2025-09-02",
-          "title": "제40차 국무회의 결과 관련 강유정 대변인 브리핑",
-          "event_name": "제40차 국무회의 결과",
-          "speech_type": "국무회의 토론 및 지시",
-          "quote": "또한 소비 진작을 위해 역직구 시장을 키우고, 국가 차원의 대규모 할인 축제를 만들자면서 소비쿠폰과 지역화폐를 활용하는 기획을 지시했습니다.",
-          "url": "https://www.president.go.kr/briefings/zcJpA2D7",
-          "source_org": "대통령실 홈페이지 (브리핑)",
+          "doc_id": "DOC-20260402-1499",
+          "paragraph_id": "DOC-20260402-1499-P14",
+          "speech_date": "2026-04-02",
+          "title": "4/2(목) 2026 추가경정예산안 시정연설",
+          "event_name": "2026 추가경정예산안 시정연설",
+          "speech_type": "취임사 및 주요 연설",
+          "quote": "소득 하위 70% 국민 약 3천 6백만 명을 대상으로 소득 수준과 지역 우대원칙에 따라 1인당 기본 10만 원에서 최대 60만 원까지 차등 지원하겠습니다. 지원금은 지역화폐로 지급하여 지역과 골목상권의 소상공인 자영업자에게 도움이 되고 경기 활성화에도 기여할 수 있도록 설계하였다는 말씀을 드립니다.",
+          "url": "https://www.president.go.kr/speeches/2imHwGQS",
+          "source_org": "대통령실 홈페이지 (연설문)",
           "mentioned_orgs": [],
-          "mentioned_numbers": [],
-          "deadlines": []
-        },
-        {
-          "doc_id": "DOC-20250702-2567",
-          "paragraph_id": "DOC-20250702-2567-P02",
-          "speech_date": "2025-07-02",
-          "title": "비서실장 주재 수석보좌관회의 관련 강유정 대변인 브리핑",
-          "event_name": "비서실장 주재 수석보좌관회의",
-          "speech_type": "국무회의 토론 및 지시",
-          "quote": "오늘 회의에서 강훈식 비서실장은 민생경제 회복을 위한 소비쿠폰 사업이 신속하게 집행돼 지역 상권에 활력을 불어넣고 있다면서 침체된 골목 상권과 전통시장이 활력을 되찾고 있음을 체감하게 된다 덧붙였습니다.",
-          "url": "https://www.president.go.kr/briefings/1FBhf4zQ",
-          "source_org": "대통령실 홈페이지 (브리핑)",
-          "mentioned_orgs": [],
-          "mentioned_numbers": [],
+          "mentioned_numbers": [
+            "70%",
+            "10만 원",
+            "60만 원"
+          ],
           "deadlines": []
         },
         {
           "doc_id": "DOC-20250701-2599",
-          "paragraph_id": "DOC-20250701-2599-P05",
+          "paragraph_id": "DOC-20250701-2599-P04",
           "speech_date": "2025-07-01",
           "title": "국민과 함께 경제 회복의 길로 나아가겠습니다",
           "event_name": "국민과 함께 경제 회복의 길로 나아가겠습니다",
           "speech_type": "경제 관련 회의",
-          "quote": "골목이 살아야 경제가 삽니다. 오는 21일부터 시행되는 '민생회복 소비쿠폰'이 내수 소비를 촉진해 침체된 골목상권에 온기를 불어넣고, 경제 선순환 구조를 만들어주길 기대합니다. 내수 회복을 위한 후속 대책도 선제적으로 마련해 나가겠습니다.",
+          "quote": "전해주신 모든 의견을 소중히 경청했습니다. 이번 만남이 앞으로 국민 여러분의 삶을 더 세심히 살피고, 정책을 마련하는 데 큰 도움이 되리라 생각합니다. 골목이 살아야 경제가 삽니다. 오는 21일부터 시행되는 '민생회복 소비쿠폰'이 내수 소비를 촉진해 침체된 골목상권에 온기를 불어넣고, 경제 선순환 구조를 만들어주길 기대합니다. 내수 회복을 위한 후속 대책도 선제적으로 마련해 나가겠습니다.",
           "url": "https://www.korea.kr/briefing/speechView.do?newsId=132037648",
           "source_org": "대한민국 정책브리핑 (연설문)",
           "mentioned_orgs": [],
@@ -820,22 +824,6 @@
           "deadlines": []
         },
         {
-          "doc_id": "DOC-20261102-0185",
-          "paragraph_id": "DOC-20261102-0185-P09",
-          "speech_date": "2026-11-02",
-          "title": "제50회 국무회의 결과 관련 김성완 대변인 서면 브리핑",
-          "event_name": "제50회 국무회의 결과",
-          "speech_type": "국무회의 토론 및 지시",
-          "quote": "또한 종교 활동을 빙자해 불법 행위를 자행하는 사이비 종교단체의 해산 필요성을 환기시키면서 주무 부처인 문화체육관광부를 향해 검토 내용과 현재 상황, 앞으로의 계획을 별도 보고해 달라 지시했습니다.",
-          "url": "https://www.president.go.kr/briefings/cmzYXOZ1",
-          "source_org": "대통령실 홈페이지 (브리핑)",
-          "mentioned_orgs": [
-            "문화체육관광부"
-          ],
-          "mentioned_numbers": [],
-          "deadlines": []
-        },
-        {
           "doc_id": "DOC-20261006-0403",
           "paragraph_id": "DOC-20261006-0403-P07",
           "speech_date": "2026-10-06",
@@ -848,6 +836,20 @@
           "mentioned_orgs": [
             "문화체육관광부"
           ],
+          "mentioned_numbers": [],
+          "deadlines": []
+        },
+        {
+          "doc_id": "DOC-20261002-0505",
+          "paragraph_id": "DOC-20261002-0505-P13",
+          "speech_date": "2026-10-02",
+          "title": "이재명 대통령, 3기 신도시 현장 시찰 및 주택공급 현장 간담회 관련 강유정 수석대변인 서면브리핑",
+          "event_name": "이재명 대통령, 3기 신도시 현장 시찰 및 주택공급 현장 간담회",
+          "speech_type": "현장 방문 및 간담회",
+          "quote": "또한 이 대통령은 LH사장에게 강제수용시 민사소송절차를 통해 기간을 늘리는 것이 입법미비의 문제가 아닌지 지적하며 입법으로 보완할 수 있는 방법이 있는지 법률 검토를 하고, 이를 별도 보고 할 것을 지시했습니다.",
+          "url": "https://www.president.go.kr/briefings/jC6nWAqC",
+          "source_org": "대통령실 홈페이지 (브리핑)",
+          "mentioned_orgs": [],
           "mentioned_numbers": [],
           "deadlines": []
         },
@@ -1094,20 +1096,6 @@
           "deadlines": []
         },
         {
-          "doc_id": "DOC-20261102-0186",
-          "paragraph_id": "DOC-20261102-0186-P09",
-          "speech_date": "2026-11-02",
-          "title": "제53차 대통령 주재 수석보좌관회의 관련 강유정 수석대변인 서면브리핑",
-          "event_name": "제53차 대통령 주재 수석보좌관회의",
-          "speech_type": "국무회의 토론 및 지시",
-          "quote": "또한 인공지능을 악용한 부정행위는 우리 사회의 기본질서를 흔드는 중대한 범죄행위라며 국가시험제도 전반을 신속하고 전면적으로 개편할 것을 주문했습니다.",
-          "url": "https://www.president.go.kr/briefings/VWs7hWnq",
-          "source_org": "대통령실 홈페이지 (브리핑)",
-          "mentioned_orgs": [],
-          "mentioned_numbers": [],
-          "deadlines": []
-        },
-        {
           "doc_id": "DOC-20260401-1529",
           "paragraph_id": "DOC-20260401-1529-P03",
           "speech_date": "2026-04-01",
@@ -1118,6 +1106,22 @@
           "url": "https://www.president.go.kr/briefings/VWIwhWnq",
           "source_org": "대통령실 홈페이지 (브리핑)",
           "mentioned_orgs": [],
+          "mentioned_numbers": [],
+          "deadlines": []
+        },
+        {
+          "doc_id": "DOC-20251209-1954",
+          "paragraph_id": "DOC-20251209-1954-P12",
+          "speech_date": "2025-12-09",
+          "title": "제53회 국무회의 결과 관련 강유정 대변인 브리핑",
+          "event_name": "제53회 국무회의 결과",
+          "speech_type": "국무회의 토론 및 지시",
+          "quote": "각 부처의 보고를 들은 이 대통령은 해외에 있는 재외공관을 통합 관리할 필요가 있다면서 외교부에 실효성 있는 운영 방안을 주문했습니다.",
+          "url": "https://www.president.go.kr/briefings/HpqgYgN9",
+          "source_org": "대통령실 홈페이지 (브리핑)",
+          "mentioned_orgs": [
+            "외교부"
+          ],
           "mentioned_numbers": [],
           "deadlines": []
         }
@@ -1328,22 +1332,6 @@
       "related_speeches": [
         {
           "doc_id": "DOC-20261102-0185",
-          "paragraph_id": "DOC-20261102-0185-P04",
-          "speech_date": "2026-11-02",
-          "title": "제50회 국무회의 결과 관련 김성완 대변인 서면 브리핑",
-          "event_name": "제50회 국무회의 결과",
-          "speech_type": "국무회의 토론 및 지시",
-          "quote": "이재명 정부의 국정과제 관련 법령은 총 26건으로 비상계엄을 저지한 국민의 용기와 행동을 기념하고 헌법과 민주주의 수호정신을 계승하기 위해 12월 3일을 ‘12·3 국민주권의 날’로 지정하고, ‘근로자의 날’을 ‘노동절’로 변경하는 내용의 ｢각종 기념일 등에 관한 규정｣ 일부개정령안 대통령령안 등입니다.",
-          "url": "https://www.president.go.kr/briefings/cmzYXOZ1",
-          "source_org": "대통령실 홈페이지 (브리핑)",
-          "mentioned_orgs": [],
-          "mentioned_numbers": [
-            "26건"
-          ],
-          "deadlines": []
-        },
-        {
-          "doc_id": "DOC-20261102-0185",
           "paragraph_id": "DOC-20261102-0185-P07",
           "speech_date": "2026-11-02",
           "title": "제50회 국무회의 결과 관련 김성완 대변인 서면 브리핑",
@@ -1371,24 +1359,22 @@
           "deadlines": []
         },
         {
-          "doc_id": "DOC-20260402-1509",
-          "paragraph_id": "DOC-20260402-1509-P12",
-          "speech_date": "2026-04-02",
-          "title": "제18회 국무회의 겸 제6차 비상경제점검회의 관련 강유정 수석대변인 서면 브리핑",
-          "event_name": "제18회 국무회의 겸 제6차 비상경제점검회의",
+          "doc_id": "DOC-20251204-1971",
+          "paragraph_id": "DOC-20251204-1971-P04",
+          "speech_date": "2025-12-04",
+          "title": "대통령 주재 제17차 수석보좌관 회의 관련 강유정 대변인 브리핑",
+          "event_name": "대통령 주재 제17차 수석보좌관 회의",
           "speech_type": "국무회의 토론 및 지시",
-          "quote": "교육부가 마련한 <민주시민교육 활성화 방안>에 대해서는 엄청나게 많은 분야인 것처럼 쪼개놨지만 결국 헌법교육임을 강조하면서 민주주의, 인권, 평화, 통일이 헌법 안에 다 들어있다고 언급했습니다. 이어 헌법은 우리 사회의 기본적인 대원칙을 합의한 국민적 합의서임을 강조하면서 다양한 학습 경험과 재미있는 콘텐츠를 통해 학생들이 헌법을 잘 배울 수 있게 해 달라 주문했습니다.",
-          "url": "https://www.president.go.kr/briefings/Cu5KpO1q",
+          "quote": "특히 12월 3일을 ‘국민주권의 날’로 기념하고 법정공휴일로 만드는 것과 관련해 이 대통령은 국경일과 법정기념일, 법정공휴일이 다 다른 만큼 입법 과정을 꼼꼼히 챙겨봐 달라 당부했습니다.",
+          "url": "https://www.president.go.kr/briefings/gG7vrSI9",
           "source_org": "대통령실 홈페이지 (브리핑)",
-          "mentioned_orgs": [
-            "교육부"
-          ],
+          "mentioned_orgs": [],
           "mentioned_numbers": [],
           "deadlines": []
         },
         {
           "doc_id": "DOC-20251203-1980",
-          "paragraph_id": "DOC-20251203-1980-P22",
+          "paragraph_id": "DOC-20251203-1980-P11",
           "speech_date": "2025-12-03",
           "title": "빛의 혁명 1주년을 맞아 국민께 드리는 말씀",
           "event_name": "빛의 혁명 1주년을 맞아 국민께 드리는 말씀",
@@ -1396,6 +1382,20 @@
           "quote": "그런 면에서 우리 국민들께서 평화적인 수단으로 헌법과 법률이 정한 절차에 따라 불법 계엄을 물리치고 불의한 권력을 몰아낸 점은 세계 민주주의 역사에 길이 남을 일대 사건입니다.",
           "url": "https://www.president.go.kr/speeches/U6KTbcah",
           "source_org": "대통령실 홈페이지 (연설문)",
+          "mentioned_orgs": [],
+          "mentioned_numbers": [],
+          "deadlines": []
+        },
+        {
+          "doc_id": "DOC-20251203-1984",
+          "paragraph_id": "DOC-20251203-1984-P08",
+          "speech_date": "2025-12-03",
+          "title": "5부 요인 초청 오찬 관련 이규연 홍보소통수석 브리핑",
+          "event_name": "5부 요인 초청 오찬 관련 이규연 홍보소통수석 브리핑",
+          "speech_type": "현장 방문 및 간담회",
+          "quote": "이에 이재명 대통령은 “민주주의 기본이 헌법과 선거라면서 구체적인 교육 프로그램을 만들어서 건의해 달라고 답했습니다.",
+          "url": "https://www.president.go.kr/briefings/MlxET9SG",
+          "source_org": "대통령실 홈페이지 (브리핑)",
           "mentioned_orgs": [],
           "mentioned_numbers": [],
           "deadlines": []
@@ -1542,6 +1542,20 @@
           "deadlines": []
         },
         {
+          "doc_id": "DOC-20261119-0046",
+          "paragraph_id": "DOC-20261119-0046-P08",
+          "speech_date": "2026-11-19",
+          "title": "李대통령 \"北과 대화의 문 다시 열려 전쟁종식·평화구축 기대\"",
+          "event_name": "李대통령 \"北과 대화의 문 다시 열려 전쟁종식·평화구축 기대\"",
+          "speech_type": "취임사 및 주요 연설",
+          "quote": "지난해 경주에서 채택한 'APEC AI 이니셔티브'의 문제의식처럼 AI의 혜택을 모두가 누리는 'AI 기본 사회'를 만들어야 한다",
+          "url": "https://www.yna.co.kr/view/AKR20261119057100001",
+          "source_org": "연합뉴스 (대통령 발언 보도)",
+          "mentioned_orgs": [],
+          "mentioned_numbers": [],
+          "deadlines": []
+        },
+        {
           "doc_id": "DOC-20261102-0186",
           "paragraph_id": "DOC-20261102-0186-P02",
           "speech_date": "2026-11-02",
@@ -1555,20 +1569,6 @@
           "mentioned_numbers": [
             "1조 달러"
           ],
-          "deadlines": []
-        },
-        {
-          "doc_id": "DOC-20261101-0234",
-          "paragraph_id": "DOC-20261101-0234-P01",
-          "speech_date": "2026-11-01",
-          "title": "이재명 대통령, 한-필리핀 정상회담 관련 김성완 대변인 서면브리핑",
-          "event_name": "이재명 대통령, 한-필리핀 정상회담",
-          "speech_type": "외교 정상회담 및 공동 기자회견",
-          "quote": "아세안 관련 정상회의 참석을 계기로 필리핀을 방문한 이재명 대통령은 11월 16일(월) 오후 「페르디난드 로무알데즈 마르코스 주니어(Ferdinand Romualdez Marcos Jr.)」 필리핀 대통령과 정상회담을 가졌습니다. 양 정상의 만남은 지난해 경주 APEC 정상회의 계기 양자회담과 올해 3월 필리핀 국빈 방문에 이어 이번이 세 번째입니다.",
-          "url": "https://www.president.go.kr/briefings/GE0BQ1U9",
-          "source_org": "대통령실 홈페이지 (브리핑)",
-          "mentioned_orgs": [],
-          "mentioned_numbers": [],
           "deadlines": []
         },
         {
@@ -1901,29 +1901,13 @@
           "deadlines": []
         },
         {
-          "doc_id": "DOC-20261102-0185",
-          "paragraph_id": "DOC-20261102-0185-P11",
-          "speech_date": "2026-11-02",
-          "title": "제50회 국무회의 결과 관련 김성완 대변인 서면 브리핑",
-          "event_name": "제50회 국무회의 결과",
-          "speech_type": "국무회의 토론 및 지시",
-          "quote": "금융위원회를 향해서는 주식시장이 주주 중심으로 재편돼야 한다면서 자본시장 개혁의 강도와 속도를 좀 더 높여달라고 주문했습니다.",
-          "url": "https://www.president.go.kr/briefings/cmzYXOZ1",
-          "source_org": "대통령실 홈페이지 (브리핑)",
-          "mentioned_orgs": [
-            "금융위원회"
-          ],
-          "mentioned_numbers": [],
-          "deadlines": []
-        },
-        {
           "doc_id": "DOC-20260902-0823",
-          "paragraph_id": "DOC-20260902-0823-P13",
+          "paragraph_id": "DOC-20260902-0823-P03",
           "speech_date": "2026-09-02",
           "title": "9/28(월) ‘코리아 프리미엄 위크’ 영상 축사",
           "event_name": "‘코리아 프리미엄 위크’ 영상 축사",
           "speech_type": "취임사 및 주요 연설",
-          "quote": "수차례 상법 개정을 통해 주주가치를 한층 두텁게 보호하고,",
+          "quote": "수차례 상법 개정을 통해 주주가치를 한층 두텁게 보호하고, 불공정거래에 대한 단속과 처벌을 강화해 시장 신뢰를 회복하는 등 자본시장의 근본적인 체질 개선에 역량을 집중해 왔습니다.",
           "url": "https://www.president.go.kr/speeches/nkswy219",
           "source_org": "대통령실 홈페이지 (연설문)",
           "mentioned_orgs": [],
@@ -1931,18 +1915,18 @@
           "deadlines": []
         },
         {
-          "doc_id": "DOC-20260701-1179",
-          "paragraph_id": "DOC-20260701-1179-P05",
-          "speech_date": "2026-07-01",
-          "title": "제30회 국무회의 관련 강유정 수석대변인 서면 브리핑",
-          "event_name": "제30회 국무회의",
-          "speech_type": "국무회의 토론 및 지시",
-          "quote": "이재명 정부의 국정과제와 관련된 법령은 총 13건으로 AI 3대 강국 도약을 위한 AI 고속도로 구축을 위한 ｢인공지능기본법｣ 시행령 일부개정령안, 코리아 프리미엄을 향한 자본시장 혁신을 위한 ｢상법｣ 시행령 일부개정령안 등입니다.",
-          "url": "https://www.president.go.kr/briefings/96TEUYVL",
+          "doc_id": "DOC-20260902-0837",
+          "paragraph_id": "DOC-20260902-0837-P07",
+          "speech_date": "2026-09-02",
+          "title": "이재명 대통령, 대한민국 투자 서밋 2026 참석 관련 성기홍 홍보소통수석 서면 브리핑",
+          "event_name": "이재명 대통령, 대한민국 투자 서밋 2026 참석 관련 성기홍 홍보소통수석 서면 브리핑",
+          "speech_type": "경제 관련 회의",
+          "quote": "또한 이 대통령은 자본시장과 외환시장 개혁의 성과도 소개했습니다. 이 대통령은 이사의 주주 충실 의무를 비롯해 자사주의 원칙적 소각 등을 도입하는 3차례의 상법 개정과, 외환시장의 24시간 거래 체계 전환 등 글로벌 투자자들이 체감할 수 있는 변화를 위한 그간의 노력을 설명했습니다.",
+          "url": "https://www.president.go.kr/briefings/Xv7StZbh",
           "source_org": "대통령실 홈페이지 (브리핑)",
           "mentioned_orgs": [],
           "mentioned_numbers": [
-            "13건"
+            "24시간"
           ],
           "deadlines": []
         },
@@ -1961,6 +1945,22 @@
           ],
           "mentioned_numbers": [],
           "deadlines": []
+        },
+        {
+          "doc_id": "DOC-20250902-2335",
+          "paragraph_id": "DOC-20250902-2335-P04",
+          "speech_date": "2025-09-02",
+          "title": "코리아 디스카운트를 끝내고, 코리아 프리미엄 시대를 열겠습니다",
+          "event_name": "코리아 디스카운트를 끝내고, 코리아 프리미엄 시대를 열겠습니다",
+          "speech_type": "취임사 및 주요 연설",
+          "quote": "연내 MSCI 선진국 지수 편입을 위한 종합적 로드맵을 발표하는 등 우리 자본시장에 투자하는 전 세계 투자자들이 ‘코리아 디스카운트’를 걱정하지 않고, ‘코리아 프리미엄’을 누릴 수 있도록 각고의 노력을 다하겠습니다.",
+          "url": "https://www.korea.kr/briefing/speechView.do?newsId=132037943",
+          "source_org": "대한민국 정책브리핑 (연설문)",
+          "mentioned_orgs": [],
+          "mentioned_numbers": [],
+          "deadlines": [
+            "연내"
+          ]
         }
       ],
       "related_followup_docs": [
@@ -2124,18 +2124,18 @@
           "deadlines": []
         },
         {
-          "doc_id": "DOC-20260502-1391",
-          "paragraph_id": "DOC-20260502-1391-P05",
-          "speech_date": "2026-05-02",
-          "title": "제22회 국무회의 겸 제9차 비상경제점검회의 관련 강유정 수석대변인 서면 브리핑",
-          "event_name": "제22회 국무회의 겸 제9차 비상경제점검회의",
-          "speech_type": "국무회의 토론 및 지시",
-          "quote": "이재명 정부의 국정과제와 관련된 법령은 총 32건으로 지역격차 해소, 필수의료 확충, 공공의료 강화를 위한 ‘의료사고 피해구제 및 의료분쟁 조정 등에 관한 법률 일부개정 법률공포안’, 코리아 프리미엄을 향한 자본시장 혁신을 위한 ‘자본시장법 시행령 일부개정령안’ 등입니다.",
-          "url": "https://www.president.go.kr/briefings/Seu48dhP",
+          "doc_id": "DOC-20260302-1651",
+          "paragraph_id": "DOC-20260302-1651-P15",
+          "speech_date": "2026-03-02",
+          "title": "이재명 대통령, 대전 대덕구 안전공업 화재 현장 점검 관련 강유정 대변인 서면 브리핑",
+          "event_name": "이재명 대통령, 대전 대덕구 안전공업 화재 현장 점검",
+          "speech_type": "현장 방문 및 간담회",
+          "quote": "이후 이 대통령은 부상자 4명이 입원해 있는 을지병원으로 이동해 의료진으로부터 환자 상태를 보고받고, 부상자들의 병실을 찾아 빠른 회복과 일상 복귀를 당부했습니다.",
+          "url": "https://www.president.go.kr/briefings/r9QaD0XL",
           "source_org": "대통령실 홈페이지 (브리핑)",
           "mentioned_orgs": [],
           "mentioned_numbers": [
-            "32건"
+            "4명"
           ],
           "deadlines": []
         }
@@ -2271,12 +2271,12 @@
         },
         {
           "doc_id": "DOC-20261002-0469",
-          "paragraph_id": "DOC-20261002-0469-P33",
+          "paragraph_id": "DOC-20261002-0469-P06",
           "speech_date": "2026-10-02",
           "title": "10/29(목) 한-독일 공동언론발표",
           "event_name": "한-독일 공동언론발표",
           "speech_type": "취임사 및 주요 연설",
-          "quote": "재생에너지와 전력망 분야의 정책‧기술 교류를 확대하고,",
+          "quote": "EU가 추진 중인 ‘산업 가속화법’과 관련해 한국이 EU 역내국들과 동등한 대우를 받을 수 있도록 독일 측의 관심과 협조를 요청했습니다. 아울러 ‘에너지 파트너십 공동의향서’를 갱신함으로써 재생에너지와 전력망 분야의 정책‧기술 교류를 확대하고, 기업 간, 연구기관 간 공동 연구를 통해 에너지 전환과 청정에너지의 안정적 공급을 위한 실질적 협력을 추진해 가기로 하였습니다.",
           "url": "https://www.president.go.kr/speeches/XvBvtZbh",
           "source_org": "대통령실 홈페이지 (연설문)",
           "mentioned_orgs": [],
@@ -2287,7 +2287,7 @@
           "doc_id": "DOC-20261002-0480",
           "paragraph_id": "DOC-20261002-0480-P04",
           "speech_date": "2026-10-02",
-          "title": "프리드리히 메르츠 독일 총리님과 정상회담을 갖고, 양국 관계를 ‘강화된 전략적 동반자 관계’로 발전시키기로 ",
+          "title": "프리드리히 메르츠 독일 총리님과 정상회담을 갖고, 양국 관계를 ‘강화된 전략적 동반자 관계’로 발전시키기로",
           "event_name": "프리드리히 메르츠 독일 총리님과 정상회담을 갖고, 양국 관계를 ‘강화된 전략적 동반자 관계’로 발전시키기로",
           "speech_type": "공식 SNS 메시지",
           "quote": "특히 ‘경제·하이테크 파트너십 프레임워크’를 통해 공급망 다변화와 핵심광물·에너지 안보 분야의 협력을 강화하고, ‘에너지 파트너십 공동의향서’를 갱신해 재생에너지와 전력망 분야의 협력을 확대할 기반을 마련했습니다.",
@@ -2460,12 +2460,12 @@
         },
         {
           "doc_id": "DOC-20261102-0164",
-          "paragraph_id": "DOC-20261102-0164-P198",
+          "paragraph_id": "DOC-20261102-0164-P45",
           "speech_date": "2026-11-02",
           "title": "11/2(월) 2027년 예산안 시정연설",
           "event_name": "2027년 예산안 시정연설",
           "speech_type": "취임사 및 주요 연설",
-          "quote": "‘3대 메가프로젝트’인 반도체, 피지컬 AI, AI 데이터센터와",
+          "quote": "둘째, 대한민국의 미래를 위한 투자를 확대하겠습니다. 우리 경제의 기초체력인 성장 잠재력을 끌어올리기 위해 인공지능과 미래 성장동력에 과감히 투자하겠습니다. ‘3대 메가프로젝트’인 반도체, 피지컬 AI, AI 데이터센터와 인공지능 투자에 올해보다 두 배 가까이 늘어난 21조 3천억 원을 투자합니다.",
           "url": "https://www.president.go.kr/speeches/TBnRP9k3",
           "source_org": "대통령실 홈페이지 (연설문)",
           "mentioned_orgs": [],
@@ -2487,19 +2487,19 @@
           "deadlines": []
         },
         {
-          "doc_id": "DOC-20260602-1274",
-          "paragraph_id": "DOC-20260602-1274-P04",
-          "speech_date": "2026-06-02",
-          "title": "제24회 국무회의 겸 제11차 비상경제점검회의 관련 강유정 수석대변인 서면 브리핑",
-          "event_name": "제24회 국무회의 겸 제11차 비상경제점검회의",
-          "speech_type": "국무회의 토론 및 지시",
-          "quote": "이재명 정부의 국정과제 관련 법령은 총 35건으로 AI 3대 강국 도약을 위한 AI 고속도로 구축 등의 내용이 담긴 △인공지능 데이터센터 산업 진흥에 관한 특별법 법률공포안, K-방산육성 및 획득체계 혁신을 통한 방산 4대강국 진입을 위한 △국방반도체 육성 및 지원에 관한 법률공포안 등입니다.",
-          "url": "https://www.president.go.kr/briefings/zXQIA2D7",
-          "source_org": "대통령실 홈페이지 (브리핑)",
-          "mentioned_orgs": [],
-          "mentioned_numbers": [
-            "35건"
+          "doc_id": "DOC-20260929-0586",
+          "paragraph_id": "DOC-20260929-0586-P08",
+          "speech_date": "2026-09-29",
+          "title": "李대통령 \"'광주 군공항 2028년 임시이전' 늦어…최대한 당겨야\"(종합)",
+          "event_name": "李대통령 \"'광주 군공항 2028년 임시이전' 늦어…최대한 당겨야\"(종합)",
+          "speech_type": "취임사 및 주요 연설",
+          "quote": "초기 생산 물량을 구매함으로써 생태계를 조성하는 게 중요하다",
+          "url": "https://www.yna.co.kr/view/AKR20260929169651001",
+          "source_org": "연합뉴스 (대통령 발언 보도)",
+          "mentioned_orgs": [
+            "과학기술정보통신부"
           ],
+          "mentioned_numbers": [],
           "deadlines": []
         }
       ],
@@ -2625,16 +2625,19 @@
         },
         {
           "doc_id": "DOC-20261102-0164",
-          "paragraph_id": "DOC-20261102-0164-P99",
+          "paragraph_id": "DOC-20261102-0164-P23",
           "speech_date": "2026-11-02",
           "title": "11/2(월) 2027년 예산안 시정연설",
           "event_name": "2027년 예산안 시정연설",
           "speech_type": "취임사 및 주요 연설",
-          "quote": "국토균형발전과 지방소멸방지를 위해",
+          "quote": "국토균형발전과 지방소멸방지를 위해 수도권에서 멀어질수록 더 두텁게 지원하는 지방우대 사업도 61개로 대폭 늘렸습니다. 2027년 총지출은 올해보다 12.8% 늘어난 820조 9천억 원으로 역대 가장 높은 증가율과 역대 최대 규모의 재정투자를 하고 있습니다.",
           "url": "https://www.president.go.kr/speeches/TBnRP9k3",
           "source_org": "대통령실 홈페이지 (연설문)",
           "mentioned_orgs": [],
-          "mentioned_numbers": [],
+          "mentioned_numbers": [
+            "61개",
+            "12.8%"
+          ],
           "deadlines": []
         },
         {
@@ -2652,35 +2655,31 @@
           "deadlines": []
         },
         {
-          "doc_id": "DOC-20261002-0509",
-          "paragraph_id": "DOC-20261002-0509-P04",
-          "speech_date": "2026-10-02",
-          "title": "제45회 국무회의 결과 관련 강유정 수석대변인 서면 브리핑",
-          "event_name": "제45회 국무회의 결과",
-          "speech_type": "국무회의 토론 및 지시",
-          "quote": "이재명 정부의 국정과제 관련 법령은 총 19건으로 중산층·서민이 체감하는 주거안정 실현을 위해 임대차계약 신고 대상에 관리비·사용료 또는 산정방식을 추가하는 내용의 ｢민간임대주택법｣ 시행령 일부개정령안 지방자치분권 및 균형성장의 효율적 추진을 위해 지방우대지수를  신설하고, 중앙행정기관의 활용 노력 의무 등을 규정하는 내용의 ｢지방분권균형발전법｣ 시행령 일부개정령안 등입니다.",
-          "url": "https://www.president.go.kr/briefings/Lj9WVdhs",
-          "source_org": "대통령실 홈페이지 (브리핑)",
+          "doc_id": "DOC-20260901-0849",
+          "paragraph_id": "DOC-20260901-0849-P36",
+          "speech_date": "2026-09-01",
+          "title": "9/18(금) 이재명 대통령 기자회견 모두발언",
+          "event_name": "이재명 대통령 기자회견 모두발언",
+          "speech_type": "기자회견",
+          "quote": "수도권 집값 안정의 근본적 장애물인 수도권 1극체제를 극복하고, 성장 발전의 거점을 다극화하는 ‘국토 균형발전’을 흔들림 없이 추진해 가겠습니다. 공급, 규제, 세제 정책의 확고하고 신속한 집행, 이해관계자들과의 충분한 소통을 통해 혼란과 반발을 최소화하며 집값 안정도 반드시 이뤄낼 것입니다.",
+          "url": "https://www.president.go.kr/speeches/r9aWD0XL",
+          "source_org": "대통령실 홈페이지 (연설문)",
           "mentioned_orgs": [],
-          "mentioned_numbers": [
-            "19건"
-          ],
+          "mentioned_numbers": [],
           "deadlines": []
         },
         {
-          "doc_id": "DOC-20260502-1396",
-          "paragraph_id": "DOC-20260502-1396-P04",
-          "speech_date": "2026-05-02",
-          "title": "제23회 국무회의 겸 제10차 비상경제점검회의 관련 강유정 수석대변인 서면 브리핑",
-          "event_name": "제23회 국무회의 겸 제10차 비상경제점검회의",
-          "speech_type": "국무회의 토론 및 지시",
-          "quote": "이재명 정부의 국정과제 관련 법령은 총 31건으로 든든한 노후 보장을 위한 연금제도 개선안이 담긴 ‘기초연금법 시행령 일부개정령안’, 5극 3특과 중소도시 균형성장을 위한 지방자치분권 및 지역균형발전에 관한 특별법 일부개정 법률공포안 등입니다.",
-          "url": "https://www.president.go.kr/briefings/Cua4pO1q",
-          "source_org": "대통령실 홈페이지 (브리핑)",
+          "doc_id": "DOC-20260826-0890",
+          "paragraph_id": "DOC-20260826-0890-P12",
+          "speech_date": "2026-08-26",
+          "title": "李대통령 \"강력한 국토균형발전 정책 추진돼야…중앙-지방 원팀\"",
+          "event_name": "李대통령 \"강력한 국토균형발전 정책 추진돼야…중앙-지방 원팀\"",
+          "speech_type": "취임사 및 주요 연설",
+          "quote": "본격적인 민선 지방자치가 시작된 지 올해 31주년이 됐는데, 그동안 지방자치는 양적으로, 또 질적으로 몰라볼 정도로 크게 성장했다. 지방정부의 역할이 꾸준히 강화됐고, 지방행정과 입법, 예산 등에 대한 주민의 참여도 확대됐다",
+          "url": "https://www.yna.co.kr/view/AKR20260826120800001",
+          "source_org": "연합뉴스 (대통령 발언 보도)",
           "mentioned_orgs": [],
-          "mentioned_numbers": [
-            "31건"
-          ],
+          "mentioned_numbers": [],
           "deadlines": []
         }
       ],
@@ -2997,12 +2996,12 @@
         },
         {
           "doc_id": "DOC-20260102-1901",
-          "paragraph_id": "DOC-20260102-1901-P39",
+          "paragraph_id": "DOC-20260102-1901-P15",
           "speech_date": "2026-01-02",
           "title": "이제 대한민국의 시간입니다.",
           "event_name": "이제 대한민국의 시간입니다.",
           "speech_type": "취임사 및 주요 연설",
-          "quote": "근로감독관 3천5백 명 증원, 일터지킴이 신설처럼 안전한 작업환경과 생명 존중이 뿌리내릴 조치들을 확고히 시행해 나가겠습니다.",
+          "quote": "셋째, ‘안전에 기반한 지속 가능한 성장’은 국정의 핵심 원칙으로 더욱 확고하게 자리 잡을 것입니다. 근로감독관 3천5백 명 증원, 일터지킴이 신설처럼 안전한 작업환경과 생명 존중이 뿌리내릴 조치들을 확고히 시행해 나가겠습니다.",
           "url": "https://www.president.go.kr/speeches/F5YTMqwS",
           "source_org": "대통령실 홈페이지 (연설문)",
           "mentioned_orgs": [],
@@ -3144,20 +3143,6 @@
           "deadlines": []
         },
         {
-          "doc_id": "DOC-20261109-0091",
-          "paragraph_id": "DOC-20261109-0091-P06",
-          "speech_date": "2026-11-09",
-          "title": "비서실장 주재 수석·보좌관 회의 관련 안귀령 부대변인 서면 브리핑",
-          "event_name": "비서실장 주재 수석·보좌관 회의",
-          "speech_type": "국무회의 토론 및 지시",
-          "quote": "아울러 교통비 절감을 위한 ‘모두의 카드’ 환급 확대와 지방국립대 자녀 등록금 전액 지원, 아이돌봄서비스 정부 지원 비율 상향, 우리아이 자립펀드 신설 등도 내년 예산안에 포함시켜 시행을 준비하고 있다며, 예산안의 적기 통과를 위해 최선을 다하겠다고 밝혔습니다.",
-          "url": "https://www.president.go.kr/briefings/cmajXOZ1",
-          "source_org": "대통령실 홈페이지 (브리핑)",
-          "mentioned_orgs": [],
-          "mentioned_numbers": [],
-          "deadlines": []
-        },
-        {
           "doc_id": "DOC-20261105-0112",
           "paragraph_id": "DOC-20261105-0112-P08",
           "speech_date": "2026-11-05",
@@ -3184,6 +3169,20 @@
           "quote": "아무리 작고 사소해 보이는 혜택이라도 합리적인 근거 없이 계속된다면 제도에 대한 공동체의 신뢰를 훼손할 수 있다",
           "url": "https://www.president.go.kr/briefings/LjE3Vdhs",
           "source_org": "대통령실 홈페이지 (브리핑)",
+          "mentioned_orgs": [],
+          "mentioned_numbers": [],
+          "deadlines": []
+        },
+        {
+          "doc_id": "DOC-20260402-1499",
+          "paragraph_id": "DOC-20260402-1499-P16",
+          "speech_date": "2026-04-02",
+          "title": "4/2(목) 2026 추가경정예산안 시정연설",
+          "event_name": "2026 추가경정예산안 시정연설",
+          "speech_type": "취임사 및 주요 연설",
+          "quote": "또한, 대중교통을 이용하는 서민들의 교통비 부담을 낮추기 위해 K-패스 환급률도 대폭 확장하였습니다. 둘째, 어려운 민생에 든든한 버팀목이 되어드리기 위해 2조 8천억 원 규모의 민생안정 대책을 마련하였습니다.",
+          "url": "https://www.president.go.kr/speeches/2imHwGQS",
+          "source_org": "대통령실 홈페이지 (연설문)",
           "mentioned_orgs": [],
           "mentioned_numbers": [],
           "deadlines": []
@@ -3348,7 +3347,7 @@
         },
         {
           "doc_id": "DOC-20250610-2633",
-          "paragraph_id": "DOC-20250610-2633-P04",
+          "paragraph_id": "DOC-20250610-2633-P03",
           "speech_date": "2025-06-10",
           "title": "국민과 함께, '국민주권정부'의 문을 엽니다",
           "event_name": "국민과 함께, '국민주권정부'의 문을 엽니다",
