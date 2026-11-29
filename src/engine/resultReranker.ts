@@ -9,7 +9,7 @@
  */
 import type { Concept, TermSpec } from './conceptLexicon';
 import { countTerm, hasTerm } from './normalize';
-import type { QueryPlan } from './queryIntent';
+import { prefersLatest, type QueryPlan } from './queryIntent';
 import type { ValidatedEvidence } from './types';
 
 export interface EngineIndex {
@@ -167,7 +167,6 @@ export function scoreEvidence(index: EngineIndex, plan: QueryPlan): ScoredEviden
   const needResidual = plan.concepts.length === 0 && residualAll.length > 0;
   // 핵심어가 둘 이하면 모두, 셋 이상이면 3분의 2 이상 포함해야 한다
   const minResidual = residualAll.length <= 2 ? residualAll.length : Math.ceil(residualAll.length * 0.67);
-  const recentWindow = 75;
   // 질문이 콕 집은 표현: 자료에 있으면 필수, 없으면 '직접 표현 없음' 안내용으로 남긴다
   const focusOk = new Map<string, string>();
   plan.focusMissing = [];
@@ -240,11 +239,8 @@ export function scoreEvidence(index: EngineIndex, plan: QueryPlan): ScoredEviden
       case 'numeric':
         if (ev.p.nums.length > 0 || /\d/.test(text)) relevance *= 1.25;
         break;
-      case 'recent': {
-        const d = daysBetween(index.maxDate, ev.date);
-        relevance *= d <= recentWindow ? 1.6 - (d / recentWindow) * 0.4 : 0.75;
+      case 'recent':
         break;
-      }
       case 'specific_time':
         if (ev.p.dir || directiveText) relevance *= 1.15;
         break;
@@ -253,13 +249,12 @@ export function scoreEvidence(index: EngineIndex, plan: QueryPlan): ScoredEviden
     }
     if (plan.orgs.length && plan.intent !== 'directive' && directiveText) relevance *= 1.15;
     if (plan.orgs.length && plan.concepts.length && plan.orgs.some((o) => o.aliases.some((a) => hasTerm(text, a)))) relevance *= 1.2;
-    if (plan.wantsRecent && plan.intent !== 'recent') {
-      const d = daysBetween(index.maxDate, ev.date);
-      relevance *= d <= recentWindow ? 1.5 - (d / recentWindow) * 0.3 : d <= 180 ? 0.9 : 0.6;
-    }
-
     relevance *= qualityFactor(ev);
-    const final = relevance * (0.78 + 0.22 * ev.trust);
+    // Freshness changes ranking, never the topical relevance gate. Anchor to the searchable corpus.
+    const age = daysBetween(index.maxDate, ev.date);
+    const strength = plan.wantsRecent || plan.intent === 'recent' ? 0.9 : prefersLatest(plan) ? 0.5 : 0;
+    const freshness = 1 + strength * Math.exp(-age / 30);
+    const final = relevance * (0.78 + 0.22 * ev.trust) * freshness;
     out.push({ ev, relevance, final, matchedTerms, matchedConcepts, exactHit, facet });
   }
   out.sort((a, b) => b.final - a.final || b.ev.date.localeCompare(a.ev.date));

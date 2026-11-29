@@ -278,3 +278,9 @@ export function planQuery(rawQuery: string, maxDate: string, prev?: Conversation
     focusTerms: usedContext && prev ? {} : focusTermsOf(raw, concepts),
   };
 }
+
+/** Open-ended topic questions describe the current record unless a historical scope or exact quotation is requested. */
+export function prefersLatest(plan: QueryPlan): boolean {
+  return !plan.dateFrom && !plan.dateTo && plan.phrases.length === 0 && !plan.wantsOriginal &&
+    (plan.intent === 'direct_quote' || plan.intent === 'stance' || plan.intent === 'recent');
+}

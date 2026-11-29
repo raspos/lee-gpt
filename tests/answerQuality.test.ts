@@ -13,6 +13,8 @@ import { buildStreamUnits } from '../src/engine/streamPlan';
 import { cleanSnsText, validateParagraph } from '../src/engine/speakerValidator';
 import { formatPeriodKo, formatStatValue, hasTerm } from '../src/engine/normalize';
 import { planQuery } from '../src/engine/queryIntent';
+import { pickDisplaySentences } from '../src/engine/evidenceFilter';
+import type { ValidatedEvidence } from '../src/engine/types';
 import type { ComposedAnswer } from '../src/engine/types';
 import type { SearchParagraph } from '../src/types';
 
@@ -242,4 +244,31 @@ describe('100개 질문 공통 불변 조건', () => {
       expect(units.reduce((s, u) => s + u.delay, 0)).toBeLessThanOrEqual(5300);
     });
   }
+});
+
+
+describe('최신 발언 및 문장 관련성 회귀 테스트', () => {
+  it('골프 질문은 최신 발언부터 표시하고 무관한 개헌 인용을 제외한다', () => {
+    const a = engine.answer('골프에 대해서는?');
+    expect(a.noEvidence).toBe(false);
+    expect(a.citations[0].date).toBe('2026-11-29');
+    expect(allText(a)).toMatch(/100돌/);
+    expect(allText(a)).not.toMatch(/개헌|포섭하려는 꼼수/);
+    expect(a.citations.map((c) => c.date)).toEqual(a.citations.map((c) => c.date).sort().reverse());
+  });
+  it('부동산 일반 질문에는 11월 29일 주요 발언이 포함된다', () => {
+    const a = engine.answer('부동산에 대해서는?');
+    expect(a.noEvidence).toBe(false);
+    expect(a.citations.some((c) => c.date >= '2026-11-29')).toBe(true);
+    expect(a.citations.map((c) => c.date)).toEqual(a.citations.map((c) => c.date).sort().reverse());
+  });
+  it('관련 보도 문장을 선택하고 무관한 직접 인용으로 대체하지 않는다', () => {
+    const ev = { attribution: 'reported_quote', quoteSentences: ['개헌에 찬성하는 일부 의원들을 포섭하려는 꼼수'], reportSentences: ['이 대통령은 골프 기록을 묻자 100돌이라고 답했다.'] } as ValidatedEvidence;
+    expect(pickDisplaySentences(ev, ['골프'])).toEqual({ sentences: ev.reportSentences, quotable: false });
+    expect(pickDisplaySentences({ ...ev, reportSentences: [] }, ['골프']).sentences).toEqual([]);
+  });
+  it('복합어는 일부 단어만 들어간 문장으로 대체하지 않는다', () => {
+    const ev = { attribution: 'direct', quoteSentences: ['금융권의 역할을 강조합니다.'], reportSentences: [] } as ValidatedEvidence;
+    expect(pickDisplaySentences(ev, ['금융권+이자']).sentences).toEqual([]);
+  });
 });

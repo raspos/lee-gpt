@@ -9,7 +9,7 @@
 import { CONCEPTS, Concept } from './conceptLexicon';
 import type { SelectedEvidence } from './evidenceFilter';
 import { formatDateKo, formatPeriodKo, formatStatValue, josa } from './normalize';
-import type { QueryPlan } from './queryIntent';
+import { prefersLatest, type QueryPlan } from './queryIntent';
 import { TemplateCtx, TemplatePicker } from './responseTemplates';
 import { ATTRIBUTION_LABEL, KIND_LABEL } from './speakerValidator';
 import type { AnswerBlock, CitationRef, InlineSegment } from './types';
@@ -85,7 +85,8 @@ function stageGroup(stage: string): string {
 const STATUS_KO: Record<string, string> = { completed: '확인', in_progress: '진행 중', pending: '미확인' };
 
 export function composeAnswer(input: ComposeInput): ComposeOutput {
-  const { plan, selected, maxDate } = input;
+  const { plan, maxDate } = input;
+  const selected = prefersLatest(plan) ? [...input.selected].sort((a, b) => b.ev.date.localeCompare(a.ev.date) || b.final - a.final) : input.selected;
   const topic = topicOf(plan);
   const citations: CitationRef[] = [];
   const blocks: AnswerBlock[] = [];
@@ -272,7 +273,7 @@ export function composeAnswer(input: ComposeInput): ComposeOutput {
     }
     default: {
       // 직접 발언 · 정책 입장 · 지시
-      const useFacets = facetsInEvidence.length >= 2 && selected.length >= 2 && plan.intent !== 'directive';
+      const useFacets = !prefersLatest(plan) && facetsInEvidence.length >= 2 && selected.length >= 2 && plan.intent !== 'directive';
       if (useFacets) {
         const facetText = joinKo(facetsInEvidence);
         para(
@@ -298,7 +299,7 @@ export function composeAnswer(input: ComposeInput): ComposeOutput {
           plan.intent === 'directive' ? 'intro_directive' : selected.length === 1 ? 'intro_single' : plan.intent === 'stance' ? 'intro_stance' : 'intro_direct';
         para(picker.pick(slot, commonVars) || picker.pick('intro_direct', commonVars));
         selected.forEach((s, i) => {
-          if (i > 0 && selected[i - 1].ev.docId !== s.ev.docId) para(picker.pick('trans_more', {}));
+          if (i > 0 && !prefersLatest(plan) && selected[i - 1].ev.docId !== s.ev.docId) para(picker.pick('trans_more', {}));
           pushEvidence(s, selected[i - 1]);
         });
       }

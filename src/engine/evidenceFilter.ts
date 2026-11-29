@@ -2,7 +2,7 @@
  * 근거 선택: 관련성 하한 · 같은 발언 중복 병합(공식 원문을 대표 출처로) · 문서당 개수 제한 · 표시 문장 고르기
  */
 import { containment, countTerm } from './normalize';
-import type { QueryPlan } from './queryIntent';
+import { prefersLatest, type QueryPlan } from './queryIntent';
 import type { ScoredEvidence } from './resultReranker';
 import type { ValidatedEvidence } from './types';
 
@@ -31,30 +31,33 @@ const LIMITS: Record<string, number> = {
 
 /** 질문과 관련된 문장만 골라 완결 문장 단위로 돌려준다 */
 export function pickDisplaySentences(ev: ValidatedEvidence, terms: string[]): { sentences: string[]; quotable: boolean } {
-  // 보도 속 아주 짧은 인용(예: '재계 편들기이자 월권행위')은 문맥이 잘리므로, 보도 문장 전체를 간접 인용으로 보여준다
-  const shortQuotes = ev.attribution === 'reported_quote' && ev.quoteSentences.join('').length < 28 && ev.reportSentences.length > 0;
-  const quotable = ev.quoteSentences.length > 0 && !shortQuotes;
-  const pool = quotable ? ev.quoteSentences : ev.reportSentences;
-  if (pool.length === 0) return { sentences: [], quotable };
-  const flatTerms = terms.flatMap((t) => t.split('+'));
-  const scores = pool.map((s) => flatTerms.reduce((acc, t) => acc + (countTerm(s, t) > 0 ? 1 : 0), 0));
-  let best = 0;
-  scores.forEach((s, i) => {
-    if (s > scores[best]) best = i;
-  });
-  if (scores[best] === 0) {
-    // 문장 하나에 모이지 않고 여러 문장에 걸쳐 일치한 경우: 앞의 두 문장
-    return { sentences: pool.slice(0, Math.min(2, pool.length)), quotable };
+  // A compound match must occur in the same displayed sentence.
+  const uniqueTerms = [...new Set(terms.filter(Boolean))];
+  const score = (sentence: string) => uniqueTerms.reduce((n, term) =>
+    n + (term.split('+').every((part) => countTerm(sentence, part) > 0) ? 1 : 0), 0);
+  const pick = (pool: string[]): string[] => {
+    if (!pool.length) return [];
+    // Event/date-only questions intentionally have no topical terms.
+    if (!uniqueTerms.length) return pool.slice(0, 1);
+    const scores = pool.map(score);
+    let best = 0;
+    scores.forEach((n, i) => { if (n > scores[best]) best = i; });
+    if (!scores[best]) return [];
+    const result = [pool[best]];
+    if (best + 1 < pool.length && scores[best + 1] > 0 && pool[best].length + pool[best + 1].length < 300) {
+      result.push(pool[best + 1]);
+    }
+    return result;
+  };
+  const direct = pick(ev.quoteSentences);
+  const reported = pick(ev.reportSentences);
+  // A short quotation may need the reporter's relevant context (e.g. a score or a one-word reply).
+  if (direct.length && !(ev.attribution === 'reported_quote' && direct.join('').length < 28 && reported.length)) {
+    return { sentences: direct, quotable: true };
   }
-  const picked = [best];
-  // 짧은 문장은 앞뒤 문장을 붙여 문맥을 보존
-  if (pool[best].length < 45) {
-    if (best + 1 < pool.length) picked.push(best + 1);
-    else if (best - 1 >= 0) picked.unshift(best - 1);
-  } else if (best + 1 < pool.length && scores[best + 1] > 0 && pool[best].length + pool[best + 1].length < 300) {
-    picked.push(best + 1);
-  }
-  return { sentences: picked.map((i) => pool[i]), quotable };
+  if (reported.length) return { sentences: reported, quotable: false };
+  if (direct.length) return { sentences: direct, quotable: true };
+  return { sentences: [], quotable: false };
 }
 
 function sameRemark(a: string, b: string): boolean {
@@ -66,19 +69,27 @@ function sameRemark(a: string, b: string): boolean {
 
 export function selectEvidence(scored: ScoredEvidence[], plan: QueryPlan): { selected: SelectedEvidence[]; candidates: number } {
   if (scored.length === 0) return { selected: [], candidates: 0 };
-  const top = scored[0].relevance;
-  // 상위 근거 대비 관련성이 크게 떨어지는 자료는 개수를 채우려고 넣지 않는다
+  // Filter at sentence level before calculating the relevance floor or taking a top-N.
+  const eligible = scored.filter((s) => {
+    if ((plan.concepts.length || plan.residualTerms.length) && !s.matchedTerms.length) return false;
+    return pickDisplaySentences(s.ev, s.matchedTerms).sentences.length > 0;
+  });
+  if (!eligible.length) return { selected: [], candidates: scored.length };
+  const top = Math.max(...eligible.map((s) => s.relevance));
   const floorRatio = plan.concepts.length || plan.residualTerms.length ? 0.38 : 0.2;
-  let pool = scored.filter((s) => s.relevance >= top * floorRatio).slice(0, 80);
+  let pool = eligible.filter((s) => s.relevance >= top * floorRatio);
   // 지시 질문: 지시 표현이 있는 근거가 충분하면 그것만 쓴다
   if (plan.intent === 'directive' || plan.intent === 'implementation') {
     const dirRe = /지시|주문|당부|요구|요청|하라|해 달라|해달라|해야 한다|검토하|마련하|챙겨|점검하|속도를 내/;
     const dirPool = pool.filter((s) => s.ev.p.dir || dirRe.test(s.ev.searchText));
     if (dirPool.length >= 2) pool = dirPool;
   }
-  if (plan.wantsRecent || plan.intent === 'recent') {
-    // 같은 관련성 구간에서는 최신 발언을 앞으로
-    pool = [...pool].sort((a, b) => b.final * (b.ev.date >= a.ev.date ? 1.05 : 1) - a.final * (a.ev.date >= b.ev.date ? 1.05 : 1));
+  if (prefersLatest(plan) || plan.wantsRecent) {
+    // Reserve the newest relevant remark even when it falls outside the top 80 by score.
+    const newest = [...pool].sort((a, b) => b.ev.date.localeCompare(a.ev.date) || b.final - a.final)[0];
+    pool = newest ? [newest, ...pool.filter((s) => s.ev.id !== newest.ev.id).slice(0, 79)] : [];
+  } else {
+    pool = pool.slice(0, 80);
   }
   const limit = LIMITS[plan.intent] ?? 4;
   const perDoc = plan.events.length || plan.dateFrom ? 3 : 2;
@@ -129,5 +140,6 @@ export function selectEvidence(scored: ScoredEvidence[], plan: QueryPlan): { sel
       if (sentences.length) selected[selected.length - 1] = { ...earliest, display: sentences, quotable, alsoIn: [] };
     }
   }
+  if (prefersLatest(plan)) selected.sort((a, b) => b.ev.date.localeCompare(a.ev.date) || b.final - a.final);
   return { selected, candidates: scored.length };
 }
