@@ -21,27 +21,31 @@ export async function aiAvailable():Promise<boolean>{
 async function call(body:object):Promise<Record<string,unknown>|null>{
   const url=await endpoint();if(!url)return null;
   try{
-    const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout('task' in body && body.task==='subtopics'?12000:6500)});
+    const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout('task' in body && body.task==='analyze'?45000:'task' in body && body.task==='subtopics'?15000:10000)});
     if(!r.ok)return null;const data=await r.json();return data&&typeof data==='object'?data:null;
   }catch{return null;}
 }
 export async function rewriteQuestion(query:string,prev:ConversationContextState|null):Promise<string|null>{
-  const context=prev?{topic:prev.topicLabel,query:prev.resolvedQuery,terms:prev.terms.slice(0,12),countries:prev.countryQuery?.countries,from:prev.dateFrom,to:prev.dateTo,mode:prev.countryQuery?.mode,intent:prev.intent}:null;
+  const context=prev?{topic:prev.topicLabel,query:prev.resolvedQuery,terms:prev.terms.slice(0,12),countries:prev.countryQuery?.countries,from:prev.dateFrom,to:prev.dateTo,mode:prev.countryQuery?.mode,intent:prev.intent,history:prev.aiHistory?.slice(-3)}:null;
   const r=await call({task:'plan',question:query,context});
   return typeof r?.query==='string'&&r.query.trim().length>0&&r.query.length<=300?r.query.trim():null;
 }
-export async function addAiExplanation(query:string,a:ComposedAnswer):Promise<ComposedAnswer>{
-  // Never replace calculated tables or original quotes. Limit the AI to a separately labelled explanation.
-  if(a.noEvidence||!a.citations.length||a.blocks.some(b=>b.type==='table'||b.type==='chart'))return a;
-  const evidence=a.citations.slice(0,5).map(c=>({n:c.n,date:c.date,kind:c.kindLabel,excerpt:c.excerpt.slice(0,500)}));
-  const r=await call({task:'explain',question:query,evidence});
-  if(typeof r?.summary!=='string'||!r.summary.trim()||!Array.isArray(r.sources))return a;
-  const valid=new Set(evidence.map(e=>e.n));
-  const sources=[...new Set(r.sources.filter((n):n is number=>typeof n==='number'&&valid.has(n)))];
-  if(!sources.length)return a;
-  const block:AnswerBlock={type:'paragraph',segments:[{t:'text',text:r.summary.slice(0,600)+' '},...sources.map(n=>({t:'cite' as const,n}))]};
-  const blocks:AnswerBlock[]=[{type:'heading',text:'AI 근거 요약 (실험)'},block,...a.blocks];
-  return {...a,blocks,context:{...a.context,lastAnswer:{blocks,citations:a.citations}}};
+export async function addAiExplanation(query:string,a:ComposedAnswer,prev:ConversationContextState|null):Promise<ComposedAnswer>{
+ const tables=a.blocks.filter(b=>b.type==='table'||b.type==='chart');const preserve=tables.length>0;
+ const refs=(preserve?a.citations:a.analysisEvidence?.length?a.analysisEvidence:a.citations).slice(0,24);
+ if(!refs.length&&!preserve)return a;
+ const evidence=refs.map(c=>({n:c.n,date:c.date,kind:c.kindLabel,attribution:c.attributionLabel,title:c.title,excerpt:c.excerpt.slice(0,650)}));
+ const metrics=tables.map(b=>b.type==='table'?{columns:b.columns,rows:b.rows.slice(0,48),note:b.note}:b.type==='chart'?{caption:b.caption,points:b.points.slice(0,36),note:b.note}:null);
+ const history=prev?.aiHistory?.slice(-3)||[];
+ const r=await call({task:'analyze',question:query,topic:a.topicLabel,resolved:a.resolvedQuery,period:a.analysisPeriod,history,evidence,metrics});
+ const fallback=()=>{const blocks:AnswerBlock[]=[{type:'uncertainty_notice',text:'AI 분석을 완료하지 못해 기존 검색 결과를 표시합니다.'},...a.blocks];return {...a,blocks,context:{...a.context,lastAnswer:{blocks,citations:a.citations}}};};
+ if(!Array.isArray(r?.sections))return fallback();
+ const valid=new Set(evidence.map(e=>e.n)),cited=new Set<number>(),texts:string[]=[];const blocks:AnswerBlock[]=[];
+ for(const x of r.sections.slice(0,8)){if(!x||typeof x.heading!=='string'||typeof x.text!=='string'||!x.text.trim()||!Array.isArray(x.sources))continue;const ids=[...new Set<number>(x.sources.filter((n:unknown):n is number=>typeof n==='number'&&valid.has(n)))];if(!ids.length&&!preserve)continue;ids.forEach(n=>cited.add(n));texts.push(x.text);if(x.heading.trim())blocks.push({type:'heading',text:x.heading.slice(0,70)});blocks.push({type:'paragraph',segments:[{t:'text',text:x.text.slice(0,1500)+' '},...ids.map(n=>({t:'cite' as const,n}))]});}
+ if(!texts.length)return fallback();if(preserve)blocks.push(...tables);
+ const citations=preserve?a.citations:refs.filter(c=>cited.has(c.n));
+ const followUps=[...new Set(['맥락은?','의미는?','이전 발언과 달라진 점은?',...(Array.isArray(r.followUps)?r.followUps.filter((x:unknown):x is string=>typeof x==='string'&&x.length<=60).slice(0,2):[])])];
+ return {...a,noEvidence:false,blocks,citations,followUps,analysisEvidence:undefined,context:{...a.context,aiHistory:[...history,{question:query,answer:texts.join('\n').slice(0,1800)}].slice(-3),lastAnswer:{blocks,citations}}};
 }
 
 export async function aiSubtopics(question:string,r:PolicyRanking):Promise<PolicySubtopic[]>{

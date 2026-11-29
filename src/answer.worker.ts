@@ -6,12 +6,12 @@ import type { ConversationContextState } from './engine/types';
 
 let engine: Engine | null = null;
 let initError = '';
-const queue: { id: string; query: string; prev: ConversationContextState | null }[] = [];
+const queue: { id: string; query: string; prev: ConversationContextState | null; analysisQuestion?:string }[] = [];
 
-function answer(id: string, query: string, prev: ConversationContextState | null) {
+function answer(id: string, query: string, prev: ConversationContextState | null, analysisQuestion?:string) {
   if (!engine) return;
   try {
-    const result = engine.answer(query, prev);
+    const result = analysisQuestion===undefined?engine.answer(query,prev):engine.analyze(analysisQuestion,query,prev);
     self.postMessage({ type: 'ANSWER', id, result });
   } catch (e) {
     self.postMessage({ type: 'ERROR', id, message: String(e) });
@@ -37,7 +37,7 @@ self.onmessage = async (e: MessageEvent) => {
       self.postMessage({ type: 'READY', maxDate: engine.index.maxDate, evidence: engine.index.evidence.length });
       while (queue.length) {
         const q = queue.shift()!;
-        answer(q.id, q.query, q.prev);
+        answer(q.id,q.query,q.prev,q.analysisQuestion);
       }
     } catch (err) {
       initError = String(err);
@@ -48,9 +48,9 @@ self.onmessage = async (e: MessageEvent) => {
       }
     }
   } else if (type === 'ASK') {
-    const { id, query, prev } = e.data;
-    if (engine) answer(id, query, prev || null);
+    const { id, query, prev, analysisQuestion } = e.data;
+    if (engine) answer(id,query,prev||null,analysisQuestion);
     else if (initError) self.postMessage({ type: 'ERROR', id, message: initError });
-    else queue.push({ id, query, prev: prev || null });
+    else queue.push({id,query,prev:prev||null,analysisQuestion});
   }
 };

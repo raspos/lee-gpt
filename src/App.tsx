@@ -29,7 +29,7 @@ import {
   TrackerDataset,
 } from './types';
 
-const DATA_VERSION = '20261130_v10';
+const DATA_VERSION = '20261130_v11';
 const ANSWER_TIMEOUT_MS = 10000;
 type AnswerReply = { answer?: ComposedAnswer; error?: string };
 type AnswerCache = { answers: Record<string, ComposedAnswer> };
@@ -58,7 +58,6 @@ export const App: React.FC = () => {
   const aiModeRef = useRef(false);
   const toggleAi = async () => {
     if (aiModeRef.current) { aiModeRef.current=false; setAiMode(false); setAiNotice(''); return; }
-    if (!window.confirm('AI 분석 모드에서는 질문, 필요한 대화 맥락과 공개 발언 일부가 OpenAI API로 전송됩니다. 개인정보는 입력하지 마세요. 계속할까요?')) return;
     setAiChecking(true); setAiNotice('');
     const enabled=await aiAvailable();
     aiModeRef.current=enabled; setAiMode(enabled); setAiChecking(false);
@@ -184,13 +183,13 @@ export const App: React.FC = () => {
       .catch((err) => console.error('자료를 불러오지 못했습니다', err));
   }, []);
 
-  const askLocal = useCallback(async (query: string, prev: ConversationContextState | null): Promise<AnswerReply> => {
+  const askLocal = useCallback(async (query: string, prev: ConversationContextState | null, analysisQuestion?:string): Promise<AnswerReply> => {
     // Structured comparisons are computed from compact prevalidated data, even for follow-ups.
     if (wantsCountryQuery(query, prev)) {
       const data = await loadCountryData();
       if (data) { const answer = answerCountryQuery(query, prev, data); if (answer) return { answer }; }
     }
-    if (!prev) {
+    if (!prev && analysisQuestion===undefined) {
       const cache = await loadAnswerCache();
       const key = cacheKey(query);
       const hit = cache && Object.prototype.hasOwnProperty.call(cache.answers, key) ? cache.answers[key] : undefined;
@@ -200,13 +199,13 @@ export const App: React.FC = () => {
       const id = newId('q');
       const timer = window.setTimeout(() => {
         resetWorker('검색 시간이 10초를 초과했습니다. 다시 시도해 주세요.');
-      }, ANSWER_TIMEOUT_MS);
+      }, analysisQuestion===undefined?ANSWER_TIMEOUT_MS:25000);
       pending.current.set(id, (reply) => {
         window.clearTimeout(timer);
         resolve(reply);
       });
       try {
-        startWorker().postMessage({ type: 'ASK', id, query, prev });
+        startWorker().postMessage({ type: 'ASK', id, query, prev, analysisQuestion });
       } catch {
         resetWorker('검색 엔진을 시작하지 못했습니다. 다시 시도해 주세요.');
       }
@@ -217,24 +216,17 @@ export const App: React.FC = () => {
     const ranking=isBreakdown(query)?policyRankingOf(prev):undefined;
     if(ranking&&prev){
       const policySubtopics=aiModeRef.current?await aiSubtopics(query,ranking):undefined;
-      return askLocal(query,{...prev,policyRanking:ranking,policySubtopics});
+      const r=await askLocal(query,{...prev,policyRanking:ranking,policySubtopics});
+      return aiModeRef.current&&r.answer?{answer:await addAiExplanation(query,r.answer,prev)}:r;
     }
-    if (!aiModeRef.current || wantsCountryQuery(query, prev)) return askLocal(query, prev);
-    // Recommendations and deterministic country queries keep the free, exact route.
-    if (!prev) {
-      const cache = await loadAnswerCache();
-      const k=cacheKey(query);
-      if (cache && Object.prototype.hasOwnProperty.call(cache.answers,k)) return {answer:{...cache.answers[k],query}};
-    }
-    const rewritten = await rewriteQuestion(query, prev);
-    let reply = await askLocal(rewritten || query, prev);
-    if (rewritten && rewritten !== query && (!reply.answer || reply.answer.noEvidence)) reply=await askLocal(query,prev);
-    if (reply.answer) {
-      const answer={...reply.answer,query};
-      return {answer: rewritten ? await addAiExplanation(query,answer) : answer};
-    }
-    return reply;
-  }, [askLocal, loadAnswerCache]);
+    if (!aiModeRef.current) return askLocal(query,prev);
+    if (wantsCountryQuery(query,prev)) {const r=await askLocal(query,prev);return r.answer?{answer:await addAiExplanation(query,r.answer,prev)}:r;}
+    const rewritten=await rewriteQuestion(query,prev);
+    let reply=await askLocal(rewritten||query,prev,query);
+    if(rewritten&&rewritten!==query&&(!reply.answer||(reply.answer.noEvidence&&!reply.answer.analysisEvidence?.length)))reply=await askLocal(query,prev,query);
+    if(reply.answer)return {answer:await addAiExplanation(query,{...reply.answer,query},prev)};
+    return askLocal(query,prev);
+  }, [askLocal]);
 
   const lastContext = (): ConversationContextState | null => {
     const answered = [...turnsRef.current].reverse().find((t) => t.answer);
@@ -456,7 +448,7 @@ export const App: React.FC = () => {
                     onFocusChange={setComposerFocused}
                   />
                   <RollingSuggestion paused={composerFocused || input.length > 0} onPick={(q) => ask(q)} />
-                  <div className="mt-2 flex justify-center items-center gap-2"><QuestionHelper onPick={setInput} /><button type="button" onClick={() => void toggleAi()} disabled={aiChecking || busy} aria-pressed={aiMode} className={'rounded-full border px-3 py-1.5 text-xs disabled:opacity-50 '+(aiMode?'bg-[#171717] text-white border-[#171717]':'text-[#525252] border-[#E5E5E5]')} title="AI 분석은 선택 사항이며 무료 검색은 계속 사용할 수 있습니다">{aiChecking?'연결 확인 중':aiMode?'AI ON':'AI OFF'}</button></div>
+                  <div className="mt-2 flex justify-center items-center gap-2"><QuestionHelper onPick={setInput} /><button type="button" onClick={() => void toggleAi()} disabled={aiChecking || busy} aria-pressed={aiMode} className={'rounded-full border px-3 py-1.5 text-xs disabled:opacity-50 '+(aiMode?'bg-[#171717] text-white border-[#171717]':'text-[#525252] border-[#E5E5E5]')} title="AI ON: 질문과 관련 공개 발언을 OpenAI API로 분석합니다.">{aiChecking?'연결 확인 중':aiMode?'AI ON':'AI OFF'}</button></div>
                 </div>
               </div>
               <footer className="px-4 pb-4 text-center text-[12px] text-[#8A8A8A]" style={{ paddingBottom: 'max(16px, env(safe-area-inset-bottom))' }}>
@@ -486,6 +478,7 @@ export const App: React.FC = () => {
                       onOpenDocument={openDoc}
                       onNavigate={(v, p) => navigate(v, p)}
                       onProgress={onProgress}
+                      aiMode={aiMode}
                     />
                   ))}
                 </div>
@@ -502,7 +495,7 @@ export const App: React.FC = () => {
               )}
               <div className="shrink-0 bg-white px-3 sm:px-4 pt-1" style={{ paddingBottom: 'max(10px, env(safe-area-inset-bottom))' }}>
                 <div className="max-w-[800px] mx-auto">
-                  <div className="mb-2 flex justify-center items-center gap-2"><QuestionHelper onPick={setInput} hasConversation disabled={busy} /><button type="button" onClick={() => void toggleAi()} disabled={aiChecking || busy} aria-pressed={aiMode} className={'rounded-full border px-3 py-1.5 text-xs disabled:opacity-50 '+(aiMode?'bg-[#171717] text-white border-[#171717]':'text-[#525252] border-[#E5E5E5]')} title="AI 분석은 선택 사항이며 무료 검색은 계속 사용할 수 있습니다">{aiChecking?'연결 확인 중':aiMode?'AI ON':'AI OFF'}</button></div>
+                  <div className="mb-2 flex justify-center items-center gap-2"><QuestionHelper onPick={setInput} hasConversation disabled={busy} /><button type="button" onClick={() => void toggleAi()} disabled={aiChecking || busy} aria-pressed={aiMode} className={'rounded-full border px-3 py-1.5 text-xs disabled:opacity-50 '+(aiMode?'bg-[#171717] text-white border-[#171717]':'text-[#525252] border-[#E5E5E5]')} title="AI ON: 질문과 관련 공개 발언을 OpenAI API로 분석합니다.">{aiChecking?'연결 확인 중':aiMode?'AI ON':'AI OFF'}</button></div>
                   <PromptComposer value={input} onChange={setInput} onSubmit={(q) => ask(q)} onStop={stop} busy={busy} placeholder="이어서 질문하기" />
                   <p className="mt-1.5 text-center text-[11.5px] text-[#9A9A9A]">공개 발언 원문을 검색해 정리한 답변입니다. 대통령실 공식 서비스가 아닙니다.</p>
                 </div>

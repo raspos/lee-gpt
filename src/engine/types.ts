@@ -116,6 +116,7 @@ export interface ConversationContextState {
   evidenceIds: string[];
   oldestEvidenceDate?: string;
   historicalCutoff?: string;
+  aiHistory?: {question:string;answer:string}[];
   policyRanking?: PolicyRanking;
   policySubtopics?: PolicySubtopic[];
   countryQuery?: { countries: string[]; from: string; to: string; mode: 'count' | 'monthly' | 'compare' | 'remarks' };
@@ -123,6 +124,8 @@ export interface ConversationContextState {
 }
 
 export interface ComposedAnswer {
+  analysisEvidence?: CitationRef[];
+  analysisPeriod?: {from:string;to:string;total:number};
   query: string;
   /** 후속 질문일 때 문맥을 반영해 다시 쓴 질문. 공유 링크에 사용한다. */
   resolvedQuery: string;

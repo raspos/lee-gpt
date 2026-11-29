@@ -113,6 +113,7 @@ export const AnswerRenderer: React.FC<Props> = ({ blocks, vis, streaming, citati
             return (
               <p key={i} className="my-3">
                 {shownText}
+                {(v.end<0||v.end>=text.length)&&b.segments.map((s,k)=>s.t==='cite'?<React.Fragment key={k}><CiteButton n={s.n} active={activeCite===s.n} onClick={()=>onCite(s.n)}/>{citeCard(s.n)}</React.Fragment>:null)}
                 {isTail && <Cursor />}
               </p>
             );

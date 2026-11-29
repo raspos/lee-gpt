@@ -21,6 +21,7 @@ interface Props {
   turn: Turn;
   isLast: boolean;
   engineReady: boolean;
+  aiMode?:boolean;
   onStatus: (turnId: string, status: StreamStatus) => void;
   registerControls: (turnId: string, c: { stop: () => void; finish: () => void } | null) => void;
   onFollowUp: (q: string) => void;
@@ -51,6 +52,7 @@ export const AnswerTurn: React.FC<Props> = ({
   turn,
   isLast,
   engineReady,
+  aiMode=false,
   onStatus,
   registerControls,
   onFollowUp,
@@ -128,7 +130,7 @@ export const AnswerTurn: React.FC<Props> = ({
               <i />
               <i />
             </span>
-            <span>{engineReady ? '관련 공개 발언을 찾고 있습니다…' : '발언 자료를 불러오고 있습니다…'}</span>
+            <span>{aiMode?'공개 발언과 맥락을 분석하고 있습니다…':engineReady?'관련 공개 발언을 찾고 있습니다…':'발언 자료를 불러오고 있습니다…'}</span>
           </div>
         )}
         {turn.status === 'cancelled' && <p className="text-[14px] text-[#737373]">답변을 중단했습니다.</p>}
@@ -182,9 +184,9 @@ export const AnswerTurn: React.FC<Props> = ({
             {copied && <span className="ml-1 text-[12px]">{copied === 'answer' ? '답변을 복사했습니다' : '링크를 복사했습니다'}</span>}
           </div>
           <SourceDrawer citations={answer.citations} open={sourcesOpen} onToggle={() => setSourcesOpen((o) => !o)} onOpenDocument={onOpenDocument} />
-          {isLast && answer.followUps.length > 0 && (
+          {isLast && (answer.followUps.length > 0 || aiMode) && (
             <div className="mt-4 flex flex-col items-start gap-2">
-              {answer.followUps.map((f) => (
+              {[...new Set([...answer.followUps,...(aiMode?['맥락은?','의미는?','이전 발언과 달라진 점은?']:[])])].map((f) => (
                 <button
                   key={f}
                   type="button"

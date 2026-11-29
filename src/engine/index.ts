@@ -15,6 +15,7 @@ import { validateCorpus } from './speakerValidator';
 import type { ComposedAnswer, ConversationContextState, ValidatedEvidence } from './types';
 import { containment } from './normalize';
 import { createAdvanced, expandNaturalQuery } from './advancedAnswer';
+import { collectAnalysis, analysisScope } from './analysisEvidence';
 
 export interface EngineData {
   paragraphs: SearchParagraph[];
@@ -27,6 +28,7 @@ export interface Engine {
   validationStats: Record<string, number>;
   answer: (query: string, prev?: ConversationContextState | null) => ComposedAnswer;
   hasEvidence: (query: string) => boolean;
+  analyze: (question:string,query:string,prev:ConversationContextState|null)=>ComposedAnswer;
 }
 
 export function createEngine(data: EngineData): Engine {
@@ -124,6 +126,7 @@ export function createEngine(data: EngineData): Engine {
     validationStats: stats,
     answer: (q, prev) => run(q, prev, true),
     hasEvidence: (q) => !run(q, null, false).noEvidence,
+    analyze:(question,query,prev)=>{const s=analysisScope(question,query,prev);return collectAnalysis(index,question,s.query,s.context,run(s.query,s.context,false));},
   };
 }
 
