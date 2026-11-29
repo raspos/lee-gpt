@@ -113,6 +113,7 @@ export interface ConversationContextState {
   evidenceIds: string[];
   oldestEvidenceDate?: string;
   historicalCutoff?: string;
+  countryQuery?: { countries: string[]; from: string; to: string; mode: 'count' | 'monthly' | 'compare' | 'remarks' };
   lastAnswer?: { blocks: AnswerBlock[]; citations: CitationRef[] };
 }
 

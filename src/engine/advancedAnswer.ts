@@ -4,6 +4,7 @@ import { planQuery, detectConcepts } from './queryIntent';
 import { scoreEvidence, type EngineIndex } from './resultReranker';
 import { pickDisplaySentences } from './evidenceFilter';
 import { buildSegments } from './eventBuilder';
+import { answerCountryQuery, buildCountryDataset, wantsCountryQuery, type CountryDataset } from './countryQuery';
 import { formatDateKo, hasTerm } from './normalize';
 import { ATTRIBUTION_LABEL, KIND_LABEL } from './speakerValidator';
 import type { AnswerBlock, CitationRef, ComposedAnswer, ConversationContextState, ValidatedEvidence } from './types';
@@ -36,6 +37,8 @@ export function expandNaturalQuery(q:string):string {
 export function createAdvanced(index:EngineIndex, run:Run) {
   let cached: ReturnType<typeof buildSegments>|undefined;
   const segments=()=>cached??(cached=buildSegments(index.evidence));
+  let countries: CountryDataset | undefined;
+  const countryAnswer=(q:string,prev?:ConversationContextState|null)=>wantsCountryQuery(q,prev)?answerCountryQuery(q,prev,countries??(countries=buildCountryDataset(index.evidence,segments().segmentOf))):null;
   const evidenceById=new Map(index.evidence.map(e=>[e.id,e]));
   const base=(q:string,topic:string,blocks:AnswerBlock[],citations:CitationRef[],prev?:ConversationContextState|null,noEvidence=false):ComposedAnswer=>{
     const p=planQuery(q,index.maxDate,prev);
@@ -233,5 +236,5 @@ export function createAdvanced(index:EngineIndex, run:Run) {
   };
 
   return (q:string,prev?:ConversationContextState|null, allowMulti=true):ComposedAnswer|null=>
-    (allowMulti?multi(q,prev):null)||transform(q,prev)||comparePeriods(q,prev)||briefing(q,prev)||metrics(q,prev);
+    countryAnswer(q,prev)||(allowMulti?multi(q,prev):null)||transform(q,prev)||comparePeriods(q,prev)||briefing(q,prev)||metrics(q,prev);
 }

@@ -5,6 +5,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { createEngine } from '../src/engine';
+import { buildCountryDataset } from '../src/engine/countryQuery';
+import { buildSegments } from '../src/engine/eventBuilder';
 import { SUGGESTED_QUESTIONS } from '../src/engine/suggestedQuestions';
 import type { ComposedAnswer } from '../src/engine/types';
 
@@ -34,3 +36,7 @@ const tmp = out + '.tmp';
 fs.writeFileSync(tmp, JSON.stringify({ schema: 1, maxDate: engine.index.maxDate, generatedAt: new Date().toISOString(), answers }));
 fs.renameSync(tmp, out);
 console.log(`[answer-cache] ${questions.length} questions, ${fs.statSync(out).size} bytes`);
+
+const countryData = buildCountryDataset(engine.index.evidence, buildSegments(engine.index.evidence).segmentOf);
+fs.writeFileSync(path.join(pub, 'country_mentions.json'), JSON.stringify(countryData));
+console.log('[country-mentions] generated from validated corpus');

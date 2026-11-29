@@ -426,3 +426,32 @@ describe('기간별 비교 및 다중 질문',()=>{
     expect(new Set(a.citations.map(c=>c.n)).size).toBe(a.citations.length);
   });
 });
+
+
+describe('국가 언급 빈도 문맥 유지',()=>{
+  const table=(a:ReturnType<typeof engine.answer>)=>a.blocks.find(b=>b.type==='table');
+  it('국가 추가·순서 변경에도 같은 집계와 기간을 유지한다',()=>{
+    const first=engine.answer('미국과 중국 중 더 많이 언급한 나라는?');
+    const added=engine.answer('일본까지 포함하면?',first.context);
+    const direct=engine.answer('중국 일본 미국 중 빈도');
+    expect(added.context.countryQuery?.countries).toEqual(['미국','중국','일본']);
+    expect(table(added)).toEqual(table(direct));
+    const original=table(first), next=table(added);
+    if(original?.type!=='table'||next?.type!=='table')throw Error('missing table');
+    for(const row of original.rows)expect(next.rows.find(r=>r[1]===row[1])?.[2]).toBe(row[2]);
+    const removed=engine.answer('중국 빼고',added.context);
+    expect(removed.context.countryQuery?.countries).toEqual(['미국','일본']);
+  });
+  it('기간과 분석 유형을 바꾸어도 대상 국가가 유지된다',()=>{
+    const a=engine.answer('미국과 일본 언급 빈도');
+    const b=engine.answer('최근 30일은?',a.context);
+    expect(b.context.countryQuery?.countries).toEqual(['미국','일본']);
+    expect(b.context.dateFrom).not.toBe(a.context.dateFrom);
+    const m=engine.answer('월별 추이는?',b.context);
+    expect(m.context.countryQuery?.mode).toBe('monthly');
+    const old=engine.answer('과거 발언도 보여줘',a.context);
+    expect(old.context.countryQuery?.mode).toBe('remarks');
+    const ch=engine.answer('이전 발언과 달라진 점은?',a.context);
+    expect(ch.context.countryQuery?.mode).toBe('compare');
+  });
+});

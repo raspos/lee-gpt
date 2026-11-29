@@ -16,6 +16,7 @@ import { useAutoScroll } from './hooks/useAutoScroll';
 import { useConversationHistory, ThreadRecord } from './hooks/useConversationHistory';
 import type { StreamStatus } from './hooks/useStreamingResponse';
 import type { ComposedAnswer, ConversationContextState } from './engine/types';
+import { answerCountryQuery, wantsCountryQuery, type CountryDataset } from './engine/countryQuery';
 import type { TaxonomyConfig } from './searchEngine';
 import {
   DataTransparencyDataset,
@@ -26,7 +27,7 @@ import {
   TrackerDataset,
 } from './types';
 
-const DATA_VERSION = '20261130_v7';
+const DATA_VERSION = '20261130_v8';
 const ANSWER_TIMEOUT_MS = 10000;
 type AnswerReply = { answer?: ComposedAnswer; error?: string };
 type AnswerCache = { answers: Record<string, ComposedAnswer> };
@@ -85,6 +86,18 @@ export const App: React.FC = () => {
         .finally(() => window.clearTimeout(timer));
     }
     return cacheRef.current;
+  }, []);
+
+  const countryRef = useRef<Promise<CountryDataset | null> | null>(null);
+  const loadCountryData = useCallback(() => {
+    if (!countryRef.current) {
+      const c = new AbortController();
+      const timer = window.setTimeout(() => c.abort(), 3000);
+      countryRef.current = fetch(`./data/country_mentions.json?v=${DATA_VERSION}`, { signal: c.signal, cache: 'no-cache' })
+        .then(r => { if (!r.ok) throw new Error('country data unavailable'); return r.json() as Promise<CountryDataset>; })
+        .then(d => d?.schema === 1 && d.matches ? d : null).catch(() => null).finally(() => window.clearTimeout(timer));
+    }
+    return countryRef.current;
   }, []);
 
   const resetWorker = useCallback((message: string) => {
@@ -158,7 +171,11 @@ export const App: React.FC = () => {
   }, []);
 
   const askWorker = useCallback(async (query: string, prev: ConversationContextState | null): Promise<AnswerReply> => {
-    // Context-dependent follow-ups must still use the live engine.
+    // Structured comparisons are computed from compact prevalidated data, even for follow-ups.
+    if (wantsCountryQuery(query, prev)) {
+      const data = await loadCountryData();
+      if (data) { const answer = answerCountryQuery(query, prev, data); if (answer) return { answer }; }
+    }
     if (!prev) {
       const cache = await loadAnswerCache();
       const key = cacheKey(query);
@@ -180,7 +197,7 @@ export const App: React.FC = () => {
         resetWorker('검색 엔진을 시작하지 못했습니다. 다시 시도해 주세요.');
       }
     });
-  }, [loadAnswerCache, resetWorker, startWorker]);
+  }, [loadAnswerCache, loadCountryData, resetWorker, startWorker]);
 
   const lastContext = (): ConversationContextState | null => {
     const answered = [...turnsRef.current].reverse().find((t) => t.answer);
