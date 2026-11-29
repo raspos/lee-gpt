@@ -85,8 +85,10 @@ export function selectEvidence(scored: ScoredEvidence[], plan: QueryPlan): { sel
     if (dirPool.length >= 2) pool = dirPool;
   }
   if (prefersLatest(plan) || plan.wantsRecent) {
-    // Reserve the newest relevant remark even when it falls outside the top 80 by score.
-    const newest = [...pool].sort((a, b) => b.ev.date.localeCompare(a.ev.date) || b.final - a.final)[0];
+    // The recency lane uses ALL sentence-validated topical candidates, not the relative
+    // BM25 floor. A short, directly relevant new remark must not lose to a long old one.
+    const newest = [...(prefersLatest(plan) ? eligible : pool)]
+      .sort((a, b) => b.ev.date.localeCompare(a.ev.date) || b.final - a.final)[0];
     pool = newest ? [newest, ...pool.filter((s) => s.ev.id !== newest.ev.id).slice(0, 79)] : [];
   } else {
     pool = pool.slice(0, 80);
@@ -103,7 +105,7 @@ export function selectEvidence(scored: ScoredEvidence[], plan: QueryPlan): { sel
     const joined = sentences.join(' ');
     // 같은 발언이 이미 선택됐는가 (브리핑·SNS·보도가 같은 말을 전한 경우)
     const dupIdx = selected.findIndex(
-      (x) => x.ev.date.slice(0, 7) === s.ev.date.slice(0, 7) || Math.abs(Date.parse(x.ev.date) - Date.parse(s.ev.date)) < 4 * 86400000
+      (x) => Math.abs(Date.parse(x.ev.date) - Date.parse(s.ev.date)) <= 2 * 86400000
         ? sameRemark(x.display.join(' '), joined) || sameRemark(x.ev.searchText, joined)
         : false
     );

@@ -171,6 +171,13 @@ export function scoreEvidence(index: EngineIndex, plan: QueryPlan): ScoredEviden
   const focusOk = new Map<string, string>();
   plan.focusMissing = [];
   for (const [cid, term] of Object.entries(plan.focusTerms || {})) {
+    // A broad topic label is not a demand for its literal spelling: aliases such as
+    // 주택시장 may be the most recent answer to 부동산 정책. Keep exact/narrow focus strict.
+    const concept = plan.concepts.find((c) => c.id === cid);
+    const compact = (s: string) => s.replace(/\s/g, '');
+    const broadLabel = concept && compact(concept.label.replace(/\s*정책$/, '')) === compact(term)
+      && !(concept.exact || []).some((e) => compact(e) === compact(term));
+    if (broadLabel && prefersLatest(plan)) continue;
     if (idfDf(index, term) > 0 || idfDf(index, term.replace(/\s/g, '')) > 0) focusOk.set(cid, term);
     else plan.focusMissing.push(term);
   }

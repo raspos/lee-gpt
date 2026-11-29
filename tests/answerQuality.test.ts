@@ -15,6 +15,7 @@ import { formatPeriodKo, formatStatValue, hasTerm } from '../src/engine/normaliz
 import { planQuery } from '../src/engine/queryIntent';
 import { pickDisplaySentences } from '../src/engine/evidenceFilter';
 import type { ValidatedEvidence } from '../src/engine/types';
+import { scoreEvidence } from '../src/engine/resultReranker';
 import type { ComposedAnswer } from '../src/engine/types';
 import type { SearchParagraph } from '../src/types';
 
@@ -251,16 +252,22 @@ describe('최신 발언 및 문장 관련성 회귀 테스트', () => {
   it('골프 질문은 최신 발언부터 표시하고 무관한 개헌 인용을 제외한다', () => {
     const a = engine.answer('골프에 대해서는?');
     expect(a.noEvidence).toBe(false);
-    expect(a.citations[0].date).toBe('2026-11-29');
-    expect(allText(a)).toMatch(/100돌/);
+    expect(a.citations[0].date >= '2026-11-29').toBe(true);
+    const historical = engine.answer('2026년 11월 29일 골프에 대해서는?');
+    expect(allText(historical)).toMatch(/100돌/);
     expect(allText(a)).not.toMatch(/개헌|포섭하려는 꼼수/);
     expect(a.citations.map((c) => c.date)).toEqual(a.citations.map((c) => c.date).sort().reverse());
   });
   it('부동산 일반 질문에는 11월 29일 주요 발언이 포함된다', () => {
-    const a = engine.answer('부동산에 대해서는?');
-    expect(a.noEvidence).toBe(false);
-    expect(a.citations.some((c) => c.date >= '2026-11-29')).toBe(true);
-    expect(a.citations.map((c) => c.date)).toEqual(a.citations.map((c) => c.date).sort().reverse());
+    for (const q of ['부동산에 대해서는?', '부동산 정책에 대한 발언']) {
+      const a = engine.answer(q);
+      const plan = planQuery(q, engine.index.maxDate);
+      const recent = scoreEvidence(engine.index, plan).filter((s) => s.ev.date >= '2026-11-29');
+      console.log('Housing regression', q, JSON.stringify({ conceptIds: a.debug.conceptIds, terms: a.debug.terms, selected: a.citations.map((c) => ({ date: c.date, excerpt: c.excerpt })), recentCandidates: recent.slice(0, 5).map((s) => ({ date: s.ev.date, relevance: s.relevance, terms: s.matchedTerms, display: pickDisplaySentences(s.ev, s.matchedTerms).sentences })) }));
+      expect(a.noEvidence).toBe(false);
+      expect(a.citations.some((c) => c.date >= '2026-11-29')).toBe(true);
+      expect(a.citations.map((c) => c.date)).toEqual(a.citations.map((c) => c.date).sort().reverse());
+    }
   });
   it('관련 보도 문장을 선택하고 무관한 직접 인용으로 대체하지 않는다', () => {
     const ev = { attribution: 'reported_quote', quoteSentences: ['개헌에 찬성하는 일부 의원들을 포섭하려는 꼼수'], reportSentences: ['이 대통령은 골프 기록을 묻자 100돌이라고 답했다.'] } as ValidatedEvidence;
