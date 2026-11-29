@@ -3,6 +3,7 @@
  */
 import { CONCEPTS, Concept, EVENT_PATTERNS, ORG_ALIASES, QUERY_STOPWORDS } from './conceptLexicon';
 import type { AnswerIntent, ConversationContextState } from './types';
+import { isInterpretationFollowup } from './metricFollowup';
 
 export interface QueryPlan {
   raw: string;
@@ -243,8 +244,9 @@ export function planQuery(rawQuery: string, maxDate: string, prev?: Conversation
 
   // 후속 질문: 짧고, 지시어로 시작하거나 후속 표현뿐이며, 새 주제가 없을 때만 직전 문맥을 쓴다
   const shortQ = raw.replace(/\s/g, '').length <= 28;
-  const looksFollowUp = RE_FOLLOWUP_START.test(raw) || RE_FOLLOWUP_ONLY.test(raw) || temporalOnly;
-  const noNewTopic = concepts.length === 0 && orgs.length === 0 && (temporalOnly ? residual.length === 0 : residual.filter((t) => t.length >= 2).length <= 1);
+  const interpret=isInterpretationFollowup(raw);
+  const looksFollowUp = interpret || RE_FOLLOWUP_START.test(raw) || RE_FOLLOWUP_ONLY.test(raw) || temporalOnly;
+  const noNewTopic = concepts.length === 0 && orgs.length === 0 && (interpret || (temporalOnly ? residual.length === 0 : residual.filter((t) => t.length >= 2).length <= 1));
   if (prev && shortQ && looksFollowUp && noNewTopic && (prev.conceptIds.length > 0 || prev.terms.length > 0 || prev.orgs.length > 0)) {
     usedContext = true;
     concepts = CONCEPTS.filter((c) => prev.conceptIds.includes(c.id));

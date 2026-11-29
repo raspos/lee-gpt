@@ -19,6 +19,7 @@ import type { ComposedAnswer, ConversationContextState } from './engine/types';
 import { answerCountryQuery, wantsCountryQuery, type CountryDataset } from './engine/countryQuery';
 import { aiAvailable, rewriteQuestion, addAiExplanation, aiSubtopics } from './aiClient';
 import { isBreakdown, policyRankingOf } from './engine/policyBreakdown';
+import { isInterpretationFollowup, isMetricFollowup } from './engine/metricFollowup';
 import type { TaxonomyConfig } from './searchEngine';
 import {
   DataTransparencyDataset,
@@ -29,7 +30,7 @@ import {
   TrackerDataset,
 } from './types';
 
-const DATA_VERSION = '20261130_v12';
+const DATA_VERSION = '20261130_v13';
 const ANSWER_TIMEOUT_MS = 10000;
 type AnswerReply = { answer?: ComposedAnswer; error?: string };
 type AnswerCache = { answers: Record<string, ComposedAnswer> };
@@ -213,6 +214,10 @@ export const App: React.FC = () => {
   }, [loadAnswerCache, loadCountryData, resetWorker, startWorker]);
 
   const askWorker = useCallback(async (query: string, prev: ConversationContextState | null): Promise<AnswerReply> => {
+    if(isMetricFollowup(query,prev)){
+      const r=await askLocal(query,prev,query);
+      return aiModeRef.current&&r.answer?{answer:await addAiExplanation(query,r.answer,prev)}:r;
+    }
     const ranking=isBreakdown(query)?policyRankingOf(prev):undefined;
     if(ranking&&prev){
       const policySubtopics=aiModeRef.current?await aiSubtopics(query,ranking):undefined;
@@ -221,7 +226,7 @@ export const App: React.FC = () => {
     }
     if (!aiModeRef.current) return askLocal(query,prev);
     if (wantsCountryQuery(query,prev)) {const r=await askLocal(query,prev);return r.answer?{answer:await addAiExplanation(query,r.answer,prev)}:r;}
-    const rewritten=await rewriteQuestion(query,prev);
+    const rewritten=isInterpretationFollowup(query)?null:await rewriteQuestion(query,prev);
     let reply=await askLocal(rewritten||query,prev,query);
     if(rewritten&&rewritten!==query&&(!reply.answer||(reply.answer.noEvidence&&!reply.answer.analysisEvidence?.length)))reply=await askLocal(query,prev,query);
     if(reply.answer)return {answer:await addAiExplanation(query,{...reply.answer,query},prev)};

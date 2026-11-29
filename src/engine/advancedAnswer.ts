@@ -7,6 +7,7 @@ import { buildSegments } from './eventBuilder';
 import { answerCountryQuery, buildCountryDataset, wantsCountryQuery, type CountryDataset } from './countryQuery';
 import { formatDateKo, hasTerm } from './normalize';
 import { isBreakdown, policyRankingOf, validSubtopics } from './policyBreakdown';
+import { isInterpretationFollowup, isMetricFollowup, priorMetrics } from './metricFollowup';
 import { ATTRIBUTION_LABEL, KIND_LABEL } from './speakerValidator';
 import type { AnswerBlock, CitationRef, ComposedAnswer, ConversationContextState, ValidatedEvidence } from './types';
 
@@ -152,7 +153,46 @@ export function createAdvanced(index:EngineIndex, run:Run) {
     }
     blocks.push({type:'chart',caption:topic+' 월별 발언 수',unit:'건',points:rows.map(([label,value])=>({label,value,display:value+'건'})),note});
     hits.sort((a,b)=>b.e.date.localeCompare(a.e.date)).slice(0,3).forEach(add);
-    return base(q,topic,blocks,refs,prev);
+    const result=base(q,topic,blocks,refs,prev);result.context.dateFrom=start;result.context.dateTo=end;result.context.conceptIds=p.concepts.map(c=>c.id);result.followUps=['의미는?','맥락은?',peak[0].replace('-','년 ')+'월 '+topic+' 발언을 보여줘'];return result;
+  };
+
+  const metricMeaning=(q:string,prev?:ConversationContextState|null):ComposedAnswer|null=>{
+    if(!isMetricFollowup(q,prev)||!prev)return null;
+    const charts=priorMetrics(prev);
+    const chart=charts.find(b=>b.type==='chart');
+    const blocks:AnswerBlock[]=[];const refs:CitationRef[]=[];
+    if(chart?.type==='chart'&&chart.points.length&&/월별/.test(chart.caption)&&prev.conceptIds.length&&!prev.countryQuery){
+      const pts=chart.points;
+      const peak=[...pts].sort((x,y)=>y.value-x.value)[0],latest=pts[pts.length-1],before=pts[pts.length-2];
+      const topic=prev.topicLabel;
+      blocks.push(paragraph(topic+' 관련 등록 발언은 '+peak.label+'에 '+peak.display+'으로 가장 많았고, 최신 집계는 '+latest.label+' '+latest.display+'입니다.'+(before?' 직전 월은 '+before.display+'입니다.':'')));
+      blocks.push(...charts);
+      const p=planQuery(topic,index.maxDate);
+      p.concepts=CONCEPTS.filter(c=>prev.conceptIds.includes(c.id));
+      const from=prev.dateFrom||pts[0].label+'-01',to=prev.dateTo||index.maxDate;
+      const scoped={...p,concepts:p.concepts,focusTerms:{},residualTerms:[],orgs:[],events:[],phrases:[],wantsRecent:false,wantsPast:false,intent:'direct_quote' as const,dateFrom:from,dateTo:to};
+      const hits=collect(scoped);
+      const seen=new Set<string>(),docCount=new Map<string,number>();
+      const pick=(month:string,n:number)=>{let count=0;for(const h of hits){if(count>=n||refs.length>=24)break;if(!h.e.date.startsWith(month)||seen.has(h.segment)||(docCount.get(h.e.docId)||0)>=2)continue;seen.add(h.segment);docCount.set(h.e.docId,(docCount.get(h.e.docId)||0)+1);refs.push({...citation(h.e,h.text,refs.length+1),quotable:h.quotable});count++;}};
+      pick(peak.label,8);pick(latest.label,8);if(before)pick(before.label,4);
+      for(const pt of [...pts].sort((x,y)=>y.value-x.value).slice(0,4))pick(pt.label,2);
+      if(refs.length){blocks.push({type:'heading',text:'집중 시기 실제 발언'});const sample=refs.filter(c=>c.date.startsWith(peak.label)).slice(0,2);sample.push(...refs.filter(c=>c.date.startsWith(latest.label)&&!sample.includes(c)).slice(0,2));for(const c of sample)blocks.push(blockFor(c,!!c.quotable));}
+      blocks.push(paragraph('발언 빈도는 공개 자료에서 해당 주제가 얼마나 자주 등장했는지 보여줍니다. 빈도만으로 정책 강도나 증가 원인을 단정할 수 없으며 집중 시기의 실제 발언과 함께 해석해야 합니다.'));
+    }else{
+      blocks.push(...charts);
+      refs.push(...(prev.lastAnswer?.citations||[]));
+      blocks.push(paragraph('직전 '+prev.topicLabel+' 통계에 대한 해석입니다. 집계 대상과 기간을 유지했습니다. 언급 건수는 수집 자료에서의 등장 빈도이며 정책 성과나 중요도 자체를 의미하지 않습니다.'));
+    }
+    const a=base(q,prev.topicLabel,blocks,refs,prev,!charts.length);
+    a.usedContext=true;a.resolvedQuery=prev.resolvedQuery+' — '+q;
+    a.context={...prev,resolvedQuery:a.resolvedQuery,evidenceIds:refs.map(c=>c.evidenceId),lastAnswer:snapshot(a)};
+    a.analysisPeriod=prev.dateFrom&&prev.dateTo?{from:prev.dateFrom,to:prev.dateTo,total:chart?.type==='chart'?chart.points.reduce((n,p)=>n+p.value,0):refs.length}:undefined;
+    a.followUps=['집중 시기 발언을 더 보여줘','이전 발언과 달라진 점은?'];
+    return a;
+  };
+  const interpretationWithoutTopic=(q:string,prev?:ConversationContextState|null):ComposedAnswer|null=>{
+    if(!isInterpretationFollowup(q)||prev?.conceptIds.length||prev?.terms.length||prev?.orgs.length||prev?.countryQuery)return null;
+    return base(q,'주제 확인',[paragraph('어떤 발언이나 정책의 의미를 알고 싶으신가요? 주제를 먼저 검색해 주세요.')],[],prev,true);
   };
 
   const breakdown=(q:string,prev?:ConversationContextState|null):ComposedAnswer|null=>{
@@ -276,5 +316,5 @@ export function createAdvanced(index:EngineIndex, run:Run) {
   };
 
   return (q:string,prev?:ConversationContextState|null, allowMulti=true):ComposedAnswer|null=>
-    breakdown(q,prev)||countryAnswer(q,prev)||(allowMulti?multi(q,prev):null)||transform(q,prev)||comparePeriods(q,prev)||briefing(q,prev)||metrics(q,prev);
+    metricMeaning(q,prev)||interpretationWithoutTopic(q,prev)||breakdown(q,prev)||countryAnswer(q,prev)||(allowMulti?multi(q,prev):null)||transform(q,prev)||comparePeriods(q,prev)||briefing(q,prev)||metrics(q,prev);
 }

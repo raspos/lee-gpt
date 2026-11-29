@@ -496,3 +496,16 @@ describe('AI 발언 우선 답변',()=>{
   expect(b[0]).toEqual(table);
  });
 });
+
+
+describe('통계 의미 후속 질문 회귀',()=>{
+ it('부동산 월별 발언 빈도 → 의미는?는 같은 그래프와 집중월 관련 실제 발언을 유지한다',()=>{
+ const a=engine.answer('부동산 월별 발언 빈도는?');const graph=a.blocks.find(b=>b.type==='chart');expect(graph?.type).toBe('chart');
+ const b=engine.answer('의미는?',a.context);expect(b.usedContext).toBe(true);expect(b.topicLabel).toBe(a.topicLabel);expect(b.context.conceptIds).toContain('housing');expect(b.blocks.find(x=>x.type==='chart')).toEqual(graph);expect(b.citations.length).toBeGreaterThan(0);
+ if(graph?.type==='chart'){const peak=[...graph.points].sort((x,y)=>y.value-x.value)[0];expect(b.citations.some(c=>c.date.startsWith(peak.label))).toBe(true);}
+ expect(b.citations.every(c=>/부동산|집값|주택|아파트|주거/.test(c.excerpt))).toBe(true);
+ const ai=engine.analyze('의미는?','의미는?',a.context);expect(ai.blocks.find(x=>x.type==='chart')).toEqual(graph);expect(ai.context.conceptIds).toContain('housing');
+ });
+ it('맥락·의미 질문에 문맥이 없으면 무관한 발언을 반환하지 않는다',()=>{expect(engine.answer('의미는?').noEvidence).toBe(true);expect(engine.answer('맥락은?').citations).toHaveLength(0);});
+ it('정책 순위 후 의미 질문은 원래 표를 유지한다',()=>{const a=engine.answer('대통령이 가장 많이 언급한 경제 정책은?');const b=engine.answer('의미는?',a.context);expect(b.blocks.find(x=>x.type==='table')).toEqual(a.blocks.find(x=>x.type==='table'));});
+});
