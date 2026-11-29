@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <rect width="120" height="120" fill="#0a0a0a"/>
+  <rect x="8" y="8" width="104" height="104" fill="none" stroke="#ffffff" stroke-width="2"/>
+  <text x="60" y="54" font-family="Pretendard, 'Malgun Gothic', sans-serif" font-size="26" font-weight="800" fill="#ffffff" text-anchor="middle">이재명</text>
+  <line x1="22" y1="66" x2="98" y2="66" stroke="#ffffff" stroke-width="2"/>
+  <text x="60" y="92" font-family="'IBM Plex Mono', monospace" font-size="22" font-weight="700" fill="#ffffff" text-anchor="middle" letter-spacing="2">GPT</text>
+</svg>

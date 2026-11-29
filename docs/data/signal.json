@@ -1,0 +1,6928 @@
+{
+  "updated_at": "2026-11-25",
+  "caution_note": "발언 횟수와 전체 발언 대비 비중(%)을 함께 제공합니다. 특정 기간에 국무회의, 정상외교, 부처 업무보고 등 공식 일정이 집중되었다는 이유만으로 특정 정책에 대한 대통령의 내면적 관심도가 높아졌다고 단정하지 않습니다. 모든 지표는 관측 가능한 공개 메시지의 구조적 특징을 측정합니다.",
+  "periods": {
+    "7d": {
+      "key": "7d",
+      "label": "최근 7일",
+      "start_date": "2026-11-19",
+      "end_date": "2026-11-25",
+      "prev_start_date": "2026-11-12",
+      "prev_end_date": "2026-11-18",
+      "total_documents": 0,
+      "total_directives": 0,
+      "total_with_deadlines": 0,
+      "total_with_orgs": 0,
+      "total_with_numbers": 0,
+      "categories": [
+        {
+          "category": "경제",
+          "count": 0,
+          "share_pct": 0.0,
+          "prev_count": 0,
+          "prev_share_pct": 0.0,
+          "delta_share_pct": 0.0,
+          "directive_count": 0,
+          "deadline_count": 0,
+          "org_mention_count": 0,
+          "avg_specificity": 0,
+          "sample_doc": null
+        },
+        {
+          "category": "금융",
+          "count": 0,
+          "share_pct": 0.0,
+          "prev_count": 0,
+          "prev_share_pct": 0.0,
+          "delta_share_pct": 0.0,
+          "directive_count": 0,
+          "deadline_count": 0,
+          "org_mention_count": 0,
+          "avg_specificity": 0,
+          "sample_doc": null
+        },
+        {
+          "category": "자본시장",
+          "count": 0,
+          "share_pct": 0.0,
+          "prev_count": 0,
+          "prev_share_pct": 0.0,
+          "delta_share_pct": 0.0,
+          "directive_count": 0,
+          "deadline_count": 0,
+          "org_mention_count": 0,
+          "avg_specificity": 0,
+          "sample_doc": null
+        },
+        {
+          "category": "부동산",
+          "count": 0,
+          "share_pct": 0.0,
+          "prev_count": 0,
+          "prev_share_pct": 0.0,
+          "delta_share_pct": 0.0,
+          "directive_count": 0,
+          "deadline_count": 0,
+          "org_mention_count": 0,
+          "avg_specificity": 0,
+          "sample_doc": null
+        },
+        {
+          "category": "재정·조세",
+          "count": 0,
+          "share_pct": 0.0,
+          "prev_count": 0,
+          "prev_share_pct": 0.0,
+          "delta_share_pct": 0.0,
+          "directive_count": 0,
+          "deadline_count": 0,
+          "org_mention_count": 0,
+          "avg_specificity": 0,
+          "sample_doc": null
+        },
+        {
+          "category": "산업",
+          "count": 0,
+          "share_pct": 0.0,
+          "prev_count": 0,
+          "prev_share_pct": 0.0,
+          "delta_share_pct": 0.0,
+          "directive_count": 0,
+          "deadline_count": 0,
+          "org_mention_count": 0,
+          "avg_specificity": 0,
+          "sample_doc": null
+        },
+        {
+          "category": "AI·과학기술",
+          "count": 0,
+          "share_pct": 0.0,
+          "prev_count": 0,
+          "prev_share_pct": 0.0,
+          "delta_share_pct": 0.0,
+          "directive_count": 0,
+          "deadline_count": 0,
+          "org_mention_count": 0,
+          "avg_specificity": 0,
+          "sample_doc": null
+        },
+        {
+          "category": "노동",
+          "count": 0,
+          "share_pct": 0.0,
+          "prev_count": 0,
+          "prev_share_pct": 0.0,
+          "delta_share_pct": 0.0,
+          "directive_count": 0,
+          "deadline_count": 0,
+          "org_mention_count": 0,
+          "avg_specificity": 0,
+          "sample_doc": null
+        },
+        {
+          "category": "복지",
+          "count": 0,
+          "share_pct": 0.0,
+          "prev_count": 0,
+          "prev_share_pct": 0.0,
+          "delta_share_pct": 0.0,
+          "directive_count": 0,
+          "deadline_count": 0,
+          "org_mention_count": 0,
+          "avg_specificity": 0,
+          "sample_doc": null
+        },
+        {
+          "category": "보건·의료",
+          "count": 0,
+          "share_pct": 0.0,
+          "prev_count": 0,
+          "prev_share_pct": 0.0,
+          "delta_share_pct": 0.0,
+          "directive_count": 0,
+          "deadline_count": 0,
+          "org_mention_count": 0,
+          "avg_specificity": 0,
+          "sample_doc": null
+        },
+        {
+          "category": "교육",
+          "count": 0,
+          "share_pct": 0.0,
+          "prev_count": 0,
+          "prev_share_pct": 0.0,
+          "delta_share_pct": 0.0,
+          "directive_count": 0,
+          "deadline_count": 0,
+          "org_mention_count": 0,
+          "avg_specificity": 0,
+          "sample_doc": null
+        },
+        {
+          "category": "인구",
+          "count": 0,
+          "share_pct": 0.0,
+          "prev_count": 0,
+          "prev_share_pct": 0.0,
+          "delta_share_pct": 0.0,
+          "directive_count": 0,
+          "deadline_count": 0,
+          "org_mention_count": 0,
+          "avg_specificity": 0,
+          "sample_doc": null
+        },
+        {
+          "category": "지역",
+          "count": 0,
+          "share_pct": 0.0,
+          "prev_count": 0,
+          "prev_share_pct": 0.0,
+          "delta_share_pct": 0.0,
+          "directive_count": 0,
+          "deadline_count": 0,
+          "org_mention_count": 0,
+          "avg_specificity": 0,
+          "sample_doc": null
+        },
+        {
+          "category": "에너지·환경",
+          "count": 0,
+          "share_pct": 0.0,
+          "prev_count": 0,
+          "prev_share_pct": 0.0,
+          "delta_share_pct": 0.0,
+          "directive_count": 0,
+          "deadline_count": 0,
+          "org_mention_count": 0,
+          "avg_specificity": 0,
+          "sample_doc": null
+        },
+        {
+          "category": "외교·통상",
+          "count": 0,
+          "share_pct": 0.0,
+          "prev_count": 0,
+          "prev_share_pct": 0.0,
+          "delta_share_pct": 0.0,
+          "directive_count": 0,
+          "deadline_count": 0,
+          "org_mention_count": 0,
+          "avg_specificity": 0,
+          "sample_doc": null
+        },
+        {
+          "category": "국방·안보",
+          "count": 0,
+          "share_pct": 0.0,
+          "prev_count": 0,
+          "prev_share_pct": 0.0,
+          "delta_share_pct": 0.0,
+          "directive_count": 0,
+          "deadline_count": 0,
+          "org_mention_count": 0,
+          "avg_specificity": 0,
+          "sample_doc": null
+        },
+        {
+          "category": "행정·사법",
+          "count": 0,
+          "share_pct": 0.0,
+          "prev_count": 0,
+          "prev_share_pct": 0.0,
+          "delta_share_pct": 0.0,
+          "directive_count": 0,
+          "deadline_count": 0,
+          "org_mention_count": 0,
+          "avg_specificity": 0,
+          "sample_doc": null
+        },
+        {
+          "category": "문화·체육",
+          "count": 0,
+          "share_pct": 0.0,
+          "prev_count": 0,
+          "prev_share_pct": 0.0,
+          "delta_share_pct": 0.0,
+          "directive_count": 0,
+          "deadline_count": 0,
+          "org_mention_count": 0,
+          "avg_specificity": 0,
+          "sample_doc": null
+        },
+        {
+          "category": "안전·재난",
+          "count": 0,
+          "share_pct": 0.0,
+          "prev_count": 0,
+          "prev_share_pct": 0.0,
+          "delta_share_pct": 0.0,
+          "directive_count": 0,
+          "deadline_count": 0,
+          "org_mention_count": 0,
+          "avg_specificity": 0,
+          "sample_doc": null
+        }
+      ],
+      "top_keywords": [],
+      "emerging_keywords": []
+    },
+    "30d": {
+      "key": "30d",
+      "label": "최근 30일",
+      "start_date": "2026-10-27",
+      "end_date": "2026-11-25",
+      "prev_start_date": "2026-09-27",
+      "prev_end_date": "2026-10-26",
+      "total_documents": 111,
+      "total_directives": 34,
+      "total_with_deadlines": 3,
+      "total_with_orgs": 14,
+      "total_with_numbers": 59,
+      "categories": [
+        {
+          "category": "외교·통상",
+          "count": 48,
+          "share_pct": 43.2,
+          "prev_count": 26,
+          "prev_share_pct": 13.2,
+          "delta_share_pct": 30.0,
+          "directive_count": 11,
+          "deadline_count": 0,
+          "org_mention_count": 1,
+          "avg_specificity": 0.67,
+          "sample_doc": {
+            "doc_id": "DOC-20261109-0003",
+            "title": "이재명 대통령, ‘나르바예바’ 우즈베키스탄 상원의장 접견 관련 김성완 대변인 서면 브리핑",
+            "speech_date": "2026-11-09"
+          }
+        },
+        {
+          "category": "AI·과학기술",
+          "count": 39,
+          "share_pct": 35.1,
+          "prev_count": 20,
+          "prev_share_pct": 10.2,
+          "delta_share_pct": 24.9,
+          "directive_count": 18,
+          "deadline_count": 1,
+          "org_mention_count": 4,
+          "avg_specificity": 0.79,
+          "sample_doc": {
+            "doc_id": "DOC-20261109-0003",
+            "title": "이재명 대통령, ‘나르바예바’ 우즈베키스탄 상원의장 접견 관련 김성완 대변인 서면 브리핑",
+            "speech_date": "2026-11-09"
+          }
+        },
+        {
+          "category": "행정·사법",
+          "count": 35,
+          "share_pct": 31.5,
+          "prev_count": 74,
+          "prev_share_pct": 37.6,
+          "delta_share_pct": -6.1,
+          "directive_count": 10,
+          "deadline_count": 2,
+          "org_mention_count": 5,
+          "avg_specificity": 0.71,
+          "sample_doc": {
+            "doc_id": "DOC-20261109-0001",
+            "title": "11/9(월) 제64주년 소방의 날 기념사",
+            "speech_date": "2026-11-09"
+          }
+        },
+        {
+          "category": "에너지·환경",
+          "count": 24,
+          "share_pct": 21.6,
+          "prev_count": 18,
+          "prev_share_pct": 9.1,
+          "delta_share_pct": 12.5,
+          "directive_count": 5,
+          "deadline_count": 0,
+          "org_mention_count": 0,
+          "avg_specificity": 0.58,
+          "sample_doc": {
+            "doc_id": "DOC-20261109-0001",
+            "title": "11/9(월) 제64주년 소방의 날 기념사",
+            "speech_date": "2026-11-09"
+          }
+        },
+        {
+          "category": "산업",
+          "count": 22,
+          "share_pct": 19.8,
+          "prev_count": 26,
+          "prev_share_pct": 13.2,
+          "delta_share_pct": 6.6,
+          "directive_count": 7,
+          "deadline_count": 0,
+          "org_mention_count": 2,
+          "avg_specificity": 0.68,
+          "sample_doc": {
+            "doc_id": "DOC-20261105-0021",
+            "title": "제51차 대통령 주재 수석보좌관회의 관련 강유정 수석대변인 브리핑",
+            "speech_date": "2026-11-05"
+          }
+        },
+        {
+          "category": "경제",
+          "count": 19,
+          "share_pct": 17.1,
+          "prev_count": 33,
+          "prev_share_pct": 16.8,
+          "delta_share_pct": 0.3,
+          "directive_count": 6,
+          "deadline_count": 1,
+          "org_mention_count": 5,
+          "avg_specificity": 0.95,
+          "sample_doc": {
+            "doc_id": "DOC-20261107-0006",
+            "title": "우리 단감이 중국 시장에 첫발을 내딛습니다",
+            "speech_date": "2026-11-07"
+          }
+        },
+        {
+          "category": "문화·체육",
+          "count": 17,
+          "share_pct": 15.3,
+          "prev_count": 21,
+          "prev_share_pct": 10.7,
+          "delta_share_pct": 4.6,
+          "directive_count": 4,
+          "deadline_count": 0,
+          "org_mention_count": 2,
+          "avg_specificity": 0.65,
+          "sample_doc": {
+            "doc_id": "DOC-20261109-0003",
+            "title": "이재명 대통령, ‘나르바예바’ 우즈베키스탄 상원의장 접견 관련 김성완 대변인 서면 브리핑",
+            "speech_date": "2026-11-09"
+          }
+        },
+        {
+          "category": "지역",
+          "count": 16,
+          "share_pct": 14.4,
+          "prev_count": 30,
+          "prev_share_pct": 15.2,
+          "delta_share_pct": -0.8,
+          "directive_count": 6,
+          "deadline_count": 0,
+          "org_mention_count": 2,
+          "avg_specificity": 0.5,
+          "sample_doc": {
+            "doc_id": "DOC-20261105-0017",
+            "title": "글로벌 기업들의 투자도 지역을 향하고 있습니다.",
+            "speech_date": "2026-11-05"
+          }
+        },
+        {
+          "category": "교육",
+          "count": 13,
+          "share_pct": 11.7,
+          "prev_count": 9,
+          "prev_share_pct": 4.6,
+          "delta_share_pct": 7.1,
+          "directive_count": 6,
+          "deadline_count": 0,
+          "org_mention_count": 4,
+          "avg_specificity": 0.85,
+          "sample_doc": {
+            "doc_id": "DOC-20261109-0004",
+            "title": "비서실장 주재 수석·보좌관 회의 관련 안귀령 부대변인 서면 브리핑",
+            "speech_date": "2026-11-09"
+          }
+        },
+        {
+          "category": "국방·안보",
+          "count": 13,
+          "share_pct": 11.7,
+          "prev_count": 20,
+          "prev_share_pct": 10.2,
+          "delta_share_pct": 1.5,
+          "directive_count": 3,
+          "deadline_count": 0,
+          "org_mention_count": 0,
+          "avg_specificity": 0.62,
+          "sample_doc": {
+            "doc_id": "DOC-20261107-0007",
+            "title": "후임을 생각하는 장병의 마음도, 연평도까지 찾아가 주신 위문열차팀도 고맙습니다.",
+            "speech_date": "2026-11-07"
+          }
+        },
+        {
+          "category": "부동산",
+          "count": 9,
+          "share_pct": 8.1,
+          "prev_count": 16,
+          "prev_share_pct": 8.1,
+          "delta_share_pct": 0.0,
+          "directive_count": 5,
+          "deadline_count": 2,
+          "org_mention_count": 3,
+          "avg_specificity": 1.11,
+          "sample_doc": {
+            "doc_id": "DOC-20261105-0020",
+            "title": "취임후 경찰 국수본이 1년간 부동산투기를 단속한 성과입니다.",
+            "speech_date": "2026-11-05"
+          }
+        },
+        {
+          "category": "안전·재난",
+          "count": 8,
+          "share_pct": 7.2,
+          "prev_count": 19,
+          "prev_share_pct": 9.6,
+          "delta_share_pct": -2.4,
+          "directive_count": 2,
+          "deadline_count": 0,
+          "org_mention_count": 1,
+          "avg_specificity": 0.75,
+          "sample_doc": {
+            "doc_id": "DOC-20261109-0001",
+            "title": "11/9(월) 제64주년 소방의 날 기념사",
+            "speech_date": "2026-11-09"
+          }
+        },
+        {
+          "category": "재정·조세",
+          "count": 7,
+          "share_pct": 6.3,
+          "prev_count": 13,
+          "prev_share_pct": 6.6,
+          "delta_share_pct": -0.3,
+          "directive_count": 7,
+          "deadline_count": 1,
+          "org_mention_count": 4,
+          "avg_specificity": 1.29,
+          "sample_doc": {
+            "doc_id": "DOC-20261109-0004",
+            "title": "비서실장 주재 수석·보좌관 회의 관련 안귀령 부대변인 서면 브리핑",
+            "speech_date": "2026-11-09"
+          }
+        },
+        {
+          "category": "복지",
+          "count": 7,
+          "share_pct": 6.3,
+          "prev_count": 13,
+          "prev_share_pct": 6.6,
+          "delta_share_pct": -0.3,
+          "directive_count": 3,
+          "deadline_count": 0,
+          "org_mention_count": 1,
+          "avg_specificity": 0.29,
+          "sample_doc": {
+            "doc_id": "DOC-20261109-0004",
+            "title": "비서실장 주재 수석·보좌관 회의 관련 안귀령 부대변인 서면 브리핑",
+            "speech_date": "2026-11-09"
+          }
+        },
+        {
+          "category": "노동",
+          "count": 5,
+          "share_pct": 4.5,
+          "prev_count": 21,
+          "prev_share_pct": 10.7,
+          "delta_share_pct": -6.2,
+          "directive_count": 1,
+          "deadline_count": 0,
+          "org_mention_count": 1,
+          "avg_specificity": 0.8,
+          "sample_doc": {
+            "doc_id": "DOC-20261105-0015",
+            "title": "퇴직금, 주휴수당 등 일상 속 노동 문제를 AI에게 언제든 물어볼 수 있습니다.",
+            "speech_date": "2026-11-05"
+          }
+        },
+        {
+          "category": "자본시장",
+          "count": 3,
+          "share_pct": 2.7,
+          "prev_count": 7,
+          "prev_share_pct": 3.6,
+          "delta_share_pct": -0.9,
+          "directive_count": 0,
+          "deadline_count": 0,
+          "org_mention_count": 0,
+          "avg_specificity": 0.33,
+          "sample_doc": {
+            "doc_id": "DOC-20261101-0075",
+            "title": "공정하고 투명한 규칙과 예외없는 적용으로 시장의 신뢰회복에 집중하겠습니다",
+            "speech_date": "2026-11-01"
+          }
+        },
+        {
+          "category": "인구",
+          "count": 3,
+          "share_pct": 2.7,
+          "prev_count": 3,
+          "prev_share_pct": 1.5,
+          "delta_share_pct": 1.2,
+          "directive_count": 2,
+          "deadline_count": 1,
+          "org_mention_count": 2,
+          "avg_specificity": 1.33,
+          "sample_doc": {
+            "doc_id": "DOC-20261105-0016",
+            "title": "한국인들의 국외 혼외자녀 및 그 양육자들이 한국 법원에 인지청구소송(자식임을 인정하라는 소송)을 내면,",
+            "speech_date": "2026-11-05"
+          }
+        },
+        {
+          "category": "금융",
+          "count": 1,
+          "share_pct": 0.9,
+          "prev_count": 11,
+          "prev_share_pct": 5.6,
+          "delta_share_pct": -4.7,
+          "directive_count": 0,
+          "deadline_count": 0,
+          "org_mention_count": 0,
+          "avg_specificity": 0.0,
+          "sample_doc": {
+            "doc_id": "DOC-20261103-0031",
+            "title": "국민과 나라를 위해 부동산 불패신화는 이제 깨질 때가 되었고, 또 반드시 깨야 합니다.",
+            "speech_date": "2026-11-03"
+          }
+        },
+        {
+          "category": "보건·의료",
+          "count": 0,
+          "share_pct": 0.0,
+          "prev_count": 6,
+          "prev_share_pct": 3.0,
+          "delta_share_pct": -3.0,
+          "directive_count": 0,
+          "deadline_count": 0,
+          "org_mention_count": 0,
+          "avg_specificity": 0,
+          "sample_doc": null
+        }
+      ],
+      "top_keywords": [
+        {
+          "keyword": "지역",
+          "count": 33
+        },
+        {
+          "keyword": "AI",
+          "count": 27
+        },
+        {
+          "keyword": "산업",
+          "count": 26
+        },
+        {
+          "keyword": "투자",
+          "count": 25
+        },
+        {
+          "keyword": "아세안",
+          "count": 19
+        },
+        {
+          "keyword": "에너지",
+          "count": 18
+        },
+        {
+          "keyword": "문화",
+          "count": 17
+        },
+        {
+          "keyword": "인공지능",
+          "count": 16
+        },
+        {
+          "keyword": "회복",
+          "count": 15
+        },
+        {
+          "keyword": "안전",
+          "count": 14
+        },
+        {
+          "keyword": "공급망",
+          "count": 14
+        },
+        {
+          "keyword": "중국",
+          "count": 14
+        },
+        {
+          "keyword": "정상회담",
+          "count": 13
+        },
+        {
+          "keyword": "안보",
+          "count": 12
+        },
+        {
+          "keyword": "범죄",
+          "count": 12
+        },
+        {
+          "keyword": "금융",
+          "count": 12
+        },
+        {
+          "keyword": "외교",
+          "count": 11
+        },
+        {
+          "keyword": "인사",
+          "count": 11
+        },
+        {
+          "keyword": "APEC",
+          "count": 11
+        },
+        {
+          "keyword": "양자",
+          "count": 10
+        },
+        {
+          "keyword": "디지털",
+          "count": 10
+        },
+        {
+          "keyword": "노동",
+          "count": 10
+        },
+        {
+          "keyword": "환경",
+          "count": 10
+        },
+        {
+          "keyword": "교육",
+          "count": 9
+        },
+        {
+          "keyword": "방산",
+          "count": 9
+        }
+      ],
+      "emerging_keywords": [
+        {
+          "keyword": "AI",
+          "current_count": 27,
+          "previous_count": 12,
+          "is_brand_new": false,
+          "sample_doc_id": "DOC-20261109-0003",
+          "sample_title": "이재명 대통령, ‘나르바예바’ 우즈베키스탄 상원의장 접견 관련 김성완 대변인 서면 브리핑"
+        },
+        {
+          "keyword": "아세안",
+          "current_count": 19,
+          "previous_count": 0,
+          "is_brand_new": true,
+          "sample_doc_id": "DOC-20261106-0008",
+          "sample_title": "11/6(금) 한-동티모르 공동언론발표"
+        },
+        {
+          "keyword": "에너지",
+          "current_count": 18,
+          "previous_count": 8,
+          "is_brand_new": false,
+          "sample_doc_id": "DOC-20261106-0013",
+          "sample_title": "한-동티모르 정상회담 결과 관련  김성완 대변인 서면 브리핑"
+        },
+        {
+          "keyword": "공급망",
+          "current_count": 14,
+          "previous_count": 9,
+          "is_brand_new": false,
+          "sample_doc_id": "DOC-20261109-0003",
+          "sample_title": "이재명 대통령, ‘나르바예바’ 우즈베키스탄 상원의장 접견 관련 김성완 대변인 서면 브리핑"
+        },
+        {
+          "keyword": "중국",
+          "current_count": 14,
+          "previous_count": 3,
+          "is_brand_new": false,
+          "sample_doc_id": "DOC-20261107-0006",
+          "sample_title": "우리 단감이 중국 시장에 첫발을 내딛습니다"
+        },
+        {
+          "keyword": "정상회담",
+          "current_count": 13,
+          "previous_count": 2,
+          "is_brand_new": false,
+          "sample_doc_id": "DOC-20261109-0003",
+          "sample_title": "이재명 대통령, ‘나르바예바’ 우즈베키스탄 상원의장 접견 관련 김성완 대변인 서면 브리핑"
+        },
+        {
+          "keyword": "APEC",
+          "current_count": 11,
+          "previous_count": 0,
+          "is_brand_new": true,
+          "sample_doc_id": "DOC-20261101-0070",
+          "sample_title": "개방, 혁신, 협력! APEC 기본 정신으로 번영의 미래를 함께 만들겠습니다"
+        },
+        {
+          "keyword": "양자",
+          "current_count": 10,
+          "previous_count": 6,
+          "is_brand_new": false,
+          "sample_doc_id": "DOC-20261109-0003",
+          "sample_title": "이재명 대통령, ‘나르바예바’ 우즈베키스탄 상원의장 접견 관련 김성완 대변인 서면 브리핑"
+        },
+        {
+          "keyword": "디지털",
+          "current_count": 10,
+          "previous_count": 5,
+          "is_brand_new": false,
+          "sample_doc_id": "DOC-20261109-0003",
+          "sample_title": "이재명 대통령, ‘나르바예바’ 우즈베키스탄 상원의장 접견 관련 김성완 대변인 서면 브리핑"
+        },
+        {
+          "keyword": "노동",
+          "current_count": 10,
+          "previous_count": 5,
+          "is_brand_new": false,
+          "sample_doc_id": "DOC-20261106-0008",
+          "sample_title": "11/6(금) 한-동티모르 공동언론발표"
+        },
+        {
+          "keyword": "기후",
+          "current_count": 7,
+          "previous_count": 1,
+          "is_brand_new": false,
+          "sample_doc_id": "DOC-20261109-0001",
+          "sample_title": "11/9(월) 제64주년 소방의 날 기념사"
+        },
+        {
+          "keyword": "소비",
+          "current_count": 7,
+          "previous_count": 4,
+          "is_brand_new": false,
+          "sample_doc_id": "DOC-20261107-0006",
+          "sample_title": "우리 단감이 중국 시장에 첫발을 내딛습니다"
+        },
+        {
+          "keyword": "인재",
+          "current_count": 7,
+          "previous_count": 2,
+          "is_brand_new": false,
+          "sample_doc_id": "DOC-20261106-0013",
+          "sample_title": "한-동티모르 정상회담 결과 관련  김성완 대변인 서면 브리핑"
+        },
+        {
+          "keyword": "장병",
+          "current_count": 6,
+          "previous_count": 4,
+          "is_brand_new": false,
+          "sample_doc_id": "DOC-20261107-0007",
+          "sample_title": "후임을 생각하는 장병의 마음도, 연평도까지 찾아가 주신 위문열차팀도 고맙습니다."
+        },
+        {
+          "keyword": "민주주의",
+          "current_count": 6,
+          "previous_count": 4,
+          "is_brand_new": false,
+          "sample_doc_id": "DOC-20261106-0008",
+          "sample_title": "11/6(금) 한-동티모르 공동언론발표"
+        }
+      ]
+    },
+    "90d": {
+      "key": "90d",
+      "label": "최근 90일",
+      "start_date": "2026-08-28",
+      "end_date": "2026-11-25",
+      "prev_start_date": "2026-05-30",
+      "prev_end_date": "2026-08-27",
+      "total_documents": 467,
+      "total_directives": 124,
+      "total_with_deadlines": 15,
+      "total_with_orgs": 50,
+      "total_with_numbers": 203,
+      "categories": [
+        {
+          "category": "행정·사법",
+          "count": 163,
+          "share_pct": 34.9,
+          "prev_count": 154,
+          "prev_share_pct": 45.6,
+          "delta_share_pct": -10.7,
+          "directive_count": 42,
+          "deadline_count": 4,
+          "org_mention_count": 18,
+          "avg_specificity": 0.52,
+          "sample_doc": {
+            "doc_id": "DOC-20261109-0001",
+            "title": "11/9(월) 제64주년 소방의 날 기념사",
+            "speech_date": "2026-11-09"
+          }
+        },
+        {
+          "category": "외교·통상",
+          "count": 123,
+          "share_pct": 26.3,
+          "prev_count": 84,
+          "prev_share_pct": 24.9,
+          "delta_share_pct": 1.4,
+          "directive_count": 29,
+          "deadline_count": 5,
+          "org_mention_count": 8,
+          "avg_specificity": 0.67,
+          "sample_doc": {
+            "doc_id": "DOC-20261109-0003",
+            "title": "이재명 대통령, ‘나르바예바’ 우즈베키스탄 상원의장 접견 관련 김성완 대변인 서면 브리핑",
+            "speech_date": "2026-11-09"
+          }
+        },
+        {
+          "category": "AI·과학기술",
+          "count": 100,
+          "share_pct": 21.4,
+          "prev_count": 55,
+          "prev_share_pct": 16.3,
+          "delta_share_pct": 5.1,
+          "directive_count": 33,
+          "deadline_count": 6,
+          "org_mention_count": 8,
+          "avg_specificity": 0.76,
+          "sample_doc": {
+            "doc_id": "DOC-20261109-0003",
+            "title": "이재명 대통령, ‘나르바예바’ 우즈베키스탄 상원의장 접견 관련 김성완 대변인 서면 브리핑",
+            "speech_date": "2026-11-09"
+          }
+        },
+        {
+          "category": "산업",
+          "count": 85,
+          "share_pct": 18.2,
+          "prev_count": 72,
+          "prev_share_pct": 21.3,
+          "delta_share_pct": -3.1,
+          "directive_count": 20,
+          "deadline_count": 6,
+          "org_mention_count": 8,
+          "avg_specificity": 0.75,
+          "sample_doc": {
+            "doc_id": "DOC-20261105-0021",
+            "title": "제51차 대통령 주재 수석보좌관회의 관련 강유정 수석대변인 브리핑",
+            "speech_date": "2026-11-05"
+          }
+        },
+        {
+          "category": "경제",
+          "count": 79,
+          "share_pct": 16.9,
+          "prev_count": 41,
+          "prev_share_pct": 12.1,
+          "delta_share_pct": 4.8,
+          "directive_count": 32,
+          "deadline_count": 2,
+          "org_mention_count": 16,
+          "avg_specificity": 0.67,
+          "sample_doc": {
+            "doc_id": "DOC-20261107-0006",
+            "title": "우리 단감이 중국 시장에 첫발을 내딛습니다",
+            "speech_date": "2026-11-07"
+          }
+        },
+        {
+          "category": "에너지·환경",
+          "count": 78,
+          "share_pct": 16.7,
+          "prev_count": 54,
+          "prev_share_pct": 16.0,
+          "delta_share_pct": 0.7,
+          "directive_count": 18,
+          "deadline_count": 5,
+          "org_mention_count": 5,
+          "avg_specificity": 0.65,
+          "sample_doc": {
+            "doc_id": "DOC-20261109-0001",
+            "title": "11/9(월) 제64주년 소방의 날 기념사",
+            "speech_date": "2026-11-09"
+          }
+        },
+        {
+          "category": "문화·체육",
+          "count": 77,
+          "share_pct": 16.5,
+          "prev_count": 71,
+          "prev_share_pct": 21.0,
+          "delta_share_pct": -4.5,
+          "directive_count": 15,
+          "deadline_count": 2,
+          "org_mention_count": 3,
+          "avg_specificity": 0.55,
+          "sample_doc": {
+            "doc_id": "DOC-20261109-0003",
+            "title": "이재명 대통령, ‘나르바예바’ 우즈베키스탄 상원의장 접견 관련 김성완 대변인 서면 브리핑",
+            "speech_date": "2026-11-09"
+          }
+        },
+        {
+          "category": "지역",
+          "count": 55,
+          "share_pct": 11.8,
+          "prev_count": 43,
+          "prev_share_pct": 12.7,
+          "delta_share_pct": -0.9,
+          "directive_count": 25,
+          "deadline_count": 2,
+          "org_mention_count": 10,
+          "avg_specificity": 0.64,
+          "sample_doc": {
+            "doc_id": "DOC-20261105-0017",
+            "title": "글로벌 기업들의 투자도 지역을 향하고 있습니다.",
+            "speech_date": "2026-11-05"
+          }
+        },
+        {
+          "category": "국방·안보",
+          "count": 45,
+          "share_pct": 9.6,
+          "prev_count": 42,
+          "prev_share_pct": 12.4,
+          "delta_share_pct": -2.8,
+          "directive_count": 14,
+          "deadline_count": 0,
+          "org_mention_count": 3,
+          "avg_specificity": 0.49,
+          "sample_doc": {
+            "doc_id": "DOC-20261107-0007",
+            "title": "후임을 생각하는 장병의 마음도, 연평도까지 찾아가 주신 위문열차팀도 고맙습니다.",
+            "speech_date": "2026-11-07"
+          }
+        },
+        {
+          "category": "노동",
+          "count": 36,
+          "share_pct": 7.7,
+          "prev_count": 21,
+          "prev_share_pct": 6.2,
+          "delta_share_pct": 1.5,
+          "directive_count": 14,
+          "deadline_count": 1,
+          "org_mention_count": 6,
+          "avg_specificity": 0.72,
+          "sample_doc": {
+            "doc_id": "DOC-20261105-0015",
+            "title": "퇴직금, 주휴수당 등 일상 속 노동 문제를 AI에게 언제든 물어볼 수 있습니다.",
+            "speech_date": "2026-11-05"
+          }
+        },
+        {
+          "category": "안전·재난",
+          "count": 33,
+          "share_pct": 7.1,
+          "prev_count": 25,
+          "prev_share_pct": 7.4,
+          "delta_share_pct": -0.3,
+          "directive_count": 14,
+          "deadline_count": 0,
+          "org_mention_count": 7,
+          "avg_specificity": 0.61,
+          "sample_doc": {
+            "doc_id": "DOC-20261109-0001",
+            "title": "11/9(월) 제64주년 소방의 날 기념사",
+            "speech_date": "2026-11-09"
+          }
+        },
+        {
+          "category": "부동산",
+          "count": 30,
+          "share_pct": 6.4,
+          "prev_count": 14,
+          "prev_share_pct": 4.1,
+          "delta_share_pct": 2.3,
+          "directive_count": 18,
+          "deadline_count": 4,
+          "org_mention_count": 8,
+          "avg_specificity": 0.97,
+          "sample_doc": {
+            "doc_id": "DOC-20261105-0020",
+            "title": "취임후 경찰 국수본이 1년간 부동산투기를 단속한 성과입니다.",
+            "speech_date": "2026-11-05"
+          }
+        },
+        {
+          "category": "교육",
+          "count": 30,
+          "share_pct": 6.4,
+          "prev_count": 16,
+          "prev_share_pct": 4.7,
+          "delta_share_pct": 1.7,
+          "directive_count": 14,
+          "deadline_count": 1,
+          "org_mention_count": 5,
+          "avg_specificity": 0.83,
+          "sample_doc": {
+            "doc_id": "DOC-20261109-0004",
+            "title": "비서실장 주재 수석·보좌관 회의 관련 안귀령 부대변인 서면 브리핑",
+            "speech_date": "2026-11-09"
+          }
+        },
+        {
+          "category": "재정·조세",
+          "count": 29,
+          "share_pct": 6.2,
+          "prev_count": 14,
+          "prev_share_pct": 4.1,
+          "delta_share_pct": 2.1,
+          "directive_count": 13,
+          "deadline_count": 1,
+          "org_mention_count": 9,
+          "avg_specificity": 0.97,
+          "sample_doc": {
+            "doc_id": "DOC-20261109-0004",
+            "title": "비서실장 주재 수석·보좌관 회의 관련 안귀령 부대변인 서면 브리핑",
+            "speech_date": "2026-11-09"
+          }
+        },
+        {
+          "category": "복지",
+          "count": 27,
+          "share_pct": 5.8,
+          "prev_count": 9,
+          "prev_share_pct": 2.7,
+          "delta_share_pct": 3.1,
+          "directive_count": 11,
+          "deadline_count": 0,
+          "org_mention_count": 4,
+          "avg_specificity": 0.52,
+          "sample_doc": {
+            "doc_id": "DOC-20261109-0004",
+            "title": "비서실장 주재 수석·보좌관 회의 관련 안귀령 부대변인 서면 브리핑",
+            "speech_date": "2026-11-09"
+          }
+        },
+        {
+          "category": "금융",
+          "count": 18,
+          "share_pct": 3.9,
+          "prev_count": 5,
+          "prev_share_pct": 1.5,
+          "delta_share_pct": 2.4,
+          "directive_count": 5,
+          "deadline_count": 0,
+          "org_mention_count": 3,
+          "avg_specificity": 0.67,
+          "sample_doc": {
+            "doc_id": "DOC-20261103-0031",
+            "title": "국민과 나라를 위해 부동산 불패신화는 이제 깨질 때가 되었고, 또 반드시 깨야 합니다.",
+            "speech_date": "2026-11-03"
+          }
+        },
+        {
+          "category": "자본시장",
+          "count": 14,
+          "share_pct": 3.0,
+          "prev_count": 12,
+          "prev_share_pct": 3.6,
+          "delta_share_pct": -0.6,
+          "directive_count": 5,
+          "deadline_count": 0,
+          "org_mention_count": 5,
+          "avg_specificity": 0.86,
+          "sample_doc": {
+            "doc_id": "DOC-20261101-0075",
+            "title": "공정하고 투명한 규칙과 예외없는 적용으로 시장의 신뢰회복에 집중하겠습니다",
+            "speech_date": "2026-11-01"
+          }
+        },
+        {
+          "category": "인구",
+          "count": 9,
+          "share_pct": 1.9,
+          "prev_count": 4,
+          "prev_share_pct": 1.2,
+          "delta_share_pct": 0.7,
+          "directive_count": 5,
+          "deadline_count": 1,
+          "org_mention_count": 2,
+          "avg_specificity": 0.78,
+          "sample_doc": {
+            "doc_id": "DOC-20261105-0016",
+            "title": "한국인들의 국외 혼외자녀 및 그 양육자들이 한국 법원에 인지청구소송(자식임을 인정하라는 소송)을 내면,",
+            "speech_date": "2026-11-05"
+          }
+        },
+        {
+          "category": "보건·의료",
+          "count": 6,
+          "share_pct": 1.3,
+          "prev_count": 5,
+          "prev_share_pct": 1.5,
+          "delta_share_pct": -0.2,
+          "directive_count": 3,
+          "deadline_count": 0,
+          "org_mention_count": 2,
+          "avg_specificity": 0.83,
+          "sample_doc": {
+            "doc_id": "DOC-20261002-0198",
+            "title": "10/2(금) 제30회 노인의 날 기념식",
+            "speech_date": "2026-10-02"
+          }
+        }
+      ],
+      "top_keywords": [
+        {
+          "keyword": "산업",
+          "count": 109
+        },
+        {
+          "keyword": "지역",
+          "count": 92
+        },
+        {
+          "keyword": "투자",
+          "count": 91
+        },
+        {
+          "keyword": "AI",
+          "count": 76
+        },
+        {
+          "keyword": "문화",
+          "count": 59
+        },
+        {
+          "keyword": "회복",
+          "count": 58
+        },
+        {
+          "keyword": "공급망",
+          "count": 51
+        },
+        {
+          "keyword": "안전",
+          "count": 48
+        },
+        {
+          "keyword": "인사",
+          "count": 48
+        },
+        {
+          "keyword": "인공지능",
+          "count": 47
+        },
+        {
+          "keyword": "에너지",
+          "count": 46
+        },
+        {
+          "keyword": "환경",
+          "count": 42
+        },
+        {
+          "keyword": "금융",
+          "count": 41
+        },
+        {
+          "keyword": "외교",
+          "count": 34
+        },
+        {
+          "keyword": "정상회담",
+          "count": 32
+        },
+        {
+          "keyword": "교육",
+          "count": 32
+        },
+        {
+          "keyword": "범죄",
+          "count": 32
+        },
+        {
+          "keyword": "방산",
+          "count": 31
+        },
+        {
+          "keyword": "안보",
+          "count": 30
+        },
+        {
+          "keyword": "디지털",
+          "count": 29
+        },
+        {
+          "keyword": "예산",
+          "count": 29
+        },
+        {
+          "keyword": "일자리",
+          "count": 29
+        },
+        {
+          "keyword": "양자",
+          "count": 25
+        },
+        {
+          "keyword": "주택",
+          "count": 24
+        },
+        {
+          "keyword": "학교",
+          "count": 22
+        }
+      ],
+      "emerging_keywords": [
+        {
+          "keyword": "산업",
+          "current_count": 109,
+          "previous_count": 83,
+          "is_brand_new": false,
+          "sample_doc_id": "DOC-20261105-0017",
+          "sample_title": "글로벌 기업들의 투자도 지역을 향하고 있습니다."
+        },
+        {
+          "keyword": "지역",
+          "current_count": 92,
+          "previous_count": 53,
+          "is_brand_new": false,
+          "sample_doc_id": "DOC-20261109-0001",
+          "sample_title": "11/9(월) 제64주년 소방의 날 기념사"
+        },
+        {
+          "keyword": "투자",
+          "current_count": 91,
+          "previous_count": 57,
+          "is_brand_new": false,
+          "sample_doc_id": "DOC-20261109-0001",
+          "sample_title": "11/9(월) 제64주년 소방의 날 기념사"
+        },
+        {
+          "keyword": "AI",
+          "current_count": 76,
+          "previous_count": 44,
+          "is_brand_new": false,
+          "sample_doc_id": "DOC-20261109-0003",
+          "sample_title": "이재명 대통령, ‘나르바예바’ 우즈베키스탄 상원의장 접견 관련 김성완 대변인 서면 브리핑"
+        },
+        {
+          "keyword": "회복",
+          "current_count": 58,
+          "previous_count": 24,
+          "is_brand_new": false,
+          "sample_doc_id": "DOC-20261103-0028",
+          "sample_title": "11/3(화) 한-튀르키예 공동언론발표"
+        },
+        {
+          "keyword": "공급망",
+          "current_count": 51,
+          "previous_count": 28,
+          "is_brand_new": false,
+          "sample_doc_id": "DOC-20261109-0003",
+          "sample_title": "이재명 대통령, ‘나르바예바’ 우즈베키스탄 상원의장 접견 관련 김성완 대변인 서면 브리핑"
+        },
+        {
+          "keyword": "안전",
+          "current_count": 48,
+          "previous_count": 24,
+          "is_brand_new": false,
+          "sample_doc_id": "DOC-20261109-0001",
+          "sample_title": "11/9(월) 제64주년 소방의 날 기념사"
+        },
+        {
+          "keyword": "인공지능",
+          "current_count": 47,
+          "previous_count": 27,
+          "is_brand_new": false,
+          "sample_doc_id": "DOC-20261109-0001",
+          "sample_title": "11/9(월) 제64주년 소방의 날 기념사"
+        },
+        {
+          "keyword": "환경",
+          "current_count": 42,
+          "previous_count": 25,
+          "is_brand_new": false,
+          "sample_doc_id": "DOC-20261104-0027",
+          "sample_title": "이재명 대통령, 헌정회 회장·부회장단 오찬 간담회 관련 강유정 수석대변인 서면브리핑"
+        },
+        {
+          "keyword": "금융",
+          "current_count": 41,
+          "previous_count": 26,
+          "is_brand_new": false,
+          "sample_doc_id": "DOC-20261104-0026",
+          "sample_title": "이재명 대통령, 공공재개발 현장시찰 및 정비사업 현장간담회 관련 안귀령 부대변인 서면브리핑"
+        },
+        {
+          "keyword": "정상회담",
+          "current_count": 32,
+          "previous_count": 19,
+          "is_brand_new": false,
+          "sample_doc_id": "DOC-20261109-0003",
+          "sample_title": "이재명 대통령, ‘나르바예바’ 우즈베키스탄 상원의장 접견 관련 김성완 대변인 서면 브리핑"
+        },
+        {
+          "keyword": "범죄",
+          "current_count": 32,
+          "previous_count": 8,
+          "is_brand_new": false,
+          "sample_doc_id": "DOC-20261106-0008",
+          "sample_title": "11/6(금) 한-동티모르 공동언론발표"
+        },
+        {
+          "keyword": "예산",
+          "current_count": 29,
+          "previous_count": 14,
+          "is_brand_new": false,
+          "sample_doc_id": "DOC-20261109-0004",
+          "sample_title": "비서실장 주재 수석·보좌관 회의 관련 안귀령 부대변인 서면 브리핑"
+        },
+        {
+          "keyword": "일자리",
+          "current_count": 29,
+          "previous_count": 7,
+          "is_brand_new": false,
+          "sample_doc_id": "DOC-20261109-0005",
+          "sample_title": "이재명 대통령, 소방공무원 격려 오찬 관련 강유정 수석대변인 서면 브리핑"
+        },
+        {
+          "keyword": "양자",
+          "current_count": 25,
+          "previous_count": 6,
+          "is_brand_new": false,
+          "sample_doc_id": "DOC-20261109-0003",
+          "sample_title": "이재명 대통령, ‘나르바예바’ 우즈베키스탄 상원의장 접견 관련 김성완 대변인 서면 브리핑"
+        }
+      ]
+    },
+    "180d": {
+      "key": "180d",
+      "label": "최근 180일",
+      "start_date": "2026-05-30",
+      "end_date": "2026-11-25",
+      "prev_start_date": "2025-12-01",
+      "prev_end_date": "2026-05-29",
+      "total_documents": 805,
+      "total_directives": 212,
+      "total_with_deadlines": 18,
+      "total_with_orgs": 84,
+      "total_with_numbers": 335,
+      "categories": [
+        {
+          "category": "행정·사법",
+          "count": 317,
+          "share_pct": 39.4,
+          "prev_count": 291,
+          "prev_share_pct": 41.2,
+          "delta_share_pct": -1.8,
+          "directive_count": 87,
+          "deadline_count": 4,
+          "org_mention_count": 40,
+          "avg_specificity": 0.51,
+          "sample_doc": {
+            "doc_id": "DOC-20261109-0001",
+            "title": "11/9(월) 제64주년 소방의 날 기념사",
+            "speech_date": "2026-11-09"
+          }
+        },
+        {
+          "category": "외교·통상",
+          "count": 207,
+          "share_pct": 25.7,
+          "prev_count": 136,
+          "prev_share_pct": 19.2,
+          "delta_share_pct": 6.5,
+          "directive_count": 52,
+          "deadline_count": 6,
+          "org_mention_count": 16,
+          "avg_specificity": 0.67,
+          "sample_doc": {
+            "doc_id": "DOC-20261109-0003",
+            "title": "이재명 대통령, ‘나르바예바’ 우즈베키스탄 상원의장 접견 관련 김성완 대변인 서면 브리핑",
+            "speech_date": "2026-11-09"
+          }
+        },
+        {
+          "category": "산업",
+          "count": 157,
+          "share_pct": 19.5,
+          "prev_count": 109,
+          "prev_share_pct": 15.4,
+          "delta_share_pct": 4.1,
+          "directive_count": 37,
+          "deadline_count": 8,
+          "org_mention_count": 16,
+          "avg_specificity": 0.7,
+          "sample_doc": {
+            "doc_id": "DOC-20261105-0021",
+            "title": "제51차 대통령 주재 수석보좌관회의 관련 강유정 수석대변인 브리핑",
+            "speech_date": "2026-11-05"
+          }
+        },
+        {
+          "category": "AI·과학기술",
+          "count": 155,
+          "share_pct": 19.3,
+          "prev_count": 73,
+          "prev_share_pct": 10.3,
+          "delta_share_pct": 9.0,
+          "directive_count": 54,
+          "deadline_count": 8,
+          "org_mention_count": 13,
+          "avg_specificity": 0.75,
+          "sample_doc": {
+            "doc_id": "DOC-20261109-0003",
+            "title": "이재명 대통령, ‘나르바예바’ 우즈베키스탄 상원의장 접견 관련 김성완 대변인 서면 브리핑",
+            "speech_date": "2026-11-09"
+          }
+        },
+        {
+          "category": "문화·체육",
+          "count": 148,
+          "share_pct": 18.4,
+          "prev_count": 130,
+          "prev_share_pct": 18.4,
+          "delta_share_pct": 0.0,
+          "directive_count": 36,
+          "deadline_count": 3,
+          "org_mention_count": 6,
+          "avg_specificity": 0.55,
+          "sample_doc": {
+            "doc_id": "DOC-20261109-0003",
+            "title": "이재명 대통령, ‘나르바예바’ 우즈베키스탄 상원의장 접견 관련 김성완 대변인 서면 브리핑",
+            "speech_date": "2026-11-09"
+          }
+        },
+        {
+          "category": "에너지·환경",
+          "count": 132,
+          "share_pct": 16.4,
+          "prev_count": 101,
+          "prev_share_pct": 14.3,
+          "delta_share_pct": 2.1,
+          "directive_count": 34,
+          "deadline_count": 7,
+          "org_mention_count": 11,
+          "avg_specificity": 0.61,
+          "sample_doc": {
+            "doc_id": "DOC-20261109-0001",
+            "title": "11/9(월) 제64주년 소방의 날 기념사",
+            "speech_date": "2026-11-09"
+          }
+        },
+        {
+          "category": "경제",
+          "count": 120,
+          "share_pct": 14.9,
+          "prev_count": 131,
+          "prev_share_pct": 18.5,
+          "delta_share_pct": -3.6,
+          "directive_count": 40,
+          "deadline_count": 2,
+          "org_mention_count": 18,
+          "avg_specificity": 0.57,
+          "sample_doc": {
+            "doc_id": "DOC-20261107-0006",
+            "title": "우리 단감이 중국 시장에 첫발을 내딛습니다",
+            "speech_date": "2026-11-07"
+          }
+        },
+        {
+          "category": "지역",
+          "count": 98,
+          "share_pct": 12.2,
+          "prev_count": 65,
+          "prev_share_pct": 9.2,
+          "delta_share_pct": 3.0,
+          "directive_count": 38,
+          "deadline_count": 3,
+          "org_mention_count": 17,
+          "avg_specificity": 0.65,
+          "sample_doc": {
+            "doc_id": "DOC-20261105-0017",
+            "title": "글로벌 기업들의 투자도 지역을 향하고 있습니다.",
+            "speech_date": "2026-11-05"
+          }
+        },
+        {
+          "category": "국방·안보",
+          "count": 87,
+          "share_pct": 10.8,
+          "prev_count": 77,
+          "prev_share_pct": 10.9,
+          "delta_share_pct": -0.1,
+          "directive_count": 27,
+          "deadline_count": 0,
+          "org_mention_count": 9,
+          "avg_specificity": 0.53,
+          "sample_doc": {
+            "doc_id": "DOC-20261107-0007",
+            "title": "후임을 생각하는 장병의 마음도, 연평도까지 찾아가 주신 위문열차팀도 고맙습니다.",
+            "speech_date": "2026-11-07"
+          }
+        },
+        {
+          "category": "안전·재난",
+          "count": 58,
+          "share_pct": 7.2,
+          "prev_count": 50,
+          "prev_share_pct": 7.1,
+          "delta_share_pct": 0.1,
+          "directive_count": 28,
+          "deadline_count": 0,
+          "org_mention_count": 13,
+          "avg_specificity": 0.6,
+          "sample_doc": {
+            "doc_id": "DOC-20261109-0001",
+            "title": "11/9(월) 제64주년 소방의 날 기념사",
+            "speech_date": "2026-11-09"
+          }
+        },
+        {
+          "category": "노동",
+          "count": 57,
+          "share_pct": 7.1,
+          "prev_count": 52,
+          "prev_share_pct": 7.4,
+          "delta_share_pct": -0.3,
+          "directive_count": 23,
+          "deadline_count": 1,
+          "org_mention_count": 10,
+          "avg_specificity": 0.68,
+          "sample_doc": {
+            "doc_id": "DOC-20261105-0015",
+            "title": "퇴직금, 주휴수당 등 일상 속 노동 문제를 AI에게 언제든 물어볼 수 있습니다.",
+            "speech_date": "2026-11-05"
+          }
+        },
+        {
+          "category": "교육",
+          "count": 46,
+          "share_pct": 5.7,
+          "prev_count": 32,
+          "prev_share_pct": 4.5,
+          "delta_share_pct": 1.2,
+          "directive_count": 17,
+          "deadline_count": 1,
+          "org_mention_count": 7,
+          "avg_specificity": 0.76,
+          "sample_doc": {
+            "doc_id": "DOC-20261109-0004",
+            "title": "비서실장 주재 수석·보좌관 회의 관련 안귀령 부대변인 서면 브리핑",
+            "speech_date": "2026-11-09"
+          }
+        },
+        {
+          "category": "부동산",
+          "count": 44,
+          "share_pct": 5.5,
+          "prev_count": 70,
+          "prev_share_pct": 9.9,
+          "delta_share_pct": -4.4,
+          "directive_count": 27,
+          "deadline_count": 4,
+          "org_mention_count": 11,
+          "avg_specificity": 0.84,
+          "sample_doc": {
+            "doc_id": "DOC-20261105-0020",
+            "title": "취임후 경찰 국수본이 1년간 부동산투기를 단속한 성과입니다.",
+            "speech_date": "2026-11-05"
+          }
+        },
+        {
+          "category": "재정·조세",
+          "count": 43,
+          "share_pct": 5.3,
+          "prev_count": 49,
+          "prev_share_pct": 6.9,
+          "delta_share_pct": -1.6,
+          "directive_count": 22,
+          "deadline_count": 1,
+          "org_mention_count": 12,
+          "avg_specificity": 0.86,
+          "sample_doc": {
+            "doc_id": "DOC-20261109-0004",
+            "title": "비서실장 주재 수석·보좌관 회의 관련 안귀령 부대변인 서면 브리핑",
+            "speech_date": "2026-11-09"
+          }
+        },
+        {
+          "category": "복지",
+          "count": 36,
+          "share_pct": 4.5,
+          "prev_count": 37,
+          "prev_share_pct": 5.2,
+          "delta_share_pct": -0.7,
+          "directive_count": 17,
+          "deadline_count": 0,
+          "org_mention_count": 7,
+          "avg_specificity": 0.64,
+          "sample_doc": {
+            "doc_id": "DOC-20261109-0004",
+            "title": "비서실장 주재 수석·보좌관 회의 관련 안귀령 부대변인 서면 브리핑",
+            "speech_date": "2026-11-09"
+          }
+        },
+        {
+          "category": "자본시장",
+          "count": 26,
+          "share_pct": 3.2,
+          "prev_count": 29,
+          "prev_share_pct": 4.1,
+          "delta_share_pct": -0.9,
+          "directive_count": 8,
+          "deadline_count": 0,
+          "org_mention_count": 5,
+          "avg_specificity": 0.58,
+          "sample_doc": {
+            "doc_id": "DOC-20261101-0075",
+            "title": "공정하고 투명한 규칙과 예외없는 적용으로 시장의 신뢰회복에 집중하겠습니다",
+            "speech_date": "2026-11-01"
+          }
+        },
+        {
+          "category": "금융",
+          "count": 23,
+          "share_pct": 2.9,
+          "prev_count": 25,
+          "prev_share_pct": 3.5,
+          "delta_share_pct": -0.6,
+          "directive_count": 5,
+          "deadline_count": 0,
+          "org_mention_count": 4,
+          "avg_specificity": 0.65,
+          "sample_doc": {
+            "doc_id": "DOC-20261103-0031",
+            "title": "국민과 나라를 위해 부동산 불패신화는 이제 깨질 때가 되었고, 또 반드시 깨야 합니다.",
+            "speech_date": "2026-11-03"
+          }
+        },
+        {
+          "category": "인구",
+          "count": 13,
+          "share_pct": 1.6,
+          "prev_count": 15,
+          "prev_share_pct": 2.1,
+          "delta_share_pct": -0.5,
+          "directive_count": 8,
+          "deadline_count": 1,
+          "org_mention_count": 2,
+          "avg_specificity": 0.77,
+          "sample_doc": {
+            "doc_id": "DOC-20261105-0016",
+            "title": "한국인들의 국외 혼외자녀 및 그 양육자들이 한국 법원에 인지청구소송(자식임을 인정하라는 소송)을 내면,",
+            "speech_date": "2026-11-05"
+          }
+        },
+        {
+          "category": "보건·의료",
+          "count": 11,
+          "share_pct": 1.4,
+          "prev_count": 15,
+          "prev_share_pct": 2.1,
+          "delta_share_pct": -0.7,
+          "directive_count": 6,
+          "deadline_count": 0,
+          "org_mention_count": 3,
+          "avg_specificity": 0.91,
+          "sample_doc": {
+            "doc_id": "DOC-20261002-0198",
+            "title": "10/2(금) 제30회 노인의 날 기념식",
+            "speech_date": "2026-10-02"
+          }
+        }
+      ],
+      "top_keywords": [
+        {
+          "keyword": "산업",
+          "count": 192
+        },
+        {
+          "keyword": "투자",
+          "count": 148
+        },
+        {
+          "keyword": "지역",
+          "count": 145
+        },
+        {
+          "keyword": "AI",
+          "count": 120
+        },
+        {
+          "keyword": "문화",
+          "count": 115
+        },
+        {
+          "keyword": "인사",
+          "count": 91
+        },
+        {
+          "keyword": "에너지",
+          "count": 84
+        },
+        {
+          "keyword": "회복",
+          "count": 82
+        },
+        {
+          "keyword": "공급망",
+          "count": 79
+        },
+        {
+          "keyword": "인공지능",
+          "count": 74
+        },
+        {
+          "keyword": "안전",
+          "count": 72
+        },
+        {
+          "keyword": "외교",
+          "count": 70
+        },
+        {
+          "keyword": "금융",
+          "count": 67
+        },
+        {
+          "keyword": "환경",
+          "count": 67
+        },
+        {
+          "keyword": "방산",
+          "count": 64
+        },
+        {
+          "keyword": "교육",
+          "count": 62
+        },
+        {
+          "keyword": "반도체",
+          "count": 59
+        },
+        {
+          "keyword": "안보",
+          "count": 54
+        },
+        {
+          "keyword": "디지털",
+          "count": 53
+        },
+        {
+          "keyword": "정상회담",
+          "count": 51
+        },
+        {
+          "keyword": "노동",
+          "count": 45
+        },
+        {
+          "keyword": "과학기술",
+          "count": 44
+        },
+        {
+          "keyword": "예산",
+          "count": 43
+        },
+        {
+          "keyword": "민주주의",
+          "count": 42
+        },
+        {
+          "keyword": "경찰",
+          "count": 41
+        }
+      ],
+      "emerging_keywords": [
+        {
+          "keyword": "산업",
+          "current_count": 192,
+          "previous_count": 140,
+          "is_brand_new": false,
+          "sample_doc_id": "DOC-20261105-0017",
+          "sample_title": "글로벌 기업들의 투자도 지역을 향하고 있습니다."
+        },
+        {
+          "keyword": "지역",
+          "current_count": 145,
+          "previous_count": 104,
+          "is_brand_new": false,
+          "sample_doc_id": "DOC-20261109-0001",
+          "sample_title": "11/9(월) 제64주년 소방의 날 기념사"
+        },
+        {
+          "keyword": "AI",
+          "current_count": 120,
+          "previous_count": 76,
+          "is_brand_new": false,
+          "sample_doc_id": "DOC-20261109-0003",
+          "sample_title": "이재명 대통령, ‘나르바예바’ 우즈베키스탄 상원의장 접견 관련 김성완 대변인 서면 브리핑"
+        },
+        {
+          "keyword": "문화",
+          "current_count": 115,
+          "previous_count": 74,
+          "is_brand_new": false,
+          "sample_doc_id": "DOC-20261109-0003",
+          "sample_title": "이재명 대통령, ‘나르바예바’ 우즈베키스탄 상원의장 접견 관련 김성완 대변인 서면 브리핑"
+        },
+        {
+          "keyword": "에너지",
+          "current_count": 84,
+          "previous_count": 63,
+          "is_brand_new": false,
+          "sample_doc_id": "DOC-20261106-0013",
+          "sample_title": "한-동티모르 정상회담 결과 관련  김성완 대변인 서면 브리핑"
+        },
+        {
+          "keyword": "공급망",
+          "current_count": 79,
+          "previous_count": 49,
+          "is_brand_new": false,
+          "sample_doc_id": "DOC-20261109-0003",
+          "sample_title": "이재명 대통령, ‘나르바예바’ 우즈베키스탄 상원의장 접견 관련 김성완 대변인 서면 브리핑"
+        },
+        {
+          "keyword": "인공지능",
+          "current_count": 74,
+          "previous_count": 29,
+          "is_brand_new": false,
+          "sample_doc_id": "DOC-20261109-0001",
+          "sample_title": "11/9(월) 제64주년 소방의 날 기념사"
+        },
+        {
+          "keyword": "금융",
+          "current_count": 67,
+          "previous_count": 48,
+          "is_brand_new": false,
+          "sample_doc_id": "DOC-20261104-0026",
+          "sample_title": "이재명 대통령, 공공재개발 현장시찰 및 정비사업 현장간담회 관련 안귀령 부대변인 서면브리핑"
+        },
+        {
+          "keyword": "환경",
+          "current_count": 67,
+          "previous_count": 42,
+          "is_brand_new": false,
+          "sample_doc_id": "DOC-20261104-0027",
+          "sample_title": "이재명 대통령, 헌정회 회장·부회장단 오찬 간담회 관련 강유정 수석대변인 서면브리핑"
+        },
+        {
+          "keyword": "방산",
+          "current_count": 64,
+          "previous_count": 39,
+          "is_brand_new": false,
+          "sample_doc_id": "DOC-20261103-0028",
+          "sample_title": "11/3(화) 한-튀르키예 공동언론발표"
+        },
+        {
+          "keyword": "교육",
+          "current_count": 62,
+          "previous_count": 30,
+          "is_brand_new": false,
+          "sample_doc_id": "DOC-20261109-0005",
+          "sample_title": "이재명 대통령, 소방공무원 격려 오찬 관련 강유정 수석대변인 서면 브리핑"
+        },
+        {
+          "keyword": "반도체",
+          "current_count": 59,
+          "previous_count": 24,
+          "is_brand_new": false,
+          "sample_doc_id": "DOC-20261102-0043",
+          "sample_title": "반도체 수출만 는 것이 아닙니다. 주요수출품목 20개중 18개가 대폭 증가했습니다."
+        },
+        {
+          "keyword": "디지털",
+          "current_count": 53,
+          "previous_count": 27,
+          "is_brand_new": false,
+          "sample_doc_id": "DOC-20261109-0003",
+          "sample_title": "이재명 대통령, ‘나르바예바’ 우즈베키스탄 상원의장 접견 관련 김성완 대변인 서면 브리핑"
+        },
+        {
+          "keyword": "과학기술",
+          "current_count": 44,
+          "previous_count": 30,
+          "is_brand_new": false,
+          "sample_doc_id": "DOC-20261103-0028",
+          "sample_title": "11/3(화) 한-튀르키예 공동언론발표"
+        },
+        {
+          "keyword": "예산",
+          "current_count": 43,
+          "previous_count": 20,
+          "is_brand_new": false,
+          "sample_doc_id": "DOC-20261109-0004",
+          "sample_title": "비서실장 주재 수석·보좌관 회의 관련 안귀령 부대변인 서면 브리핑"
+        }
+      ]
+    },
+    "2026": {
+      "key": "2026",
+      "label": "올해 (2026년)",
+      "start_date": "2026-01-01",
+      "end_date": "2026-11-25",
+      "prev_start_date": "2025-06-04",
+      "prev_end_date": "2025-12-31",
+      "total_documents": 1419,
+      "total_directives": 376,
+      "total_with_deadlines": 27,
+      "total_with_orgs": 133,
+      "total_with_numbers": 564,
+      "categories": [
+        {
+          "category": "행정·사법",
+          "count": 564,
+          "share_pct": 39.7,
+          "prev_count": 238,
+          "prev_share_pct": 33.5,
+          "delta_share_pct": 6.2,
+          "directive_count": 153,
+          "deadline_count": 5,
+          "org_mention_count": 58,
+          "avg_specificity": 0.45,
+          "sample_doc": {
+            "doc_id": "DOC-20261109-0001",
+            "title": "11/9(월) 제64주년 소방의 날 기념사",
+            "speech_date": "2026-11-09"
+          }
+        },
+        {
+          "category": "외교·통상",
+          "count": 332,
+          "share_pct": 23.4,
+          "prev_count": 226,
+          "prev_share_pct": 31.8,
+          "delta_share_pct": -8.4,
+          "directive_count": 89,
+          "deadline_count": 9,
+          "org_mention_count": 28,
+          "avg_specificity": 0.67,
+          "sample_doc": {
+            "doc_id": "DOC-20261109-0003",
+            "title": "이재명 대통령, ‘나르바예바’ 우즈베키스탄 상원의장 접견 관련 김성완 대변인 서면 브리핑",
+            "speech_date": "2026-11-09"
+          }
+        },
+        {
+          "category": "문화·체육",
+          "count": 262,
+          "share_pct": 18.5,
+          "prev_count": 133,
+          "prev_share_pct": 18.7,
+          "delta_share_pct": -0.2,
+          "directive_count": 57,
+          "deadline_count": 4,
+          "org_mention_count": 9,
+          "avg_specificity": 0.51,
+          "sample_doc": {
+            "doc_id": "DOC-20261109-0003",
+            "title": "이재명 대통령, ‘나르바예바’ 우즈베키스탄 상원의장 접견 관련 김성완 대변인 서면 브리핑",
+            "speech_date": "2026-11-09"
+          }
+        },
+        {
+          "category": "산업",
+          "count": 254,
+          "share_pct": 17.9,
+          "prev_count": 142,
+          "prev_share_pct": 20.0,
+          "delta_share_pct": -2.1,
+          "directive_count": 73,
+          "deadline_count": 13,
+          "org_mention_count": 20,
+          "avg_specificity": 0.7,
+          "sample_doc": {
+            "doc_id": "DOC-20261105-0021",
+            "title": "제51차 대통령 주재 수석보좌관회의 관련 강유정 수석대변인 브리핑",
+            "speech_date": "2026-11-05"
+          }
+        },
+        {
+          "category": "경제",
+          "count": 237,
+          "share_pct": 16.7,
+          "prev_count": 130,
+          "prev_share_pct": 18.3,
+          "delta_share_pct": -1.6,
+          "directive_count": 76,
+          "deadline_count": 2,
+          "org_mention_count": 30,
+          "avg_specificity": 0.55,
+          "sample_doc": {
+            "doc_id": "DOC-20261107-0006",
+            "title": "우리 단감이 중국 시장에 첫발을 내딛습니다",
+            "speech_date": "2026-11-07"
+          }
+        },
+        {
+          "category": "AI·과학기술",
+          "count": 221,
+          "share_pct": 15.6,
+          "prev_count": 126,
+          "prev_share_pct": 17.7,
+          "delta_share_pct": -2.1,
+          "directive_count": 80,
+          "deadline_count": 15,
+          "org_mention_count": 17,
+          "avg_specificity": 0.73,
+          "sample_doc": {
+            "doc_id": "DOC-20261109-0003",
+            "title": "이재명 대통령, ‘나르바예바’ 우즈베키스탄 상원의장 접견 관련 김성완 대변인 서면 브리핑",
+            "speech_date": "2026-11-09"
+          }
+        },
+        {
+          "category": "에너지·환경",
+          "count": 221,
+          "share_pct": 15.6,
+          "prev_count": 118,
+          "prev_share_pct": 16.6,
+          "delta_share_pct": -1.0,
+          "directive_count": 71,
+          "deadline_count": 10,
+          "org_mention_count": 23,
+          "avg_specificity": 0.6,
+          "sample_doc": {
+            "doc_id": "DOC-20261109-0001",
+            "title": "11/9(월) 제64주년 소방의 날 기념사",
+            "speech_date": "2026-11-09"
+          }
+        },
+        {
+          "category": "국방·안보",
+          "count": 150,
+          "share_pct": 10.6,
+          "prev_count": 135,
+          "prev_share_pct": 19.0,
+          "delta_share_pct": -8.4,
+          "directive_count": 49,
+          "deadline_count": 1,
+          "org_mention_count": 13,
+          "avg_specificity": 0.53,
+          "sample_doc": {
+            "doc_id": "DOC-20261107-0007",
+            "title": "후임을 생각하는 장병의 마음도, 연평도까지 찾아가 주신 위문열차팀도 고맙습니다.",
+            "speech_date": "2026-11-07"
+          }
+        },
+        {
+          "category": "지역",
+          "count": 148,
+          "share_pct": 10.4,
+          "prev_count": 70,
+          "prev_share_pct": 9.9,
+          "delta_share_pct": 0.5,
+          "directive_count": 58,
+          "deadline_count": 3,
+          "org_mention_count": 22,
+          "avg_specificity": 0.65,
+          "sample_doc": {
+            "doc_id": "DOC-20261105-0017",
+            "title": "글로벌 기업들의 투자도 지역을 향하고 있습니다.",
+            "speech_date": "2026-11-05"
+          }
+        },
+        {
+          "category": "부동산",
+          "count": 113,
+          "share_pct": 8.0,
+          "prev_count": 23,
+          "prev_share_pct": 3.2,
+          "delta_share_pct": 4.8,
+          "directive_count": 46,
+          "deadline_count": 4,
+          "org_mention_count": 17,
+          "avg_specificity": 0.67,
+          "sample_doc": {
+            "doc_id": "DOC-20261105-0020",
+            "title": "취임후 경찰 국수본이 1년간 부동산투기를 단속한 성과입니다.",
+            "speech_date": "2026-11-05"
+          }
+        },
+        {
+          "category": "노동",
+          "count": 103,
+          "share_pct": 7.3,
+          "prev_count": 49,
+          "prev_share_pct": 6.9,
+          "delta_share_pct": 0.4,
+          "directive_count": 48,
+          "deadline_count": 4,
+          "org_mention_count": 21,
+          "avg_specificity": 0.71,
+          "sample_doc": {
+            "doc_id": "DOC-20261105-0015",
+            "title": "퇴직금, 주휴수당 등 일상 속 노동 문제를 AI에게 언제든 물어볼 수 있습니다.",
+            "speech_date": "2026-11-05"
+          }
+        },
+        {
+          "category": "안전·재난",
+          "count": 101,
+          "share_pct": 7.1,
+          "prev_count": 65,
+          "prev_share_pct": 9.2,
+          "delta_share_pct": -2.1,
+          "directive_count": 45,
+          "deadline_count": 0,
+          "org_mention_count": 21,
+          "avg_specificity": 0.61,
+          "sample_doc": {
+            "doc_id": "DOC-20261109-0001",
+            "title": "11/9(월) 제64주년 소방의 날 기념사",
+            "speech_date": "2026-11-09"
+          }
+        },
+        {
+          "category": "재정·조세",
+          "count": 87,
+          "share_pct": 6.1,
+          "prev_count": 37,
+          "prev_share_pct": 5.2,
+          "delta_share_pct": 0.9,
+          "directive_count": 43,
+          "deadline_count": 1,
+          "org_mention_count": 21,
+          "avg_specificity": 0.76,
+          "sample_doc": {
+            "doc_id": "DOC-20261109-0004",
+            "title": "비서실장 주재 수석·보좌관 회의 관련 안귀령 부대변인 서면 브리핑",
+            "speech_date": "2026-11-09"
+          }
+        },
+        {
+          "category": "교육",
+          "count": 75,
+          "share_pct": 5.3,
+          "prev_count": 28,
+          "prev_share_pct": 3.9,
+          "delta_share_pct": 1.4,
+          "directive_count": 29,
+          "deadline_count": 2,
+          "org_mention_count": 8,
+          "avg_specificity": 0.71,
+          "sample_doc": {
+            "doc_id": "DOC-20261109-0004",
+            "title": "비서실장 주재 수석·보좌관 회의 관련 안귀령 부대변인 서면 브리핑",
+            "speech_date": "2026-11-09"
+          }
+        },
+        {
+          "category": "복지",
+          "count": 62,
+          "share_pct": 4.4,
+          "prev_count": 24,
+          "prev_share_pct": 3.4,
+          "delta_share_pct": 1.0,
+          "directive_count": 30,
+          "deadline_count": 0,
+          "org_mention_count": 9,
+          "avg_specificity": 0.56,
+          "sample_doc": {
+            "doc_id": "DOC-20261109-0004",
+            "title": "비서실장 주재 수석·보좌관 회의 관련 안귀령 부대변인 서면 브리핑",
+            "speech_date": "2026-11-09"
+          }
+        },
+        {
+          "category": "자본시장",
+          "count": 55,
+          "share_pct": 3.9,
+          "prev_count": 16,
+          "prev_share_pct": 2.3,
+          "delta_share_pct": 1.6,
+          "directive_count": 17,
+          "deadline_count": 0,
+          "org_mention_count": 7,
+          "avg_specificity": 0.53,
+          "sample_doc": {
+            "doc_id": "DOC-20261101-0075",
+            "title": "공정하고 투명한 규칙과 예외없는 적용으로 시장의 신뢰회복에 집중하겠습니다",
+            "speech_date": "2026-11-01"
+          }
+        },
+        {
+          "category": "금융",
+          "count": 44,
+          "share_pct": 3.1,
+          "prev_count": 17,
+          "prev_share_pct": 2.4,
+          "delta_share_pct": 0.7,
+          "directive_count": 15,
+          "deadline_count": 1,
+          "org_mention_count": 7,
+          "avg_specificity": 0.66,
+          "sample_doc": {
+            "doc_id": "DOC-20261103-0031",
+            "title": "국민과 나라를 위해 부동산 불패신화는 이제 깨질 때가 되었고, 또 반드시 깨야 합니다.",
+            "speech_date": "2026-11-03"
+          }
+        },
+        {
+          "category": "인구",
+          "count": 25,
+          "share_pct": 1.8,
+          "prev_count": 15,
+          "prev_share_pct": 2.1,
+          "delta_share_pct": -0.3,
+          "directive_count": 10,
+          "deadline_count": 2,
+          "org_mention_count": 4,
+          "avg_specificity": 0.8,
+          "sample_doc": {
+            "doc_id": "DOC-20261105-0016",
+            "title": "한국인들의 국외 혼외자녀 및 그 양육자들이 한국 법원에 인지청구소송(자식임을 인정하라는 소송)을 내면,",
+            "speech_date": "2026-11-05"
+          }
+        },
+        {
+          "category": "보건·의료",
+          "count": 20,
+          "share_pct": 1.4,
+          "prev_count": 14,
+          "prev_share_pct": 2.0,
+          "delta_share_pct": -0.6,
+          "directive_count": 10,
+          "deadline_count": 0,
+          "org_mention_count": 5,
+          "avg_specificity": 0.85,
+          "sample_doc": {
+            "doc_id": "DOC-20261002-0198",
+            "title": "10/2(금) 제30회 노인의 날 기념식",
+            "speech_date": "2026-10-02"
+          }
+        }
+      ],
+      "top_keywords": [
+        {
+          "keyword": "산업",
+          "count": 314
+        },
+        {
+          "keyword": "투자",
+          "count": 260
+        },
+        {
+          "keyword": "지역",
+          "count": 233
+        },
+        {
+          "keyword": "AI",
+          "count": 191
+        },
+        {
+          "keyword": "문화",
+          "count": 181
+        },
+        {
+          "keyword": "인사",
+          "count": 155
+        },
+        {
+          "keyword": "회복",
+          "count": 150
+        },
+        {
+          "keyword": "에너지",
+          "count": 141
+        },
+        {
+          "keyword": "공급망",
+          "count": 126
+        },
+        {
+          "keyword": "안전",
+          "count": 125
+        },
+        {
+          "keyword": "외교",
+          "count": 123
+        },
+        {
+          "keyword": "금융",
+          "count": 113
+        },
+        {
+          "keyword": "환경",
+          "count": 105
+        },
+        {
+          "keyword": "인공지능",
+          "count": 102
+        },
+        {
+          "keyword": "방산",
+          "count": 98
+        },
+        {
+          "keyword": "정상회담",
+          "count": 94
+        },
+        {
+          "keyword": "안보",
+          "count": 91
+        },
+        {
+          "keyword": "노동",
+          "count": 87
+        },
+        {
+          "keyword": "교육",
+          "count": 84
+        },
+        {
+          "keyword": "주택",
+          "count": 83
+        },
+        {
+          "keyword": "반도체",
+          "count": 79
+        },
+        {
+          "keyword": "재정",
+          "count": 77
+        },
+        {
+          "keyword": "디지털",
+          "count": 76
+        },
+        {
+          "keyword": "민주주의",
+          "count": 74
+        },
+        {
+          "keyword": "과학기술",
+          "count": 72
+        }
+      ],
+      "emerging_keywords": [
+        {
+          "keyword": "산업",
+          "current_count": 314,
+          "previous_count": 174,
+          "is_brand_new": false,
+          "sample_doc_id": "DOC-20261105-0017",
+          "sample_title": "글로벌 기업들의 투자도 지역을 향하고 있습니다."
+        },
+        {
+          "keyword": "투자",
+          "current_count": 260,
+          "previous_count": 134,
+          "is_brand_new": false,
+          "sample_doc_id": "DOC-20261109-0001",
+          "sample_title": "11/9(월) 제64주년 소방의 날 기념사"
+        },
+        {
+          "keyword": "지역",
+          "current_count": 233,
+          "previous_count": 137,
+          "is_brand_new": false,
+          "sample_doc_id": "DOC-20261109-0001",
+          "sample_title": "11/9(월) 제64주년 소방의 날 기념사"
+        },
+        {
+          "keyword": "AI",
+          "current_count": 191,
+          "previous_count": 93,
+          "is_brand_new": false,
+          "sample_doc_id": "DOC-20261109-0003",
+          "sample_title": "이재명 대통령, ‘나르바예바’ 우즈베키스탄 상원의장 접견 관련 김성완 대변인 서면 브리핑"
+        },
+        {
+          "keyword": "문화",
+          "current_count": 181,
+          "previous_count": 99,
+          "is_brand_new": false,
+          "sample_doc_id": "DOC-20261109-0003",
+          "sample_title": "이재명 대통령, ‘나르바예바’ 우즈베키스탄 상원의장 접견 관련 김성완 대변인 서면 브리핑"
+        },
+        {
+          "keyword": "인사",
+          "current_count": 155,
+          "previous_count": 51,
+          "is_brand_new": false,
+          "sample_doc_id": "DOC-20261109-0003",
+          "sample_title": "이재명 대통령, ‘나르바예바’ 우즈베키스탄 상원의장 접견 관련 김성완 대변인 서면 브리핑"
+        },
+        {
+          "keyword": "회복",
+          "current_count": 150,
+          "previous_count": 89,
+          "is_brand_new": false,
+          "sample_doc_id": "DOC-20261103-0028",
+          "sample_title": "11/3(화) 한-튀르키예 공동언론발표"
+        },
+        {
+          "keyword": "에너지",
+          "current_count": 141,
+          "previous_count": 75,
+          "is_brand_new": false,
+          "sample_doc_id": "DOC-20261106-0013",
+          "sample_title": "한-동티모르 정상회담 결과 관련  김성완 대변인 서면 브리핑"
+        },
+        {
+          "keyword": "공급망",
+          "current_count": 126,
+          "previous_count": 22,
+          "is_brand_new": false,
+          "sample_doc_id": "DOC-20261109-0003",
+          "sample_title": "이재명 대통령, ‘나르바예바’ 우즈베키스탄 상원의장 접견 관련 김성완 대변인 서면 브리핑"
+        },
+        {
+          "keyword": "안전",
+          "current_count": 125,
+          "previous_count": 56,
+          "is_brand_new": false,
+          "sample_doc_id": "DOC-20261109-0001",
+          "sample_title": "11/9(월) 제64주년 소방의 날 기념사"
+        },
+        {
+          "keyword": "외교",
+          "current_count": 123,
+          "previous_count": 77,
+          "is_brand_new": false,
+          "sample_doc_id": "DOC-20261109-0003",
+          "sample_title": "이재명 대통령, ‘나르바예바’ 우즈베키스탄 상원의장 접견 관련 김성완 대변인 서면 브리핑"
+        },
+        {
+          "keyword": "금융",
+          "current_count": 113,
+          "previous_count": 41,
+          "is_brand_new": false,
+          "sample_doc_id": "DOC-20261104-0026",
+          "sample_title": "이재명 대통령, 공공재개발 현장시찰 및 정비사업 현장간담회 관련 안귀령 부대변인 서면브리핑"
+        },
+        {
+          "keyword": "환경",
+          "current_count": 105,
+          "previous_count": 58,
+          "is_brand_new": false,
+          "sample_doc_id": "DOC-20261104-0027",
+          "sample_title": "이재명 대통령, 헌정회 회장·부회장단 오찬 간담회 관련 강유정 수석대변인 서면브리핑"
+        },
+        {
+          "keyword": "인공지능",
+          "current_count": 102,
+          "previous_count": 43,
+          "is_brand_new": false,
+          "sample_doc_id": "DOC-20261109-0001",
+          "sample_title": "11/9(월) 제64주년 소방의 날 기념사"
+        },
+        {
+          "keyword": "안보",
+          "current_count": 91,
+          "previous_count": 67,
+          "is_brand_new": false,
+          "sample_doc_id": "DOC-20261106-0008",
+          "sample_title": "11/6(금) 한-동티모르 공동언론발표"
+        }
+      ]
+    },
+    "all": {
+      "key": "all",
+      "label": "취임 이후 전체",
+      "start_date": "2025-06-04",
+      "end_date": "2026-11-25",
+      "prev_start_date": "2025-06-04",
+      "prev_end_date": "2026-11-25",
+      "total_documents": 2129,
+      "total_directives": 559,
+      "total_with_deadlines": 43,
+      "total_with_orgs": 201,
+      "total_with_numbers": 821,
+      "categories": [
+        {
+          "category": "행정·사법",
+          "count": 802,
+          "share_pct": 37.7,
+          "prev_count": 0,
+          "prev_share_pct": 37.7,
+          "delta_share_pct": 0.0,
+          "directive_count": 230,
+          "deadline_count": 9,
+          "org_mention_count": 91,
+          "avg_specificity": 0.47,
+          "sample_doc": {
+            "doc_id": "DOC-20261109-0001",
+            "title": "11/9(월) 제64주년 소방의 날 기념사",
+            "speech_date": "2026-11-09"
+          }
+        },
+        {
+          "category": "외교·통상",
+          "count": 558,
+          "share_pct": 26.2,
+          "prev_count": 0,
+          "prev_share_pct": 26.2,
+          "delta_share_pct": 0.0,
+          "directive_count": 128,
+          "deadline_count": 14,
+          "org_mention_count": 38,
+          "avg_specificity": 0.58,
+          "sample_doc": {
+            "doc_id": "DOC-20261109-0003",
+            "title": "이재명 대통령, ‘나르바예바’ 우즈베키스탄 상원의장 접견 관련 김성완 대변인 서면 브리핑",
+            "speech_date": "2026-11-09"
+          }
+        },
+        {
+          "category": "산업",
+          "count": 396,
+          "share_pct": 18.6,
+          "prev_count": 0,
+          "prev_share_pct": 18.6,
+          "delta_share_pct": 0.0,
+          "directive_count": 104,
+          "deadline_count": 15,
+          "org_mention_count": 35,
+          "avg_specificity": 0.63,
+          "sample_doc": {
+            "doc_id": "DOC-20261105-0021",
+            "title": "제51차 대통령 주재 수석보좌관회의 관련 강유정 수석대변인 브리핑",
+            "speech_date": "2026-11-05"
+          }
+        },
+        {
+          "category": "문화·체육",
+          "count": 395,
+          "share_pct": 18.6,
+          "prev_count": 0,
+          "prev_share_pct": 18.6,
+          "delta_share_pct": 0.0,
+          "directive_count": 80,
+          "deadline_count": 8,
+          "org_mention_count": 21,
+          "avg_specificity": 0.53,
+          "sample_doc": {
+            "doc_id": "DOC-20261109-0003",
+            "title": "이재명 대통령, ‘나르바예바’ 우즈베키스탄 상원의장 접견 관련 김성완 대변인 서면 브리핑",
+            "speech_date": "2026-11-09"
+          }
+        },
+        {
+          "category": "경제",
+          "count": 367,
+          "share_pct": 17.2,
+          "prev_count": 0,
+          "prev_share_pct": 17.2,
+          "delta_share_pct": 0.0,
+          "directive_count": 124,
+          "deadline_count": 8,
+          "org_mention_count": 45,
+          "avg_specificity": 0.57,
+          "sample_doc": {
+            "doc_id": "DOC-20261107-0006",
+            "title": "우리 단감이 중국 시장에 첫발을 내딛습니다",
+            "speech_date": "2026-11-07"
+          }
+        },
+        {
+          "category": "AI·과학기술",
+          "count": 347,
+          "share_pct": 16.3,
+          "prev_count": 0,
+          "prev_share_pct": 16.3,
+          "delta_share_pct": 0.0,
+          "directive_count": 121,
+          "deadline_count": 22,
+          "org_mention_count": 30,
+          "avg_specificity": 0.67,
+          "sample_doc": {
+            "doc_id": "DOC-20261109-0003",
+            "title": "이재명 대통령, ‘나르바예바’ 우즈베키스탄 상원의장 접견 관련 김성완 대변인 서면 브리핑",
+            "speech_date": "2026-11-09"
+          }
+        },
+        {
+          "category": "에너지·환경",
+          "count": 339,
+          "share_pct": 15.9,
+          "prev_count": 0,
+          "prev_share_pct": 15.9,
+          "delta_share_pct": 0.0,
+          "directive_count": 100,
+          "deadline_count": 15,
+          "org_mention_count": 32,
+          "avg_specificity": 0.58,
+          "sample_doc": {
+            "doc_id": "DOC-20261109-0001",
+            "title": "11/9(월) 제64주년 소방의 날 기념사",
+            "speech_date": "2026-11-09"
+          }
+        },
+        {
+          "category": "국방·안보",
+          "count": 285,
+          "share_pct": 13.4,
+          "prev_count": 0,
+          "prev_share_pct": 13.4,
+          "delta_share_pct": 0.0,
+          "directive_count": 79,
+          "deadline_count": 2,
+          "org_mention_count": 26,
+          "avg_specificity": 0.45,
+          "sample_doc": {
+            "doc_id": "DOC-20261107-0007",
+            "title": "후임을 생각하는 장병의 마음도, 연평도까지 찾아가 주신 위문열차팀도 고맙습니다.",
+            "speech_date": "2026-11-07"
+          }
+        },
+        {
+          "category": "지역",
+          "count": 218,
+          "share_pct": 10.2,
+          "prev_count": 0,
+          "prev_share_pct": 10.2,
+          "delta_share_pct": 0.0,
+          "directive_count": 82,
+          "deadline_count": 6,
+          "org_mention_count": 31,
+          "avg_specificity": 0.61,
+          "sample_doc": {
+            "doc_id": "DOC-20261105-0017",
+            "title": "글로벌 기업들의 투자도 지역을 향하고 있습니다.",
+            "speech_date": "2026-11-05"
+          }
+        },
+        {
+          "category": "안전·재난",
+          "count": 166,
+          "share_pct": 7.8,
+          "prev_count": 0,
+          "prev_share_pct": 7.8,
+          "delta_share_pct": 0.0,
+          "directive_count": 85,
+          "deadline_count": 0,
+          "org_mention_count": 37,
+          "avg_specificity": 0.63,
+          "sample_doc": {
+            "doc_id": "DOC-20261109-0001",
+            "title": "11/9(월) 제64주년 소방의 날 기념사",
+            "speech_date": "2026-11-09"
+          }
+        },
+        {
+          "category": "노동",
+          "count": 152,
+          "share_pct": 7.1,
+          "prev_count": 0,
+          "prev_share_pct": 7.1,
+          "delta_share_pct": 0.0,
+          "directive_count": 81,
+          "deadline_count": 7,
+          "org_mention_count": 34,
+          "avg_specificity": 0.74,
+          "sample_doc": {
+            "doc_id": "DOC-20261105-0015",
+            "title": "퇴직금, 주휴수당 등 일상 속 노동 문제를 AI에게 언제든 물어볼 수 있습니다.",
+            "speech_date": "2026-11-05"
+          }
+        },
+        {
+          "category": "부동산",
+          "count": 136,
+          "share_pct": 6.4,
+          "prev_count": 0,
+          "prev_share_pct": 6.4,
+          "delta_share_pct": 0.0,
+          "directive_count": 53,
+          "deadline_count": 4,
+          "org_mention_count": 18,
+          "avg_specificity": 0.64,
+          "sample_doc": {
+            "doc_id": "DOC-20261105-0020",
+            "title": "취임후 경찰 국수본이 1년간 부동산투기를 단속한 성과입니다.",
+            "speech_date": "2026-11-05"
+          }
+        },
+        {
+          "category": "재정·조세",
+          "count": 124,
+          "share_pct": 5.8,
+          "prev_count": 0,
+          "prev_share_pct": 5.8,
+          "delta_share_pct": 0.0,
+          "directive_count": 71,
+          "deadline_count": 2,
+          "org_mention_count": 35,
+          "avg_specificity": 0.8,
+          "sample_doc": {
+            "doc_id": "DOC-20261109-0004",
+            "title": "비서실장 주재 수석·보좌관 회의 관련 안귀령 부대변인 서면 브리핑",
+            "speech_date": "2026-11-09"
+          }
+        },
+        {
+          "category": "교육",
+          "count": 103,
+          "share_pct": 4.8,
+          "prev_count": 0,
+          "prev_share_pct": 4.8,
+          "delta_share_pct": 0.0,
+          "directive_count": 39,
+          "deadline_count": 2,
+          "org_mention_count": 13,
+          "avg_specificity": 0.69,
+          "sample_doc": {
+            "doc_id": "DOC-20261109-0004",
+            "title": "비서실장 주재 수석·보좌관 회의 관련 안귀령 부대변인 서면 브리핑",
+            "speech_date": "2026-11-09"
+          }
+        },
+        {
+          "category": "복지",
+          "count": 86,
+          "share_pct": 4.0,
+          "prev_count": 0,
+          "prev_share_pct": 4.0,
+          "delta_share_pct": 0.0,
+          "directive_count": 43,
+          "deadline_count": 0,
+          "org_mention_count": 11,
+          "avg_specificity": 0.52,
+          "sample_doc": {
+            "doc_id": "DOC-20261109-0004",
+            "title": "비서실장 주재 수석·보좌관 회의 관련 안귀령 부대변인 서면 브리핑",
+            "speech_date": "2026-11-09"
+          }
+        },
+        {
+          "category": "자본시장",
+          "count": 71,
+          "share_pct": 3.3,
+          "prev_count": 0,
+          "prev_share_pct": 3.3,
+          "delta_share_pct": 0.0,
+          "directive_count": 23,
+          "deadline_count": 1,
+          "org_mention_count": 8,
+          "avg_specificity": 0.56,
+          "sample_doc": {
+            "doc_id": "DOC-20261101-0075",
+            "title": "공정하고 투명한 규칙과 예외없는 적용으로 시장의 신뢰회복에 집중하겠습니다",
+            "speech_date": "2026-11-01"
+          }
+        },
+        {
+          "category": "금융",
+          "count": 61,
+          "share_pct": 2.9,
+          "prev_count": 0,
+          "prev_share_pct": 2.9,
+          "delta_share_pct": 0.0,
+          "directive_count": 23,
+          "deadline_count": 1,
+          "org_mention_count": 9,
+          "avg_specificity": 0.56,
+          "sample_doc": {
+            "doc_id": "DOC-20261103-0031",
+            "title": "국민과 나라를 위해 부동산 불패신화는 이제 깨질 때가 되었고, 또 반드시 깨야 합니다.",
+            "speech_date": "2026-11-03"
+          }
+        },
+        {
+          "category": "인구",
+          "count": 40,
+          "share_pct": 1.9,
+          "prev_count": 0,
+          "prev_share_pct": 1.9,
+          "delta_share_pct": 0.0,
+          "directive_count": 17,
+          "deadline_count": 2,
+          "org_mention_count": 6,
+          "avg_specificity": 0.78,
+          "sample_doc": {
+            "doc_id": "DOC-20261105-0016",
+            "title": "한국인들의 국외 혼외자녀 및 그 양육자들이 한국 법원에 인지청구소송(자식임을 인정하라는 소송)을 내면,",
+            "speech_date": "2026-11-05"
+          }
+        },
+        {
+          "category": "보건·의료",
+          "count": 34,
+          "share_pct": 1.6,
+          "prev_count": 0,
+          "prev_share_pct": 1.6,
+          "delta_share_pct": 0.0,
+          "directive_count": 16,
+          "deadline_count": 0,
+          "org_mention_count": 7,
+          "avg_specificity": 0.68,
+          "sample_doc": {
+            "doc_id": "DOC-20261002-0198",
+            "title": "10/2(금) 제30회 노인의 날 기념식",
+            "speech_date": "2026-10-02"
+          }
+        }
+      ],
+      "top_keywords": [
+        {
+          "keyword": "산업",
+          "count": 488
+        },
+        {
+          "keyword": "투자",
+          "count": 394
+        },
+        {
+          "keyword": "지역",
+          "count": 370
+        },
+        {
+          "keyword": "AI",
+          "count": 284
+        },
+        {
+          "keyword": "문화",
+          "count": 280
+        },
+        {
+          "keyword": "회복",
+          "count": 239
+        },
+        {
+          "keyword": "에너지",
+          "count": 216
+        },
+        {
+          "keyword": "인사",
+          "count": 206
+        },
+        {
+          "keyword": "외교",
+          "count": 200
+        },
+        {
+          "keyword": "방산",
+          "count": 184
+        },
+        {
+          "keyword": "안전",
+          "count": 181
+        },
+        {
+          "keyword": "정상회담",
+          "count": 168
+        },
+        {
+          "keyword": "환경",
+          "count": 163
+        },
+        {
+          "keyword": "안보",
+          "count": 158
+        },
+        {
+          "keyword": "금융",
+          "count": 154
+        },
+        {
+          "keyword": "공급망",
+          "count": 148
+        },
+        {
+          "keyword": "인공지능",
+          "count": 145
+        },
+        {
+          "keyword": "노동",
+          "count": 138
+        },
+        {
+          "keyword": "교육",
+          "count": 121
+        },
+        {
+          "keyword": "재정",
+          "count": 119
+        },
+        {
+          "keyword": "민주주의",
+          "count": 118
+        },
+        {
+          "keyword": "반도체",
+          "count": 116
+        },
+        {
+          "keyword": "디지털",
+          "count": 113
+        },
+        {
+          "keyword": "예산",
+          "count": 105
+        },
+        {
+          "keyword": "국방",
+          "count": 103
+        }
+      ],
+      "emerging_keywords": [
+        {
+          "keyword": "산업",
+          "current_count": 488,
+          "previous_count": 0,
+          "is_brand_new": true,
+          "sample_doc_id": "DOC-20261105-0017",
+          "sample_title": "글로벌 기업들의 투자도 지역을 향하고 있습니다."
+        },
+        {
+          "keyword": "투자",
+          "current_count": 394,
+          "previous_count": 0,
+          "is_brand_new": true,
+          "sample_doc_id": "DOC-20261109-0001",
+          "sample_title": "11/9(월) 제64주년 소방의 날 기념사"
+        },
+        {
+          "keyword": "지역",
+          "current_count": 370,
+          "previous_count": 0,
+          "is_brand_new": true,
+          "sample_doc_id": "DOC-20261109-0001",
+          "sample_title": "11/9(월) 제64주년 소방의 날 기념사"
+        },
+        {
+          "keyword": "AI",
+          "current_count": 284,
+          "previous_count": 0,
+          "is_brand_new": true,
+          "sample_doc_id": "DOC-20261109-0003",
+          "sample_title": "이재명 대통령, ‘나르바예바’ 우즈베키스탄 상원의장 접견 관련 김성완 대변인 서면 브리핑"
+        },
+        {
+          "keyword": "문화",
+          "current_count": 280,
+          "previous_count": 0,
+          "is_brand_new": true,
+          "sample_doc_id": "DOC-20261109-0003",
+          "sample_title": "이재명 대통령, ‘나르바예바’ 우즈베키스탄 상원의장 접견 관련 김성완 대변인 서면 브리핑"
+        },
+        {
+          "keyword": "회복",
+          "current_count": 239,
+          "previous_count": 0,
+          "is_brand_new": true,
+          "sample_doc_id": "DOC-20261103-0028",
+          "sample_title": "11/3(화) 한-튀르키예 공동언론발표"
+        },
+        {
+          "keyword": "에너지",
+          "current_count": 216,
+          "previous_count": 0,
+          "is_brand_new": true,
+          "sample_doc_id": "DOC-20261106-0013",
+          "sample_title": "한-동티모르 정상회담 결과 관련  김성완 대변인 서면 브리핑"
+        },
+        {
+          "keyword": "인사",
+          "current_count": 206,
+          "previous_count": 0,
+          "is_brand_new": true,
+          "sample_doc_id": "DOC-20261109-0003",
+          "sample_title": "이재명 대통령, ‘나르바예바’ 우즈베키스탄 상원의장 접견 관련 김성완 대변인 서면 브리핑"
+        },
+        {
+          "keyword": "외교",
+          "current_count": 200,
+          "previous_count": 0,
+          "is_brand_new": true,
+          "sample_doc_id": "DOC-20261109-0003",
+          "sample_title": "이재명 대통령, ‘나르바예바’ 우즈베키스탄 상원의장 접견 관련 김성완 대변인 서면 브리핑"
+        },
+        {
+          "keyword": "방산",
+          "current_count": 184,
+          "previous_count": 0,
+          "is_brand_new": true,
+          "sample_doc_id": "DOC-20261103-0028",
+          "sample_title": "11/3(화) 한-튀르키예 공동언론발표"
+        },
+        {
+          "keyword": "안전",
+          "current_count": 181,
+          "previous_count": 0,
+          "is_brand_new": true,
+          "sample_doc_id": "DOC-20261109-0001",
+          "sample_title": "11/9(월) 제64주년 소방의 날 기념사"
+        },
+        {
+          "keyword": "정상회담",
+          "current_count": 168,
+          "previous_count": 0,
+          "is_brand_new": true,
+          "sample_doc_id": "DOC-20261109-0003",
+          "sample_title": "이재명 대통령, ‘나르바예바’ 우즈베키스탄 상원의장 접견 관련 김성완 대변인 서면 브리핑"
+        },
+        {
+          "keyword": "환경",
+          "current_count": 163,
+          "previous_count": 0,
+          "is_brand_new": true,
+          "sample_doc_id": "DOC-20261104-0027",
+          "sample_title": "이재명 대통령, 헌정회 회장·부회장단 오찬 간담회 관련 강유정 수석대변인 서면브리핑"
+        },
+        {
+          "keyword": "안보",
+          "current_count": 158,
+          "previous_count": 0,
+          "is_brand_new": true,
+          "sample_doc_id": "DOC-20261106-0008",
+          "sample_title": "11/6(금) 한-동티모르 공동언론발표"
+        },
+        {
+          "keyword": "금융",
+          "current_count": 154,
+          "previous_count": 0,
+          "is_brand_new": true,
+          "sample_doc_id": "DOC-20261104-0026",
+          "sample_title": "이재명 대통령, 공공재개발 현장시찰 및 정비사업 현장간담회 관련 안귀령 부대변인 서면브리핑"
+        }
+      ]
+    }
+  },
+  "monthly_series": [
+    {
+      "month": "2025-06",
+      "total_docs": 49,
+      "directive_docs": 9,
+      "counts": {
+        "경제": 12,
+        "금융": 1,
+        "자본시장": 0,
+        "부동산": 2,
+        "재정·조세": 6,
+        "산업": 1,
+        "AI·과학기술": 4,
+        "노동": 1,
+        "복지": 2,
+        "보건·의료": 0,
+        "교육": 1,
+        "인구": 0,
+        "지역": 2,
+        "에너지·환경": 12,
+        "외교·통상": 20,
+        "국방·안보": 9,
+        "행정·사법": 18,
+        "문화·체육": 6,
+        "안전·재난": 1
+      },
+      "shares": {
+        "경제": 24.5,
+        "금융": 2.0,
+        "자본시장": 0.0,
+        "부동산": 4.1,
+        "재정·조세": 12.2,
+        "산업": 2.0,
+        "AI·과학기술": 8.2,
+        "노동": 2.0,
+        "복지": 4.1,
+        "보건·의료": 0.0,
+        "교육": 2.0,
+        "인구": 0.0,
+        "지역": 4.1,
+        "에너지·환경": 24.5,
+        "외교·통상": 40.8,
+        "국방·안보": 18.4,
+        "행정·사법": 36.7,
+        "문화·체육": 12.2,
+        "안전·재난": 2.0
+      }
+    },
+    {
+      "month": "2025-07",
+      "total_docs": 102,
+      "directive_docs": 33,
+      "counts": {
+        "경제": 29,
+        "금융": 0,
+        "자본시장": 2,
+        "부동산": 2,
+        "재정·조세": 11,
+        "산업": 20,
+        "AI·과학기술": 19,
+        "노동": 13,
+        "복지": 1,
+        "보건·의료": 2,
+        "교육": 5,
+        "인구": 1,
+        "지역": 10,
+        "에너지·환경": 13,
+        "외교·통상": 21,
+        "국방·안보": 24,
+        "행정·사법": 33,
+        "문화·체육": 18,
+        "안전·재난": 21
+      },
+      "shares": {
+        "경제": 28.4,
+        "금융": 0.0,
+        "자본시장": 2.0,
+        "부동산": 2.0,
+        "재정·조세": 10.8,
+        "산업": 19.6,
+        "AI·과학기술": 18.6,
+        "노동": 12.7,
+        "복지": 1.0,
+        "보건·의료": 2.0,
+        "교육": 4.9,
+        "인구": 1.0,
+        "지역": 9.8,
+        "에너지·환경": 12.7,
+        "외교·통상": 20.6,
+        "국방·안보": 23.5,
+        "행정·사법": 32.4,
+        "문화·체육": 17.6,
+        "안전·재난": 20.6
+      }
+    },
+    {
+      "month": "2025-08",
+      "total_docs": 107,
+      "directive_docs": 31,
+      "counts": {
+        "경제": 15,
+        "금융": 3,
+        "자본시장": 0,
+        "부동산": 3,
+        "재정·조세": 3,
+        "산업": 28,
+        "AI·과학기술": 14,
+        "노동": 5,
+        "복지": 3,
+        "보건·의료": 2,
+        "교육": 6,
+        "인구": 3,
+        "지역": 12,
+        "에너지·환경": 23,
+        "외교·통상": 50,
+        "국방·안보": 26,
+        "행정·사법": 32,
+        "문화·체육": 15,
+        "안전·재난": 12
+      },
+      "shares": {
+        "경제": 14.0,
+        "금융": 2.8,
+        "자본시장": 0.0,
+        "부동산": 2.8,
+        "재정·조세": 2.8,
+        "산업": 26.2,
+        "AI·과학기술": 13.1,
+        "노동": 4.7,
+        "복지": 2.8,
+        "보건·의료": 1.9,
+        "교육": 5.6,
+        "인구": 2.8,
+        "지역": 11.2,
+        "에너지·환경": 21.5,
+        "외교·통상": 46.7,
+        "국방·안보": 24.3,
+        "행정·사법": 29.9,
+        "문화·체육": 14.0,
+        "안전·재난": 11.2
+      }
+    },
+    {
+      "month": "2025-09",
+      "total_docs": 121,
+      "directive_docs": 34,
+      "counts": {
+        "경제": 27,
+        "금융": 3,
+        "자본시장": 9,
+        "부동산": 6,
+        "재정·조세": 2,
+        "산업": 31,
+        "AI·과학기술": 33,
+        "노동": 13,
+        "복지": 3,
+        "보건·의료": 3,
+        "교육": 4,
+        "인구": 2,
+        "지역": 15,
+        "에너지·환경": 18,
+        "외교·통상": 29,
+        "국방·안보": 25,
+        "행정·사법": 31,
+        "문화·체육": 21,
+        "안전·재난": 11
+      },
+      "shares": {
+        "경제": 22.3,
+        "금융": 2.5,
+        "자본시장": 7.4,
+        "부동산": 5.0,
+        "재정·조세": 1.7,
+        "산업": 25.6,
+        "AI·과학기술": 27.3,
+        "노동": 10.7,
+        "복지": 2.5,
+        "보건·의료": 2.5,
+        "교육": 3.3,
+        "인구": 1.7,
+        "지역": 12.4,
+        "에너지·환경": 14.9,
+        "외교·통상": 24.0,
+        "국방·안보": 20.7,
+        "행정·사법": 25.6,
+        "문화·체육": 17.4,
+        "안전·재난": 9.1
+      }
+    },
+    {
+      "month": "2025-10",
+      "total_docs": 105,
+      "directive_docs": 24,
+      "counts": {
+        "경제": 17,
+        "금융": 2,
+        "자본시장": 4,
+        "부동산": 2,
+        "재정·조세": 4,
+        "산업": 32,
+        "AI·과학기술": 25,
+        "노동": 6,
+        "복지": 3,
+        "보건·의료": 0,
+        "교육": 0,
+        "인구": 4,
+        "지역": 7,
+        "에너지·환경": 13,
+        "외교·통상": 50,
+        "국방·안보": 22,
+        "행정·사법": 30,
+        "문화·체육": 34,
+        "안전·재난": 6
+      },
+      "shares": {
+        "경제": 16.2,
+        "금융": 1.9,
+        "자본시장": 3.8,
+        "부동산": 1.9,
+        "재정·조세": 3.8,
+        "산업": 30.5,
+        "AI·과학기술": 23.8,
+        "노동": 5.7,
+        "복지": 2.9,
+        "보건·의료": 0.0,
+        "교육": 0.0,
+        "인구": 3.8,
+        "지역": 6.7,
+        "에너지·환경": 12.4,
+        "외교·통상": 47.6,
+        "국방·안보": 21.0,
+        "행정·사법": 28.6,
+        "문화·체육": 32.4,
+        "안전·재난": 5.7
+      }
+    },
+    {
+      "month": "2025-11",
+      "total_docs": 133,
+      "directive_docs": 20,
+      "counts": {
+        "경제": 16,
+        "금융": 4,
+        "자본시장": 1,
+        "부동산": 7,
+        "재정·조세": 6,
+        "산업": 18,
+        "AI·과학기술": 24,
+        "노동": 5,
+        "복지": 1,
+        "보건·의료": 1,
+        "교육": 9,
+        "인구": 2,
+        "지역": 9,
+        "에너지·환경": 27,
+        "외교·통상": 45,
+        "국방·안보": 15,
+        "행정·사법": 50,
+        "문화·체육": 23,
+        "안전·재난": 7
+      },
+      "shares": {
+        "경제": 12.0,
+        "금융": 3.0,
+        "자본시장": 0.8,
+        "부동산": 5.3,
+        "재정·조세": 4.5,
+        "산업": 13.5,
+        "AI·과학기술": 18.0,
+        "노동": 3.8,
+        "복지": 0.8,
+        "보건·의료": 0.8,
+        "교육": 6.8,
+        "인구": 1.5,
+        "지역": 6.8,
+        "에너지·환경": 20.3,
+        "외교·통상": 33.8,
+        "국방·안보": 11.3,
+        "행정·사법": 37.6,
+        "문화·체육": 17.3,
+        "안전·재난": 5.3
+      }
+    },
+    {
+      "month": "2025-12",
+      "total_docs": 93,
+      "directive_docs": 32,
+      "counts": {
+        "경제": 14,
+        "금융": 4,
+        "자본시장": 0,
+        "부동산": 1,
+        "재정·조세": 5,
+        "산업": 12,
+        "AI·과학기술": 7,
+        "노동": 6,
+        "복지": 11,
+        "보건·의료": 6,
+        "교육": 3,
+        "인구": 3,
+        "지역": 15,
+        "에너지·환경": 12,
+        "외교·통상": 11,
+        "국방·안보": 14,
+        "행정·사법": 44,
+        "문화·체육": 16,
+        "안전·재난": 7
+      },
+      "shares": {
+        "경제": 15.1,
+        "금융": 4.3,
+        "자본시장": 0.0,
+        "부동산": 1.1,
+        "재정·조세": 5.4,
+        "산업": 12.9,
+        "AI·과학기술": 7.5,
+        "노동": 6.5,
+        "복지": 11.8,
+        "보건·의료": 6.5,
+        "교육": 3.2,
+        "인구": 3.2,
+        "지역": 16.1,
+        "에너지·환경": 12.9,
+        "외교·통상": 11.8,
+        "국방·안보": 15.1,
+        "행정·사법": 47.3,
+        "문화·체육": 17.2,
+        "안전·재난": 7.5
+      }
+    },
+    {
+      "month": "2026-01",
+      "total_docs": 114,
+      "directive_docs": 27,
+      "counts": {
+        "경제": 18,
+        "금융": 3,
+        "자본시장": 8,
+        "부동산": 12,
+        "재정·조세": 7,
+        "산업": 22,
+        "AI·과학기술": 13,
+        "노동": 7,
+        "복지": 3,
+        "보건·의료": 2,
+        "교육": 1,
+        "인구": 2,
+        "지역": 12,
+        "에너지·환경": 9,
+        "외교·통상": 32,
+        "국방·안보": 13,
+        "행정·사법": 39,
+        "문화·체육": 23,
+        "안전·재난": 2
+      },
+      "shares": {
+        "경제": 15.8,
+        "금융": 2.6,
+        "자본시장": 7.0,
+        "부동산": 10.5,
+        "재정·조세": 6.1,
+        "산업": 19.3,
+        "AI·과학기술": 11.4,
+        "노동": 6.1,
+        "복지": 2.6,
+        "보건·의료": 1.8,
+        "교육": 0.9,
+        "인구": 1.8,
+        "지역": 10.5,
+        "에너지·환경": 7.9,
+        "외교·통상": 28.1,
+        "국방·안보": 11.4,
+        "행정·사법": 34.2,
+        "문화·체육": 20.2,
+        "안전·재난": 1.8
+      }
+    },
+    {
+      "month": "2026-02",
+      "total_docs": 119,
+      "directive_docs": 30,
+      "counts": {
+        "경제": 27,
+        "금융": 4,
+        "자본시장": 9,
+        "부동산": 34,
+        "재정·조세": 12,
+        "산업": 13,
+        "AI·과학기술": 8,
+        "노동": 9,
+        "복지": 4,
+        "보건·의료": 3,
+        "교육": 5,
+        "인구": 3,
+        "지역": 7,
+        "에너지·환경": 10,
+        "외교·통상": 8,
+        "국방·안보": 10,
+        "행정·사법": 42,
+        "문화·체육": 24,
+        "안전·재난": 7
+      },
+      "shares": {
+        "경제": 22.7,
+        "금융": 3.4,
+        "자본시장": 7.6,
+        "부동산": 28.6,
+        "재정·조세": 10.1,
+        "산업": 10.9,
+        "AI·과학기술": 6.7,
+        "노동": 7.6,
+        "복지": 3.4,
+        "보건·의료": 2.5,
+        "교육": 4.2,
+        "인구": 2.5,
+        "지역": 5.9,
+        "에너지·환경": 8.4,
+        "외교·통상": 6.7,
+        "국방·안보": 8.4,
+        "행정·사법": 35.3,
+        "문화·체육": 20.2,
+        "안전·재난": 5.9
+      }
+    },
+    {
+      "month": "2026-03",
+      "total_docs": 162,
+      "directive_docs": 45,
+      "counts": {
+        "경제": 32,
+        "금융": 5,
+        "자본시장": 5,
+        "부동산": 8,
+        "재정·조세": 8,
+        "산업": 23,
+        "AI·과학기술": 20,
+        "노동": 12,
+        "복지": 12,
+        "보건·의료": 2,
+        "교육": 6,
+        "인구": 0,
+        "지역": 11,
+        "에너지·환경": 32,
+        "외교·통상": 37,
+        "국방·안보": 18,
+        "행정·사법": 73,
+        "문화·체육": 32,
+        "안전·재난": 14
+      },
+      "shares": {
+        "경제": 19.8,
+        "금융": 3.1,
+        "자본시장": 3.1,
+        "부동산": 4.9,
+        "재정·조세": 4.9,
+        "산업": 14.2,
+        "AI·과학기술": 12.3,
+        "노동": 7.4,
+        "복지": 7.4,
+        "보건·의료": 1.2,
+        "교육": 3.7,
+        "인구": 0.0,
+        "지역": 6.8,
+        "에너지·환경": 19.8,
+        "외교·통상": 22.8,
+        "국방·안보": 11.1,
+        "행정·사법": 45.1,
+        "문화·체육": 19.8,
+        "안전·재난": 8.6
+      }
+    },
+    {
+      "month": "2026-04",
+      "total_docs": 110,
+      "directive_docs": 32,
+      "counts": {
+        "경제": 14,
+        "금융": 3,
+        "자본시장": 1,
+        "부동산": 5,
+        "재정·조세": 11,
+        "산업": 22,
+        "AI·과학기술": 14,
+        "노동": 10,
+        "복지": 1,
+        "보건·의료": 0,
+        "교육": 7,
+        "인구": 3,
+        "지역": 8,
+        "에너지·환경": 26,
+        "외교·통상": 30,
+        "국방·안보": 13,
+        "행정·사법": 42,
+        "문화·체육": 20,
+        "안전·재난": 9
+      },
+      "shares": {
+        "경제": 12.7,
+        "금융": 2.7,
+        "자본시장": 0.9,
+        "부동산": 4.5,
+        "재정·조세": 10.0,
+        "산업": 20.0,
+        "AI·과학기술": 12.7,
+        "노동": 9.1,
+        "복지": 0.9,
+        "보건·의료": 0.0,
+        "교육": 6.4,
+        "인구": 2.7,
+        "지역": 7.3,
+        "에너지·환경": 23.6,
+        "외교·통상": 27.3,
+        "국방·안보": 11.8,
+        "행정·사법": 38.2,
+        "문화·체육": 18.2,
+        "안전·재난": 8.2
+      }
+    },
+    {
+      "month": "2026-05",
+      "total_docs": 112,
+      "directive_docs": 30,
+      "counts": {
+        "경제": 26,
+        "금융": 6,
+        "자본시장": 7,
+        "부동산": 10,
+        "재정·조세": 6,
+        "산업": 17,
+        "AI·과학기술": 11,
+        "노동": 8,
+        "복지": 6,
+        "보건·의료": 2,
+        "교육": 10,
+        "인구": 4,
+        "지역": 12,
+        "에너지·환경": 12,
+        "외교·통상": 18,
+        "국방·안보": 9,
+        "행정·사법": 53,
+        "문화·체육": 15,
+        "안전·재난": 11
+      },
+      "shares": {
+        "경제": 23.2,
+        "금융": 5.4,
+        "자본시장": 6.2,
+        "부동산": 8.9,
+        "재정·조세": 5.4,
+        "산업": 15.2,
+        "AI·과학기술": 9.8,
+        "노동": 7.1,
+        "복지": 5.4,
+        "보건·의료": 1.8,
+        "교육": 8.9,
+        "인구": 3.6,
+        "지역": 10.7,
+        "에너지·환경": 10.7,
+        "외교·통상": 16.1,
+        "국방·안보": 8.0,
+        "행정·사법": 47.3,
+        "문화·체육": 13.4,
+        "안전·재난": 9.8
+      }
+    },
+    {
+      "month": "2026-06",
+      "total_docs": 131,
+      "directive_docs": 36,
+      "counts": {
+        "경제": 16,
+        "금융": 2,
+        "자본시장": 7,
+        "부동산": 3,
+        "재정·조세": 5,
+        "산업": 25,
+        "AI·과학기술": 20,
+        "노동": 9,
+        "복지": 3,
+        "보건·의료": 3,
+        "교육": 4,
+        "인구": 0,
+        "지역": 16,
+        "에너지·환경": 21,
+        "외교·통상": 38,
+        "국방·안보": 17,
+        "행정·사법": 61,
+        "문화·체육": 28,
+        "안전·재난": 7
+      },
+      "shares": {
+        "경제": 12.2,
+        "금융": 1.5,
+        "자본시장": 5.3,
+        "부동산": 2.3,
+        "재정·조세": 3.8,
+        "산업": 19.1,
+        "AI·과학기술": 15.3,
+        "노동": 6.9,
+        "복지": 2.3,
+        "보건·의료": 2.3,
+        "교육": 3.1,
+        "인구": 0.0,
+        "지역": 12.2,
+        "에너지·환경": 16.0,
+        "외교·통상": 29.0,
+        "국방·안보": 13.0,
+        "행정·사법": 46.6,
+        "문화·체육": 21.4,
+        "안전·재난": 5.3
+      }
+    },
+    {
+      "month": "2026-07",
+      "total_docs": 141,
+      "directive_docs": 23,
+      "counts": {
+        "경제": 21,
+        "금융": 2,
+        "자본시장": 1,
+        "부동산": 3,
+        "재정·조세": 4,
+        "산업": 43,
+        "AI·과학기술": 27,
+        "노동": 8,
+        "복지": 3,
+        "보건·의료": 0,
+        "교육": 6,
+        "인구": 1,
+        "지역": 14,
+        "에너지·환경": 24,
+        "외교·통상": 38,
+        "국방·안보": 17,
+        "행정·사법": 57,
+        "문화·체육": 36,
+        "안전·재난": 4
+      },
+      "shares": {
+        "경제": 14.9,
+        "금융": 1.4,
+        "자본시장": 0.7,
+        "부동산": 2.1,
+        "재정·조세": 2.8,
+        "산업": 30.5,
+        "AI·과학기술": 19.1,
+        "노동": 5.7,
+        "복지": 2.1,
+        "보건·의료": 0.0,
+        "교육": 4.3,
+        "인구": 0.7,
+        "지역": 9.9,
+        "에너지·환경": 17.0,
+        "외교·통상": 27.0,
+        "국방·안보": 12.1,
+        "행정·사법": 40.4,
+        "문화·체육": 25.5,
+        "안전·재난": 2.8
+      }
+    },
+    {
+      "month": "2026-08",
+      "total_docs": 68,
+      "directive_docs": 30,
+      "counts": {
+        "경제": 5,
+        "금융": 1,
+        "자본시장": 3,
+        "부동산": 9,
+        "재정·조세": 8,
+        "산업": 4,
+        "AI·과학기술": 8,
+        "노동": 4,
+        "복지": 3,
+        "보건·의료": 2,
+        "교육": 6,
+        "인구": 3,
+        "지역": 13,
+        "에너지·환경": 9,
+        "외교·통상": 8,
+        "국방·안보": 8,
+        "행정·사법": 38,
+        "문화·체육": 7,
+        "안전·재난": 14
+      },
+      "shares": {
+        "경제": 7.4,
+        "금융": 1.5,
+        "자본시장": 4.4,
+        "부동산": 13.2,
+        "재정·조세": 11.8,
+        "산업": 5.9,
+        "AI·과학기술": 11.8,
+        "노동": 5.9,
+        "복지": 4.4,
+        "보건·의료": 2.9,
+        "교육": 8.8,
+        "인구": 4.4,
+        "지역": 19.1,
+        "에너지·환경": 13.2,
+        "외교·통상": 11.8,
+        "국방·안보": 11.8,
+        "행정·사법": 55.9,
+        "문화·체육": 10.3,
+        "안전·재난": 20.6
+      }
+    },
+    {
+      "month": "2026-09",
+      "total_docs": 176,
+      "directive_docs": 38,
+      "counts": {
+        "경제": 29,
+        "금융": 9,
+        "자본시장": 5,
+        "부동산": 5,
+        "재정·조세": 8,
+        "산업": 39,
+        "AI·과학기술": 44,
+        "노동": 12,
+        "복지": 7,
+        "보건·의료": 1,
+        "교육": 9,
+        "인구": 3,
+        "지역": 9,
+        "에너지·환경": 37,
+        "외교·통상": 51,
+        "국방·안보": 14,
+        "행정·사법": 60,
+        "문화·체육": 40,
+        "안전·재난": 7
+      },
+      "shares": {
+        "경제": 16.5,
+        "금융": 5.1,
+        "자본시장": 2.8,
+        "부동산": 2.8,
+        "재정·조세": 4.5,
+        "산업": 22.2,
+        "AI·과학기술": 25.0,
+        "노동": 6.8,
+        "복지": 4.0,
+        "보건·의료": 0.6,
+        "교육": 5.1,
+        "인구": 1.7,
+        "지역": 5.1,
+        "에너지·환경": 21.0,
+        "외교·통상": 29.0,
+        "국방·안보": 8.0,
+        "행정·사법": 34.1,
+        "문화·체육": 22.7,
+        "안전·재난": 4.0
+      }
+    },
+    {
+      "month": "2026-10",
+      "total_docs": 175,
+      "directive_docs": 51,
+      "counts": {
+        "경제": 30,
+        "금융": 8,
+        "자본시장": 6,
+        "부동산": 15,
+        "재정·조세": 11,
+        "산업": 24,
+        "AI·과학기술": 17,
+        "노동": 19,
+        "복지": 13,
+        "보건·의료": 5,
+        "교육": 8,
+        "인구": 3,
+        "지역": 30,
+        "에너지·환경": 17,
+        "외교·통상": 24,
+        "국방·안보": 18,
+        "행정·사법": 64,
+        "문화·체육": 20,
+        "안전·재난": 18
+      },
+      "shares": {
+        "경제": 17.1,
+        "금융": 4.6,
+        "자본시장": 3.4,
+        "부동산": 8.6,
+        "재정·조세": 6.3,
+        "산업": 13.7,
+        "AI·과학기술": 9.7,
+        "노동": 10.9,
+        "복지": 7.4,
+        "보건·의료": 2.9,
+        "교육": 4.6,
+        "인구": 1.7,
+        "지역": 17.1,
+        "에너지·환경": 9.7,
+        "외교·통상": 13.7,
+        "국방·안보": 10.3,
+        "행정·사법": 36.6,
+        "문화·체육": 11.4,
+        "안전·재난": 10.3
+      }
+    },
+    {
+      "month": "2026-11",
+      "total_docs": 111,
+      "directive_docs": 34,
+      "counts": {
+        "경제": 19,
+        "금융": 1,
+        "자본시장": 3,
+        "부동산": 9,
+        "재정·조세": 7,
+        "산업": 22,
+        "AI·과학기술": 39,
+        "노동": 5,
+        "복지": 7,
+        "보건·의료": 0,
+        "교육": 13,
+        "인구": 3,
+        "지역": 16,
+        "에너지·환경": 24,
+        "외교·통상": 48,
+        "국방·안보": 13,
+        "행정·사법": 35,
+        "문화·체육": 17,
+        "안전·재난": 8
+      },
+      "shares": {
+        "경제": 17.1,
+        "금융": 0.9,
+        "자본시장": 2.7,
+        "부동산": 8.1,
+        "재정·조세": 6.3,
+        "산업": 19.8,
+        "AI·과학기술": 35.1,
+        "노동": 4.5,
+        "복지": 6.3,
+        "보건·의료": 0.0,
+        "교육": 11.7,
+        "인구": 2.7,
+        "지역": 14.4,
+        "에너지·환경": 21.6,
+        "외교·통상": 43.2,
+        "국방·안보": 11.7,
+        "행정·사법": 31.5,
+        "문화·체육": 15.3,
+        "안전·재난": 7.2
+      }
+    }
+  ],
+  "keyword_heatmap": [
+    {
+      "keyword": "산업",
+      "monthly": [
+        {
+          "month": "2025-06",
+          "count": 5
+        },
+        {
+          "month": "2025-07",
+          "count": 26
+        },
+        {
+          "month": "2025-08",
+          "count": 26
+        },
+        {
+          "month": "2025-09",
+          "count": 30
+        },
+        {
+          "month": "2025-10",
+          "count": 40
+        },
+        {
+          "month": "2025-11",
+          "count": 29
+        },
+        {
+          "month": "2025-12",
+          "count": 18
+        },
+        {
+          "month": "2026-01",
+          "count": 21
+        },
+        {
+          "month": "2026-02",
+          "count": 15
+        },
+        {
+          "month": "2026-03",
+          "count": 36
+        },
+        {
+          "month": "2026-04",
+          "count": 30
+        },
+        {
+          "month": "2026-05",
+          "count": 20
+        },
+        {
+          "month": "2026-06",
+          "count": 30
+        },
+        {
+          "month": "2026-07",
+          "count": 41
+        },
+        {
+          "month": "2026-08",
+          "count": 12
+        },
+        {
+          "month": "2026-09",
+          "count": 53
+        },
+        {
+          "month": "2026-10",
+          "count": 30
+        },
+        {
+          "month": "2026-11",
+          "count": 26
+        }
+      ]
+    },
+    {
+      "keyword": "투자",
+      "monthly": [
+        {
+          "month": "2025-06",
+          "count": 7
+        },
+        {
+          "month": "2025-07",
+          "count": 18
+        },
+        {
+          "month": "2025-08",
+          "count": 17
+        },
+        {
+          "month": "2025-09",
+          "count": 29
+        },
+        {
+          "month": "2025-10",
+          "count": 28
+        },
+        {
+          "month": "2025-11",
+          "count": 24
+        },
+        {
+          "month": "2025-12",
+          "count": 11
+        },
+        {
+          "month": "2026-01",
+          "count": 21
+        },
+        {
+          "month": "2026-02",
+          "count": 22
+        },
+        {
+          "month": "2026-03",
+          "count": 30
+        },
+        {
+          "month": "2026-04",
+          "count": 26
+        },
+        {
+          "month": "2026-05",
+          "count": 13
+        },
+        {
+          "month": "2026-06",
+          "count": 20
+        },
+        {
+          "month": "2026-07",
+          "count": 31
+        },
+        {
+          "month": "2026-08",
+          "count": 6
+        },
+        {
+          "month": "2026-09",
+          "count": 46
+        },
+        {
+          "month": "2026-10",
+          "count": 20
+        },
+        {
+          "month": "2026-11",
+          "count": 25
+        }
+      ]
+    },
+    {
+      "keyword": "지역",
+      "monthly": [
+        {
+          "month": "2025-06",
+          "count": 5
+        },
+        {
+          "month": "2025-07",
+          "count": 22
+        },
+        {
+          "month": "2025-08",
+          "count": 20
+        },
+        {
+          "month": "2025-09",
+          "count": 26
+        },
+        {
+          "month": "2025-10",
+          "count": 25
+        },
+        {
+          "month": "2025-11",
+          "count": 23
+        },
+        {
+          "month": "2025-12",
+          "count": 16
+        },
+        {
+          "month": "2026-01",
+          "count": 19
+        },
+        {
+          "month": "2026-02",
+          "count": 18
+        },
+        {
+          "month": "2026-03",
+          "count": 22
+        },
+        {
+          "month": "2026-04",
+          "count": 11
+        },
+        {
+          "month": "2026-05",
+          "count": 18
+        },
+        {
+          "month": "2026-06",
+          "count": 20
+        },
+        {
+          "month": "2026-07",
+          "count": 18
+        },
+        {
+          "month": "2026-08",
+          "count": 15
+        },
+        {
+          "month": "2026-09",
+          "count": 28
+        },
+        {
+          "month": "2026-10",
+          "count": 31
+        },
+        {
+          "month": "2026-11",
+          "count": 33
+        }
+      ]
+    },
+    {
+      "keyword": "AI",
+      "monthly": [
+        {
+          "month": "2025-06",
+          "count": 4
+        },
+        {
+          "month": "2025-07",
+          "count": 11
+        },
+        {
+          "month": "2025-08",
+          "count": 11
+        },
+        {
+          "month": "2025-09",
+          "count": 24
+        },
+        {
+          "month": "2025-10",
+          "count": 21
+        },
+        {
+          "month": "2025-11",
+          "count": 17
+        },
+        {
+          "month": "2025-12",
+          "count": 5
+        },
+        {
+          "month": "2026-01",
+          "count": 12
+        },
+        {
+          "month": "2026-02",
+          "count": 8
+        },
+        {
+          "month": "2026-03",
+          "count": 22
+        },
+        {
+          "month": "2026-04",
+          "count": 17
+        },
+        {
+          "month": "2026-05",
+          "count": 12
+        },
+        {
+          "month": "2026-06",
+          "count": 15
+        },
+        {
+          "month": "2026-07",
+          "count": 22
+        },
+        {
+          "month": "2026-08",
+          "count": 7
+        },
+        {
+          "month": "2026-09",
+          "count": 37
+        },
+        {
+          "month": "2026-10",
+          "count": 12
+        },
+        {
+          "month": "2026-11",
+          "count": 27
+        }
+      ]
+    },
+    {
+      "keyword": "문화",
+      "monthly": [
+        {
+          "month": "2025-06",
+          "count": 4
+        },
+        {
+          "month": "2025-07",
+          "count": 15
+        },
+        {
+          "month": "2025-08",
+          "count": 12
+        },
+        {
+          "month": "2025-09",
+          "count": 13
+        },
+        {
+          "month": "2025-10",
+          "count": 30
+        },
+        {
+          "month": "2025-11",
+          "count": 17
+        },
+        {
+          "month": "2025-12",
+          "count": 8
+        },
+        {
+          "month": "2026-01",
+          "count": 11
+        },
+        {
+          "month": "2026-02",
+          "count": 12
+        },
+        {
+          "month": "2026-03",
+          "count": 17
+        },
+        {
+          "month": "2026-04",
+          "count": 13
+        },
+        {
+          "month": "2026-05",
+          "count": 13
+        },
+        {
+          "month": "2026-06",
+          "count": 24
+        },
+        {
+          "month": "2026-07",
+          "count": 25
+        },
+        {
+          "month": "2026-08",
+          "count": 7
+        },
+        {
+          "month": "2026-09",
+          "count": 28
+        },
+        {
+          "month": "2026-10",
+          "count": 14
+        },
+        {
+          "month": "2026-11",
+          "count": 17
+        }
+      ]
+    },
+    {
+      "keyword": "회복",
+      "monthly": [
+        {
+          "month": "2025-06",
+          "count": 9
+        },
+        {
+          "month": "2025-07",
+          "count": 16
+        },
+        {
+          "month": "2025-08",
+          "count": 16
+        },
+        {
+          "month": "2025-09",
+          "count": 15
+        },
+        {
+          "month": "2025-10",
+          "count": 9
+        },
+        {
+          "month": "2025-11",
+          "count": 17
+        },
+        {
+          "month": "2025-12",
+          "count": 7
+        },
+        {
+          "month": "2026-01",
+          "count": 15
+        },
+        {
+          "month": "2026-02",
+          "count": 10
+        },
+        {
+          "month": "2026-03",
+          "count": 18
+        },
+        {
+          "month": "2026-04",
+          "count": 13
+        },
+        {
+          "month": "2026-05",
+          "count": 12
+        },
+        {
+          "month": "2026-06",
+          "count": 13
+        },
+        {
+          "month": "2026-07",
+          "count": 6
+        },
+        {
+          "month": "2026-08",
+          "count": 5
+        },
+        {
+          "month": "2026-09",
+          "count": 19
+        },
+        {
+          "month": "2026-10",
+          "count": 24
+        },
+        {
+          "month": "2026-11",
+          "count": 15
+        }
+      ]
+    },
+    {
+      "keyword": "에너지",
+      "monthly": [
+        {
+          "month": "2025-06",
+          "count": 6
+        },
+        {
+          "month": "2025-07",
+          "count": 10
+        },
+        {
+          "month": "2025-08",
+          "count": 15
+        },
+        {
+          "month": "2025-09",
+          "count": 4
+        },
+        {
+          "month": "2025-10",
+          "count": 15
+        },
+        {
+          "month": "2025-11",
+          "count": 19
+        },
+        {
+          "month": "2025-12",
+          "count": 6
+        },
+        {
+          "month": "2026-01",
+          "count": 8
+        },
+        {
+          "month": "2026-02",
+          "count": 3
+        },
+        {
+          "month": "2026-03",
+          "count": 26
+        },
+        {
+          "month": "2026-04",
+          "count": 14
+        },
+        {
+          "month": "2026-05",
+          "count": 6
+        },
+        {
+          "month": "2026-06",
+          "count": 9
+        },
+        {
+          "month": "2026-07",
+          "count": 25
+        },
+        {
+          "month": "2026-08",
+          "count": 4
+        },
+        {
+          "month": "2026-09",
+          "count": 21
+        },
+        {
+          "month": "2026-10",
+          "count": 7
+        },
+        {
+          "month": "2026-11",
+          "count": 18
+        }
+      ]
+    },
+    {
+      "keyword": "인사",
+      "monthly": [
+        {
+          "month": "2025-06",
+          "count": 7
+        },
+        {
+          "month": "2025-07",
+          "count": 3
+        },
+        {
+          "month": "2025-08",
+          "count": 11
+        },
+        {
+          "month": "2025-09",
+          "count": 3
+        },
+        {
+          "month": "2025-10",
+          "count": 7
+        },
+        {
+          "month": "2025-11",
+          "count": 11
+        },
+        {
+          "month": "2025-12",
+          "count": 9
+        },
+        {
+          "month": "2026-01",
+          "count": 12
+        },
+        {
+          "month": "2026-02",
+          "count": 10
+        },
+        {
+          "month": "2026-03",
+          "count": 10
+        },
+        {
+          "month": "2026-04",
+          "count": 11
+        },
+        {
+          "month": "2026-05",
+          "count": 21
+        },
+        {
+          "month": "2026-06",
+          "count": 18
+        },
+        {
+          "month": "2026-07",
+          "count": 16
+        },
+        {
+          "month": "2026-08",
+          "count": 9
+        },
+        {
+          "month": "2026-09",
+          "count": 23
+        },
+        {
+          "month": "2026-10",
+          "count": 14
+        },
+        {
+          "month": "2026-11",
+          "count": 11
+        }
+      ]
+    },
+    {
+      "keyword": "외교",
+      "monthly": [
+        {
+          "month": "2025-06",
+          "count": 5
+        },
+        {
+          "month": "2025-07",
+          "count": 8
+        },
+        {
+          "month": "2025-08",
+          "count": 19
+        },
+        {
+          "month": "2025-09",
+          "count": 11
+        },
+        {
+          "month": "2025-10",
+          "count": 13
+        },
+        {
+          "month": "2025-11",
+          "count": 10
+        },
+        {
+          "month": "2025-12",
+          "count": 11
+        },
+        {
+          "month": "2026-01",
+          "count": 18
+        },
+        {
+          "month": "2026-02",
+          "count": 3
+        },
+        {
+          "month": "2026-03",
+          "count": 13
+        },
+        {
+          "month": "2026-04",
+          "count": 10
+        },
+        {
+          "month": "2026-05",
+          "count": 9
+        },
+        {
+          "month": "2026-06",
+          "count": 21
+        },
+        {
+          "month": "2026-07",
+          "count": 12
+        },
+        {
+          "month": "2026-08",
+          "count": 3
+        },
+        {
+          "month": "2026-09",
+          "count": 15
+        },
+        {
+          "month": "2026-10",
+          "count": 8
+        },
+        {
+          "month": "2026-11",
+          "count": 11
+        }
+      ]
+    },
+    {
+      "keyword": "방산",
+      "monthly": [
+        {
+          "month": "2025-06",
+          "count": 4
+        },
+        {
+          "month": "2025-07",
+          "count": 10
+        },
+        {
+          "month": "2025-08",
+          "count": 8
+        },
+        {
+          "month": "2025-09",
+          "count": 15
+        },
+        {
+          "month": "2025-10",
+          "count": 21
+        },
+        {
+          "month": "2025-11",
+          "count": 23
+        },
+        {
+          "month": "2025-12",
+          "count": 5
+        },
+        {
+          "month": "2026-01",
+          "count": 5
+        },
+        {
+          "month": "2026-02",
+          "count": 7
+        },
+        {
+          "month": "2026-03",
+          "count": 9
+        },
+        {
+          "month": "2026-04",
+          "count": 11
+        },
+        {
+          "month": "2026-05",
+          "count": 2
+        },
+        {
+          "month": "2026-06",
+          "count": 11
+        },
+        {
+          "month": "2026-07",
+          "count": 20
+        },
+        {
+          "month": "2026-08",
+          "count": 2
+        },
+        {
+          "month": "2026-09",
+          "count": 14
+        },
+        {
+          "month": "2026-10",
+          "count": 8
+        },
+        {
+          "month": "2026-11",
+          "count": 9
+        }
+      ]
+    },
+    {
+      "keyword": "안전",
+      "monthly": [
+        {
+          "month": "2025-06",
+          "count": 0
+        },
+        {
+          "month": "2025-07",
+          "count": 16
+        },
+        {
+          "month": "2025-08",
+          "count": 12
+        },
+        {
+          "month": "2025-09",
+          "count": 9
+        },
+        {
+          "month": "2025-10",
+          "count": 6
+        },
+        {
+          "month": "2025-11",
+          "count": 6
+        },
+        {
+          "month": "2025-12",
+          "count": 7
+        },
+        {
+          "month": "2026-01",
+          "count": 4
+        },
+        {
+          "month": "2026-02",
+          "count": 7
+        },
+        {
+          "month": "2026-03",
+          "count": 22
+        },
+        {
+          "month": "2026-04",
+          "count": 10
+        },
+        {
+          "month": "2026-05",
+          "count": 10
+        },
+        {
+          "month": "2026-06",
+          "count": 11
+        },
+        {
+          "month": "2026-07",
+          "count": 5
+        },
+        {
+          "month": "2026-08",
+          "count": 8
+        },
+        {
+          "month": "2026-09",
+          "count": 11
+        },
+        {
+          "month": "2026-10",
+          "count": 23
+        },
+        {
+          "month": "2026-11",
+          "count": 14
+        }
+      ]
+    },
+    {
+      "keyword": "정상회담",
+      "monthly": [
+        {
+          "month": "2025-06",
+          "count": 7
+        },
+        {
+          "month": "2025-07",
+          "count": 0
+        },
+        {
+          "month": "2025-08",
+          "count": 18
+        },
+        {
+          "month": "2025-09",
+          "count": 15
+        },
+        {
+          "month": "2025-10",
+          "count": 17
+        },
+        {
+          "month": "2025-11",
+          "count": 14
+        },
+        {
+          "month": "2025-12",
+          "count": 3
+        },
+        {
+          "month": "2026-01",
+          "count": 10
+        },
+        {
+          "month": "2026-02",
+          "count": 4
+        },
+        {
+          "month": "2026-03",
+          "count": 15
+        },
+        {
+          "month": "2026-04",
+          "count": 7
+        },
+        {
+          "month": "2026-05",
+          "count": 7
+        },
+        {
+          "month": "2026-06",
+          "count": 9
+        },
+        {
+          "month": "2026-07",
+          "count": 10
+        },
+        {
+          "month": "2026-08",
+          "count": 0
+        },
+        {
+          "month": "2026-09",
+          "count": 17
+        },
+        {
+          "month": "2026-10",
+          "count": 2
+        },
+        {
+          "month": "2026-11",
+          "count": 13
+        }
+      ]
+    },
+    {
+      "keyword": "환경",
+      "monthly": [
+        {
+          "month": "2025-06",
+          "count": 5
+        },
+        {
+          "month": "2025-07",
+          "count": 9
+        },
+        {
+          "month": "2025-08",
+          "count": 11
+        },
+        {
+          "month": "2025-09",
+          "count": 11
+        },
+        {
+          "month": "2025-10",
+          "count": 8
+        },
+        {
+          "month": "2025-11",
+          "count": 10
+        },
+        {
+          "month": "2025-12",
+          "count": 4
+        },
+        {
+          "month": "2026-01",
+          "count": 5
+        },
+        {
+          "month": "2026-02",
+          "count": 7
+        },
+        {
+          "month": "2026-03",
+          "count": 12
+        },
+        {
+          "month": "2026-04",
+          "count": 6
+        },
+        {
+          "month": "2026-05",
+          "count": 8
+        },
+        {
+          "month": "2026-06",
+          "count": 9
+        },
+        {
+          "month": "2026-07",
+          "count": 13
+        },
+        {
+          "month": "2026-08",
+          "count": 3
+        },
+        {
+          "month": "2026-09",
+          "count": 21
+        },
+        {
+          "month": "2026-10",
+          "count": 11
+        },
+        {
+          "month": "2026-11",
+          "count": 10
+        }
+      ]
+    },
+    {
+      "keyword": "안보",
+      "monthly": [
+        {
+          "month": "2025-06",
+          "count": 6
+        },
+        {
+          "month": "2025-07",
+          "count": 9
+        },
+        {
+          "month": "2025-08",
+          "count": 15
+        },
+        {
+          "month": "2025-09",
+          "count": 20
+        },
+        {
+          "month": "2025-10",
+          "count": 6
+        },
+        {
+          "month": "2025-11",
+          "count": 6
+        },
+        {
+          "month": "2025-12",
+          "count": 5
+        },
+        {
+          "month": "2026-01",
+          "count": 4
+        },
+        {
+          "month": "2026-02",
+          "count": 6
+        },
+        {
+          "month": "2026-03",
+          "count": 14
+        },
+        {
+          "month": "2026-04",
+          "count": 6
+        },
+        {
+          "month": "2026-05",
+          "count": 7
+        },
+        {
+          "month": "2026-06",
+          "count": 6
+        },
+        {
+          "month": "2026-07",
+          "count": 14
+        },
+        {
+          "month": "2026-08",
+          "count": 4
+        },
+        {
+          "month": "2026-09",
+          "count": 8
+        },
+        {
+          "month": "2026-10",
+          "count": 10
+        },
+        {
+          "month": "2026-11",
+          "count": 12
+        }
+      ]
+    },
+    {
+      "keyword": "금융",
+      "monthly": [
+        {
+          "month": "2025-06",
+          "count": 1
+        },
+        {
+          "month": "2025-07",
+          "count": 2
+        },
+        {
+          "month": "2025-08",
+          "count": 7
+        },
+        {
+          "month": "2025-09",
+          "count": 10
+        },
+        {
+          "month": "2025-10",
+          "count": 13
+        },
+        {
+          "month": "2025-11",
+          "count": 6
+        },
+        {
+          "month": "2025-12",
+          "count": 2
+        },
+        {
+          "month": "2026-01",
+          "count": 5
+        },
+        {
+          "month": "2026-02",
+          "count": 11
+        },
+        {
+          "month": "2026-03",
+          "count": 10
+        },
+        {
+          "month": "2026-04",
+          "count": 11
+        },
+        {
+          "month": "2026-05",
+          "count": 9
+        },
+        {
+          "month": "2026-06",
+          "count": 6
+        },
+        {
+          "month": "2026-07",
+          "count": 14
+        },
+        {
+          "month": "2026-08",
+          "count": 7
+        },
+        {
+          "month": "2026-09",
+          "count": 16
+        },
+        {
+          "month": "2026-10",
+          "count": 12
+        },
+        {
+          "month": "2026-11",
+          "count": 12
+        }
+      ]
+    },
+    {
+      "keyword": "공급망",
+      "monthly": [
+        {
+          "month": "2025-06",
+          "count": 1
+        },
+        {
+          "month": "2025-07",
+          "count": 1
+        },
+        {
+          "month": "2025-08",
+          "count": 6
+        },
+        {
+          "month": "2025-09",
+          "count": 2
+        },
+        {
+          "month": "2025-10",
+          "count": 5
+        },
+        {
+          "month": "2025-11",
+          "count": 5
+        },
+        {
+          "month": "2025-12",
+          "count": 2
+        },
+        {
+          "month": "2026-01",
+          "count": 8
+        },
+        {
+          "month": "2026-02",
+          "count": 1
+        },
+        {
+          "month": "2026-03",
+          "count": 13
+        },
+        {
+          "month": "2026-04",
+          "count": 18
+        },
+        {
+          "month": "2026-05",
+          "count": 7
+        },
+        {
+          "month": "2026-06",
+          "count": 9
+        },
+        {
+          "month": "2026-07",
+          "count": 18
+        },
+        {
+          "month": "2026-08",
+          "count": 1
+        },
+        {
+          "month": "2026-09",
+          "count": 28
+        },
+        {
+          "month": "2026-10",
+          "count": 9
+        },
+        {
+          "month": "2026-11",
+          "count": 14
+        }
+      ]
+    },
+    {
+      "keyword": "인공지능",
+      "monthly": [
+        {
+          "month": "2025-06",
+          "count": 0
+        },
+        {
+          "month": "2025-07",
+          "count": 3
+        },
+        {
+          "month": "2025-08",
+          "count": 6
+        },
+        {
+          "month": "2025-09",
+          "count": 12
+        },
+        {
+          "month": "2025-10",
+          "count": 7
+        },
+        {
+          "month": "2025-11",
+          "count": 14
+        },
+        {
+          "month": "2025-12",
+          "count": 1
+        },
+        {
+          "month": "2026-01",
+          "count": 7
+        },
+        {
+          "month": "2026-02",
+          "count": 4
+        },
+        {
+          "month": "2026-03",
+          "count": 9
+        },
+        {
+          "month": "2026-04",
+          "count": 5
+        },
+        {
+          "month": "2026-05",
+          "count": 3
+        },
+        {
+          "month": "2026-06",
+          "count": 9
+        },
+        {
+          "month": "2026-07",
+          "count": 14
+        },
+        {
+          "month": "2026-08",
+          "count": 4
+        },
+        {
+          "month": "2026-09",
+          "count": 16
+        },
+        {
+          "month": "2026-10",
+          "count": 15
+        },
+        {
+          "month": "2026-11",
+          "count": 16
+        }
+      ]
+    },
+    {
+      "keyword": "노동",
+      "monthly": [
+        {
+          "month": "2025-06",
+          "count": 0
+        },
+        {
+          "month": "2025-07",
+          "count": 11
+        },
+        {
+          "month": "2025-08",
+          "count": 9
+        },
+        {
+          "month": "2025-09",
+          "count": 10
+        },
+        {
+          "month": "2025-10",
+          "count": 5
+        },
+        {
+          "month": "2025-11",
+          "count": 9
+        },
+        {
+          "month": "2025-12",
+          "count": 7
+        },
+        {
+          "month": "2026-01",
+          "count": 6
+        },
+        {
+          "month": "2026-02",
+          "count": 3
+        },
+        {
+          "month": "2026-03",
+          "count": 15
+        },
+        {
+          "month": "2026-04",
+          "count": 9
+        },
+        {
+          "month": "2026-05",
+          "count": 9
+        },
+        {
+          "month": "2026-06",
+          "count": 7
+        },
+        {
+          "month": "2026-07",
+          "count": 9
+        },
+        {
+          "month": "2026-08",
+          "count": 7
+        },
+        {
+          "month": "2026-09",
+          "count": 7
+        },
+        {
+          "month": "2026-10",
+          "count": 5
+        },
+        {
+          "month": "2026-11",
+          "count": 10
+        }
+      ]
+    }
+  ],
+  "co_mention_network": {
+    "nodes": [
+      {
+        "id": "경제",
+        "name": "경제",
+        "count": 367
+      },
+      {
+        "id": "금융",
+        "name": "금융",
+        "count": 61
+      },
+      {
+        "id": "자본시장",
+        "name": "자본시장",
+        "count": 71
+      },
+      {
+        "id": "부동산",
+        "name": "부동산",
+        "count": 136
+      },
+      {
+        "id": "재정·조세",
+        "name": "재정·조세",
+        "count": 124
+      },
+      {
+        "id": "산업",
+        "name": "산업",
+        "count": 396
+      },
+      {
+        "id": "AI·과학기술",
+        "name": "AI·과학기술",
+        "count": 347
+      },
+      {
+        "id": "노동",
+        "name": "노동",
+        "count": 152
+      },
+      {
+        "id": "복지",
+        "name": "복지",
+        "count": 86
+      },
+      {
+        "id": "보건·의료",
+        "name": "보건·의료",
+        "count": 34
+      },
+      {
+        "id": "교육",
+        "name": "교육",
+        "count": 103
+      },
+      {
+        "id": "인구",
+        "name": "인구",
+        "count": 40
+      },
+      {
+        "id": "지역",
+        "name": "지역",
+        "count": 218
+      },
+      {
+        "id": "에너지·환경",
+        "name": "에너지·환경",
+        "count": 339
+      },
+      {
+        "id": "외교·통상",
+        "name": "외교·통상",
+        "count": 558
+      },
+      {
+        "id": "국방·안보",
+        "name": "국방·안보",
+        "count": 285
+      },
+      {
+        "id": "행정·사법",
+        "name": "행정·사법",
+        "count": 802
+      },
+      {
+        "id": "문화·체육",
+        "name": "문화·체육",
+        "count": 395
+      },
+      {
+        "id": "안전·재난",
+        "name": "안전·재난",
+        "count": 166
+      }
+    ],
+    "edges": [
+      {
+        "source": "산업",
+        "target": "외교·통상",
+        "weight": 167
+      },
+      {
+        "source": "AI·과학기술",
+        "target": "외교·통상",
+        "weight": 137
+      },
+      {
+        "source": "AI·과학기술",
+        "target": "산업",
+        "weight": 127
+      },
+      {
+        "source": "에너지·환경",
+        "target": "외교·통상",
+        "weight": 121
+      },
+      {
+        "source": "국방·안보",
+        "target": "외교·통상",
+        "weight": 114
+      },
+      {
+        "source": "문화·체육",
+        "target": "외교·통상",
+        "weight": 108
+      },
+      {
+        "source": "산업",
+        "target": "에너지·환경",
+        "weight": 106
+      },
+      {
+        "source": "문화·체육",
+        "target": "행정·사법",
+        "weight": 103
+      },
+      {
+        "source": "외교·통상",
+        "target": "행정·사법",
+        "weight": 94
+      },
+      {
+        "source": "AI·과학기술",
+        "target": "에너지·환경",
+        "weight": 81
+      },
+      {
+        "source": "국방·안보",
+        "target": "산업",
+        "weight": 77
+      },
+      {
+        "source": "안전·재난",
+        "target": "행정·사법",
+        "weight": 71
+      },
+      {
+        "source": "경제",
+        "target": "행정·사법",
+        "weight": 71
+      },
+      {
+        "source": "경제",
+        "target": "외교·통상",
+        "weight": 67
+      },
+      {
+        "source": "국방·안보",
+        "target": "행정·사법",
+        "weight": 62
+      },
+      {
+        "source": "문화·체육",
+        "target": "산업",
+        "weight": 62
+      },
+      {
+        "source": "경제",
+        "target": "문화·체육",
+        "weight": 61
+      },
+      {
+        "source": "에너지·환경",
+        "target": "행정·사법",
+        "weight": 60
+      },
+      {
+        "source": "지역",
+        "target": "행정·사법",
+        "weight": 58
+      },
+      {
+        "source": "경제",
+        "target": "산업",
+        "weight": 55
+      },
+      {
+        "source": "AI·과학기술",
+        "target": "문화·체육",
+        "weight": 52
+      },
+      {
+        "source": "국방·안보",
+        "target": "문화·체육",
+        "weight": 49
+      },
+      {
+        "source": "국방·안보",
+        "target": "에너지·환경",
+        "weight": 48
+      },
+      {
+        "source": "AI·과학기술",
+        "target": "행정·사법",
+        "weight": 47
+      },
+      {
+        "source": "문화·체육",
+        "target": "에너지·환경",
+        "weight": 46
+      },
+      {
+        "source": "교육",
+        "target": "행정·사법",
+        "weight": 43
+      },
+      {
+        "source": "경제",
+        "target": "에너지·환경",
+        "weight": 41
+      },
+      {
+        "source": "AI·과학기술",
+        "target": "경제",
+        "weight": 40
+      },
+      {
+        "source": "노동",
+        "target": "행정·사법",
+        "weight": 39
+      },
+      {
+        "source": "부동산",
+        "target": "행정·사법",
+        "weight": 35
+      },
+      {
+        "source": "경제",
+        "target": "지역",
+        "weight": 33
+      },
+      {
+        "source": "경제",
+        "target": "재정·조세",
+        "weight": 33
+      },
+      {
+        "source": "재정·조세",
+        "target": "행정·사법",
+        "weight": 33
+      },
+      {
+        "source": "문화·체육",
+        "target": "지역",
+        "weight": 33
+      },
+      {
+        "source": "노동",
+        "target": "산업",
+        "weight": 32
+      },
+      {
+        "source": "AI·과학기술",
+        "target": "국방·안보",
+        "weight": 32
+      },
+      {
+        "source": "경제",
+        "target": "부동산",
+        "weight": 31
+      },
+      {
+        "source": "부동산",
+        "target": "재정·조세",
+        "weight": 29
+      },
+      {
+        "source": "교육",
+        "target": "문화·체육",
+        "weight": 28
+      },
+      {
+        "source": "산업",
+        "target": "지역",
+        "weight": 28
+      },
+      {
+        "source": "경제",
+        "target": "국방·안보",
+        "weight": 28
+      },
+      {
+        "source": "금융",
+        "target": "행정·사법",
+        "weight": 28
+      },
+      {
+        "source": "AI·과학기술",
+        "target": "노동",
+        "weight": 27
+      },
+      {
+        "source": "안전·재난",
+        "target": "지역",
+        "weight": 26
+      },
+      {
+        "source": "산업",
+        "target": "행정·사법",
+        "weight": 26
+      }
+    ]
+  },
+  "peak_dates": [
+    {
+      "date": "2026-10-02",
+      "doc_count": 57,
+      "directive_count": 16,
+      "top_categories": [
+        "행정·사법",
+        "경제",
+        "산업"
+      ],
+      "sample_title": "민원은 국민의 목소리이자 정책의 보물창고입니다.",
+      "sample_doc_id": "DOC-20261002-0188"
+    },
+    {
+      "date": "2026-11-01",
+      "doc_count": 50,
+      "directive_count": 16,
+      "top_categories": [
+        "외교·통상",
+        "AI·과학기술",
+        "산업"
+      ],
+      "sample_title": "11/16(월) 제27차 한-아세안 정상회의 모두발언",
+      "sample_doc_id": "DOC-20261101-0063"
+    },
+    {
+      "date": "2026-10-01",
+      "doc_count": 44,
+      "directive_count": 16,
+      "top_categories": [
+        "행정·사법",
+        "지역",
+        "국방·안보"
+      ],
+      "sample_title": "일견 맞는 말씀이십니다.",
+      "sample_doc_id": "DOC-20261001-0246"
+    },
+    {
+      "date": "2025-09-01",
+      "doc_count": 37,
+      "directive_count": 12,
+      "top_categories": [
+        "경제",
+        "행정·사법",
+        "산업"
+      ],
+      "sample_title": "회복과 정상화의 토대 위에 도약과 성장의 미래를 열겠습니다",
+      "sample_doc_id": "DOC-20250901-1844"
+    },
+    {
+      "date": "2025-08-02",
+      "doc_count": 37,
+      "directive_count": 7,
+      "top_categories": [
+        "외교·통상",
+        "산업",
+        "국방·안보"
+      ],
+      "sample_title": "사라진 꿈의 회복, ‘MASGA’의 기적을 현실로 빚어냅시다",
+      "sample_doc_id": "DOC-20250802-1919"
+    },
+    {
+      "date": "2025-08-01",
+      "doc_count": 34,
+      "directive_count": 13,
+      "top_categories": [
+        "외교·통상",
+        "행정·사법",
+        "산업"
+      ],
+      "sample_title": "국민께 명받은 '21대 대통령', '국민이 주인인 나라'로 거침없이 나아가겠습니다",
+      "sample_doc_id": "DOC-20250801-1957"
+    },
+    {
+      "date": "2025-11-02",
+      "doc_count": 33,
+      "directive_count": 8,
+      "top_categories": [
+        "외교·통상",
+        "문화·체육",
+        "행정·사법"
+      ],
+      "sample_title": "떠오르는 아시아의 별 두 개⭐️⭐️?",
+      "sample_doc_id": "DOC-20251102-1593"
+    },
+    {
+      "date": "2025-10-02",
+      "doc_count": 32,
+      "directive_count": 14,
+      "top_categories": [
+        "외교·통상",
+        "산업",
+        "행정·사법"
+      ],
+      "sample_title": "AI 아닙니다 #APEC 맞습니다",
+      "sample_doc_id": "DOC-20251002-1706"
+    },
+    {
+      "date": "2025-09-02",
+      "doc_count": 31,
+      "directive_count": 12,
+      "top_categories": [
+        "AI·과학기술",
+        "외교·통상",
+        "산업"
+      ],
+      "sample_title": "대장 진급 및 보직 신고, 삼정검 수치 수여식을 개최해 진영승 합참의장 후보자, 김규하 육군참모총장, 강동길 해군참모…",
+      "sample_doc_id": "DOC-20250902-1812"
+    },
+    {
+      "date": "2025-07-02",
+      "doc_count": 30,
+      "directive_count": 10,
+      "top_categories": [
+        "행정·사법",
+        "안전·재난",
+        "경제"
+      ],
+      "sample_title": "지난 30일,",
+      "sample_doc_id": "DOC-20250702-2041"
+    },
+    {
+      "date": "2026-03-02",
+      "doc_count": 29,
+      "directive_count": 13,
+      "top_categories": [
+        "에너지·환경",
+        "AI·과학기술",
+        "외교·통상"
+      ],
+      "sample_title": "싱가폴과 대한민국간의 새롭고 강력한 협력관계가 시작됩니다.",
+      "sample_doc_id": "DOC-20260302-1136"
+    },
+    {
+      "date": "2026-03-01",
+      "doc_count": 28,
+      "directive_count": 8,
+      "top_categories": [
+        "문화·체육",
+        "행정·사법",
+        "외교·통상"
+      ],
+      "sample_title": "집을 팔고 사는 것은 개인의 자유지만, 그것이 이익이나 손실이 되게 할지는 정부가 정합니다.",
+      "sample_doc_id": "DOC-20260301-1165"
+    },
+    {
+      "date": "2026-06-01",
+      "doc_count": 27,
+      "directive_count": 10,
+      "top_categories": [
+        "외교·통상",
+        "AI·과학기술",
+        "행정·사법"
+      ],
+      "sample_title": "<\"축구 실력 빼면 손흥민도 보통 사람?\" 이러는 사람 없습니다.",
+      "sample_doc_id": "DOC-20260601-0779"
+    },
+    {
+      "date": "2026-05-01",
+      "doc_count": 27,
+      "directive_count": 9,
+      "top_categories": [
+        "외교·통상",
+        "경제",
+        "행정·사법"
+      ],
+      "sample_title": "단기간에 국민의 피해가 줄어 참으로 다행입니다.",
+      "sample_doc_id": "DOC-20260501-0892"
+    },
+    {
+      "date": "2025-11-01",
+      "doc_count": 27,
+      "directive_count": 5,
+      "top_categories": [
+        "외교·통상",
+        "에너지·환경",
+        "AI·과학기술"
+      ],
+      "sample_title": "필리핀은 6.25전쟁 당시 7천여 명의 참전용사를 파병하며 우리나라의 평화와 자유를 위해 함께 싸운 소중한 우방국입니…",
+      "sample_doc_id": "DOC-20251101-1626"
+    }
+  ],
+  "cabinet_meetings": [
+    {
+      "doc_id": "DOC-20261109-0004",
+      "date": "2026-11-09",
+      "title": "비서실장 주재 수석·보좌관 회의 관련 안귀령 부대변인 서면 브리핑",
+      "speech_type": "국무회의 토론 및 지시",
+      "categories": [
+        "재정·조세",
+        "복지",
+        "교육"
+      ],
+      "keywords": [
+        "월세",
+        "예산",
+        "예산안",
+        "세제",
+        "체불",
+        "퇴직금"
+      ],
+      "directive_types": [
+        "정책 시행",
+        "입법 검토",
+        "신속 추진"
+      ],
+      "mentioned_orgs": [
+        "대통령비서실",
+        "공정거래위원회"
+      ],
+      "quote": "임광현 대통령비서실장은 오늘(9일) 오후 주재한 수석·보좌관 회의에서 직장인의 생활비를 절감하고 실질적 가처분소득을 늘리기 위한 ‘월급방위대 TF’의 본격적인 활동을 강조했습니다."
+    },
+    {
+      "doc_id": "DOC-20261105-0021",
+      "date": "2026-11-05",
+      "title": "제51차 대통령 주재 수석보좌관회의 관련 강유정 수석대변인 브리핑",
+      "speech_type": "국무회의 토론 및 지시",
+      "categories": [
+        "교육",
+        "산업",
+        "AI·과학기술"
+      ],
+      "keywords": [
+        "물가",
+        "소상공인",
+        "경제성장",
+        "재정",
+        "산업",
+        "중소기업"
+      ],
+      "directive_types": [
+        "예산 반영",
+        "정책 시행",
+        "대책 마련"
+      ],
+      "mentioned_orgs": [],
+      "quote": "이재명 대통령은 오늘 오후, 수석보좌관회의를 주재하고 국민 창업 활성화와 취약계층의 겨울철 안정 대책, 대학수학능력시험의 공정한 관리를 강조했습니다."
+    },
+    {
+      "doc_id": "DOC-20261103-0036",
+      "date": "2026-11-03",
+      "title": "제47회 국무회의 결과 관련 김성완 대변인 서면 브리핑",
+      "speech_type": "국무회의 토론 및 지시",
+      "categories": [
+        "부동산",
+        "AI·과학기술",
+        "재정·조세"
+      ],
+      "keywords": [
+        "투자",
+        "주택",
+        "아파트",
+        "주택공급",
+        "택지",
+        "신도시"
+      ],
+      "directive_types": [
+        "입법 검토",
+        "정책 시행",
+        "신속 추진",
+        "후속 보고 요청"
+      ],
+      "mentioned_orgs": [
+        "성평등가족부",
+        "교육부",
+        "농림축산식품부",
+        "문화체육관광부",
+        "보건복지부",
+        "국토교통부",
+        "소방청"
+      ],
+      "quote": "각 부․처․청은 국정감사에서 제기된 사안들을 면밀하게 살펴보고 타당한 지적들은 즉각적으로 정책에 반영해 달라"
+    },
+    {
+      "doc_id": "DOC-20261102-0059",
+      "date": "2026-11-02",
+      "title": "제50회 국무회의 결과 관련 김성완 대변인 서면 브리핑",
+      "speech_type": "국무회의 토론 및 지시",
+      "categories": [
+        "행정·사법",
+        "교육",
+        "경제"
+      ],
+      "keywords": [
+        "경제성장률",
+        "잠재성장률",
+        "민생경제",
+        "담합",
+        "성장률",
+        "경제성장"
+      ],
+      "directive_types": [
+        "입법 검토",
+        "정책 시행",
+        "제도 개선",
+        "신속 추진",
+        "실태 조사",
+        "담당 부처 지정",
+        "후속 보고 요청",
+        "대책 마련"
+      ],
+      "mentioned_orgs": [
+        "보건복지부",
+        "문화체육관광부",
+        "금융위원회",
+        "국토교통부",
+        "재정경제부",
+        "교육부"
+      ],
+      "quote": "성장의 불씨를 더욱 키우고, 민생 회복의 온기가 국민 일상에 퍼져나갈 수 있게 해야 한다"
+    },
+    {
+      "doc_id": "DOC-20261102-0060",
+      "date": "2026-11-02",
+      "title": "제53차 대통령 주재 수석보좌관회의 관련 강유정 수석대변인 서면브리핑",
+      "speech_type": "국무회의 토론 및 지시",
+      "categories": [
+        "교육",
+        "외교·통상",
+        "AI·과학기술"
+      ],
+      "keywords": [
+        "내수",
+        "성장동력",
+        "투자",
+        "예산",
+        "산업",
+        "공급망"
+      ],
+      "directive_types": [
+        "정책 시행",
+        "실태 조사",
+        "신속 추진"
+      ],
+      "mentioned_orgs": [],
+      "quote": "이재명 대통령은 오늘 오후 제53차 수석보좌관회의를 주재하고 국민성장과 외교 순방 성과, 수능 부정행위 대응방안 등에 대해 논의했습니다."
+    },
+    {
+      "doc_id": "DOC-20261102-0062",
+      "date": "2026-11-02",
+      "title": "비서실장 주재 수석·보좌관 회의 관련 안귀령 부대변인 서면 브리핑",
+      "speech_type": "국무회의 토론 및 지시",
+      "categories": [
+        "재정·조세",
+        "경제",
+        "AI·과학기술"
+      ],
+      "keywords": [
+        "잠재성장률",
+        "성장률",
+        "투자",
+        "채무",
+        "재정",
+        "예산"
+      ],
+      "directive_types": [
+        "정책 시행"
+      ],
+      "mentioned_orgs": [
+        "대통령비서실"
+      ],
+      "quote": "임광현 대통령비서실장은 오늘 오후 주재한 수석·보좌관 회의에서 내년도 예산안의 적기 통과 필요성을 강조했습니다."
+    },
+    {
+      "doc_id": "DOC-20261101-0095",
+      "date": "2026-11-01",
+      "title": "제48회 국무회의 결과 관련 김성완 대변인 서면 브리핑",
+      "speech_type": "국무회의 토론 및 지시",
+      "categories": [
+        "문화·체육",
+        "AI·과학기술",
+        "행정·사법"
+      ],
+      "keywords": [
+        "소비",
+        "금융",
+        "부동산",
+        "주택",
+        "재정",
+        "디지털"
+      ],
+      "directive_types": [
+        "입법 검토",
+        "정책 시행",
+        "제도 개선",
+        "후속 보고 요청",
+        "신속 추진"
+      ],
+      "mentioned_orgs": [
+        "농림축산식품부",
+        "행정안전부",
+        "국토교통부",
+        "보건복지부",
+        "문화체육관광부"
+      ],
+      "quote": "억지 주장에 대해서는 당당하게 반론해 달라"
+    },
+    {
+      "doc_id": "DOC-20261101-0101",
+      "date": "2026-11-01",
+      "title": "제52차 대통령 주재 수석보좌관회의 관련 강유정 수석대변인 서면 브리핑",
+      "speech_type": "국무회의 토론 및 지시",
+      "categories": [
+        "재정·조세",
+        "산업",
+        "경제"
+      ],
+      "keywords": [
+        "경기",
+        "침체",
+        "회복",
+        "소비",
+        "투자",
+        "메가프로젝트"
+      ],
+      "directive_types": [
+        "정책 시행",
+        "예산 반영"
+      ],
+      "mentioned_orgs": [
+        "국무조정실"
+      ],
+      "quote": "이재명 대통령은 오늘 오후 수석보좌관회의를 주재하고 자본시장의 발전과 지방주도 성장, 전통산업 지원을 강조했습니다."
+    },
+    {
+      "doc_id": "DOC-20261006-0155",
+      "date": "2026-10-06",
+      "title": "제43회 국무회의 비공개 회의 관련 강유정 수석대변인 브리핑",
+      "speech_type": "국무회의 토론 및 지시",
+      "categories": [
+        "노동",
+        "외교·통상",
+        "부동산"
+      ],
+      "keywords": [
+        "월세",
+        "전월세",
+        "노동",
+        "고용",
+        "산재",
+        "지방자치"
+      ],
+      "directive_types": [
+        "정책 시행"
+      ],
+      "mentioned_orgs": [
+        "국무조정실",
+        "고용노동부"
+      ],
+      "quote": "오늘 있었던 제43회 국무회의 비공개 회의 부분에 대해 브리핑하겠습니다."
+    },
+    {
+      "doc_id": "DOC-20261006-0156",
+      "date": "2026-10-06",
+      "title": "제43회 국무회의 결과 관련 강유정 수석대변인 서면 브리핑",
+      "speech_type": "국무회의 토론 및 지시",
+      "categories": [
+        "부동산",
+        "복지",
+        "지역"
+      ],
+      "keywords": [
+        "농축산물",
+        "회복",
+        "금융",
+        "전세",
+        "월세",
+        "전월세"
+      ],
+      "directive_types": [
+        "대책 마련",
+        "입법 검토",
+        "정책 시행",
+        "담당 부처 지정"
+      ],
+      "mentioned_orgs": [
+        "보건복지부",
+        "경찰청",
+        "농림축산식품부",
+        "고용노동부"
+      ],
+      "quote": "최근 5년 동안 국정감사에서 반복 지적된 사항들을 점검해 309건의 제도와 정책 개선을 완료했다"
+    },
+    {
+      "doc_id": "DOC-20261002-0231",
+      "date": "2026-10-02",
+      "title": "제46회 국무회의 결과 관련 강유정 수석대변인 서면 브리핑",
+      "speech_type": "국무회의 토론 및 지시",
+      "categories": [
+        "금융",
+        "경제",
+        "행정·사법"
+      ],
+      "keywords": [
+        "내수",
+        "민생회복",
+        "골목상권",
+        "회복",
+        "투자",
+        "금융"
+      ],
+      "directive_types": [
+        "입법 검토",
+        "정책 시행",
+        "실태 조사",
+        "예산 반영",
+        "후속 보고 요청"
+      ],
+      "mentioned_orgs": [
+        "국무조정실",
+        "행정안전부",
+        "중소벤처기업부",
+        "농림축산식품부",
+        "법무부"
+      ],
+      "quote": "늘어난 재정 여력으로 첨단산업 투자를 확대하고 내수를 육성하고, 국민들이 민생회복을 피부로 체감할 수 있는 정책 수단을 적극 동원해야 한다"
+    },
+    {
+      "doc_id": "DOC-20261002-0236",
+      "date": "2026-10-02",
+      "title": "제45회 국무회의 결과 관련 강유정 수석대변인 서면 브리핑",
+      "speech_type": "국무회의 토론 및 지시",
+      "categories": [
+        "부동산",
+        "안전·재난",
+        "노동"
+      ],
+      "keywords": [
+        "투자",
+        "주택",
+        "전세",
+        "공급전격전",
+        "택지",
+        "인허가"
+      ],
+      "directive_types": [
+        "정책 시행",
+        "입법 검토",
+        "신속 추진"
+      ],
+      "mentioned_orgs": [
+        "보건복지부",
+        "고용노동부",
+        "문화체육관광부",
+        "소방청"
+      ],
+      "quote": "이제 국가가 유가족 여러분의 가족이자 든든한 버팀목이 되겠다"
+    },
+    {
+      "doc_id": "DOC-20261002-0242",
+      "date": "2026-10-02",
+      "title": "제50차 대통령 주재 수석보좌관 회의 관련 강유정 수석대변인 서면브리핑",
+      "speech_type": "국무회의 토론 및 지시",
+      "categories": [
+        "노동",
+        "경제",
+        "산업"
+      ],
+      "keywords": [
+        "잠재성장률",
+        "내수",
+        "성장률",
+        "소비",
+        "메가프로젝트",
+        "금융"
+      ],
+      "directive_types": [
+        "대책 마련",
+        "정책 시행"
+      ],
+      "mentioned_orgs": [
+        "고용노동부"
+      ],
+      "quote": "이재명 대통령은 오늘(22일, 목) 오후 수석보좌관회의를 주재하고, 잠재성장률 반등과 대·중소기업 상생협력, 가을철 국민안전 대책 마련을 강조했습니다."
+    },
+    {
+      "doc_id": "DOC-20261001-0274",
+      "date": "2026-10-01",
+      "title": "국무회의 공개 논란에 대해",
+      "speech_type": "공식 SNS 메시지",
+      "categories": [
+        "경제"
+      ],
+      "keywords": [
+        "소비",
+        "행정"
+      ],
+      "directive_types": [
+        "입법 검토",
+        "정책 시행"
+      ],
+      "mentioned_orgs": [],
+      "quote": "보고에 따르면 총리주재 만찬때 어떤 장관이 \"국무회의 공개로 힘들다\"고 한 것 외에 \"공개하지 않게 건의했다거나 그외 SNS 운운등에 관한 보도는 사실이 아닌 것으로 보입니다."
+    },
+    {
+      "doc_id": "DOC-20261001-0282",
+      "date": "2026-10-01",
+      "title": "제44회 국무회의 결과 관련 강유정 수석대변인 서면 브리핑",
+      "speech_type": "국무회의 토론 및 지시",
+      "categories": [
+        "행정·사법",
+        "지역",
+        "보건·의료"
+      ],
+      "keywords": [
+        "성장률",
+        "금융",
+        "채무",
+        "부채",
+        "주택",
+        "취득세"
+      ],
+      "directive_types": [
+        "입법 검토",
+        "정책 시행",
+        "신속 추진"
+      ],
+      "mentioned_orgs": [
+        "국세청",
+        "보건복지부",
+        "농림축산식품부"
+      ],
+      "quote": "국내외 기관들이 대한민국의 성장률 전망을 연달아 상향하고 있다"
+    },
+    {
+      "doc_id": "DOC-20261001-0287",
+      "date": "2026-10-01",
+      "title": "제49차 대통령 주재 수석보좌관 회의 관련 강유정 수석대변인 서면브리핑",
+      "speech_type": "국무회의 토론 및 지시",
+      "categories": [
+        "노동",
+        "행정·사법",
+        "금융"
+      ],
+      "keywords": [
+        "경제성장",
+        "회복",
+        "금융",
+        "채무조정",
+        "채무",
+        "주택"
+      ],
+      "directive_types": [
+        "정책 시행",
+        "신속 추진",
+        "대책 마련"
+      ],
+      "mentioned_orgs": [],
+      "quote": "이재명 대통령은 오늘(15일, 목) 오후 제49차 수석보좌관회의를 주재했습니다."
+    },
+    {
+      "doc_id": "DOC-20260903-0417",
+      "date": "2026-09-03",
+      "title": "제45차 대통령 주재 수석보좌관회의 관련 강유정 수석대변인 서면브리핑",
+      "speech_type": "국무회의 토론 및 지시",
+      "categories": [
+        "복지",
+        "안전·재난",
+        "AI·과학기술"
+      ],
+      "keywords": [
+        "AI",
+        "기초연금",
+        "장애인",
+        "돌봄",
+        "연금",
+        "부산"
+      ],
+      "directive_types": [
+        "정책 시행",
+        "제도 개선"
+      ],
+      "mentioned_orgs": [],
+      "quote": "이재명 대통령은 오늘 오후 제45차 수석보좌관회의를 주재하고 국민 안전과 경찰개혁, 공정한 사회보장제도를 강조했습니다."
+    },
+    {
+      "doc_id": "DOC-20260902-0442",
+      "date": "2026-09-02",
+      "title": "제42회 국무회의 결과 관련 강유정 수석대변인 서면 브리핑",
+      "speech_type": "국무회의 토론 및 지시",
+      "categories": [
+        "국방·안보",
+        "안전·재난",
+        "경제"
+      ],
+      "keywords": [
+        "소상공인",
+        "자영업자",
+        "농축산물",
+        "소비",
+        "전통시장",
+        "자영업"
+      ],
+      "directive_types": [
+        "입법 검토",
+        "정책 시행"
+      ],
+      "mentioned_orgs": [
+        "재정경제부",
+        "중소벤처기업부",
+        "외교부",
+        "국토교통부"
+      ],
+      "quote": "연휴 기간에도 각자 자리에서 책임을 다해준 국군 장병, 소방, 경찰, 의료진 여러분께도 깊은 감사를 드린다"
+    },
+    {
+      "doc_id": "DOC-20260901-0454",
+      "date": "2026-09-01",
+      "title": "제38회 국무회의 결과 관련 강유정 수석대변인 브리핑",
+      "speech_type": "국무회의 토론 및 지시",
+      "categories": [
+        "재정·조세",
+        "경제",
+        "복지"
+      ],
+      "keywords": [
+        "물가",
+        "소상공인",
+        "장바구니",
+        "금융",
+        "생산적금융",
+        "자본시장"
+      ],
+      "directive_types": [
+        "입법 검토",
+        "정책 시행"
+      ],
+      "mentioned_orgs": [
+        "보건복지부",
+        "재정경제부",
+        "법무부"
+      ],
+      "quote": "오늘부터 2026년 정기국회가 시작된다"
+    },
+    {
+      "doc_id": "DOC-20260901-0460",
+      "date": "2026-09-01",
+      "title": "제46차 대통령 주재 수석보좌관회의 관련 강유정 수석대변인 브리핑",
+      "speech_type": "국무회의 토론 및 지시",
+      "categories": [
+        "문화·체육",
+        "인구",
+        "재정·조세"
+      ],
+      "keywords": [
+        "예산",
+        "세제",
+        "산업",
+        "일자리",
+        "인구",
+        "출생아"
+      ],
+      "directive_types": [
+        "정책 시행"
+      ],
+      "mentioned_orgs": [],
+      "quote": "이재명 대통령은 오늘 오후 제46차 수석보좌관회의를 주재했습니다."
+    },
+    {
+      "doc_id": "DOC-20260806-0500",
+      "date": "2026-08-06",
+      "title": "제42차 대통령 주재 수석보좌관회의 관련 강유정 수석대변인 브리핑",
+      "speech_type": "국무회의 토론 및 지시",
+      "categories": [
+        "행정·사법",
+        "에너지·환경",
+        "AI·과학기술"
+      ],
+      "keywords": [
+        "경제성장",
+        "전통시장",
+        "예산",
+        "예산안",
+        "인공지능",
+        "AI"
+      ],
+      "directive_types": [
+        "정책 시행"
+      ],
+      "mentioned_orgs": [],
+      "quote": "오늘 오후에 개최된 대통령 주재 제42차 수석보좌관회의에 대해 알려드리겠습니다."
+    },
+    {
+      "doc_id": "DOC-20260804-0506",
+      "date": "2026-08-04",
+      "title": "제34회 국무회의 결과 관련 강유정 수석대변인 서면 브리핑",
+      "speech_type": "국무회의 토론 및 지시",
+      "categories": [
+        "행정·사법",
+        "안전·재난",
+        "외교·통상"
+      ],
+      "keywords": [
+        "메가프로젝트",
+        "부동산",
+        "주택",
+        "다주택자",
+        "양도세",
+        "재정"
+      ],
+      "directive_types": [
+        "입법 검토",
+        "정책 시행"
+      ],
+      "mentioned_orgs": [
+        "외교부"
+      ],
+      "quote": "사상 초유의 폭염이 계속되면서 국민의 일상생활마저 어려운 실정"
+    },
+    {
+      "doc_id": "DOC-20260802-0510",
+      "date": "2026-08-02",
+      "title": "비서실장 주재 수석·보좌관 회의 관련 안귀령 부대변인 서면 브리핑",
+      "speech_type": "국무회의 토론 및 지시",
+      "categories": [
+        "부동산",
+        "지역",
+        "행정·사법"
+      ],
+      "keywords": [
+        "주택",
+        "아파트",
+        "공공임대",
+        "디지털",
+        "취약계층",
+        "교육"
+      ],
+      "directive_types": [
+        "제도 개선",
+        "대책 마련",
+        "후속 보고 요청",
+        "정책 시행"
+      ],
+      "mentioned_orgs": [
+        "국토교통부",
+        "경찰청"
+      ],
+      "quote": "먼저 강훈식 비서실장은 공공임대주택 불법 전대 사례와 관련해 서민과 취약계층의 주거 안정을 위해 도입된 공공임대주택이 일부 입주자의 불법적 사익 추구 대상이 되고 있다며, 근본적인 제도 개선이 필요하다고 강조했습니다."
+    },
+    {
+      "doc_id": "DOC-20260802-0515",
+      "date": "2026-08-02",
+      "title": "제44차 대통령 주재 수석보좌관회의 관련 강유정 수석대변인 서면브리핑",
+      "speech_type": "국무회의 토론 및 지시",
+      "categories": [
+        "행정·사법",
+        "AI·과학기술",
+        "자본시장"
+      ],
+      "keywords": [
+        "담합",
+        "보이스피싱",
+        "주가조작",
+        "주가",
+        "AI",
+        "디지털"
+      ],
+      "directive_types": [
+        "정책 시행"
+      ],
+      "mentioned_orgs": [],
+      "quote": "이재명 대통령은 오늘 오후에 제44차 수석보좌관회의를 주재하고, 국민의 삶을 실질적으로 개선하기 위한 중단없는 개혁과 공직사회의 적극적인 국정 추진을 강조했습니다."
+    },
+    {
+      "doc_id": "DOC-20260802-0517",
+      "date": "2026-08-02",
+      "title": "제37회 국무회의 결과 관련 강유정 수석대변인 서면 브리핑",
+      "speech_type": "국무회의 토론 및 지시",
+      "categories": [
+        "재정·조세",
+        "AI·과학기술",
+        "행정·사법"
+      ],
+      "keywords": [
+        "재정",
+        "예산",
+        "예산안",
+        "조세",
+        "세제",
+        "산업"
+      ],
+      "directive_types": [
+        "입법 검토",
+        "정책 시행",
+        "신속 추진"
+      ],
+      "mentioned_orgs": [
+        "과학기술정보통신부",
+        "행정안전부",
+        "보건복지부"
+      ],
+      "quote": "대한민국이 갖고 있는 많은 문제 중에 가장 핵심적인 문제가 수도권 1극 체제"
+    },
+    {
+      "doc_id": "DOC-20260801-0521",
+      "date": "2026-08-01",
+      "title": "제35회 국무회의 관련 강유정 수석대변인 서면 브리핑",
+      "speech_type": "국무회의 토론 및 지시",
+      "categories": [
+        "복지",
+        "에너지·환경",
+        "AI·과학기술"
+      ],
+      "keywords": [
+        "투자",
+        "메가프로젝트",
+        "주택",
+        "세제",
+        "국세",
+        "산업"
+      ],
+      "directive_types": [
+        "입법 검토",
+        "정책 시행",
+        "신속 추진",
+        "후속 보고 요청"
+      ],
+      "mentioned_orgs": [
+        "보건복지부",
+        "경찰청",
+        "국세청",
+        "고용노동부"
+      ],
+      "quote": "세종특별시는 대한민국의 균형발전을 위한 역사적 결단이 탄생시킨 도시"
+    },
+    {
+      "doc_id": "DOC-20260801-0523",
+      "date": "2026-08-01",
+      "title": "비서실장 주재 수석·보좌관 회의 관련 안귀령 부대변인 서면 브리핑",
+      "speech_type": "국무회의 토론 및 지시",
+      "categories": [
+        "행정·사법",
+        "안전·재난",
+        "에너지·환경"
+      ],
+      "keywords": [
+        "노동",
+        "기후",
+        "행정",
+        "경찰",
+        "부처",
+        "재난"
+      ],
+      "directive_types": [
+        "입법 검토",
+        "정책 시행",
+        "대책 마련",
+        "제도 개선",
+        "신속 추진",
+        "실태 조사"
+      ],
+      "mentioned_orgs": [
+        "경찰청"
+      ],
+      "quote": "먼저 강훈식 비서실장은 이륜차 불법 주정차에 대한 과태료 부과와 관련해 현장의 목소리를 적극 반영할 필요가 있다고 강조했습니다."
+    },
+    {
+      "doc_id": "DOC-20260801-0529",
+      "date": "2026-08-01",
+      "title": "제43차 대통령 주재 수석보좌관회의 관련 강유정 수석대변인 브리핑",
+      "speech_type": "국무회의 토론 및 지시",
+      "categories": [
+        "노동",
+        "부동산",
+        "AI·과학기술"
+      ],
+      "keywords": [
+        "경제성장",
+        "자영업",
+        "투자",
+        "금융",
+        "부동산",
+        "택지"
+      ],
+      "directive_types": [
+        "정책 시행"
+      ],
+      "mentioned_orgs": [],
+      "quote": "오늘 오후에 개최된 대통령 주재 제43차 수석보좌관회의에 대해 브리핑하겠습니다."
+    },
+    {
+      "doc_id": "DOC-20260801-0532",
+      "date": "2026-08-01",
+      "title": "제1회 을지국무회의 및 제36회 국무회의 관련 강유정 수석대변인 브리핑",
+      "speech_type": "국무회의 토론 및 지시",
+      "categories": [
+        "부동산",
+        "국방·안보",
+        "행정·사법"
+      ],
+      "keywords": [
+        "국내총생산",
+        "주택",
+        "집값",
+        "재건축",
+        "재개발",
+        "정비사업"
+      ],
+      "directive_types": [
+        "입법 검토",
+        "정책 시행",
+        "신속 추진",
+        "실태 조사",
+        "후속 보고 요청"
+      ],
+      "mentioned_orgs": [
+        "법무부",
+        "국토교통부",
+        "행정안전부"
+      ],
+      "quote": "우리 정부 출범 후 두 번째 을지연습이 시작됐다"
+    },
+    {
+      "doc_id": "DOC-20260702-0644",
+      "date": "2026-07-02",
+      "title": "대통령 주재 제40차 수석보좌관회의 관련 강유정 수석대변인 서면브리핑",
+      "speech_type": "국무회의 토론 및 지시",
+      "categories": [
+        "재정·조세",
+        "노동",
+        "문화·체육"
+      ],
+      "keywords": [
+        "성장동력",
+        "투자",
+        "주택",
+        "디딤돌",
+        "재정",
+        "예산"
+      ],
+      "directive_types": [
+        "신속 추진",
+        "정책 시행"
+      ],
+      "mentioned_orgs": [],
+      "quote": "이재명 대통령은 오늘 오후 경청통합수석실이 준비한 ‘청년예산 분석 및 청년정책 재구조화 방안’과 재정기획보좌관실과 사회수석실이 마련한 ‘실업급여 개편 및 고용보험 재정 안정화 방안’을 주제로 제40차 수석보좌관회의를 주재했습니다."
+    },
+    {
+      "doc_id": "DOC-20260702-0645",
+      "date": "2026-07-02",
+      "title": "제31회 국무회의 관련 강유정 수석대변인 서면 브리핑",
+      "speech_type": "국무회의 토론 및 지시",
+      "categories": [
+        "노동",
+        "행정·사법",
+        "산업"
+      ],
+      "keywords": [
+        "투자",
+        "금융",
+        "투자자",
+        "산업",
+        "반도체",
+        "클러스터"
+      ],
+      "directive_types": [
+        "입법 검토",
+        "정책 시행",
+        "후속 보고 요청"
+      ],
+      "mentioned_orgs": [
+        "금융위원회",
+        "농림축산식품부",
+        "고용노동부",
+        "행정안전부"
+      ],
+      "quote": "인근 주민들의 피해가 최소화될 수 있도록 최선을 다해 달라"
+    },
+    {
+      "doc_id": "DOC-20260702-0648",
+      "date": "2026-07-02",
+      "title": "제41차 대통령 주재 수석보좌관회의 관련 강유정 수석대변인 브리핑",
+      "speech_type": "국무회의 토론 및 지시",
+      "categories": [
+        "경제",
+        "산업",
+        "외교·통상"
+      ],
+      "keywords": [
+        "물가",
+        "골목상권",
+        "소상공인",
+        "회복",
+        "금융",
+        "재정"
+      ],
+      "directive_types": [
+        "정책 시행"
+      ],
+      "mentioned_orgs": [],
+      "quote": "미국과 남미를 순방 중인 이재명 대통령은 오늘 저녁 브라질리아 현지에서 화상으로 제41차 수석보좌관 회의를 주재했습니다."
+    },
+    {
+      "doc_id": "DOC-20260701-0672",
+      "date": "2026-07-01",
+      "title": "제30회 국무회의 관련 강유정 수석대변인 서면 브리핑",
+      "speech_type": "국무회의 토론 및 지시",
+      "categories": [
+        "경제",
+        "부동산",
+        "행정·사법"
+      ],
+      "keywords": [
+        "잠재성장률",
+        "물가",
+        "설비투자",
+        "성장률",
+        "경제성장",
+        "소비"
+      ],
+      "directive_types": [
+        "입법 검토",
+        "정책 시행",
+        "제도 개선",
+        "후속 보고 요청"
+      ],
+      "mentioned_orgs": [
+        "성평등가족부",
+        "외교부"
+      ],
+      "quote": "수출실적과 설비투자 증가 등을 바탕으로 올해 실질성장률은 3%에 이를 것이라는 전망이 잇따르고 있다"
+    },
+    {
+      "doc_id": "DOC-20260604-0753",
+      "date": "2026-06-04",
+      "title": "대통령 주재 제36차 수석보좌관회의 관련 강유정 수석대변인 브리핑",
+      "speech_type": "국무회의 토론 및 지시",
+      "categories": [
+        "지역",
+        "행정·사법",
+        "안전·재난"
+      ],
+      "keywords": [
+        "노동",
+        "노후",
+        "지역",
+        "지방자치",
+        "지방정부",
+        "행정"
+      ],
+      "directive_types": [
+        "정책 시행",
+        "입법 검토"
+      ],
+      "mentioned_orgs": [],
+      "quote": "이재명 대통령은 오늘 오후 ‘민선9기 지방정부 성공적 안착방안’을 주제로 제36차 수석보좌관회의를 주재했습니다."
+    },
+    {
+      "doc_id": "DOC-20260603-0759",
+      "date": "2026-06-03",
+      "title": "제28회 국무회의 겸 제13차 비상경제점검회의 관련 강유정 수석대변인 서면브리핑",
+      "speech_type": "국무회의 토론 및 지시",
+      "categories": [
+        "지역",
+        "산업",
+        "노동"
+      ],
+      "keywords": [
+        "소비",
+        "지역화폐",
+        "투자",
+        "재정",
+        "산업",
+        "반도체"
+      ],
+      "directive_types": [
+        "입법 검토",
+        "정책 시행",
+        "후속 보고 요청"
+      ],
+      "mentioned_orgs": [
+        "경찰청"
+      ],
+      "quote": "이재명 대통령은 오늘 오전 ‘제28회 국무회의 겸 제13차 비상경제점검회의’를 주재했습니다."
+    }
+  ],
+  "directive_distribution": [
+    {
+      "type": "정책 시행",
+      "count": 455,
+      "sample_doc_id": "DOC-20261109-0003",
+      "sample_title": "이재명 대통령, ‘나르바예바’ 우즈베키스탄 상원의장 접견 관련 김성완 대변인 서면 브리핑",
+      "sample_date": "2026-11-09"
+    },
+    {
+      "type": "입법 검토",
+      "count": 105,
+      "sample_doc_id": "DOC-20261109-0003",
+      "sample_title": "이재명 대통령, ‘나르바예바’ 우즈베키스탄 상원의장 접견 관련 김성완 대변인 서면 브리핑",
+      "sample_date": "2026-11-09"
+    },
+    {
+      "type": "대책 마련",
+      "count": 60,
+      "sample_doc_id": "DOC-20261109-0001",
+      "sample_title": "11/9(월) 제64주년 소방의 날 기념사",
+      "sample_date": "2026-11-09"
+    },
+    {
+      "type": "신속 추진",
+      "count": 53,
+      "sample_doc_id": "DOC-20261109-0004",
+      "sample_title": "비서실장 주재 수석·보좌관 회의 관련 안귀령 부대변인 서면 브리핑",
+      "sample_date": "2026-11-09"
+    },
+    {
+      "type": "제도 개선",
+      "count": 49,
+      "sample_doc_id": "DOC-20261104-0026",
+      "sample_title": "이재명 대통령, 공공재개발 현장시찰 및 정비사업 현장간담회 관련 안귀령 부대변인 서면브리핑",
+      "sample_date": "2026-11-04"
+    },
+    {
+      "type": "실태 조사",
+      "count": 37,
+      "sample_doc_id": "DOC-20261102-0059",
+      "sample_title": "제50회 국무회의 결과 관련 김성완 대변인 서면 브리핑",
+      "sample_date": "2026-11-02"
+    },
+    {
+      "type": "후속 보고 요청",
+      "count": 31,
+      "sample_doc_id": "DOC-20261103-0036",
+      "sample_title": "제47회 국무회의 결과 관련 김성완 대변인 서면 브리핑",
+      "sample_date": "2026-11-03"
+    },
+    {
+      "type": "기한 설정",
+      "count": 26,
+      "sample_doc_id": "DOC-20261102-0038",
+      "sample_title": "11/2(월) 2027년 예산안 시정연설",
+      "sample_date": "2026-11-02"
+    },
+    {
+      "type": "담당 부처 지정",
+      "count": 13,
+      "sample_doc_id": "DOC-20261102-0059",
+      "sample_title": "제50회 국무회의 결과 관련 김성완 대변인 서면 브리핑",
+      "sample_date": "2026-11-02"
+    },
+    {
+      "type": "예산 반영",
+      "count": 10,
+      "sample_doc_id": "DOC-20261105-0021",
+      "sample_title": "제51차 대통령 주재 수석보좌관회의 관련 강유정 수석대변인 브리핑",
+      "sample_date": "2026-11-05"
+    }
+  ],
+  "repeated_directives": [
+    {
+      "topic": "공적주택 공급 확대 및 인허가·착공 속도전",
+      "category": "부동산",
+      "mention_count": 19,
+      "directive_count": 53,
+      "key_message": "공적주택을 주거사다리·주거안전매트로 삼아 2030년까지 연평균 24만 호·건설형 50만 호 발주 초과 달성 지시",
+      "sample_doc_id": "DOC-20261105-0020"
+    },
+    {
+      "topic": "자본시장 주주 중심 개편 및 불공정거래·주가조작 엄단",
+      "category": "자본시장",
+      "mention_count": 206,
+      "directive_count": 23,
+      "key_message": "주식시장을 주주 중심으로 재편하고 기업지배구조 개선 강도와 속도를 높일 것을 금융위에 반복 주문",
+      "sample_doc_id": "DOC-20261101-0075"
+    },
+    {
+      "topic": "AI·반도체 메가프로젝트 전력망 확충 및 중소기업 정책금융 지원",
+      "category": "AI·과학기술",
+      "mention_count": 335,
+      "directive_count": 182,
+      "key_message": "AI 시대에 맞는 전력 생산지 중심 데이터센터 인프라 구축 및 중소기업 설비투자 정책금융 과감 집행 지시",
+      "sample_doc_id": "DOC-20261109-0003"
+    },
+    {
+      "topic": "산업재해·중대재해 예방 및 현장 안전 시스템 대대적 정비",
+      "category": "노동",
+      "mention_count": 318,
+      "directive_count": 151,
+      "key_message": "국민의 일상과 노동 현장의 생명·안전을 지키는 것을 국가 최우선 책무로 규정하고 전수 점검·엄정 조치 지시",
+      "sample_doc_id": "DOC-20261109-0001"
+    },
+    {
+      "topic": "담합·가격 조작 원천 차단 및 골목상권·민생경제 회복",
+      "category": "경제",
+      "mention_count": 192,
+      "directive_count": 124,
+      "key_message": "담합이나 가격 조작으로 소비자에게 부담을 전가하는 행위를 엄단하고 성장의 온기가 골목상권에 퍼지도록 지시",
+      "sample_doc_id": "DOC-20261107-0006"
+    }
+  ]
+}

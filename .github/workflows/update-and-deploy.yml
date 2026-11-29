@@ -65,18 +65,18 @@ jobs:
           npm ci
           npm run build
 
-      - name: Commit updated datasets if changed
+      - name: Commit updated datasets and production docs/ bundle if changed
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add public/data/ data/processed/ || true
+          git add public/data/ data/processed/ docs/ || true
           git diff --staged --quiet || git commit -m "chore(data): automated presidential speech & policy tracker update"
           git push || true
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: ./dist
+          path: ./docs
 
       - name: Deploy to GitHub Pages
         id: deployment

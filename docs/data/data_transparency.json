@@ -1,0 +1,309 @@
+{
+  "updated_at": "2026-11-25T22:30:00+09:00",
+  "collection_period": {
+    "start_date": "2025-06-04",
+    "end_date": "2026-11-25",
+    "inauguration_filter_strict": true,
+    "pre_inauguration_included_count": 0
+  },
+  "counts": {
+    "total_documents": 2129,
+    "total_presidential_paragraphs": 22752,
+    "total_direct_quote_paragraphs": 18913,
+    "total_directive_documents": 559,
+    "total_directive_paragraphs": 1502,
+    "total_numeric_paragraphs": 1602,
+    "cross_agency_duplicates_merged": 176,
+    "verified_urls_count": 2129,
+    "invalid_urls_count": 0,
+    "policy_tracker_projects": 20,
+    "policy_candidate_links": 14,
+    "policy_verified_links": 80,
+    "official_statistics_linked": 13
+  },
+  "by_source": [
+    {
+      "source": "대통령 공식 X (@Jaemyung_Lee)",
+      "count": 953
+    },
+    {
+      "source": "대통령실 홈페이지 (브리핑)",
+      "count": 671
+    },
+    {
+      "source": "대한민국 정책브리핑 (연설문)",
+      "count": 266
+    },
+    {
+      "source": "대통령 공식 SNS (청와대 아카이브)",
+      "count": 120
+    },
+    {
+      "source": "대통령실 홈페이지 (연설문)",
+      "count": 119
+    }
+  ],
+  "by_month": [
+    {
+      "month": "2025-06",
+      "count": 49
+    },
+    {
+      "month": "2025-07",
+      "count": 102
+    },
+    {
+      "month": "2025-08",
+      "count": 107
+    },
+    {
+      "month": "2025-09",
+      "count": 121
+    },
+    {
+      "month": "2025-10",
+      "count": 105
+    },
+    {
+      "month": "2025-11",
+      "count": 133
+    },
+    {
+      "month": "2025-12",
+      "count": 93
+    },
+    {
+      "month": "2026-01",
+      "count": 114
+    },
+    {
+      "month": "2026-02",
+      "count": 119
+    },
+    {
+      "month": "2026-03",
+      "count": 162
+    },
+    {
+      "month": "2026-04",
+      "count": 110
+    },
+    {
+      "month": "2026-05",
+      "count": 112
+    },
+    {
+      "month": "2026-06",
+      "count": 131
+    },
+    {
+      "month": "2026-07",
+      "count": 141
+    },
+    {
+      "month": "2026-08",
+      "count": 68
+    },
+    {
+      "month": "2026-09",
+      "count": 176
+    },
+    {
+      "month": "2026-10",
+      "count": 175
+    },
+    {
+      "month": "2026-11",
+      "count": 111
+    }
+  ],
+  "by_speech_type": [
+    {
+      "speech_type": "공식 SNS 메시지",
+      "count": 1073
+    },
+    {
+      "speech_type": "취임사 및 주요 연설",
+      "count": 553
+    },
+    {
+      "speech_type": "외교 정상회담 및 공동 기자회견",
+      "count": 171
+    },
+    {
+      "speech_type": "현장 방문 및 간담회",
+      "count": 153
+    },
+    {
+      "speech_type": "국무회의 토론 및 지시",
+      "count": 123
+    },
+    {
+      "speech_type": "경제 관련 회의",
+      "count": 42
+    },
+    {
+      "speech_type": "기자회견",
+      "count": 7
+    },
+    {
+      "speech_type": "부처 업무보고",
+      "count": 6
+    },
+    {
+      "speech_type": "국무회의 모두발언",
+      "count": 1
+    }
+  ],
+  "by_category": [
+    {
+      "category": "행정·사법",
+      "count": 802
+    },
+    {
+      "category": "외교·통상",
+      "count": 558
+    },
+    {
+      "category": "산업",
+      "count": 396
+    },
+    {
+      "category": "문화·체육",
+      "count": 395
+    },
+    {
+      "category": "경제",
+      "count": 367
+    },
+    {
+      "category": "AI·과학기술",
+      "count": 347
+    },
+    {
+      "category": "에너지·환경",
+      "count": 339
+    },
+    {
+      "category": "국방·안보",
+      "count": 285
+    },
+    {
+      "category": "지역",
+      "count": 218
+    },
+    {
+      "category": "안전·재난",
+      "count": 166
+    },
+    {
+      "category": "노동",
+      "count": 152
+    },
+    {
+      "category": "부동산",
+      "count": 136
+    },
+    {
+      "category": "재정·조세",
+      "count": 124
+    },
+    {
+      "category": "교육",
+      "count": 103
+    },
+    {
+      "category": "복지",
+      "count": 86
+    },
+    {
+      "category": "자본시장",
+      "count": 71
+    },
+    {
+      "category": "금융",
+      "count": 61
+    },
+    {
+      "category": "인구",
+      "count": 40
+    },
+    {
+      "category": "보건·의료",
+      "count": 34
+    }
+  ],
+  "collection_logs": [
+    {
+      "source": "대통령실 공식 홈페이지 (연설문 /speeches)",
+      "status": "정상 수집 완료",
+      "protocol": "AJAX JSON + HTML 원문 검증",
+      "license": "공공누리 제4유형 (출처표시·비상업적 이용·변형 금지 준수)"
+    },
+    {
+      "source": "대통령실 공식 홈페이지 (브리핑 /briefings)",
+      "status": "정상 수집 완료",
+      "protocol": "AJAX JSON + 대통령 직접 발언·지시 화자 분리",
+      "license": "공공누리 제4유형"
+    },
+    {
+      "source": "대한민국 정책브리핑 (korea.kr 대통령 연설문)",
+      "status": "정상 수집 완료",
+      "protocol": "연설문 아카이브 전수 수집 및 청와대 원문과 교차 중복 병합",
+      "license": "공공누리 (출처표시)"
+    },
+    {
+      "source": "대통령 공식 SNS (@Jaemyung_Lee & 청와대 SNS 아카이브)",
+      "status": "정상 수집 완료",
+      "protocol": "X API v2 검증 원문 및 청와대 SNS 게시판 교차 연동",
+      "license": "공식 공개 계정 원문 인용 및 링크 연결"
+    },
+    {
+      "source": "대한민국 정책브리핑 부처 보도자료·정책뉴스",
+      "status": "정상 수집 완료",
+      "protocol": "대통령 지시 관련 부처 후속 대책·법령 의결 자료 수집",
+      "license": "공공누리"
+    },
+    {
+      "source": "한국은행 ECOS / 통계청 KOSIS",
+      "status": "정상 수집 완료",
+      "protocol": "공식 Open API 시계열 연동 (기준 시점·단위·계절조정 명시)",
+      "license": "공공데이터 이용약관 준수"
+    },
+    {
+      "source": "KTV 국민방송 (ktv.go.kr)",
+      "status": "보조 연동 완료",
+      "protocol": "국무회의·업무보고 영상 검색 URL 연결 (일부 스트리밍 전용 영상은 텍스트 전문 미제공으로 공식 브리핑 원문 우선 사용)",
+      "license": "한국정책방송원 저작권 정책 준수"
+    }
+  ],
+  "limitations_and_exclusions": [
+    "2025년 6월 4일 제21대 대통령 취임 이전(성남시장, 경기도지사, 국회의원, 당대표, 대선 후보 시절)의 모든 발언과 자료는 수집 및 검색 대상에서 100% 제외했습니다.",
+    "비공개 참모 회의나 비보도 전제 간담회 등 공식 발표되지 않은 비공개 발언은 포함하지 않으며, 대통령실·정책브리핑에 공개된 공식 문서만 포함합니다.",
+    "대통령실 대변인의 배경 설명이나 국무위원·장관·참석자의 단독 발언이 대통령의 직접 발언으로 오인되지 않도록 문단 단위 화자 분리 규칙을 적용해 분리·제외했습니다.",
+    "김혜경 여사 단독 일정 브리핑 및 대통령 발언이 포함되지 않은 단순 행정 공지는 분석 모수에서 제외했습니다.",
+    "본 서비스의 수집 건수가 많다는 것이 대통령의 모든 발언을 100% 빠짐없이 확보했다는 것을 의미하지 않으며, 공식 홈페이지 및 정책브리핑에 게시된 공개 원문 범위를 기준으로 합니다."
+  ],
+  "algorithms_and_formulas": [
+    {
+      "name": "BM25 + 형태소(Kiwi) + 정책 동의어 확장 검색 엔진",
+      "formula": "Score(D, Q) = ∑ IDF(q_i) · [(f(q_i, D) · (k_1 + 1)) / (f(q_i, D) + k_1 · (1 - b + b · |D|/avgdl))] + W_syn + W_intent",
+      "description": "외부 생성형 AI API를 일절 호출하지 않고, Kiwi 한국어 형태소 분석 명사 추출, 정책 동의어 사전 확장(예: '집값' → 주택가격·공적주택·매입임대), 질문 의도 분류(정책 입장/최근 동향/기간 비교/지시 사항/수치/이행 여부) 가중치를 결합하여 브라우저 내부(Web Worker)에서 실시간으로 근거 문단을 검색·구조화합니다."
+    },
+    {
+      "name": "정책별 발언 비중 및 전기 대비 변화율 (SIGNAL)",
+      "formula": "Share(C, T) = [N(C, T) / N_total(T)] × 100 (%),  ΔShare(C) = Share(C, T_cur) - Share(C, T_prev)",
+      "description": "특정 기간(T) 전체 수집 발언 문서(N_total) 중 해당 정책 대분류(C)로 분류된 문서 수(N(C,T))의 비중(%)과 직전 동일 기간(T_prev) 대비 비중 변화폭(%p)을 함께 산출합니다."
+    },
+    {
+      "name": "발언 구체성 지표 (Specificity Index)",
+      "formula": "Specificity(D) = I(수치·단위 명시) + I(추진 기한 명시) + I(담당 부처·기관 명시) ∈ {0, 1, 2, 3}",
+      "description": "선언적 수사와 구체적인 정책 지시를 구분하기 위해 발언 내 정량적 수치, 추진 일정/기한, 소관 부처의 명시 여부를 0~3점 척도로 관측합니다."
+    },
+    {
+      "name": "정책 지시-후속 조치 연결 알고리즘 (TRACKER)",
+      "formula": "LinkScore(S, P) = w_1·KW(S,P) + w_2·Org(S,P) + w_3·I(Date_P ≥ Date_S) + w_4·ExplicitCite(P, S)",
+      "description": "정책 키워드 일치, 소관 부처 일치, 발언 이후 후속 발표라는 시간적 선후 관계를 계산하여 자동 연결 후보로 분류하고, 후속 공식 문서에 대통령 지시·국무회의 당부가 명시적으로 인용된 경우에만 확정 연결로 승격합니다."
+    }
+  ]
+}
