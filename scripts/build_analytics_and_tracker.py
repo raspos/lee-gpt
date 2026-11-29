@@ -44,7 +44,7 @@ def days_between(d1: str, d2: str) -> int:
 
 
 def find_matching_speeches(docs: List[Dict[str, Any]], paras: List[Dict[str, Any]], keywords: List[str], limit: int = 5) -> List[Dict[str, Any]]:
-    """Find actual presidential speech paragraphs matching given policy keywords."""
+    """Find actual presidential speech paragraphs matching given policy keywords, sorted newest-first."""
     scored = []
     for p in paras:
         txt = f"{p['title']} {p['text']}"
@@ -77,11 +77,12 @@ def find_matching_speeches(docs: List[Dict[str, Any]], paras: List[Dict[str, Any
         })
         if len(out) >= limit:
             break
+    out.sort(key=lambda x: x["speech_date"], reverse=True)
     return out
 
 
 def find_matching_followups(followup_docs: List[Dict[str, Any]], keywords: List[str], after_date: str = "2025-06-04", limit: int = 4) -> List[Dict[str, Any]]:
-    """Find ministry press releases / follow-up documents matching policy keywords."""
+    """Find ministry press releases / follow-up documents matching policy keywords, sorted newest-first."""
     scored = []
     for fdoc in followup_docs:
         if fdoc["published_date"] < after_date:
@@ -104,6 +105,7 @@ def find_matching_followups(followup_docs: List[Dict[str, Any]], keywords: List[
             "explicit_citation": explicit_pres,
             "match_status": "확정 연결 (공식 문서 근거 확인)" if explicit_pres or sc >= 4 else "자동 연결 후보 (주제·부처·시기 일치)",
         })
+    out.sort(key=lambda x: x["published_date"], reverse=True)
     return out
 
 
@@ -614,8 +616,10 @@ def build_policy_tracker(docs: List[Dict[str, Any]], paras: List[Dict[str, Any]]
             else None
         )
 
+        stages_newest_first = sorted(bp["stages"], key=lambda s: s["date"], reverse=True)
         policies_out.append({
             **bp,
+            "stages": stages_newest_first,
             "elapsed_days_since_first_directive": elapsed_days,
             "days_to_policy_announcement": days_to_announcement,
             "repeat_directive_count": max(len(matched_speeches), 1),

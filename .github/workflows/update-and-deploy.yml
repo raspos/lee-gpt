@@ -5,9 +5,6 @@ on:
     # Twice daily: 00:00 UTC (09:00 KST) and 12:00 UTC (21:00 KST)
     - cron: '0 0,12 * * *'
   workflow_dispatch:
-  push:
-    branches:
-      - main
 
 permissions:
   contents: write
@@ -73,12 +70,3 @@ jobs:
           git add public/data/ data/processed/ docs/ || true
           git diff --staged --quiet || git commit -m "chore(data): automated presidential speech & policy tracker update"
           git push || true
-
-      - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: ./docs
-
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4

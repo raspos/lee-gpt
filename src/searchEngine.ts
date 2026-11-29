@@ -322,23 +322,19 @@ export function executeAskQuery(
 
   const isLowConfidence = uniqueScored.length === 0 || uniqueScored[0].score < 2.2;
 
-  // Build ① 확인된 정책 메시지 (Confirmed Policy Messages — strictly fact-extracted from top paragraphs, zero hallucination)
-  const confirmedMessages: StructuredAnswer['confirmedMessages'] = [];
+  // Build ① 확인된 정책 메시지 (Confirmed Policy Messages — strictly fact-extracted from top paragraphs, sorted newest-first)
+  const confirmedMessagesRaw: StructuredAnswer['confirmedMessages'] = [];
   const usedDocsForMsg = new Set<string>();
   for (const { p } of uniqueScored) {
     if (usedDocsForMsg.has(p.doc_id)) continue;
     usedDocsForMsg.add(p.doc_id);
-    const bestQuote =
-      p.quotes && p.quotes.length > 0 && p.quotes[0].length >= 25
-        ? p.quotes[0]
-        : p.text;
     const quoteOrText =
       p.quotes && p.quotes.length > 0 && p.quotes[0].length >= 25
         ? `“${p.quotes[0]}” (${p.event})`
         : p.text.length > 210
         ? `${p.text.slice(0, 210)}…`
         : p.text;
-    confirmedMessages.push({
+    confirmedMessagesRaw.push({
       summary: quoteOrText,
       citationId: p.id,
       docId: p.doc_id,
@@ -346,36 +342,42 @@ export function executeAskQuery(
       title: p.title,
       url: p.url,
     });
-    if (confirmedMessages.length >= 4) break;
+    if (confirmedMessagesRaw.length >= 4) break;
   }
+  const confirmedMessages = confirmedMessagesRaw.sort((a, b) =>
+    b.date.localeCompare(a.date)
+  );
 
-  // Build ② 핵심 발언 (Core Quotes)
-  const coreQuotes: StructuredAnswer['coreQuotes'] = uniqueScored.slice(0, 6).map(({ score, p }) => ({
-    paragraphId: p.id,
-    docId: p.doc_id,
-    date: p.date,
-    title: p.title,
-    event: p.event,
-    location: p.type.includes('국무회의')
-      ? '대통령실 국무회의장'
-      : p.type.includes('외교')
-      ? '정상회담장'
-      : p.src.includes('X') || p.src.includes('SNS')
-      ? '공식 SNS'
-      : '대통령실·공식 행사장',
-    speechType: p.type,
-    quote:
-      p.quotes && p.quotes.length > 0 && p.quotes[0].length >= 25
-        ? p.quotes[0]
-        : p.text,
-    url: p.url,
-    sourceOrg: p.src,
-    score: Math.round(score * 10) / 10,
-    categories: p.cat,
-    orgs: p.orgs,
-    numbers: p.nums,
-    deadlines: p.dl,
-  }));
+  // Build ② 핵심 발언 (Core Quotes — sorted newest-first)
+  const coreQuotes: StructuredAnswer['coreQuotes'] = uniqueScored
+    .slice(0, 6)
+    .map(({ score, p }) => ({
+      paragraphId: p.id,
+      docId: p.doc_id,
+      date: p.date,
+      title: p.title,
+      event: p.event,
+      location: p.type.includes('국무회의')
+        ? '대통령실 국무회의장'
+        : p.type.includes('외교')
+        ? '정상회담장'
+        : p.src.includes('X') || p.src.includes('SNS')
+        ? '공식 SNS'
+        : '대통령실·공식 행사장',
+      speechType: p.type,
+      quote:
+        p.quotes && p.quotes.length > 0 && p.quotes[0].length >= 25
+          ? p.quotes[0]
+          : p.text,
+      url: p.url,
+      sourceOrg: p.src,
+      score: Math.round(score * 10) / 10,
+      categories: p.cat,
+      orgs: p.orgs,
+      numbers: p.nums,
+      deadlines: p.dl,
+    }))
+    .sort((a, b) => b.date.localeCompare(a.date));
 
   // Build ③ 발언의 변화 (Reverse-Chronological Comparison of matched statements: Newest first)
   const chronoPool = [...uniqueScored.slice(0, 15)].sort((a, b) =>
@@ -408,7 +410,7 @@ export function executeAskQuery(
     });
   }
 
-  // Build ④ 관련 정책 지시 (Confirmed Directives)
+  // Build ④ 관련 정책 지시 (Confirmed Directives — sorted newest-first)
   const directives: StructuredAnswer['directives'] = uniqueScored
     .filter(({ p }) => p.dir)
     .slice(0, 5)
@@ -422,7 +424,8 @@ export function executeAskQuery(
       deadlines: p.dl,
       sentence: p.text.length > 240 ? `${p.text.slice(0, 240)}…` : p.text,
       url: p.url,
-    }));
+    }))
+    .sort((a, b) => b.date.localeCompare(a.date));
 
   // Build ⑤ 후속 정책 (Linked TRACKER Items)
   const followupPolicies = trackerPolicies
@@ -458,13 +461,13 @@ export function executeAskQuery(
     }
   }
 
-  // Build ⑦ 전체 근거 자료 (Deduplicated Source Documents)
-  const allSources: StructuredAnswer['allSources'] = [];
+  // Build ⑦ 전체 근거 자료 (Deduplicated Source Documents — sorted newest-first)
+  const allSourcesRaw: StructuredAnswer['allSources'] = [];
   const seenSourceDocs = new Set<string>();
   for (const { p } of uniqueScored) {
     if (seenSourceDocs.has(p.doc_id)) continue;
     seenSourceDocs.add(p.doc_id);
-    allSources.push({
+    allSourcesRaw.push({
       docId: p.doc_id,
       date: p.date,
       title: p.title,
@@ -474,6 +477,9 @@ export function executeAskQuery(
       url: p.url,
     });
   }
+  const allSources = allSourcesRaw.sort((a, b) =>
+    b.date.localeCompare(a.date)
+  );
 
   return {
     query,

@@ -131,17 +131,18 @@ export const App: React.FC = () => {
     }
   };
 
-  // Load initial JSON bundles
+  // Load initial JSON bundles with cache-busting query string so updates reflect immediately
   useEffect(() => {
+    const v = '20261129_v3';
     Promise.all([
-      fetch('./data/taxonomy.json').then((r) => r.json()),
-      fetch('./data/docs_meta.json').then((r) => r.json()),
-      fetch('./data/signal.json').then((r) => r.json()),
-      fetch('./data/timelines.json').then((r) => r.json()),
-      fetch('./data/tracker.json').then((r) => r.json()),
-      fetch('./data/stats_verification.json').then((r) => r.json()),
-      fetch('./data/data_transparency.json').then((r) => r.json()),
-      fetch('./data/search_corpus.json').then((r) => r.json()),
+      fetch(`./data/taxonomy.json?v=${v}`).then((r) => r.json()),
+      fetch(`./data/docs_meta.json?v=${v}`).then((r) => r.json()),
+      fetch(`./data/signal.json?v=${v}`).then((r) => r.json()),
+      fetch(`./data/timelines.json?v=${v}`).then((r) => r.json()),
+      fetch(`./data/tracker.json?v=${v}`).then((r) => r.json()),
+      fetch(`./data/stats_verification.json?v=${v}`).then((r) => r.json()),
+      fetch(`./data/data_transparency.json?v=${v}`).then((r) => r.json()),
+      fetch(`./data/search_corpus.json?v=${v}`).then((r) => r.json()),
     ])
       .then(([tax, docsMeta, sig, tl, trk, st, dt, corpus]) => {
         setTaxonomy(tax);
