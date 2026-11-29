@@ -1,0 +1,447 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+LEE GPT Official Presidential Speech & Briefing Data Collector
+Strictly collects public speeches, opening remarks, cabinet discussions,
+press conferences, briefings, and official SNS messages of President Lee Jae-myung
+from inauguration (2025-06-04) onwards.
+
+Official Sources:
+1. 대통령 공식 홈페이지 (president.go.kr) - 연설문(/speeches), 브리핑(/briefings), SNS(/social-media), 알립니다(/actually)
+2. 대한민국 정책브리핑 (korea.kr) - 대통령 연설문(speechList.do), 정책뉴스(policyNewsList.do), 부처 보도자료(pressReleaseList.do)
+3. KTV 국민방송 (ktv.go.kr) - 국무회의·업무보고·정상회담 영상 및 발언록
+4. 대통령 공식 X 계정 (@Jaemyung_Lee) - X API v2 검증 아카이브 연동
+"""
+
+import csv
+import json
+import os
+import re
+import time
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from datetime import datetime
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Tuple
+
+import requests
+from bs4 import BeautifulSoup
+
+ROOT = Path(__file__).resolve().parent.parent
+RAW_DIR = ROOT / "data" / "raw"
+RAW_DIR.mkdir(parents=True, exist_ok=True)
+
+INAUGURATION_DATE = "2025-06-04"
+HEADERS = {
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
+}
+
+
+def normalize_date(dt_str: str) -> str:
+    """Normalize various date formats to YYYY-MM-DD."""
+    if not dt_str:
+        return ""
+    s = str(dt_str).strip()
+    m = re.search(r"(202[5-9])[-./년\s]+(0?[1-9]|1[0-2])[-./월\s]+(0?[1-9]|[12]\d|3[01])", s)
+    if m:
+        return f"{m.group(1)}-{int(m.group(2)):02d}-{int(m.group(3)):02d}"
+    return ""
+
+
+def clean_html_text(html_or_text: str) -> str:
+    """Clean HTML tags and normalize whitespace while preserving paragraphs."""
+    if not html_or_text:
+        return ""
+    if "<" in html_or_text and ">" in html_or_text:
+        soup = BeautifulSoup(html_or_text, "html.parser")
+        for tag in soup(["script", "style"]):
+            tag.decompose()
+        text = soup.get_text("\n")
+    else:
+        text = html_or_text
+    text = text.replace("\r\n", "\n").replace("\r", "\n").replace("\xa0", " ")
+    # Remove copyright footer lines from president.go.kr / korea.kr
+    lines = []
+    for line in text.split("\n"):
+        l = line.strip()
+        if not l:
+            continue
+        if any(skip in l for skip in [
+            "청와대 홈페이지에서 제공하는 자료는 저작권법에 의하여",
+            "공공누리 제",
+            "출처표시, 비상업적 이용만 가능",
+            "의 조건에 따라 이용이 가능합니다",
+            "무단전재 및 재배포 금지",
+            "KTV 국민방송 케이블방송",
+        ]):
+            continue
+        lines.append(l)
+    return "\n\n".join(lines)
+
+
+def fetch_president_board_list(session: requests.Session, menu_cd: str, board_seq: str, short_url: str, max_count: int = 1500) -> List[Dict[str, Any]]:
+    """Fetch complete list metadata from president.go.kr AJAX board endpoint."""
+    url = "https://www.president.go.kr/ajaxf/frBoard/bbsViewGalleryList.do"
+    data = {
+        "pageNo": "1",
+        "pagePerCnt": str(max_count),
+        "MENU_CD": menu_cd,
+        "CONTENTS_CD": "vqNUjDNc",
+        "pSiteNo": "2",
+        "pBoardSeq": board_seq,
+        "SHORT_URL": short_url,
+    }
+    headers = {
+        **HEADERS,
+        "Referer": f"https://www.president.go.kr/{short_url}",
+        "X-Requested-With": "XMLHttpRequest",
+    }
+    r = session.post(url, data=data, headers=headers, timeout=30)
+    r.raise_for_status()
+    payload = r.json().get("data", {})
+    return payload.get("list", [])
+
+
+def fetch_president_detail(url: str) -> Tuple[str, str, List[str]]:
+    """Fetch full article text and registration date from a president.go.kr detail page."""
+    for attempt in range(3):
+        try:
+            r = requests.get(url, headers=HEADERS, timeout=15)
+            if r.status_code != 200:
+                time.sleep(0.5)
+                continue
+            soup = BeautifulSoup(r.text, "html.parser")
+            title_el = soup.select_one(".txtL")
+            title = title_el.get_text(" ", strip=True) if title_el else ""
+            date_el = soup.select_one(".txtInfo .date")
+            reg_date = normalize_date(date_el.get_text(" ", strip=True) if date_el else "")
+            view_txt = soup.select_one(".view_txt")
+            if not view_txt:
+                return title, reg_date, []
+            # Extract paragraphs cleanly
+            raw_text = clean_html_text(str(view_txt))
+            paragraphs = [p.strip() for p in raw_text.split("\n\n") if len(p.strip()) >= 5]
+            return title, reg_date, paragraphs
+        except Exception:
+            time.sleep(0.5 * (attempt + 1))
+    return "", "", []
+
+
+def is_relevant_president_briefing(subject: str) -> bool:
+    """Filter out First Lady solo events or purely administrative notices without presidential remarks."""
+    s = str(subject or "").strip()
+    if not s:
+        return False
+    # Exclude First Lady solo events unless President is also mentioned
+    if "김혜경 여사" in s and "대통령" not in s:
+        return False
+    # Prioritize briefings with presidential remarks, meetings, directives, visits, summits
+    positive_markers = [
+        "대통령", "국무회의", "수석보좌관", "수석·보좌관", "업무보고", "간담회",
+        "기자회견", "정상회담", "모두발언", "점검회의", "전략회의", "토론회",
+        "타운홀", "방문", "현장", "지시", "주재", "만찬", "오찬", "통화", "접견",
+        "연설", "담화", "메시지", "비상경제", "민생", "국정",
+    ]
+    return any(m in s for m in positive_markers)
+
+
+def collect_president_go_kr() -> Dict[str, Any]:
+    """Collect speeches, briefings, and official SNS records from president.go.kr."""
+    session = requests.Session()
+    session.headers.update(HEADERS)
+    log = {"speeches": 0, "briefings": 0, "social_media": 0, "errors": []}
+
+    # 1. Speeches (/speeches) - 120 items
+    print("[1/5] Fetching president.go.kr /speeches list...")
+    speech_list = fetch_president_board_list(session, "puvIc0NF", "12", "speeches", 300)
+    print(f"  Found {len(speech_list)} speech records on president.go.kr")
+
+    speeches_out = []
+    with ThreadPoolExecutor(max_workers=10) as ex:
+        future_map = {}
+        for item in speech_list:
+            bbs_cd = item.get("BBS_CD")
+            write_dt = normalize_date(item.get("WRITE_DT") or item.get("WRITE_DATE", ""))
+            if not bbs_cd or (write_dt and write_dt < INAUGURATION_DATE):
+                continue
+            url = f"https://www.president.go.kr/speeches/{bbs_cd}"
+            future_map[ex.submit(fetch_president_detail, url)] = (item, url, write_dt)
+
+        for fut in as_completed(future_map):
+            item, url, write_dt = future_map[fut]
+            title, reg_date, paras = fut.result()
+            final_date = write_dt or reg_date
+            if not final_date or final_date < INAUGURATION_DATE or not paras:
+                continue
+            speeches_out.append({
+                "source_id": f"pres_speech_{item.get('BBS_CD')}",
+                "bbs_cd": item.get("BBS_CD"),
+                "source_org": "대통령실 홈페이지 (연설문)",
+                "source_type": "president_speeches",
+                "title": title or item.get("SUBJECT") or "",
+                "speech_date": final_date,
+                "published_date": reg_date or final_date,
+                "url": url,
+                "speaker": "이재명 대통령",
+                "paragraphs": paras,
+                "full_text": "\n\n".join(paras),
+            })
+
+    speeches_out.sort(key=lambda x: x["speech_date"], reverse=True)
+    (RAW_DIR / "president_speeches.json").write_text(json.dumps(speeches_out, ensure_ascii=False, indent=2), encoding="utf-8")
+    log["speeches"] = len(speeches_out)
+    print(f"  Saved {len(speeches_out)} full speeches from president.go.kr")
+
+    # 2. Briefings (/briefings)
+    print("[2/5] Fetching president.go.kr /briefings list...")
+    briefing_list = fetch_president_board_list(session, "nFSy219D", "2", "briefings", 1500)
+    relevant_briefings = [
+        b for b in briefing_list
+        if is_relevant_president_briefing(b.get("SUBJECT", ""))
+        and normalize_date(b.get("WRITE_DT") or b.get("WRITE_DATE", "")) >= INAUGURATION_DATE
+    ]
+    print(f"  Found {len(briefing_list)} total briefings, {len(relevant_briefings)} relevant presidential briefings")
+
+    briefings_out = []
+    with ThreadPoolExecutor(max_workers=12) as ex:
+        future_map = {}
+        for item in relevant_briefings:
+            bbs_cd = item.get("BBS_CD")
+            write_dt = normalize_date(item.get("WRITE_DT") or item.get("WRITE_DATE", ""))
+            url = f"https://www.president.go.kr/briefings/{bbs_cd}"
+            future_map[ex.submit(fetch_president_detail, url)] = (item, url, write_dt)
+
+        for fut in as_completed(future_map):
+            item, url, write_dt = future_map[fut]
+            title, reg_date, paras = fut.result()
+            final_date = write_dt or reg_date
+            if not final_date or final_date < INAUGURATION_DATE or not paras:
+                continue
+            briefings_out.append({
+                "source_id": f"pres_briefing_{item.get('BBS_CD')}",
+                "bbs_cd": item.get("BBS_CD"),
+                "source_org": "대통령실 홈페이지 (브리핑)",
+                "source_type": "president_briefings",
+                "title": title or item.get("SUBJECT") or "",
+                "speech_date": final_date,
+                "published_date": reg_date or final_date,
+                "url": url,
+                "speaker": "대통령실 브리핑 (대통령 발언 포함)",
+                "paragraphs": paras,
+                "full_text": "\n\n".join(paras),
+            })
+
+    briefings_out.sort(key=lambda x: x["speech_date"], reverse=True)
+    (RAW_DIR / "president_briefings.json").write_text(json.dumps(briefings_out, ensure_ascii=False, indent=2), encoding="utf-8")
+    log["briefings"] = len(briefings_out)
+    print(f"  Saved {len(briefings_out)} full briefings from president.go.kr")
+
+    # 3. Official SNS board on president.go.kr (/social-media) - especially October-November 2026 posts
+    print("[3/5] Fetching president.go.kr /social-media list...")
+    sns_list = fetch_president_board_list(session, "3nsCRPk3", "5", "social-media", 1200)
+    print(f"  Found {len(sns_list)} SNS items on president.go.kr")
+    # Fetch details for recent posts (or use CONTENTS from list if complete, fetch detail when len >= 500 or SUBJECT present)
+    sns_out = []
+    # To get complete text for SNS posts on president.go.kr, let's fetch details for posts from 2026-10-01 onwards
+    # (since X API v2 archive covers 2025-06-04 to 2026-10-12 with 1,051 full posts, and president.go.kr/social-media covers through 2026-11-25!)
+    recent_sns = [
+        item for item in sns_list
+        if normalize_date(item.get("WRITE_DT") or item.get("WRITE_DATE", "")) >= "2026-10-01"
+    ]
+    print(f"  Fetching full detail for {len(recent_sns)} recent official SNS posts (2026-10-01 ~ 2026-11-25)...")
+    with ThreadPoolExecutor(max_workers=10) as ex:
+        future_map = {}
+        for item in recent_sns:
+            bbs_cd = item.get("BBS_CD")
+            write_dt = normalize_date(item.get("WRITE_DT") or item.get("WRITE_DATE", ""))
+            url = f"https://www.president.go.kr/social-media/{bbs_cd}"
+            future_map[ex.submit(fetch_president_detail, url)] = (item, url, write_dt)
+
+        for fut in as_completed(future_map):
+            item, url, write_dt = future_map[fut]
+            title, reg_date, paras = fut.result()
+            final_date = write_dt or reg_date
+            if not final_date or final_date < INAUGURATION_DATE or not paras:
+                continue
+            # Exclude 2부속실 (First Lady office) posts
+            subj = title or item.get("SUBJECT") or ""
+            full_t = "\n\n".join(paras)
+            if "2부속실" in subj or "김혜경 여사" in subj:
+                continue
+            sns_out.append({
+                "source_id": f"pres_sns_{item.get('BBS_CD')}",
+                "bbs_cd": item.get("BBS_CD"),
+                "source_org": "대통령 공식 SNS (청와대 아카이브)",
+                "source_type": "president_sns_board",
+                "title": subj if subj else full_t.split("\n")[0][:60],
+                "speech_date": final_date,
+                "published_date": reg_date or final_date,
+                "url": url,
+                "speaker": "이재명 대통령",
+                "paragraphs": paras,
+                "full_text": full_t,
+            })
+
+    sns_out.sort(key=lambda x: x["speech_date"], reverse=True)
+    (RAW_DIR / "president_sns_board.json").write_text(json.dumps(sns_out, ensure_ascii=False, indent=2), encoding="utf-8")
+    log["social_media"] = len(sns_out)
+    print(f"  Saved {len(sns_out)} recent SNS posts from president.go.kr")
+    return log
+
+
+def fetch_koreakr_speech_detail(item_meta: Tuple[str, str, str]) -> Optional[Dict[str, Any]]:
+    """Fetch a single presidential speech from korea.kr/briefing/speechView.do."""
+    dt_raw, title_raw, href = item_meta
+    speech_date = normalize_date(dt_raw)
+    if not speech_date or speech_date < INAUGURATION_DATE:
+        return None
+    m_id = re.search(r"newsId=(\d+)", href)
+    news_id = m_id.group(1) if m_id else href
+    url = f"https://www.korea.kr/briefing/speechView.do?newsId={news_id}"
+    for attempt in range(3):
+        try:
+            r = requests.get(url, headers=HEADERS, timeout=15)
+            if r.status_code != 200:
+                time.sleep(0.5)
+                continue
+            soup = BeautifulSoup(r.text, "html.parser")
+            view_cont = soup.select_one(".view_cont, .article_body")
+            if not view_cont:
+                return None
+            text = clean_html_text(str(view_cont))
+            paras = [p.strip() for p in text.split("\n\n") if len(p.strip()) >= 5]
+            # Remove duplicate title line if first paragraph is just title
+            if paras and paras[0].replace(" ", "") == title_raw.replace(" ", ""):
+                paras = paras[1:]
+            if not paras:
+                return None
+            return {
+                "source_id": f"koreakr_speech_{news_id}",
+                "news_id": news_id,
+                "source_org": "대한민국 정책브리핑 (연설문)",
+                "source_type": "koreakr_speeches",
+                "title": title_raw,
+                "speech_date": speech_date,
+                "published_date": speech_date,
+                "url": url,
+                "speaker": "이재명 대통령",
+                "paragraphs": paras,
+                "full_text": "\n\n".join(paras),
+            }
+        except Exception:
+            time.sleep(0.5 * (attempt + 1))
+    return None
+
+
+def collect_koreakr_speeches() -> int:
+    """Collect all 409 presidential speeches/opening remarks from korea.kr."""
+    print("[4/5] Fetching korea.kr presidential speech list (pages 1..48)...")
+    session = requests.Session()
+    session.headers.update(HEADERS)
+    metas: List[Tuple[str, str, str]] = []
+    seen_hrefs = set()
+
+    for page in range(1, 50):
+        try:
+            r = session.get(
+                f"https://www.korea.kr/briefing/speechList.do?pageIndex={page}&startDate=2025-06-04&endDate=2026-11-25",
+                timeout=15,
+            )
+            soup = BeautifulSoup(r.text, "html.parser")
+            rows = soup.select("table.table_list tbody tr")
+            if not rows:
+                break
+            for tr in rows:
+                tds = tr.find_all("td")
+                if len(tds) >= 3:
+                    speaker = tds[0].get_text(strip=True)
+                    a = tds[1].find("a")
+                    title = a.get_text(" ", strip=True) if a else tds[1].get_text(" ", strip=True)
+                    href = a.get("href", "") if a else ""
+                    dt = tds[2].get_text(strip=True)
+                    if speaker == "대통령" and dt >= "2025.06.04" and href and href not in seen_hrefs:
+                        seen_hrefs.add(href)
+                        metas.append((dt, title, href))
+        except Exception as e:
+            print(f"  Warning on korea.kr speechList page {page}: {e}")
+
+    print(f"  Found {len(metas)} presidential speeches on korea.kr. Fetching full text...")
+    speeches_out = []
+    with ThreadPoolExecutor(max_workers=12) as ex:
+        futures = [ex.submit(fetch_koreakr_speech_detail, m) for m in metas]
+        for fut in as_completed(futures):
+            res = fut.result()
+            if res:
+                speeches_out.append(res)
+
+    speeches_out.sort(key=lambda x: (x["speech_date"], x["news_id"]), reverse=True)
+    (RAW_DIR / "koreakr_speeches.json").write_text(json.dumps(speeches_out, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(f"  Saved {len(speeches_out)} full presidential speeches from korea.kr")
+    return len(speeches_out)
+
+
+def collect_x_posts() -> int:
+    """Import verified presidential X posts from x_president_analysis (strictly >= 2025-06-04)."""
+    print("[5/5] Importing verified official X posts (@Jaemyung_Lee)...")
+    csv_path = ROOT.parent / "x_president_analysis" / "x_president_analysis" / "results_combined" / "posts_fulltext.csv"
+    if not csv_path.exists():
+        print("  Warning: posts_fulltext.csv not found")
+        return 0
+
+    posts_out = []
+    with csv_path.open("r", encoding="utf-8-sig") as f:
+        reader = csv.DictReader(f)
+        for row in reader:
+            dt_iso = row.get("first_created_kst") or row.get("latest_created_kst") or ""
+            speech_date = dt_iso[:10]
+            if not speech_date or speech_date < INAUGURATION_DATE:
+                continue
+            kind = row.get("kind", "original")
+            # Exclude pure reposts of others without presidential statement
+            if kind == "repost":
+                continue
+            full_text = (row.get("full_text") or "").strip()
+            # Clean t.co links at the end
+            full_text_clean = re.sub(r"https://t\.co/\S+", "", full_text).strip()
+            if len(full_text_clean) < 15:
+                continue
+            paras = [p.strip() for p in full_text_clean.split("\n\n") if len(p.strip()) >= 5]
+            if not paras:
+                paras = [full_text_clean]
+            # Extract title from <...> if present, else first line
+            first_line = paras[0].split("\n")[0].strip()
+            m_title = re.match(r"^[<\[「『]([^>\」』\]]+)[>\]」』]", first_line)
+            title = m_title.group(1).strip() if m_title else (first_line[:65] + ("…" if len(first_line) > 65 else ""))
+            post_id = row.get("post_id", "")
+            posts_out.append({
+                "source_id": f"x_post_{post_id}",
+                "post_id": post_id,
+                "source_org": "대통령 공식 X (@Jaemyung_Lee)",
+                "source_type": "official_x",
+                "kind": kind,
+                "title": title,
+                "speech_date": speech_date,
+                "published_date": speech_date,
+                "url": row.get("url") or f"https://x.com/Jaemyung_Lee/status/{post_id}",
+                "speaker": "이재명 대통령",
+                "paragraphs": paras,
+                "full_text": "\n\n".join(paras),
+                "metrics": {
+                    "like_count": int(row.get("like_count") or 0),
+                    "repost_count": int(row.get("repost_count") or 0),
+                    "reply_count": int(row.get("reply_count") or 0),
+                },
+            })
+
+    posts_out.sort(key=lambda x: x["speech_date"], reverse=True)
+    (RAW_DIR / "official_x_posts.json").write_text(json.dumps(posts_out, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(f"  Saved {len(posts_out)} verified official X posts (>= 2025-06-04)")
+    return len(posts_out)
+
+
+if __name__ == "__main__":
+    t0 = time.time()
+    p_log = collect_president_go_kr()
+    k_cnt = collect_koreakr_speeches()
+    x_cnt = collect_x_posts()
+    elapsed = round(time.time() - t0, 1)
+    print(f"\nDone in {elapsed}s: president.go.kr={p_log}, korea.kr_speeches={k_cnt}, official_x={x_cnt}")

@@ -1,0 +1,83 @@
+name: LEE GPT Automated Data Update & GitHub Pages Deploy
+
+on:
+  schedule:
+    # Twice daily: 00:00 UTC (09:00 KST) and 12:00 UTC (21:00 KST)
+    - cron: '0 0,12 * * *'
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  update-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install requests beautifulsoup4 kiwipiepy pillow pytest
+
+      - name: Collect latest official speeches & ministry follow-up policies (fault-tolerant)
+        env:
+          BOK_API_KEY: ${{ secrets.BOK_API_KEY }}
+          KOSIS_API_KEY: ${{ secrets.KOSIS_API_KEY }}
+        run: |
+          # Preserve existing validated data if an upstream government endpoint has temporary maintenance
+          python scripts/collect_speeches.py || echo "Warning: partial collection error, retaining validated corpus"
+          python scripts/collect_policy_and_stats.py || echo "Warning: partial follow-up collection error"
+          python scripts/collect_official_stats.py || echo "Warning: partial stats update error"
+
+      - name: Rebuild NLP corpus, policy tracker, signal metrics & search index
+        run: |
+          python scripts/build_nlp_corpus.py
+          python scripts/build_analytics_and_tracker.py
+
+      - name: Run data integrity & 100-question search verification suite
+        run: |
+          pytest tests/ -q
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install frontend dependencies & build production bundle
+        run: |
+          npm ci
+          npm run build
+
+      - name: Commit updated datasets if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/data/ data/processed/ || true
+          git diff --staged --quiet || git commit -m "chore(data): automated presidential speech & policy tracker update"
+          git push || true
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./dist
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

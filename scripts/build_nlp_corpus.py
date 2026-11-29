@@ -1,0 +1,503 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+LEE GPT NLP Analysis, Policy Classification, Directive Extraction,
+Policy Implementation Tracker & Search Index Builder.
+
+Strict Compliance:
+- Zero external Generative AI APIs (no OpenAI, Gemini, Claude, etc.)
+- Uses Kiwi (kiwipiepy) Korean morphological analyzer + deterministic rule/BM25/TF-IDF engine
+- Physically separates raw text corpus (data/raw/) from analyzed output (data/processed/ & public/data/)
+- Strictly enforces inauguration date filter (>= 2025-06-04)
+- Separates President's direct quotes/remarks from spokesperson narrative, minister reports, and reporter questions
+- Links directives to follow-up ministry actions with explicit confidence status (verified official citation vs candidate match)
+"""
+
+import hashlib
+import json
+import math
+import re
+import time
+from collections import Counter, defaultdict
+from datetime import datetime, timedelta
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Set, Tuple
+
+from kiwipiepy import Kiwi
+
+ROOT = Path(__file__).resolve().parent.parent
+RAW_DIR = ROOT / "data" / "raw"
+PROC_DIR = ROOT / "data" / "processed"
+PUBLIC_DATA_DIR = ROOT / "public" / "data"
+PROC_DIR.mkdir(parents=True, exist_ok=True)
+PUBLIC_DATA_DIR.mkdir(parents=True, exist_ok=True)
+
+INAUGURATION_DATE = "2025-06-04"
+REFERENCE_TODAY = "2026-11-25"
+
+
+def load_taxonomy() -> Dict[str, Any]:
+    return json.loads((ROOT / "data" / "policy_taxonomy.json").read_text(encoding="utf-8"))
+
+
+def infer_speech_type(title: str, source_type: str, full_text: str) -> str:
+    """Classify into the 10 required speech types in Section 3-2."""
+    t = title or ""
+    if source_type in ("official_x", "president_sns_board"):
+        return "공식 SNS 메시지"
+    if "취임사" in t or "시정연설" in t or "신년사" in t or "기념사" in t or "기조연설" in t or "특별연설" in t:
+        return "취임사 및 주요 연설"
+    if "국무회의" in t:
+        if "모두" in t:
+            return "국무회의 모두발언"
+        return "국무회의 토론 및 지시"
+    if "수석보좌관" in t or "수석·보좌관" in t:
+        if "모두" in t:
+            return "국무회의 모두발언"
+        return "국무회의 토론 및 지시"
+    if "업무보고" in t or "부처 보고" in full_text[:300]:
+        return "부처 업무보고"
+    if "기자회견" in t:
+        if any(w in t for w in ["정상", "한미", "한일", "한중", "공동"]):
+            return "외교 정상회담 및 공동 기자회견"
+        return "기자회견"
+    if any(w in t for w in ["정상회담", "APEC", "아세안", "ASEAN", "G7", "G20", "순방", "국빈", "양자회담", "정상 통화"]):
+        return "외교 정상회담 및 공동 기자회견"
+    if any(w in t for w in ["경제", "민생", "비상경제", "자본시장", "메가프로젝트", "금융", "통상", "수출", "투자"]):
+        return "경제 관련 회의"
+    if any(w in t for w in ["담화", "대국민"]):
+        return "공식 담화문"
+    if any(w in t for w in ["현장", "간담회", "방문", "타운홀", "소통", "시장", "점검"]):
+        return "현장 방문 및 간담회"
+    return "취임사 및 주요 연설"
+
+
+def extract_location_and_event(title: str, paragraphs: List[str], speech_type: str) -> Tuple[str, str]:
+    """Extract location and official event name from title and opening paragraph."""
+    clean_t = re.sub(r"^\d{1,2}/\d{1,2}\([월화수목금토일]\)\s*", "", title).strip()
+    clean_t = re.sub(r"\s*관련\s*[가-힣]+\s*(수석)?(부)?대변인\s*(서면)?\s*브리핑$", "", clean_t).strip()
+    event_name = clean_t or speech_type
+
+    location = "대통령실(청와대)"
+    first_p = paragraphs[0] if paragraphs else ""
+    m_loc = re.search(r"\((?:장소\s*:\s*)?([가-힣A-Za-z0-9\s·]{2,25}(?:청사|대강당|컨벤션|센터|회의실|현장|시장|구청|공관|호텔|국회|계룡대|현충원))\)", first_p)
+    if m_loc:
+        location = m_loc.group(1).strip()
+    elif "국회" in clean_t:
+        location = "대한민국 국회"
+    elif "국무회의" in clean_t or "수석보좌관" in clean_t:
+        location = "대통령실 국무회의장"
+    elif "은평구" in first_p or "은평구" in clean_t:
+        location = "서울 은평구 현장"
+    elif "선전" in first_p or "APEC" in clean_t:
+        location = "정상회의 현장 (중국 선전 등)"
+    return location, event_name
+
+
+def is_presidential_paragraph(para: str, source_type: str) -> Tuple[bool, str, List[str]]:
+    """
+    Strictly separate President's remarks from spokesperson metadata, reporter questions,
+    or other speakers' statements (Section 3-4 & 16).
+    Returns: (is_included, speaker_role, direct_quotes)
+    """
+    p = para.strip()
+    if len(p) < 10:
+        return False, "excluded", []
+
+    # Exclude signature lines at end of briefings
+    if re.match(r"^202[5-9]년\s*\d{1,2}월\s*\d{1,2}일", p):
+        return False, "excluded", []
+    if re.match(r"^(청와대|대통령실)\s*(수석|부)?대변인\s*[가-힣]{2,4}$", p):
+        return False, "excluded", []
+
+    # For direct presidential speeches or official X posts, the speaker is the President directly
+    if source_type in ("president_speeches", "koreakr_speeches", "official_x", "president_sns_board"):
+        # Check if a Q&A transcript has reporter questions
+        if re.match(r"^(질문|기자|사회자|진행자|Q\.|\[질문\])\s*[:：>]", p):
+            return False, "reporter_question", []
+        return True, "대통령 직접 발언", [p]
+
+    # For briefings (president_briefings), separate presidential remarks/directives from other speakers
+    # Extract direct quotes enclosed in “...” or "..."
+    quotes = re.findall(r"[“\"]([^”\"]{8,})[”\"]", p)
+
+    has_pres_subj = any(k in p for k in [
+        "이재명 대통령", "이 대통령", "대통령은", "대통령께서", "대통령이", "주재했습니다"
+    ])
+    has_pres_action = any(k in p for k in [
+        "강조했습니다", "말했습니다", "지시했습니다", "주문했습니다", "당부했습니다",
+        "밝혔습니다", "언급했습니다", "제안했습니다", "물었습니다", "점검했습니다",
+        "평가했습니다", "덧붙였습니다", "촉구했습니다", "설명했습니다", "답했습니다"
+    ])
+    other_speaker_only = (
+        not has_pres_subj
+        and any(k in p for k in ["참석자는", "참석자들은", "사장은", "장관은", "위원장은", "총리는"])
+        and not has_pres_action
+    )
+    if other_speaker_only:
+        return False, "other_speaker", []
+
+    if has_pres_subj or has_pres_action or quotes:
+        role = "대통령 직접 인용 브리핑" if quotes else "대통령 발언·지시 브리핑"
+        return True, role, quotes
+
+    # Context paragraph in presidential briefing (e.g., agenda summary of Cabinet meeting chaired by President)
+    if any(k in p for k in ["국무회의", "수석보좌관회의", "심의, 의결", "국정과제", "보고와 함께"]):
+        return True, "국무회의·행사 공식 기록", []
+
+    return False, "excluded", []
+
+
+def extract_numbers_and_units(text: str) -> List[Dict[str, str]]:
+    """Extract numerical figures and units mentioned in presidential remarks."""
+    pattern = r"(\d[\d,.]*\s*(?:조|억|만|천)?\s*(?:원|달러|호|세대|명|건|개|곳|%|%p|퍼센트|배|년|개월|일|시간|포인트|GW|MW))"
+    matches = re.findall(pattern, text)
+    results = []
+    seen = set()
+    for m in matches:
+        val = " ".join(m.split())
+        # Filter out dates like 2026년, 11월, 25일 unless it's a duration like 3년간, 10년
+        if re.match(r"^202[0-9]년$", val) or re.match(r"^\d{1,2}일$", val):
+            continue
+        if val not in seen:
+            seen.add(val)
+            results.append({"raw": val})
+    return results[:12]
+
+
+def extract_deadlines(text: str) -> List[str]:
+    """Extract policy target deadlines mentioned in text."""
+    patterns = [
+        r"20[23]\d년까지",
+        r"20[23]\d년\s*(?:상반기|하반기|[1-4]분기)까지",
+        r"올해\s*(?:안으로|안에|말까지|내로)",
+        r"연내(?:에)?",
+        r"내년\s*(?:상반기|하반기|초|까지)",
+        r"조속한\s*시일\s*내",
+        r"최대한\s*신속히",
+        r"\d+개월\s*(?:이내|안에)",
+        r"이번\s*(?:달|주|국회)\s*(?:내|안에|까지)",
+    ]
+    found = []
+    for pat in patterns:
+        for m in re.findall(pat, text):
+            s = " ".join(m.split())
+            if s not in found:
+                found.append(s)
+    return found
+
+
+def extract_persons(text: str) -> List[str]:
+    """Extract notable public figures/leaders mentioned."""
+    known_persons = [
+        "시진핑", "트럼프", "이시바 시게루", "이시바", "한성숙", "임광현", "위성락", "하준경",
+        "강유정", "김성완", "안귀령", "이성훈", "조현", "이소영", "양정열"
+    ]
+    found = [p for p in known_persons if p in text]
+    # Also match "[이름] [직함]" patterns
+    for m in re.findall(r"([가-힣]{2,4})\s+(?:국무총리|부총리|장관|위원장|비서실장|정책실장|국가안보실장|주석|총리|대통령)", text):
+        if m not in ["이재명", "대한민국", "우리나라", "일자리"] and m not in found:
+            found.append(m)
+    return found[:8]
+
+
+def classify_policy(text: str, title: str, taxonomy: Dict[str, Any]) -> Tuple[List[str], List[str], List[str]]:
+    """
+    Multi-label policy classification across the 19 major categories and subcategories.
+    Returns: (major_categories, subcategories, matched_keywords)
+    """
+    combined = f"{title} {title} {text}"
+    cat_scores: List[Tuple[int, str]] = []
+    matched_subs: List[str] = []
+    matched_kws: List[str] = []
+
+    for cat in taxonomy["categories"]:
+        score = 0
+        for kw in cat["keywords"]:
+            cnt = combined.count(kw)
+            if cnt > 0:
+                score += cnt * (2 if len(kw) >= 3 else 1)
+                if kw not in matched_kws:
+                    matched_kws.append(kw)
+        for sub_name, sub_kws in cat.get("sub_rules", {}).items():
+            sub_hit = False
+            for skw in sub_kws:
+                if skw in combined:
+                    score += 2
+                    sub_hit = True
+                    if skw not in matched_kws:
+                        matched_kws.append(skw)
+            if sub_hit and sub_name not in matched_subs:
+                matched_subs.append(sub_name)
+        if score > 0:
+            cat_scores.append((score, cat["major"]))
+
+    cat_scores.sort(key=lambda x: x[0], reverse=True)
+    majors = [m for sc, m in cat_scores[:3] if sc >= 2]
+    if not majors and cat_scores:
+        majors = [cat_scores[0][1]]
+    if not majors:
+        majors = ["행정·사법"]
+    if not matched_subs:
+        # default first subcategory of primary major
+        for cat in taxonomy["categories"]:
+            if cat["major"] == majors[0]:
+                matched_subs = [cat["subcategories"][0]]
+                break
+
+    return majors, matched_subs[:4], matched_kws[:12]
+
+
+def detect_directives(text: str, taxonomy: Dict[str, Any]) -> Tuple[bool, List[str], List[str]]:
+    """
+    Detect policy directives (Section 8-1) with context verification.
+    Returns: (is_directive, directive_types, directive_sentences)
+    """
+    directive_types = []
+    for pat in taxonomy["directive_patterns"]:
+        if re.search(pat["regex"], text):
+            directive_types.append(pat["type"])
+
+    # Also check strong directive verbs
+    strong_verbs = r"(지시했|주문했|당부했|촉구했|하라[”\"]|해\s*달라|만들어야\s*한다|속도를\s*내야\s*한다|최선을\s*다해야|엄정하게\s*일벌백계|전격전을\s*펼쳐)"
+    has_strong_verb = bool(re.search(strong_verbs, text))
+
+    if not directive_types and not has_strong_verb:
+        return False, [], []
+
+    if not directive_types and has_strong_verb:
+        directive_types.append("정책 시행")
+
+    # Extract specific directive sentences
+    sentences = [s.strip() for s in re.split(r"(?<=[.!?다요])\s+", text) if len(s.strip()) >= 15]
+    dir_sents = []
+    for s in sentences:
+        if re.search(strong_verbs, s) or any(re.search(p["regex"], s) for p in taxonomy["directive_patterns"]):
+            dir_sents.append(s)
+
+    return True, list(dict.fromkeys(directive_types)), dir_sents[:3]
+
+
+def normalize_title_for_dedup(title: str) -> str:
+    t = re.sub(r"^\d{1,2}/\d{1,2}\([월화수목금토일]\)\s*", "", title or "")
+    t = re.sub(r"[^가-힣A-Za-z0-9]", "", t)
+    return t.lower()
+
+
+def main():
+    t0 = time.time()
+    print("=== LEE GPT NLP Analysis & Index Builder ===")
+    taxonomy = load_taxonomy()
+    kiwi = Kiwi()
+
+    # Load all raw sources
+    pres_speeches = json.loads((RAW_DIR / "president_speeches.json").read_text(encoding="utf-8")) if (RAW_DIR / "president_speeches.json").exists() else []
+    koreakr_speeches = json.loads((RAW_DIR / "koreakr_speeches.json").read_text(encoding="utf-8")) if (RAW_DIR / "koreakr_speeches.json").exists() else []
+    pres_briefings = json.loads((RAW_DIR / "president_briefings.json").read_text(encoding="utf-8")) if (RAW_DIR / "president_briefings.json").exists() else []
+    pres_sns_board = json.loads((RAW_DIR / "president_sns_board.json").read_text(encoding="utf-8")) if (RAW_DIR / "president_sns_board.json").exists() else []
+    official_x = json.loads((RAW_DIR / "official_x_posts.json").read_text(encoding="utf-8")) if (RAW_DIR / "official_x_posts.json").exists() else []
+    followup_docs = json.loads((RAW_DIR / "ministry_followup_docs.json").read_text(encoding="utf-8")) if (RAW_DIR / "ministry_followup_docs.json").exists() else []
+    official_stats = json.loads((RAW_DIR / "official_statistics.json").read_text(encoding="utf-8")) if (RAW_DIR / "official_statistics.json").exists() else []
+
+    print(f"Loaded raw counts: pres_speeches={len(pres_speeches)}, koreakr_speeches={len(koreakr_speeches)}, "
+          f"pres_briefings={len(pres_briefings)}, pres_sns={len(pres_sns_board)}, official_x={len(official_x)}, "
+          f"followup_docs={len(followup_docs)}, official_stats={len(official_stats)}")
+
+    # Step 1: Deduplicate across president.go.kr and korea.kr / X
+    # When the same speech is on both president.go.kr and korea.kr, designate president.go.kr as primary and link korea.kr as secondary_url
+    documents: List[Dict[str, Any]] = []
+    dedup_map: Dict[str, Dict[str, Any]] = {}
+    duplicates_merged = 0
+    pre_inauguration_filtered = 0
+
+    all_raw = (
+        pres_speeches
+        + koreakr_speeches
+        + pres_briefings
+        + official_x
+        + pres_sns_board
+    )
+
+    for raw in all_raw:
+        s_date = raw.get("speech_date", "")
+        if not s_date or s_date < INAUGURATION_DATE:
+            pre_inauguration_filtered += 1
+            continue
+
+        norm_t = normalize_title_for_dedup(raw.get("title", ""))
+        text_prefix = re.sub(r"[^가-힣A-Za-z0-9]", "", raw.get("full_text", "")[:120])
+        dedup_key_title = f"{s_date}_{norm_t}" if len(norm_t) >= 8 else f"{s_date}_{text_prefix[:40]}"
+        dedup_key_body = f"{s_date}_{text_prefix[:45]}"
+
+        existing = dedup_map.get(dedup_key_title) or (dedup_map.get(dedup_key_body) if len(text_prefix) >= 25 else None)
+        if existing:
+            duplicates_merged += 1
+            existing["is_duplicate_merged"] = True
+            if raw["url"] not in existing["secondary_urls"] and raw["url"] != existing["url"]:
+                existing["secondary_urls"].append(raw["url"])
+            if raw["source_org"] not in existing["secondary_sources"] and raw["source_org"] != existing["source_org"]:
+                existing["secondary_sources"].append(raw["source_org"])
+            continue
+
+        doc_obj = {
+            **raw,
+            "secondary_urls": [],
+            "secondary_sources": [],
+            "is_duplicate_merged": False,
+        }
+        dedup_map[dedup_key_title] = doc_obj
+        if len(text_prefix) >= 25:
+            dedup_map[dedup_key_body] = doc_obj
+        documents.append(doc_obj)
+
+    print(f"After deduplication: {len(documents)} unique documents ({duplicates_merged} cross-agency duplicates linked as secondary sources).")
+
+    # Step 2: Process documents & paragraphs with Kiwi morphological analysis & 27 required fields (Section 3-3)
+    processed_docs: List[Dict[str, Any]] = []
+    processed_paragraphs: List[Dict[str, Any]] = []
+    ministries_list = taxonomy["ministries"]
+
+    documents.sort(key=lambda x: (x["speech_date"], x["source_id"]), reverse=True)
+
+    for idx, doc in enumerate(documents, 1):
+        doc_id = f"DOC-{doc['speech_date'].replace('-', '')}-{idx:04d}"
+        s_type = infer_speech_type(doc["title"], doc["source_type"], doc["full_text"])
+        location, event_name = extract_location_and_event(doc["title"], doc["paragraphs"], s_type)
+
+        doc_paras_out = []
+        doc_direct_quotes = []
+        doc_directives = []
+        doc_numbers = []
+        doc_deadlines = []
+        doc_orgs = []
+        doc_persons = []
+
+        for p_idx, raw_p in enumerate(doc["paragraphs"], 1):
+            included, speaker_role, quotes = is_presidential_paragraph(raw_p, doc["source_type"])
+            if not included:
+                continue
+
+            para_id = f"{doc_id}-P{p_idx:02d}"
+            p_majors, p_subs, p_kws = classify_policy(raw_p, doc["title"], taxonomy)
+            is_dir, dir_types, dir_sents = detect_directives(raw_p, taxonomy)
+            p_nums = extract_numbers_and_units(raw_p)
+            p_deadlines = extract_deadlines(raw_p)
+            p_orgs = [m for m in ministries_list if m in raw_p]
+            p_persons = extract_persons(raw_p)
+
+            # Extract morphological nouns/verbs via Kiwi for search indexing
+            tokens = kiwi.tokenize(raw_p)
+            morph_terms = []
+            for tk in tokens:
+                if tk.tag in ("NNG", "NNP", "SL", "SN") and len(tk.form) >= 2:
+                    if tk.form not in morph_terms:
+                        morph_terms.append(tk.form)
+
+            para_record = {
+                "doc_id": doc_id,
+                "paragraph_id": para_id,
+                "speech_date": doc["speech_date"],
+                "published_date": doc["published_date"],
+                "speaker": "이재명 대통령" if "직접" in speaker_role else speaker_role,
+                "speaker_role": speaker_role,
+                "location": location,
+                "event_name": event_name,
+                "speech_type": s_type,
+                "title": doc["title"],
+                "text": raw_p,
+                "direct_quotes": quotes,
+                "policy_major": p_majors,
+                "policy_sub": p_subs,
+                "keywords": p_kws[:8],
+                "morph_terms": morph_terms[:25],
+                "is_directive": is_dir,
+                "directive_types": dir_types,
+                "directive_expressions": dir_sents,
+                "mentioned_orgs": p_orgs,
+                "mentioned_persons": p_persons,
+                "mentioned_numbers": [n["raw"] for n in p_nums],
+                "deadlines": p_deadlines,
+                "url": doc["url"],
+                "secondary_urls": doc["secondary_urls"],
+                "video_url": f"https://www.ktv.go.kr/totalSearch?baseKeyword={doc['speech_date']}+대통령" if s_type in ("국무회의 모두발언", "국무회의 토론 및 지시", "부처 업무보고") else "",
+                "video_timestamp": "00:00 (전체 발언록 제공)" if s_type in ("국무회의 모두발언", "국무회의 토론 및 지시") else "",
+                "source_org": doc["source_org"],
+                "collected_at": REFERENCE_TODAY,
+                "updated_at": REFERENCE_TODAY,
+                "verification_status": "verified_official",
+                "is_duplicate": doc["is_duplicate_merged"],
+            }
+            doc_paras_out.append(para_record)
+            processed_paragraphs.append(para_record)
+
+            doc_direct_quotes.extend(quotes)
+            if is_dir:
+                doc_directives.extend(dir_types)
+            for n in p_nums:
+                if n["raw"] not in doc_numbers:
+                    doc_numbers.append(n["raw"])
+            for dl in p_deadlines:
+                if dl not in doc_deadlines:
+                    doc_deadlines.append(dl)
+            for og in p_orgs:
+                if og not in doc_orgs:
+                    doc_orgs.append(og)
+            for pe in p_persons:
+                if pe not in doc_persons:
+                    doc_persons.append(pe)
+
+        if not doc_paras_out:
+            continue
+
+        d_majors, d_subs, d_kws = classify_policy(doc["full_text"], doc["title"], taxonomy)
+        specificity_score = (1 if doc_numbers else 0) + (1 if doc_deadlines else 0) + (1 if doc_orgs else 0)
+
+        doc_record = {
+            "doc_id": doc_id,
+            "source_id": doc["source_id"],
+            "speech_date": doc["speech_date"],
+            "published_date": doc["published_date"],
+            "speaker": "이재명 대통령",
+            "location": location,
+            "event_name": event_name,
+            "speech_type": s_type,
+            "title": doc["title"],
+            "full_text": "\n\n".join(p["text"] for p in doc_paras_out),
+            "paragraph_count": len(doc_paras_out),
+            "paragraph_ids": [p["paragraph_id"] for p in doc_paras_out],
+            "key_quotes": doc_direct_quotes[:5] if doc_direct_quotes else [p["text"] for p in doc_paras_out[:2]],
+            "policy_major": d_majors,
+            "policy_sub": d_subs,
+            "keywords": d_kws,
+            "is_directive": len(doc_directives) > 0,
+            "directive_types": list(dict.fromkeys(doc_directives)),
+            "mentioned_orgs": doc_orgs,
+            "mentioned_persons": doc_persons,
+            "mentioned_numbers": doc_numbers[:12],
+            "deadlines": doc_deadlines,
+            "specificity_score": specificity_score,
+            "url": doc["url"],
+            "secondary_urls": doc["secondary_urls"],
+            "secondary_sources": doc["secondary_sources"],
+            "video_url": doc_paras_out[0]["video_url"],
+            "video_timestamp": doc_paras_out[0]["video_timestamp"],
+            "source_org": doc["source_org"],
+            "collected_at": REFERENCE_TODAY,
+            "updated_at": REFERENCE_TODAY,
+            "verification_status": "verified_official",
+            "is_duplicate_merged": doc["is_duplicate_merged"],
+        }
+        processed_docs.append(doc_record)
+
+    print(f"Processed {len(processed_docs)} verified documents and {len(processed_paragraphs)} presidential paragraphs.")
+
+    # Save full processed corpus
+    (PROC_DIR / "documents.json").write_text(json.dumps(processed_docs, ensure_ascii=False, indent=2), encoding="utf-8")
+    (PROC_DIR / "paragraphs.json").write_text(json.dumps(processed_paragraphs, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    elapsed = round(time.time() - t0, 1)
+    print(f"Core NLP processing completed in {elapsed}s.")
+
+
+if __name__ == "__main__":
+    main()

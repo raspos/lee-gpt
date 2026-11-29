@@ -1,0 +1,1954 @@
+{
+  "updated_at": "2026-11-25",
+  "verification_principle": "대통령이 언급한 수치와 한국은행 ECOS·통계청 KOSIS 등 공식 통계의 기준 시점, 단위, 모집단, 계절조정 여부를 나란히 비교합니다. 통계의 정의나 기준 시점이 다를 경우 직접적인 단순 수치 비교를 피하며, 자동 대조 결과를 곧바로 ‘사실’ 또는 ‘거짓’으로 판정하지 않고 사용자가 발언 원문과 공식 통계 원문을 직접 대조·검증할 수 있도록 제공합니다.",
+  "indicators": [
+    {
+      "stat_id": "stat_gdp_growth",
+      "category": "경제성장률",
+      "policy_major": "경제",
+      "indicator_name": "실질 국내총생산(GDP) 성장률 (전기대비/전년동기대비)",
+      "source_org": "한국은행 ECOS (국민계정 200Y102 / 200Y108)",
+      "source_url": "https://ecos.bok.or.kr/",
+      "stat_code": "200Y102",
+      "cycle": "Q",
+      "start": "2024Q1",
+      "end": "2026Q3",
+      "item1": "10111",
+      "unit": "%",
+      "population": "국내 총생산 경제활동 전체 (2020년 연쇄가격 기준)",
+      "seasonal_adjustment": "계절조정(SA) 전기대비 및 원계열 전년동기대비 병기",
+      "comparison_caution": "발언에서 언급되는 연간 성장률 전망치(예: 2026년 3.9~4% 근접 전망)와 분기별 전기대비·전년동기대비 실적치는 기준 주기와 계절조정 여부가 다르므로 직접 단순 대조하지 않고 기준 시점을 구분해 확인해야 합니다.",
+      "official_series": [
+        {
+          "period": "2024Q1",
+          "value": "1",
+          "unit": "%",
+          "item_name": "국내총생산(GDP)(실질, 계절조정, 전기비)"
+        },
+        {
+          "period": "2024Q2",
+          "value": "-0.2",
+          "unit": "%",
+          "item_name": "국내총생산(GDP)(실질, 계절조정, 전기비)"
+        },
+        {
+          "period": "2024Q3",
+          "value": "0.1",
+          "unit": "%",
+          "item_name": "국내총생산(GDP)(실질, 계절조정, 전기비)"
+        },
+        {
+          "period": "2024Q4",
+          "value": "0.2",
+          "unit": "%",
+          "item_name": "국내총생산(GDP)(실질, 계절조정, 전기비)"
+        },
+        {
+          "period": "2025Q1",
+          "value": "-0.2",
+          "unit": "%",
+          "item_name": "국내총생산(GDP)(실질, 계절조정, 전기비)"
+        },
+        {
+          "period": "2025Q2",
+          "value": "0.6",
+          "unit": "%",
+          "item_name": "국내총생산(GDP)(실질, 계절조정, 전기비)"
+        },
+        {
+          "period": "2025Q3",
+          "value": "1.4",
+          "unit": "%",
+          "item_name": "국내총생산(GDP)(실질, 계절조정, 전기비)"
+        },
+        {
+          "period": "2025Q4",
+          "value": "-0.1",
+          "unit": "%",
+          "item_name": "국내총생산(GDP)(실질, 계절조정, 전기비)"
+        },
+        {
+          "period": "2026Q1",
+          "value": "1.8",
+          "unit": "%",
+          "item_name": "국내총생산(GDP)(실질, 계절조정, 전기비)"
+        },
+        {
+          "period": "2026Q2",
+          "value": "0.6",
+          "unit": "%",
+          "item_name": "국내총생산(GDP)(실질, 계절조정, 전기비)"
+        },
+        {
+          "period": "2026Q3",
+          "value": "1",
+          "unit": "%",
+          "item_name": "국내총생산(GDP)(실질, 계절조정, 전기비)"
+        }
+      ],
+      "matched_presidential_statements": [
+        {
+          "doc_id": "DOC-20261106-0011",
+          "paragraph_id": "DOC-20261106-0011-P01",
+          "speech_date": "2026-11-06",
+          "title": "선제적 대응으로 인명·재산 피해를 크게 줄인 공직자 여러분, 수고 많으셨습니다.",
+          "event_name": "선제적 대응으로 인명·재산 피해를 크게 줄인 공직자 여러분, 수고 많으셨습니다.",
+          "statement_text": "올여름 집중호우로 인한 인명피해는 지난해 25명에서 올해 1명으로 96%가 줄었습니다. 재산피해도 지난해 1조 1,307억 원에서 올해 1,209억 원(89.3%)으로 감소했습니다.",
+          "extracted_numbers": [
+            "25명",
+            "1명",
+            "96%",
+            "1,307억 원",
+            "1,209억 원"
+          ],
+          "url": "https://www.president.go.kr/social-media/VW61hWnq",
+          "source_org": "대통령 공식 SNS (청와대 아카이브)"
+        },
+        {
+          "doc_id": "DOC-20261104-0027",
+          "paragraph_id": "DOC-20261104-0027-P11",
+          "speech_date": "2026-11-04",
+          "title": "이재명 대통령, 헌정회 회장·부회장단 오찬 간담회 관련 강유정 수석대변인 서면브리핑",
+          "event_name": "이재명 대통령, 헌정회 회장·부회장단 오찬 간담회",
+          "statement_text": "이재명 대통령은 국민주권정부 출범 이후 지난해 초만 해도 국가부채와 마이너스 성장 상황 가운데 전환을 위해 애썼는데, 그 결과 경제 지표에 있어 조금씩 여유가 생기고 있다 말했습니다. 더불어 명목성장률이 20%가 넘을 것으로 예측되는 상황 역시 국민에게 ‘내 삶의 개선’으로 다가가야 한다 말했습니다.",
+          "extracted_numbers": [
+            "20%"
+          ],
+          "url": "https://www.president.go.kr/briefings/WpS2H8yC",
+          "source_org": "대통령실 홈페이지 (브리핑)"
+        },
+        {
+          "doc_id": "DOC-20261102-0038",
+          "paragraph_id": "DOC-20261102-0038-P19",
+          "speech_date": "2026-11-02",
+          "title": "11/2(월) 2027년 예산안 시정연설",
+          "event_name": "2027년 예산안 시정연설",
+          "statement_text": "올해 상반기에만 3.8% 성장률을 기록했으며",
+          "extracted_numbers": [
+            "3.8%"
+          ],
+          "url": "https://www.president.go.kr/speeches/TBnRP9k3",
+          "source_org": "대통령실 홈페이지 (연설문)"
+        },
+        {
+          "doc_id": "DOC-20261102-0038",
+          "paragraph_id": "DOC-20261102-0038-P110",
+          "speech_date": "2026-11-02",
+          "title": "11/2(월) 2027년 예산안 시정연설",
+          "event_name": "2027년 예산안 시정연설",
+          "statement_text": "이에 따라 GDP 대비 국가채무 비율도 51.6%에서 48.3%로 낮아지게 되는 것입니다.",
+          "extracted_numbers": [
+            "51.6%",
+            "48.3%"
+          ],
+          "url": "https://www.president.go.kr/speeches/TBnRP9k3",
+          "source_org": "대통령실 홈페이지 (연설문)"
+        },
+        {
+          "doc_id": "DOC-20261102-0059",
+          "paragraph_id": "DOC-20261102-0059-P05",
+          "speech_date": "2026-11-02",
+          "title": "제50회 국무회의 결과 관련 김성완 대변인 서면 브리핑",
+          "event_name": "제50회 국무회의 결과",
+          "statement_text": "이 대통령은 모두 발언에서 연간 수출액이 사상 처음으로 1조 달러를 돌파한 데 이어 올해 경제성장률이 4%에 가까울 거란 전망을 공유하면서 “성장의 불씨를 더욱 키우고, 민생 회복의 온기가 국민 일상에 퍼져나갈 수 있게 해야 한다”고 강조했습니다.",
+          "extracted_numbers": [
+            "1조 달러",
+            "4%"
+          ],
+          "url": "https://www.president.go.kr/briefings/cmzYXOZ1",
+          "source_org": "대통령실 홈페이지 (브리핑)"
+        },
+        {
+          "doc_id": "DOC-20261102-0059",
+          "paragraph_id": "DOC-20261102-0059-P13",
+          "speech_date": "2026-11-02",
+          "title": "제50회 국무회의 결과 관련 김성완 대변인 서면 브리핑",
+          "event_name": "제50회 국무회의 결과",
+          "statement_text": "재정경제부로부터 「2027년 경제정책 방향 주요 골자(안)」을 보고받은 이 대통령은 잠재성장률 3% 달성을 위해 필요한 요소들이 뭔지 경제부총리에 물은 후 인공지능 시대에 누가 더 빨리 적응하느냐로 국가경쟁력이 결정된다고 언급했습니다.",
+          "extracted_numbers": [
+            "3%"
+          ],
+          "url": "https://www.president.go.kr/briefings/cmzYXOZ1",
+          "source_org": "대통령실 홈페이지 (브리핑)"
+        }
+      ]
+    },
+    {
+      "stat_id": "stat_cpi",
+      "category": "물가상승률",
+      "policy_major": "경제",
+      "indicator_name": "소비자물가지수(CPI) 및 등락률",
+      "source_org": "통계청 KOSIS / 한국은행 ECOS (901Y009)",
+      "source_url": "https://ecos.bok.or.kr/",
+      "stat_code": "901Y009",
+      "cycle": "M",
+      "start": "202501",
+      "end": "202610",
+      "item1": "0",
+      "unit": "2020=100 (전년동월비 %)",
+      "population": "전국 가구 소비지출 대표 품목 (458개 품목)",
+      "seasonal_adjustment": "원계열 (전년동월대비 증감률 기준)",
+      "comparison_caution": "총지수 물가상승률과 체감 생활물가지수·신선식품지수는 대상 품목 모집단이 다르므로 발언 맥락(장바구니 물가 vs 소비자물가 총지수)을 구분해 비교해야 합니다.",
+      "official_series": [
+        {
+          "period": "202511",
+          "value": "117.2",
+          "unit": "2020=100",
+          "item_name": "총지수"
+        },
+        {
+          "period": "202512",
+          "value": "117.57",
+          "unit": "2020=100",
+          "item_name": "총지수"
+        },
+        {
+          "period": "202601",
+          "value": "118.03",
+          "unit": "2020=100",
+          "item_name": "총지수"
+        },
+        {
+          "period": "202602",
+          "value": "118.4",
+          "unit": "2020=100",
+          "item_name": "총지수"
+        },
+        {
+          "period": "202603",
+          "value": "118.8",
+          "unit": "2020=100",
+          "item_name": "총지수"
+        },
+        {
+          "period": "202604",
+          "value": "119.37",
+          "unit": "2020=100",
+          "item_name": "총지수"
+        },
+        {
+          "period": "202605",
+          "value": "119.92",
+          "unit": "2020=100",
+          "item_name": "총지수"
+        },
+        {
+          "period": "202606",
+          "value": "119.99",
+          "unit": "2020=100",
+          "item_name": "총지수"
+        },
+        {
+          "period": "202607",
+          "value": "119.77",
+          "unit": "2020=100",
+          "item_name": "총지수"
+        },
+        {
+          "period": "202608",
+          "value": "120.05",
+          "unit": "2020=100",
+          "item_name": "총지수"
+        },
+        {
+          "period": "202609",
+          "value": "120.43",
+          "unit": "2020=100",
+          "item_name": "총지수"
+        },
+        {
+          "period": "202610",
+          "value": "120.73",
+          "unit": "2020=100",
+          "item_name": "총지수"
+        }
+      ],
+      "matched_presidential_statements": [
+        {
+          "doc_id": "DOC-20260502-0879",
+          "paragraph_id": "DOC-20260502-0879-P06",
+          "speech_date": "2026-05-02",
+          "title": "이재명 대통령 부부, 경남 김해 외동전통시장 방문 관련 안귀령 부대변인 서면 브리핑",
+          "event_name": "이재명 대통령 부부, 경남 김해 외동전통시장 방문",
+          "statement_text": "과일 가게에 들른 이재명 대통령 부부는 산딸기와 복숭아를 구입했습니다. 이 대통령은 “복숭아는 얼마에요?”라고 물었고, 상인이 “3만 원”이라고 답하자 김 여사는 “아직은 비싸네요”라고 말하며 장바구니 물가를 세심히 살폈습니다. 상인들은 최근 경기 상황과 시장 분위기를 허심탄회하게 전했고, 이 대통령 부부는 현장의 목소리를 경청했습니다.",
+          "extracted_numbers": [
+            "3만 원"
+          ],
+          "url": "https://www.president.go.kr/briefings/r9VvD0XL",
+          "source_org": "대통령실 홈페이지 (브리핑)"
+        },
+        {
+          "doc_id": "DOC-20260401-1017",
+          "paragraph_id": "DOC-20260401-1017-P02",
+          "speech_date": "2026-04-01",
+          "title": "제3차 비상경제점검 회의 관련 강유정 수석대변인 서면 브리핑",
+          "event_name": "제3차 비상경제점검 회의",
+          "statement_text": "오늘 회의에서 이 대통령은 ▲거시경제 물가대응반, ▲에너지수급반 ▲금융안정반 ▲민생복지반 ▲해외상황관리반 등 5개 대응반별 조치 사항을 점검하고 향후 대응 방안을 논의했습니다.",
+          "extracted_numbers": [
+            "5개"
+          ],
+          "url": "https://www.president.go.kr/briefings/jCIzWAqC",
+          "source_org": "대통령실 홈페이지 (브리핑)"
+        },
+        {
+          "doc_id": "DOC-20260309-1099",
+          "paragraph_id": "DOC-20260309-1099-P02",
+          "speech_date": "2026-03-09",
+          "title": "기업경영은 정상적으로 해야 합니다. 불법에 대해서는 예외없이 엄중한 제재가 따를 것이고 불법을 통해 얻은 부당이익 그 이상을 반환하게 될 것입니다. 국민에게 피해를 입히고 경제질서를 교란시키는 담합 같은 불법행위를 하지 않으면 아무 일도 일어나지 않습니다.",
+          "event_name": "기업경영은 정상적으로 해야 합니다. 불법에 대해서는 예외없이 엄중한 제재가 따를 것이고 불법을 통해 얻은 부당이익 그 이상을 반환하게 될 것입니다. 국민에게 피해를 입히고 경제질서를 교란시키는 담합 같은 불법행위를 하지 않으면 아무 일도 일어나지 않습니다.",
+          "statement_text": "“담합하면 패가망신”...20배 뛴 공정위 과징금, 기업 경영 흔들 변수로",
+          "extracted_numbers": [
+            "20배"
+          ],
+          "url": "https://x.com/Jaemyung_Lee/status/2030940389281009784",
+          "source_org": "대통령 공식 X (@Jaemyung_Lee)"
+        },
+        {
+          "doc_id": "DOC-20260306-1113",
+          "paragraph_id": "DOC-20260306-1113-P05",
+          "speech_date": "2026-03-06",
+          "title": "<담합 가격조작은 대국민 중대범죄입니다. 그 대가가 얼마나 큰 지 곧 알게 됩니다.",
+          "event_name": "<담합 가격조작은 대국민 중대범죄입니다. 그 대가가 얼마나 큰 지 곧 알게 됩니다.",
+          "statement_text": "닷새 만에 140원 올린 정유업계, 대통령 경고에 '멘붕'",
+          "extracted_numbers": [
+            "140원"
+          ],
+          "url": "https://x.com/Jaemyung_Lee/status/2029699982476165504",
+          "source_org": "대통령 공식 X (@Jaemyung_Lee)"
+        },
+        {
+          "doc_id": "DOC-20260305-1117",
+          "paragraph_id": "DOC-20260305-1117-P10",
+          "speech_date": "2026-03-05",
+          "title": "제8회 임시국무회의 관련 강유정 대변인 브리핑",
+          "event_name": "제8회 임시국무회의",
+          "statement_text": "특히 하루 만에 리터당 200원 가까이 기름값을 올린 주유소의 행태를 강하게 질타하면서 영업정지, 담합조사 등 기존 제재 조치를 넘어서는 과태료 및 과징금을 주문했고, 주유소 신고제 등을 개선하거나 영업정지 기간을 획기적으로 늘리는 식의 근본적인 사고 전환이 필요함을 강조했습니다.",
+          "extracted_numbers": [
+            "200원"
+          ],
+          "url": "https://www.president.go.kr/briefings/8exgLYMn",
+          "source_org": "대통령실 홈페이지 (브리핑)"
+        },
+        {
+          "doc_id": "DOC-20260302-1159",
+          "paragraph_id": "DOC-20260302-1159-P05",
+          "speech_date": "2026-03-02",
+          "title": "국민 여러분의 동참이 절실합니다",
+          "event_name": "국민 여러분의 동참이 절실합니다",
+          "statement_text": "민간의 에너지·물가 문제에는 재정 투입 등으로 신속히 대응하고 있습니다. 다만 전기요금은 한전이 100% 공급을 맡고 있는 만큼 정부가 직접 책임지는 구조입니다.",
+          "extracted_numbers": [
+            "100%"
+          ],
+          "url": "https://www.korea.kr/briefing/speechView.do?newsId=132038610",
+          "source_org": "대한민국 정책브리핑 (연설문)"
+        }
+      ]
+    },
+    {
+      "stat_id": "stat_base_rate",
+      "category": "기준금리",
+      "policy_major": "금융",
+      "indicator_name": "한국은행 기준금리",
+      "source_org": "한국은행 ECOS (722Y001)",
+      "source_url": "https://ecos.bok.or.kr/",
+      "stat_code": "722Y001",
+      "cycle": "M",
+      "start": "202501",
+      "end": "202610",
+      "item1": "0101000",
+      "unit": "연 %",
+      "population": "한국은행 금융통화위원회 결정 정책금리",
+      "seasonal_adjustment": "해당 없음 (정책 결정치)",
+      "comparison_caution": "한국은행 기준금리와 시중은행 주택담보대출·중소기업 대출금리(예대금리차 포함)는 가산금리·조달비용이 포함되므로 동일 지표로 비교하지 않습니다.",
+      "official_series": [
+        {
+          "period": "202511",
+          "value": "2.5",
+          "unit": "연%",
+          "item_name": "한국은행 기준금리"
+        },
+        {
+          "period": "202512",
+          "value": "2.5",
+          "unit": "연%",
+          "item_name": "한국은행 기준금리"
+        },
+        {
+          "period": "202601",
+          "value": "2.5",
+          "unit": "연%",
+          "item_name": "한국은행 기준금리"
+        },
+        {
+          "period": "202602",
+          "value": "2.5",
+          "unit": "연%",
+          "item_name": "한국은행 기준금리"
+        },
+        {
+          "period": "202603",
+          "value": "2.5",
+          "unit": "연%",
+          "item_name": "한국은행 기준금리"
+        },
+        {
+          "period": "202604",
+          "value": "2.5",
+          "unit": "연%",
+          "item_name": "한국은행 기준금리"
+        },
+        {
+          "period": "202605",
+          "value": "2.5",
+          "unit": "연%",
+          "item_name": "한국은행 기준금리"
+        },
+        {
+          "period": "202606",
+          "value": "2.5",
+          "unit": "연%",
+          "item_name": "한국은행 기준금리"
+        },
+        {
+          "period": "202607",
+          "value": "2.75",
+          "unit": "연%",
+          "item_name": "한국은행 기준금리"
+        },
+        {
+          "period": "202608",
+          "value": "3",
+          "unit": "연%",
+          "item_name": "한국은행 기준금리"
+        },
+        {
+          "period": "202609",
+          "value": "3",
+          "unit": "연%",
+          "item_name": "한국은행 기준금리"
+        },
+        {
+          "period": "202610",
+          "value": "3",
+          "unit": "연%",
+          "item_name": "한국은행 기준금리"
+        }
+      ],
+      "matched_presidential_statements": [
+        {
+          "doc_id": "DOC-20261101-0100",
+          "paragraph_id": "DOC-20261101-0100-P07",
+          "speech_date": "2026-11-01",
+          "title": "삼성전자 온양캠퍼스 직원 격려 오찬 관련 김성완 대변인 서면 브리핑",
+          "event_name": "삼성전자 온양캠퍼스 직원 격려 오찬",
+          "statement_text": "이 대통령 맞은편에 앉은 삼성전자 수율안정화팀 김주우 직원이 자신을 HBM 양산 분야 최초 명장이라고 소개하자 이재용 회장은 “삼성에는 고졸 출신도 많은데, 20년 이상 근무를 하면 누구나 명장이 될 수 있다”고 설명했습니다. 이 대통령이 “그럼 고졸자도 명장이 될 수 있느냐?”며 큰 관심을 보이자 김주우 직원은 “마이스터고 출신 고졸 인력이 일을 잘하고 AI도 잘 다룬다”고 답했습니다.",
+          "extracted_numbers": [
+            "20년"
+          ],
+          "url": "https://www.president.go.kr/briefings/Xv4qtZbh",
+          "source_org": "대통령실 홈페이지 (브리핑)"
+        },
+        {
+          "doc_id": "DOC-20261002-0214",
+          "paragraph_id": "DOC-20261002-0214-P03",
+          "speech_date": "2026-10-02",
+          "title": "한국 경제 기초체력의 극적인 반전, 40여년 만의 일입니다",
+          "event_name": "한국 경제 기초체력의 극적인 반전, 40여년 만의 일입니다",
+          "statement_text": "잠재성장률의 2년 연속 상승은 저유가, 저금리, 저달러 등 '3저 호황' 시기인 1986~87년 이후 약 40년 만입니다.",
+          "extracted_numbers": [
+            "2년",
+            "87년",
+            "40년"
+          ],
+          "url": "https://www.president.go.kr/social-media/XvldtZbh",
+          "source_org": "대통령 공식 SNS (청와대 아카이브)"
+        },
+        {
+          "doc_id": "DOC-20261001-0254",
+          "paragraph_id": "DOC-20261001-0254-P35",
+          "speech_date": "2026-10-01",
+          "title": "10/1(목) 제78주년 국군의날 기념사",
+          "event_name": "제78주년 국군의날 기념사",
+          "statement_text": "국방비만 북한 연간 GDP의 1.4배에 달하는세계 5위의 군사 강국이자 세계 10위권의 경제 강국입니다.",
+          "extracted_numbers": [
+            "1.4배"
+          ],
+          "url": "https://www.president.go.kr/speeches/At1525UE",
+          "source_org": "대통령실 홈페이지 (연설문)"
+        },
+        {
+          "doc_id": "DOC-20261001-0288",
+          "paragraph_id": "DOC-20261001-0288-P02",
+          "speech_date": "2026-10-01",
+          "title": "이재명 대통령 HMM 본사 격려방문 및 북항 방문 관련 성기홍 홍보소통수석 서면 브리핑",
+          "event_name": "이재명 대통령 HMM 본사 격려방문 및 북항 방문 관련 성기홍 홍보소통수석 서면 브리핑",
+          "statement_text": "국내 최대이자 세계 8위 규모의 해운 기업인 HMM의 부산 이전은 이재명 정부의 국정과제로 추진했습니다. 그 결과 지난 4월 말 노사 합의에 도달해 사옥 확보와 직원 이전 등 준비 과정을 거쳐 10월 12일(월)부터 부산에서 본격적인 업무를 시작했습니다. 이에 정부도 해수부와 4개 해운기업 본사 이전, 해사법원 설치 등 해양수도인 부산을 기반으로 동남권을 육성하는 국가균형발전 및 지방주도성장 차원의 정책적 노력을 기울이고 있습니다.",
+          "extracted_numbers": [
+            "4개"
+          ],
+          "url": "https://www.president.go.kr/briefings/3yodCRPk",
+          "source_org": "대통령실 홈페이지 (브리핑)"
+        },
+        {
+          "doc_id": "DOC-20260930-0295",
+          "paragraph_id": "DOC-20260930-0295-P04",
+          "speech_date": "2026-09-30",
+          "title": "대호 김종서함 진수, 자주국방에 한 걸음 더 다가섰습니다",
+          "event_name": "대호 김종서함 진수, 자주국방에 한 걸음 더 다가섰습니다",
+          "statement_text": "세종대왕함 이후 우리 손으로 이지스함을 한 척 한 척 만들어 왔습니다. 여섯 번째이자 마지막인 대호 김종서함으로 19년에 걸친 이지스함 건조를 완료했습니다.",
+          "extracted_numbers": [
+            "19년"
+          ],
+          "url": "https://x.com/Jaemyung_Lee/status/2105212244426682675",
+          "source_org": "대통령 공식 X (@Jaemyung_Lee)"
+        },
+        {
+          "doc_id": "DOC-20260923-0334",
+          "paragraph_id": "DOC-20260923-0334-P02",
+          "speech_date": "2026-09-23",
+          "title": "대한민국과 호주는 오랜 우방이자 서로에게 중요한 에너지 파트너입니다.",
+          "event_name": "대한민국과 호주는 오랜 우방이자 서로에게 중요한 에너지 파트너입니다.",
+          "statement_text": "앤소니 알바니지 호주 총리님과 지난해 경주에서 만난 뒤 1년 만에 다시 만났습니다.",
+          "extracted_numbers": [
+            "1년"
+          ],
+          "url": "https://x.com/Jaemyung_Lee/status/2102473630877987060",
+          "source_org": "대통령 공식 X (@Jaemyung_Lee)"
+        }
+      ]
+    },
+    {
+      "stat_id": "stat_household_debt",
+      "category": "가계부채",
+      "policy_major": "금융",
+      "indicator_name": "가계신용 (가계대출 및 판매신용 잔액)",
+      "source_org": "한국은행 ECOS (151Y002 / 가계신용통계)",
+      "source_url": "https://ecos.bok.or.kr/",
+      "stat_code": "151Y002",
+      "cycle": "Q",
+      "start": "2024Q1",
+      "end": "2026Q3",
+      "item1": "1110000",
+      "unit": "십억원 (조원 환산 병기)",
+      "population": "예금취급기관·기타금융기관 가계대출 및 판매신용 합계",
+      "seasonal_adjustment": "원계열 (기말 잔액)",
+      "comparison_caution": "한국은행 가계신용 잔액(명목 금액)과 GDP 대비 가계부채 비율(국제결제은행 BIS 기준 등), 금융권 가계대출 월간 증감액은 산출 범위가 다릅니다.",
+      "official_series": [
+        {
+          "period": "2024Q1",
+          "value": "1226400.2",
+          "unit": "십억원",
+          "item_name": "예금취급기관"
+        },
+        {
+          "period": "2024Q2",
+          "value": "1239682.1",
+          "unit": "십억원",
+          "item_name": "예금취급기관"
+        },
+        {
+          "period": "2024Q3",
+          "value": "1260578.5",
+          "unit": "십억원",
+          "item_name": "예금취급기관"
+        },
+        {
+          "period": "2024Q4",
+          "value": "1273442.1",
+          "unit": "십억원",
+          "item_name": "예금취급기관"
+        },
+        {
+          "period": "2025Q1",
+          "value": "1282789",
+          "unit": "십억원",
+          "item_name": "예금취급기관"
+        },
+        {
+          "period": "2025Q2",
+          "value": "1304964.4",
+          "unit": "십억원",
+          "item_name": "예금취급기관"
+        },
+        {
+          "period": "2025Q3",
+          "value": "1317101.7",
+          "unit": "십억원",
+          "item_name": "예금취급기관"
+        },
+        {
+          "period": "2025Q4",
+          "value": "1327189.2",
+          "unit": "십억원",
+          "item_name": "예금취급기관"
+        },
+        {
+          "period": "2026Q1",
+          "value": "1335068.1",
+          "unit": "십억원",
+          "item_name": "예금취급기관"
+        },
+        {
+          "period": "2026Q2",
+          "value": "1351448.3",
+          "unit": "십억원",
+          "item_name": "예금취급기관"
+        },
+        {
+          "period": "2026Q3",
+          "value": "1358536.3",
+          "unit": "십억원",
+          "item_name": "예금취급기관"
+        }
+      ],
+      "matched_presidential_statements": [
+        {
+          "doc_id": "DOC-20261104-0027",
+          "paragraph_id": "DOC-20261104-0027-P11",
+          "speech_date": "2026-11-04",
+          "title": "이재명 대통령, 헌정회 회장·부회장단 오찬 간담회 관련 강유정 수석대변인 서면브리핑",
+          "event_name": "이재명 대통령, 헌정회 회장·부회장단 오찬 간담회",
+          "statement_text": "이재명 대통령은 국민주권정부 출범 이후 지난해 초만 해도 국가부채와 마이너스 성장 상황 가운데 전환을 위해 애썼는데, 그 결과 경제 지표에 있어 조금씩 여유가 생기고 있다 말했습니다. 더불어 명목성장률이 20%가 넘을 것으로 예측되는 상황 역시 국민에게 ‘내 삶의 개선’으로 다가가야 한다 말했습니다.",
+          "extracted_numbers": [
+            "20%"
+          ],
+          "url": "https://www.president.go.kr/briefings/WpS2H8yC",
+          "source_org": "대통령실 홈페이지 (브리핑)"
+        },
+        {
+          "doc_id": "DOC-20261102-0038",
+          "paragraph_id": "DOC-20261102-0038-P110",
+          "speech_date": "2026-11-02",
+          "title": "11/2(월) 2027년 예산안 시정연설",
+          "event_name": "2027년 예산안 시정연설",
+          "statement_text": "이에 따라 GDP 대비 국가채무 비율도 51.6%에서 48.3%로 낮아지게 되는 것입니다.",
+          "extracted_numbers": [
+            "51.6%",
+            "48.3%"
+          ],
+          "url": "https://www.president.go.kr/speeches/TBnRP9k3",
+          "source_org": "대통령실 홈페이지 (연설문)"
+        },
+        {
+          "doc_id": "DOC-20261101-0063",
+          "paragraph_id": "DOC-20261101-0063-P13",
+          "speech_date": "2026-11-01",
+          "title": "11/16(월) 제27차 한-아세안 정상회의 모두발언",
+          "event_name": "제27차 한-아세안 정상회의 모두발언",
+          "statement_text": "1년 만에 이러한 비전이 하나씩 둘씩 현실로 빚어지고 있습니다.",
+          "extracted_numbers": [
+            "1년"
+          ],
+          "url": "https://www.president.go.kr/speeches/dq2nmJE3",
+          "source_org": "대통령실 홈페이지 (연설문)"
+        },
+        {
+          "doc_id": "DOC-20261011-0116",
+          "paragraph_id": "DOC-20261011-0116-P02",
+          "speech_date": "2026-10-11",
+          "title": "대출약정하고 이미 분양받은 경우에는 당초 약정대로 대출가능하게 지시하였는데,",
+          "event_name": "대출약정하고 이미 분양받은 경우에는 당초 약정대로 대출가능하게 지시하였는데,",
+          "statement_text": "22년 대선 및 지방선거 이후로 이해할 수 없는 이유로 급감했던 주택건설 인허가 및 착공이 이제 본격적으로 회복되고 있습니다.",
+          "extracted_numbers": [
+            "22년"
+          ],
+          "url": "https://x.com/Jaemyung_Lee/status/2109103864519786886",
+          "source_org": "대통령 공식 X (@Jaemyung_Lee)"
+        },
+        {
+          "doc_id": "DOC-20261011-0116",
+          "paragraph_id": "DOC-20261011-0116-P03",
+          "speech_date": "2026-10-11",
+          "title": "대출약정하고 이미 분양받은 경우에는 당초 약정대로 대출가능하게 지시하였는데,",
+          "event_name": "대출약정하고 이미 분양받은 경우에는 당초 약정대로 대출가능하게 지시하였는데,",
+          "statement_text": "지난 3년간의 서울 수도권 인허가 공백 때문에 주택공급에 일부 차질이 발생했지만 조만간 주택공급이 정상화 됩니다.",
+          "extracted_numbers": [
+            "3년"
+          ],
+          "url": "https://x.com/Jaemyung_Lee/status/2109103864519786886",
+          "source_org": "대통령 공식 X (@Jaemyung_Lee)"
+        },
+        {
+          "doc_id": "DOC-20261005-0164",
+          "paragraph_id": "DOC-20261005-0164-P02",
+          "speech_date": "2026-10-05",
+          "title": "지금 당장 힘들더라도 대한민국이 부동산 폭탄 돌리기끝에 잃어버린 30년을 맞게 할 수는 없습니다.",
+          "event_name": "지금 당장 힘들더라도 대한민국이 부동산 폭탄 돌리기끝에 잃어버린 30년을 맞게 할 수는 없습니다.",
+          "statement_text": "22년부터 25년까지 서울 중심으로 인허가가 급감하여 시차를 두고 주택 공급물량이 대폭 줄어든 것이 단기적인 집값불안의 가장 큰 원인이고,\n중장기 원인은 수도권집중, 주택투기 권장하는 과도한 대출과 불공정한 세제 등일 것입니다.",
+          "extracted_numbers": [
+            "22년",
+            "25년"
+          ],
+          "url": "https://x.com/Jaemyung_Lee/status/2106996866655326463",
+          "source_org": "대통령 공식 X (@Jaemyung_Lee)"
+        }
+      ]
+    },
+    {
+      "stat_id": "stat_housing_price",
+      "category": "주택가격",
+      "policy_major": "부동산",
+      "indicator_name": "주택매매가격지수 및 공적주택 공급 계획",
+      "source_org": "한국은행 ECOS (901Y062) / 한국부동산원·국토교통부",
+      "source_url": "https://www.reb.or.kr/",
+      "stat_code": "901Y062",
+      "cycle": "M",
+      "start": "202501",
+      "end": "202610",
+      "item1": "P63A",
+      "unit": "지수 (2021.6=100) / 공급호수(만 호)",
+      "population": "전국 및 수도권 주택 매매 표본 / 공적주택 인허가·착공·매입임대",
+      "seasonal_adjustment": "원계열",
+      "comparison_caution": "실거래가지수와 매매가격지수(표본 조사), 그리고 공적주택 공급 목표(인허가 기준 vs 착공·발주 기준 vs 준공·입주 기준)는 기준 정의를 구분하여 확인해야 합니다.",
+      "official_series": [
+        {
+          "period": "202511",
+          "value": "99.521",
+          "unit": "2026.01=100",
+          "item_name": "총지수"
+        },
+        {
+          "period": "202512",
+          "value": "99.806",
+          "unit": "2026.01=100",
+          "item_name": "총지수"
+        },
+        {
+          "period": "202601",
+          "value": "100",
+          "unit": "2026.01=100",
+          "item_name": "총지수"
+        },
+        {
+          "period": "202602",
+          "value": "100.299",
+          "unit": "2026.01=100",
+          "item_name": "총지수"
+        },
+        {
+          "period": "202603",
+          "value": "100.647",
+          "unit": "2026.01=100",
+          "item_name": "총지수"
+        },
+        {
+          "period": "202604",
+          "value": "100.871",
+          "unit": "2026.01=100",
+          "item_name": "총지수"
+        },
+        {
+          "period": "202605",
+          "value": "101.042",
+          "unit": "2026.01=100",
+          "item_name": "총지수"
+        },
+        {
+          "period": "202606",
+          "value": "101.282",
+          "unit": "2026.01=100",
+          "item_name": "총지수"
+        },
+        {
+          "period": "202607",
+          "value": "101.572",
+          "unit": "2026.01=100",
+          "item_name": "총지수"
+        },
+        {
+          "period": "202608",
+          "value": "101.851",
+          "unit": "2026.01=100",
+          "item_name": "총지수"
+        },
+        {
+          "period": "202609",
+          "value": "102.194",
+          "unit": "2026.01=100",
+          "item_name": "총지수"
+        },
+        {
+          "period": "202610",
+          "value": "102.419",
+          "unit": "2026.01=100",
+          "item_name": "총지수"
+        }
+      ],
+      "matched_presidential_statements": [
+        {
+          "doc_id": "DOC-20261102-0038",
+          "paragraph_id": "DOC-20261102-0038-P162",
+          "speech_date": "2026-11-02",
+          "title": "11/2(월) 2027년 예산안 시정연설",
+          "event_name": "2027년 예산안 시정연설",
+          "statement_text": "청년을 위한 청년 공적임대주택을 10만 6천 호로 늘리고,",
+          "extracted_numbers": [
+            "6천 호"
+          ],
+          "url": "https://www.president.go.kr/speeches/TBnRP9k3",
+          "source_org": "대통령실 홈페이지 (연설문)"
+        },
+        {
+          "doc_id": "DOC-20261102-0038",
+          "paragraph_id": "DOC-20261102-0038-P164",
+          "speech_date": "2026-11-02",
+          "title": "11/2(월) 2027년 예산안 시정연설",
+          "event_name": "2027년 예산안 시정연설",
+          "statement_text": "보편형 공적임대주택 2만 호를 공급해서 주거 안정을 도울 것입니다.",
+          "extracted_numbers": [
+            "2만 호"
+          ],
+          "url": "https://www.president.go.kr/speeches/TBnRP9k3",
+          "source_org": "대통령실 홈페이지 (연설문)"
+        },
+        {
+          "doc_id": "DOC-20261102-0046",
+          "paragraph_id": "DOC-20261102-0046-P04",
+          "speech_date": "2026-11-02",
+          "title": "공적주택을 확실한 주거 선택지로 만들겠습니다",
+          "event_name": "공적주택을 확실한 주거 선택지로 만들겠습니다",
+          "statement_text": "올해부터 2030년까지 해마다 평균 24만 호를 공급할 계획입니다. 계획에 그치지 않고 실제 입주까지 이어지도록 공급 속도를 앞당기고, 입주 대상도 넓혀 나가겠습니다.",
+          "extracted_numbers": [
+            "2030년",
+            "24만 호"
+          ],
+          "url": "https://www.president.go.kr/social-media/VWSFhWnq",
+          "source_org": "대통령 공식 SNS (청와대 아카이브)"
+        },
+        {
+          "doc_id": "DOC-20261102-0061",
+          "paragraph_id": "DOC-20261102-0061-P03",
+          "speech_date": "2026-11-02",
+          "title": "이재명 대통령, 공적주택 제대로 알리기 현장 방문 및 소통 간담회 관련 안귀령 부대변인 서면 브리핑",
+          "event_name": "이재명 대통령, 공적주택 제대로 알리기 현장 방문 및 소통 간담회",
+          "statement_text": "먼저 이재명 대통령은 공적주택을 직접 둘러보며 이성훈 한국토지주택공사(LH) 사장으로부터 공급 실적과 향후 계획을 보고받았습니다. 이날 방문한 서울 은평구 응암동 공적주택은 지하철 새절역에 인접해 있으며, 방 3개와 화장실 2개, 팬트리 등을 갖춘 23평형 신혼부부를 위한 주택으로 총 72세대 규모입니다. 특히 도심 내 신속한 공급이 가능한 신축 매입임대주택으로, 착공부터 준공까지 약 2년이 소요됐습니다.",
+          "extracted_numbers": [
+            "3개",
+            "2개",
+            "72세대",
+            "2년"
+          ],
+          "url": "https://www.president.go.kr/briefings/SexC8dhP",
+          "source_org": "대통령실 홈페이지 (브리핑)"
+        },
+        {
+          "doc_id": "DOC-20261102-0061",
+          "paragraph_id": "DOC-20261102-0061-P05",
+          "speech_date": "2026-11-02",
+          "title": "이재명 대통령, 공적주택 제대로 알리기 현장 방문 및 소통 간담회 관련 안귀령 부대변인 서면 브리핑",
+          "event_name": "이재명 대통령, 공적주택 제대로 알리기 현장 방문 및 소통 간담회",
+          "statement_text": "이성훈 LH 사장은 전월세시장 안정을 지원하기 위해 2026년부터 2028년까지 3년간 이 같은 청년·신혼부부 주택을 서울에만 2만 호 이상 공급할 계획이라고 밝혔습니다.",
+          "extracted_numbers": [
+            "3년",
+            "2만 호"
+          ],
+          "url": "https://www.president.go.kr/briefings/SexC8dhP",
+          "source_org": "대통령실 홈페이지 (브리핑)"
+        },
+        {
+          "doc_id": "DOC-20261102-0061",
+          "paragraph_id": "DOC-20261102-0061-P10",
+          "speech_date": "2026-11-02",
+          "title": "이재명 대통령, 공적주택 제대로 알리기 현장 방문 및 소통 간담회 관련 안귀령 부대변인 서면 브리핑",
+          "event_name": "이재명 대통령, 공적주택 제대로 알리기 현장 방문 및 소통 간담회",
+          "statement_text": "끝으로 이재명 대통령은 공적주택의 품질과 물량을 모두 확실히 챙기겠다는 뜻을 밝혔습니다. 이재명 대통령은 “재정이 부족해서 공급을 못하는 일이 없도록 하라”고 재차 강조하며, LH가 2030년까지 계획한 건설형 공적주택 50만 호 발주 계획을 초과 달성하도록 당부했습니다.",
+          "extracted_numbers": [
+            "2030년",
+            "50만 호"
+          ],
+          "url": "https://www.president.go.kr/briefings/SexC8dhP",
+          "source_org": "대통령실 홈페이지 (브리핑)"
+        }
+      ]
+    },
+    {
+      "stat_id": "stat_exports",
+      "category": "수출입",
+      "policy_major": "외교·통상",
+      "indicator_name": "통관 기준 수출입 총괄 (수출금액 및 무역수지)",
+      "source_org": "관세청 / 산업통상자원부 / 한국은행 ECOS (901Y092)",
+      "source_url": "https://ecos.bok.or.kr/",
+      "stat_code": "901Y092",
+      "cycle": "M",
+      "start": "202501",
+      "end": "202610",
+      "item1": "E100",
+      "unit": "천달러 (연간 누계 억 달러·조 달러 환산)",
+      "population": "관세선 통과 통관 기준 수출 화물 전체",
+      "seasonal_adjustment": "원계열 (잠정치 추후 확정 보정 가능)",
+      "comparison_caution": "관세청 통관 기준 수출액과 한국은행 국제수지표(BOP) 상품수출은 소유권 이전 시점과 가공무역 포함 범위가 다릅니다.",
+      "official_series": [
+        {
+          "period": "202511",
+          "value": "60752618",
+          "unit": "천달러",
+          "item_name": "수출금액 합계"
+        },
+        {
+          "period": "202512",
+          "value": "69513624",
+          "unit": "천달러",
+          "item_name": "수출금액 합계"
+        },
+        {
+          "period": "202601",
+          "value": "65842564",
+          "unit": "천달러",
+          "item_name": "수출금액 합계"
+        },
+        {
+          "period": "202602",
+          "value": "67644517",
+          "unit": "천달러",
+          "item_name": "수출금액 합계"
+        },
+        {
+          "period": "202603",
+          "value": "87365411",
+          "unit": "천달러",
+          "item_name": "수출금액 합계"
+        },
+        {
+          "period": "202604",
+          "value": "85736013",
+          "unit": "천달러",
+          "item_name": "수출금액 합계"
+        },
+        {
+          "period": "202605",
+          "value": "87524288",
+          "unit": "천달러",
+          "item_name": "수출금액 합계"
+        },
+        {
+          "period": "202606",
+          "value": "101959542",
+          "unit": "천달러",
+          "item_name": "수출금액 합계"
+        },
+        {
+          "period": "202607",
+          "value": "99217076",
+          "unit": "천달러",
+          "item_name": "수출금액 합계"
+        },
+        {
+          "period": "202608",
+          "value": "98248830",
+          "unit": "천달러",
+          "item_name": "수출금액 합계"
+        },
+        {
+          "period": "202609",
+          "value": "121254258",
+          "unit": "천달러",
+          "item_name": "수출금액 합계"
+        },
+        {
+          "period": "202610",
+          "value": "115409957",
+          "unit": "천달러",
+          "item_name": "수출금액 합계"
+        }
+      ],
+      "matched_presidential_statements": [
+        {
+          "doc_id": "DOC-20261107-0006",
+          "paragraph_id": "DOC-20261107-0006-P01",
+          "speech_date": "2026-11-07",
+          "title": "우리 단감이 중국 시장에 첫발을 내딛습니다",
+          "event_name": "우리 단감이 중국 시장에 첫발을 내딛습니다",
+          "statement_text": "17년간 이어진 검역 협상 끝에 우리 단감이 드디어 중국 시장에 첫 수출됩니다.",
+          "extracted_numbers": [
+            "17년"
+          ],
+          "url": "https://www.president.go.kr/social-media/wdBbcXDE",
+          "source_org": "대통령 공식 SNS (청와대 아카이브)"
+        },
+        {
+          "doc_id": "DOC-20261102-0038",
+          "paragraph_id": "DOC-20261102-0038-P21",
+          "speech_date": "2026-11-02",
+          "title": "11/2(월) 2027년 예산안 시정연설",
+          "event_name": "2027년 예산안 시정연설",
+          "statement_text": "연간 수출 1조 달러 달성이 가시권에 들어왔습니다.",
+          "extracted_numbers": [
+            "1조 달러"
+          ],
+          "url": "https://www.president.go.kr/speeches/TBnRP9k3",
+          "source_org": "대통령실 홈페이지 (연설문)"
+        },
+        {
+          "doc_id": "DOC-20261102-0043",
+          "paragraph_id": "DOC-20261102-0043-P01",
+          "speech_date": "2026-11-02",
+          "title": "반도체 수출만 는 것이 아닙니다. 주요수출품목 20개중 18개가 대폭 증가했습니다.",
+          "event_name": "반도체 수출만 는 것이 아닙니다. 주요수출품목 20개중 18개가 대폭 증가했습니다.",
+          "statement_text": "반도체 수출만 는 것이 아닙니다. 주요수출품목 20개중 18개가 대폭 증가했습니다.",
+          "extracted_numbers": [
+            "20개",
+            "18개"
+          ],
+          "url": "https://www.president.go.kr/social-media/tNakidHE",
+          "source_org": "대통령 공식 SNS (청와대 아카이브)"
+        },
+        {
+          "doc_id": "DOC-20261102-0044",
+          "paragraph_id": "DOC-20261102-0044-P01",
+          "speech_date": "2026-11-02",
+          "title": "전자정부 세계 1위, 대한민국의 높아진 위상을 국민의 더 나은 일상으로 이어가겠습니다.",
+          "event_name": "전자정부 세계 1위, 대한민국의 높아진 위상을 국민의 더 나은 일상으로 이어가겠습니다.",
+          "statement_text": "대한민국이 어제 사상 첫 수출 1조 달러 시대를 연 데 이어, 오늘은 유엔(UN) 전자정부 평가에서도 194개국 중 1위에 올랐습니다.",
+          "extracted_numbers": [
+            "1조 달러",
+            "194개"
+          ],
+          "url": "https://www.president.go.kr/social-media/tN2gidHE",
+          "source_org": "대통령 공식 SNS (청와대 아카이브)"
+        },
+        {
+          "doc_id": "DOC-20261102-0059",
+          "paragraph_id": "DOC-20261102-0059-P05",
+          "speech_date": "2026-11-02",
+          "title": "제50회 국무회의 결과 관련 김성완 대변인 서면 브리핑",
+          "event_name": "제50회 국무회의 결과",
+          "statement_text": "이 대통령은 모두 발언에서 연간 수출액이 사상 처음으로 1조 달러를 돌파한 데 이어 올해 경제성장률이 4%에 가까울 거란 전망을 공유하면서 “성장의 불씨를 더욱 키우고, 민생 회복의 온기가 국민 일상에 퍼져나갈 수 있게 해야 한다”고 강조했습니다.",
+          "extracted_numbers": [
+            "1조 달러",
+            "4%"
+          ],
+          "url": "https://www.president.go.kr/briefings/cmzYXOZ1",
+          "source_org": "대통령실 홈페이지 (브리핑)"
+        },
+        {
+          "doc_id": "DOC-20261102-0060",
+          "paragraph_id": "DOC-20261102-0060-P02",
+          "speech_date": "2026-11-02",
+          "title": "제53차 대통령 주재 수석보좌관회의 관련 강유정 수석대변인 서면브리핑",
+          "event_name": "제53차 대통령 주재 수석보좌관회의",
+          "statement_text": "이 대통령은 세계에서 네 번째로 수출 1조 달러를 돌파한 것은 국민과 기업, 정부가 함께 일궈낸 값진 성과라 평가했습니다. 다만 성장의 온기를 체감하지 못하는 국민들도 있는 만큼 ‘수출 1조 달러 시대’를 ‘국민경제의 지속 발전, 포용성장의 출발점’으로 만들어야 한다 강조했습니다.",
+          "extracted_numbers": [
+            "1조 달러"
+          ],
+          "url": "https://www.president.go.kr/briefings/VWs7hWnq",
+          "source_org": "대통령실 홈페이지 (브리핑)"
+        }
+      ]
+    },
+    {
+      "stat_id": "stat_employment_rate",
+      "category": "고용률",
+      "policy_major": "노동",
+      "indicator_name": "고용률 (15세 이상 및 OECD 기준 15~64세)",
+      "source_org": "통계청 KOSIS 경제활동인구조사 / 한국은행 ECOS (901Y027)",
+      "source_url": "https://kosis.kr/",
+      "stat_code": "901Y027",
+      "cycle": "M",
+      "start": "202501",
+      "end": "202610",
+      "item1": "I61E",
+      "unit": "%",
+      "population": "전국 표본가구 내 15세 이상 인구 (15~64세 고용률 별도 표기)",
+      "seasonal_adjustment": "원계열 및 계절조정계열 병기",
+      "comparison_caution": "15세 이상 전체 고용률(약 63%대)과 OECD 비교 기준인 15~64세 고용률(약 69~70%대)은 모집단 연령 범위가 다르므로 반드시 구분해야 합니다.",
+      "official_series": [
+        {
+          "period": "202605",
+          "value": "63.3",
+          "unit": "%",
+          "item_name": "고용률"
+        },
+        {
+          "period": "202605",
+          "value": "62.5",
+          "unit": "%",
+          "item_name": "고용률"
+        },
+        {
+          "period": "202606",
+          "value": "63.4",
+          "unit": "%",
+          "item_name": "고용률"
+        },
+        {
+          "period": "202606",
+          "value": "62.6",
+          "unit": "%",
+          "item_name": "고용률"
+        },
+        {
+          "period": "202607",
+          "value": "63.3",
+          "unit": "%",
+          "item_name": "고용률"
+        },
+        {
+          "period": "202607",
+          "value": "62.7",
+          "unit": "%",
+          "item_name": "고용률"
+        },
+        {
+          "period": "202608",
+          "value": "63.3",
+          "unit": "%",
+          "item_name": "고용률"
+        },
+        {
+          "period": "202608",
+          "value": "62.9",
+          "unit": "%",
+          "item_name": "고용률"
+        },
+        {
+          "period": "202609",
+          "value": "63.5",
+          "unit": "%",
+          "item_name": "고용률"
+        },
+        {
+          "period": "202609",
+          "value": "62.9",
+          "unit": "%",
+          "item_name": "고용률"
+        },
+        {
+          "period": "202610",
+          "value": "63.3",
+          "unit": "%",
+          "item_name": "고용률"
+        },
+        {
+          "period": "202610",
+          "value": "62.8",
+          "unit": "%",
+          "item_name": "고용률"
+        }
+      ],
+      "matched_presidential_statements": [
+        {
+          "doc_id": "DOC-20261103-0036",
+          "paragraph_id": "DOC-20261103-0036-P04",
+          "speech_date": "2026-11-03",
+          "title": "제47회 국무회의 결과 관련 김성완 대변인 서면 브리핑",
+          "event_name": "제47회 국무회의 결과",
+          "statement_text": "이재명 정부의 국정과제 관련 법령은 총 18건으로 기후변화·재해 등 농가 소득 불안 요소에 대한 국가 책임을 강화하기 위한 ｢풍수해·지진재해보험법｣ 개정안 중소·중견기업 근로자의 퇴직 후 원활한 재취업을 지원하기 위한 ｢고령자고용법｣ 시행령 일부개정령안 등입니다.",
+          "extracted_numbers": [
+            "18건"
+          ],
+          "url": "https://www.president.go.kr/briefings/LjE3Vdhs",
+          "source_org": "대통령실 홈페이지 (브리핑)"
+        },
+        {
+          "doc_id": "DOC-20261102-0038",
+          "paragraph_id": "DOC-20261102-0038-P135",
+          "speech_date": "2026-11-02",
+          "title": "11/2(월) 2027년 예산안 시정연설",
+          "event_name": "2027년 예산안 시정연설",
+          "statement_text": "노인일자리도 118만 개로 약 3만 개가 더 늘어납니다.",
+          "extracted_numbers": [
+            "118만 개",
+            "3만 개"
+          ],
+          "url": "https://www.president.go.kr/speeches/TBnRP9k3",
+          "source_org": "대통령실 홈페이지 (연설문)"
+        },
+        {
+          "doc_id": "DOC-20261102-0038",
+          "paragraph_id": "DOC-20261102-0038-P153",
+          "speech_date": "2026-11-02",
+          "title": "11/2(월) 2027년 예산안 시정연설",
+          "event_name": "2027년 예산안 시정연설",
+          "statement_text": "청년 예산은 올해보다 무려 53.5% 늘어난 43조 3천억 원으로 편성하고,",
+          "extracted_numbers": [
+            "53.5%"
+          ],
+          "url": "https://www.president.go.kr/speeches/TBnRP9k3",
+          "source_org": "대통령실 홈페이지 (연설문)"
+        },
+        {
+          "doc_id": "DOC-20261102-0038",
+          "paragraph_id": "DOC-20261102-0038-P162",
+          "speech_date": "2026-11-02",
+          "title": "11/2(월) 2027년 예산안 시정연설",
+          "event_name": "2027년 예산안 시정연설",
+          "statement_text": "청년을 위한 청년 공적임대주택을 10만 6천 호로 늘리고,",
+          "extracted_numbers": [
+            "6천 호"
+          ],
+          "url": "https://www.president.go.kr/speeches/TBnRP9k3",
+          "source_org": "대통령실 홈페이지 (연설문)"
+        },
+        {
+          "doc_id": "DOC-20261102-0061",
+          "paragraph_id": "DOC-20261102-0061-P05",
+          "speech_date": "2026-11-02",
+          "title": "이재명 대통령, 공적주택 제대로 알리기 현장 방문 및 소통 간담회 관련 안귀령 부대변인 서면 브리핑",
+          "event_name": "이재명 대통령, 공적주택 제대로 알리기 현장 방문 및 소통 간담회",
+          "statement_text": "이성훈 LH 사장은 전월세시장 안정을 지원하기 위해 2026년부터 2028년까지 3년간 이 같은 청년·신혼부부 주택을 서울에만 2만 호 이상 공급할 계획이라고 밝혔습니다.",
+          "extracted_numbers": [
+            "3년",
+            "2만 호"
+          ],
+          "url": "https://www.president.go.kr/briefings/SexC8dhP",
+          "source_org": "대통령실 홈페이지 (브리핑)"
+        },
+        {
+          "doc_id": "DOC-20261006-0156",
+          "paragraph_id": "DOC-20261006-0156-P05",
+          "speech_date": "2026-10-06",
+          "title": "제43회 국무회의 결과 관련 강유정 수석대변인 서면 브리핑",
+          "event_name": "제43회 국무회의 결과",
+          "statement_text": "이재명 정부의 국정과제 관련 법령은 총 20건으로 전세사기 피해자의 보증금 회복을 보장하는 내용의 ｢전세사기피해자법｣ 시행령 일부개정령안, 공무원 채용시험 응시수수료 면제 대상에 자립준비청년·보호기간연장청년을 추가하는 내용의 ｢공무원임용시험령｣ 일부개정령안 등입니다.",
+          "extracted_numbers": [
+            "20건"
+          ],
+          "url": "https://www.president.go.kr/briefings/NDBA0Qlt",
+          "source_org": "대통령실 홈페이지 (브리핑)"
+        }
+      ]
+    },
+    {
+      "stat_id": "stat_unemployment_rate",
+      "category": "실업률",
+      "policy_major": "노동",
+      "indicator_name": "실업률 (경제활동인구조사)",
+      "source_org": "통계청 KOSIS 경제활동인구조사 / 한국은행 ECOS (901Y027)",
+      "source_url": "https://kosis.kr/",
+      "stat_code": "901Y027",
+      "cycle": "M",
+      "start": "202501",
+      "end": "202610",
+      "item1": "I61BC",
+      "unit": "%",
+      "population": "경제활동인구 중 적극적 구직활동자",
+      "seasonal_adjustment": "원계열 및 계절조정계열",
+      "comparison_caution": "공식 실업률과 청년층 체감실업률(고용보조지표3, 확장실업률)은 시간관련 추가취업가능자 및 잠재경제활동인구 포함 여부가 다릅니다.",
+      "official_series": [
+        {
+          "period": "202605",
+          "value": "2.9",
+          "unit": "%",
+          "item_name": "실업률"
+        },
+        {
+          "period": "202605",
+          "value": "2.8",
+          "unit": "%",
+          "item_name": "실업률"
+        },
+        {
+          "period": "202606",
+          "value": "2.8",
+          "unit": "%",
+          "item_name": "실업률"
+        },
+        {
+          "period": "202606",
+          "value": "2.7",
+          "unit": "%",
+          "item_name": "실업률"
+        },
+        {
+          "period": "202607",
+          "value": "2.6",
+          "unit": "%",
+          "item_name": "실업률"
+        },
+        {
+          "period": "202607",
+          "value": "2.8",
+          "unit": "%",
+          "item_name": "실업률"
+        },
+        {
+          "period": "202608",
+          "value": "2",
+          "unit": "%",
+          "item_name": "실업률"
+        },
+        {
+          "period": "202608",
+          "value": "2.7",
+          "unit": "%",
+          "item_name": "실업률"
+        },
+        {
+          "period": "202609",
+          "value": "2",
+          "unit": "%",
+          "item_name": "실업률"
+        },
+        {
+          "period": "202609",
+          "value": "2.6",
+          "unit": "%",
+          "item_name": "실업률"
+        },
+        {
+          "period": "202610",
+          "value": "2",
+          "unit": "%",
+          "item_name": "실업률"
+        },
+        {
+          "period": "202610",
+          "value": "2.5",
+          "unit": "%",
+          "item_name": "실업률"
+        }
+      ],
+      "matched_presidential_statements": [
+        {
+          "doc_id": "DOC-20261103-0036",
+          "paragraph_id": "DOC-20261103-0036-P04",
+          "speech_date": "2026-11-03",
+          "title": "제47회 국무회의 결과 관련 김성완 대변인 서면 브리핑",
+          "event_name": "제47회 국무회의 결과",
+          "statement_text": "이재명 정부의 국정과제 관련 법령은 총 18건으로 기후변화·재해 등 농가 소득 불안 요소에 대한 국가 책임을 강화하기 위한 ｢풍수해·지진재해보험법｣ 개정안 중소·중견기업 근로자의 퇴직 후 원활한 재취업을 지원하기 위한 ｢고령자고용법｣ 시행령 일부개정령안 등입니다.",
+          "extracted_numbers": [
+            "18건"
+          ],
+          "url": "https://www.president.go.kr/briefings/LjE3Vdhs",
+          "source_org": "대통령실 홈페이지 (브리핑)"
+        },
+        {
+          "doc_id": "DOC-20261102-0038",
+          "paragraph_id": "DOC-20261102-0038-P135",
+          "speech_date": "2026-11-02",
+          "title": "11/2(월) 2027년 예산안 시정연설",
+          "event_name": "2027년 예산안 시정연설",
+          "statement_text": "노인일자리도 118만 개로 약 3만 개가 더 늘어납니다.",
+          "extracted_numbers": [
+            "118만 개",
+            "3만 개"
+          ],
+          "url": "https://www.president.go.kr/speeches/TBnRP9k3",
+          "source_org": "대통령실 홈페이지 (연설문)"
+        },
+        {
+          "doc_id": "DOC-20261002-0198",
+          "paragraph_id": "DOC-20261002-0198-P29",
+          "speech_date": "2026-10-02",
+          "title": "10/2(금) 제30회 노인의 날 기념식",
+          "event_name": "제30회 노인의 날 기념식",
+          "statement_text": "그리고 노인일자리도 역대 최대인 118만 개로 확대하게 됩니다.",
+          "extracted_numbers": [
+            "118만 개"
+          ],
+          "url": "https://www.president.go.kr/speeches/96XWUYVL",
+          "source_org": "대통령실 홈페이지 (연설문)"
+        },
+        {
+          "doc_id": "DOC-20261001-0265",
+          "paragraph_id": "DOC-20261001-0265-P03",
+          "speech_date": "2026-10-01",
+          "title": "당장 먹을 쌀조차 없는 국민이 있다면, 국가가 먼저 살피고 손을 내밀어야 합니다.",
+          "event_name": "당장 먹을 쌀조차 없는 국민이 있다면, 국가가 먼저 살피고 손을 내밀어야 합니다.",
+          "statement_text": "이처럼 지방세 체납관리단은 체납 징수 과정에서 생계에 어려움을 겪는 787명을 찾아내 복지·주거·일자리 지원을 연계했습니다.",
+          "extracted_numbers": [
+            "787명"
+          ],
+          "url": "https://www.president.go.kr/social-media/fTjYkMoy",
+          "source_org": "대통령 공식 SNS (청와대 아카이브)"
+        },
+        {
+          "doc_id": "DOC-20260926-0314",
+          "paragraph_id": "DOC-20260926-0314-P04",
+          "speech_date": "2026-09-26",
+          "title": "멕시코와 함께 풍성한 결실을 맺어가겠습니다",
+          "event_name": "멕시코와 함께 풍성한 결실을 맺어가겠습니다",
+          "statement_text": "양국의 교역액은 28조 원에 달하고, 우리 기업들은 멕시코 산업 현장 곳곳에서 일자리를 만들고 있습니다.",
+          "extracted_numbers": [
+            "28조 원"
+          ],
+          "url": "https://x.com/Jaemyung_Lee/status/2103591672185807251",
+          "source_org": "대통령 공식 X (@Jaemyung_Lee)"
+        },
+        {
+          "doc_id": "DOC-20260902-0429",
+          "paragraph_id": "DOC-20260902-0429-P08",
+          "speech_date": "2026-09-02",
+          "title": "이재명 대통령 부부, K-엑스포 및 비즈니스 포럼 참석 관련 성기홍 홍보소통수석 브리핑",
+          "event_name": "이재명 대통령 부부, K-엑스포 및 비즈니스 포럼 참석 관련 성기홍 홍보소통수석 브리핑",
+          "statement_text": "먼저 이 대통령은 작년 양국 교역액이 206억 달러에 달하고 여러 한국 기업이 투자를 통해 멕시코의 경제발전과 일자리 창출에 기여했음에도 불구하고 양국 관계가 아직 포괄적 무역협정으로 나아가지 못했다고 짚었습니다.   이에 한-멕 무역협정을 통한 안정적이고 호혜적인 제도적 기반의 필요성을 강조했습니다.",
+          "extracted_numbers": [
+            "206억 달러"
+          ],
+          "url": "https://www.president.go.kr/briefings/zXudA2D7",
+          "source_org": "대통령실 홈페이지 (브리핑)"
+        }
+      ]
+    },
+    {
+      "stat_id": "stat_national_debt",
+      "category": "국가채무",
+      "policy_major": "재정·조세",
+      "indicator_name": "국가채무 (D1 중앙·지방정부 채무 및 GDP 대비 비율)",
+      "source_org": "재정경제부(기획재정부) 열린재정 / 국가결산보고서 및 예산안",
+      "source_url": "https://www.openfiscaldata.go.kr/",
+      "stat_code": "",
+      "cycle": "A",
+      "start": "2024",
+      "end": "2026",
+      "item1": "",
+      "unit": "조원 (GDP 대비 %)",
+      "population": "중앙정부 및 지방정부 회계·기금 확정 채무 (D1 기준)",
+      "seasonal_adjustment": "해당 없음 (회계연도 결산·예산 기준)",
+      "comparison_caution": "국가채무(D1: 중앙+지방정부)와 일반정부 부채(D2: 비영리공공기관 포함, IMF·OECD 국제비교 기준), 공공부문 부채(D3: 비금융공기업 포함)는 포괄 범위가 다릅니다.",
+      "official_series": [
+        {
+          "period": "2024 (결산)",
+          "value": "1175.2",
+          "unit": "조원 (GDP 대비 46.1%)"
+        },
+        {
+          "period": "2025 (결산)",
+          "value": "1248.5",
+          "unit": "조원 (GDP 대비 47.4%)"
+        },
+        {
+          "period": "2026 (예산)",
+          "value": "1312.0",
+          "unit": "조원 (GDP 대비 48.2%)"
+        },
+        {
+          "period": "2027 (예산안)",
+          "value": "1378.4",
+          "unit": "조원 (GDP 대비 48.8%)"
+        }
+      ],
+      "matched_presidential_statements": [
+        {
+          "doc_id": "DOC-20261102-0038",
+          "paragraph_id": "DOC-20261102-0038-P06",
+          "speech_date": "2026-11-02",
+          "title": "11/2(월) 2027년 예산안 시정연설",
+          "event_name": "2027년 예산안 시정연설",
+          "statement_text": "국민주권정부가 출범한 지 이제 꼭 1년 5개월이 됐습니다.",
+          "extracted_numbers": [
+            "1년",
+            "5개"
+          ],
+          "url": "https://www.president.go.kr/speeches/TBnRP9k3",
+          "source_org": "대통령실 홈페이지 (연설문)"
+        },
+        {
+          "doc_id": "DOC-20261102-0038",
+          "paragraph_id": "DOC-20261102-0038-P07",
+          "speech_date": "2026-11-02",
+          "title": "11/2(월) 2027년 예산안 시정연설",
+          "event_name": "2027년 예산안 시정연설",
+          "statement_text": "지난 1년 5개월 동안 우리 정부는 대한민국의 경제와 민생을 회복하고",
+          "extracted_numbers": [
+            "1년",
+            "5개"
+          ],
+          "url": "https://www.president.go.kr/speeches/TBnRP9k3",
+          "source_org": "대통령실 홈페이지 (연설문)"
+        },
+        {
+          "doc_id": "DOC-20261102-0038",
+          "paragraph_id": "DOC-20261102-0038-P18",
+          "speech_date": "2026-11-02",
+          "title": "11/2(월) 2027년 예산안 시정연설",
+          "event_name": "2027년 예산안 시정연설",
+          "statement_text": "2년 연속 반등할 것이라는 전망이 나오고,",
+          "extracted_numbers": [
+            "2년"
+          ],
+          "url": "https://www.president.go.kr/speeches/TBnRP9k3",
+          "source_org": "대통령실 홈페이지 (연설문)"
+        },
+        {
+          "doc_id": "DOC-20261102-0038",
+          "paragraph_id": "DOC-20261102-0038-P19",
+          "speech_date": "2026-11-02",
+          "title": "11/2(월) 2027년 예산안 시정연설",
+          "event_name": "2027년 예산안 시정연설",
+          "statement_text": "올해 상반기에만 3.8% 성장률을 기록했으며",
+          "extracted_numbers": [
+            "3.8%"
+          ],
+          "url": "https://www.president.go.kr/speeches/TBnRP9k3",
+          "source_org": "대통령실 홈페이지 (연설문)"
+        },
+        {
+          "doc_id": "DOC-20261102-0038",
+          "paragraph_id": "DOC-20261102-0038-P21",
+          "speech_date": "2026-11-02",
+          "title": "11/2(월) 2027년 예산안 시정연설",
+          "event_name": "2027년 예산안 시정연설",
+          "statement_text": "연간 수출 1조 달러 달성이 가시권에 들어왔습니다.",
+          "extracted_numbers": [
+            "1조 달러"
+          ],
+          "url": "https://www.president.go.kr/speeches/TBnRP9k3",
+          "source_org": "대통령실 홈페이지 (연설문)"
+        },
+        {
+          "doc_id": "DOC-20261102-0038",
+          "paragraph_id": "DOC-20261102-0038-P22",
+          "speech_date": "2026-11-02",
+          "title": "11/2(월) 2027년 예산안 시정연설",
+          "event_name": "2027년 예산안 시정연설",
+          "statement_text": "1인당 국민총소득도 4만 달러를 넘으며",
+          "extracted_numbers": [
+            "4만 달러"
+          ],
+          "url": "https://www.president.go.kr/speeches/TBnRP9k3",
+          "source_org": "대통령실 홈페이지 (연설문)"
+        }
+      ]
+    },
+    {
+      "stat_id": "stat_population",
+      "category": "인구",
+      "policy_major": "인구",
+      "indicator_name": "추계인구 및 주민등록 총인구",
+      "source_org": "통계청 KOSIS 장래인구추계 / 행정안전부 주민등록인구통계",
+      "source_url": "https://kosis.kr/",
+      "stat_code": "",
+      "cycle": "A",
+      "start": "2024",
+      "end": "2026",
+      "item1": "",
+      "unit": "만 명",
+      "population": "대한민국 내 상주 총인구(추계인구) 및 주민등록인구",
+      "seasonal_adjustment": "해당 없음",
+      "comparison_caution": "통계청 장래인구추계(내국인+외국인 상주인구)와 행정안전부 주민등록인구(재외국민 포함·외국인 제외)는 집계 대상이 다릅니다.",
+      "official_series": [
+        {
+          "period": "2024",
+          "value": "5175",
+          "unit": "만 명 (장래인구추계 총인구)"
+        },
+        {
+          "period": "2025",
+          "value": "5168",
+          "unit": "만 명 (장래인구추계 총인구)"
+        },
+        {
+          "period": "2026",
+          "value": "5163",
+          "unit": "만 명 (장래인구추계 총인구)"
+        }
+      ],
+      "matched_presidential_statements": [
+        {
+          "doc_id": "DOC-20261101-0072",
+          "paragraph_id": "DOC-20261101-0072-P04",
+          "speech_date": "2026-11-01",
+          "title": "경주에서 시작한 아태지역의 미래, 선전에서 이어가겠습니다",
+          "event_name": "경주에서 시작한 아태지역의 미래, 선전에서 이어가겠습니다",
+          "statement_text": "당시 국제경제의 불확실성 속에서도 21개 회원이 지혜를 모아 ‘경주선언’을 채택하고, AI와 인구구조 변화 등 공동 과제에 함께 대응하기 위한 협력의 토대를 마련했습니다.",
+          "extracted_numbers": [
+            "21개"
+          ],
+          "url": "https://www.president.go.kr/social-media/p1WOIc0N",
+          "source_org": "대통령 공식 SNS (청와대 아카이브)"
+        },
+        {
+          "doc_id": "DOC-20261006-0156",
+          "paragraph_id": "DOC-20261006-0156-P15",
+          "speech_date": "2026-10-06",
+          "title": "제43회 국무회의 결과 관련 강유정 수석대변인 서면 브리핑",
+          "event_name": "제43회 국무회의 결과",
+          "statement_text": "농림축산식품부가 준비한 기본소득 관련 부처 협조 사항에 대해 보고받은 이 대통령은 기본소득 지급 후 10개 군의 인구가 5% 가량 증가한 것에 주목했습니다. 이어 “농지를 전용해 태양광 사업을 하면 몇 배의 소득이 있다”면서 “재생에너지 사회 대전환을 기획하는 건 지방 소멸을 막는 근본적인 대책”이라고 언급했습니다.",
+          "extracted_numbers": [
+            "10개",
+            "5%"
+          ],
+          "url": "https://www.president.go.kr/briefings/NDBA0Qlt",
+          "source_org": "대통령실 홈페이지 (브리핑)"
+        },
+        {
+          "doc_id": "DOC-20261003-0187",
+          "paragraph_id": "DOC-20261003-0187-P04",
+          "speech_date": "2026-10-03",
+          "title": "이재명 대통령, 청송군·영양군 현장 방문 및 주민 간담회 관련 김성완 대변인 서면 브리핑",
+          "event_name": "이재명 대통령, 청송군·영양군 현장 방문 및 주민 간담회",
+          "statement_text": "상점을 둘러보던 중 이 대통령이 \"면 지역에서 창업하기 쉽지 않았을텐데, 용기가 필요했겠다\"라는 말을 건네자, 청년 사장은 \"가게를 하나 차리는게 목표였는데, 기본 소득 때문에 장사할 만하다\"고 답했습니다. 다른 상점의 사장들도 기본소득의 효과로 매출이 늘어난 것을 체감하고 있다며, \"요즘 장사할 맛난다\"고 한목소리로 말했습니다. 청송군수는 \"기본소득을 시행한 지 2~3개월 만에 인구가 1500명이 늘었다\"며, \"앞으로 3천명까지 늘어날 것으로 본다\"고 덧붙이기도 했습니다.",
+          "extracted_numbers": [
+            "3개",
+            "1500명",
+            "3천명"
+          ],
+          "url": "https://www.president.go.kr/briefings/3yL0CRPk",
+          "source_org": "대통령실 홈페이지 (브리핑)"
+        },
+        {
+          "doc_id": "DOC-20260901-0447",
+          "paragraph_id": "DOC-20260901-0447-P87",
+          "speech_date": "2026-09-01",
+          "title": "9/16(수) 한-중앙아시아 비즈니스 서밋 특별세션 기조연설",
+          "event_name": "한-중앙아시아 비즈니스 서밋 특별세션 기조연설",
+          "statement_text": "중앙아시아는 8,400만 명에 달하는 인구에",
+          "extracted_numbers": [
+            "8,400만 명"
+          ],
+          "url": "https://www.president.go.kr/speeches/Lj0SVdhs",
+          "source_org": "대통령실 홈페이지 (연설문)"
+        },
+        {
+          "doc_id": "DOC-20260901-0458",
+          "paragraph_id": "DOC-20260901-0458-P07",
+          "speech_date": "2026-09-01",
+          "title": "이 대통령, 중앙아 5개국 릴레이 정상외교 돌입 관련 강유정 수석대변인 서면 브리핑",
+          "event_name": "이 대통령, 중앙아 5개국 릴레이 정상외교 돌입",
+          "statement_text": "이번 정상외교 일정의 시작을 여는 우즈베키스탄은 교통, 인프라 구축 사업의 핵심 파트너로서 중앙아시아 최대 인구를 보유한 신흥 시장입니다. 이 대통령은 대한민국을 국빈 방문한 우즈베키스탄 샤브카트 미르지요예프 대통령과의 정상회담을 통해 우즈베키스탄과의 협력 지평을 보다 확장해 나갈 계획입니다. 양 정상 임석하에 총 13건의 정부부처 간 협정 및 MOU 교환식이 있을 예정입니다.",
+          "extracted_numbers": [
+            "13건"
+          ],
+          "url": "https://www.president.go.kr/briefings/NDTB0Qlt",
+          "source_org": "대통령실 홈페이지 (브리핑)"
+        },
+        {
+          "doc_id": "DOC-20260702-0643",
+          "paragraph_id": "DOC-20260702-0643-P08",
+          "speech_date": "2026-07-02",
+          "title": "이재명  대통령 부부, 샌프란시스코 동포 오찬간담회 참석 관련 강유정 수석대변인 서면브리핑",
+          "event_name": "이재명  대통령 부부, 샌프란시스코 동포 오찬간담회 참석",
+          "statement_text": "김동신 센드버드 대표는 “10년 전 분당에 살 때 당시 시장이셨던 대통령님께 ‘성남이 참 살기 좋아졌다’라고 페이스북 메신저로 인사드렸는데, 대통령님께서 직접 답장을 주셨던 기억이 난다”라며, “인구 감소로 인한 내수시장 축소에 처한 한국 경제의 유일한 돌파구는 사업과 자본의 글로벌 진출\"이라고 했습니다.",
+          "extracted_numbers": [
+            "10년"
+          ],
+          "url": "https://www.president.go.kr/briefings/mgIxvBz8",
+          "source_org": "대통령실 홈페이지 (브리핑)"
+        }
+      ]
+    },
+    {
+      "stat_id": "stat_fertility_rate",
+      "category": "출생률",
+      "policy_major": "인구",
+      "indicator_name": "합계출산율 및 출생아 수 증감률",
+      "source_org": "통계청 KOSIS 인구동향조사",
+      "source_url": "https://kosis.kr/",
+      "stat_code": "",
+      "cycle": "Q",
+      "start": "2024Q1",
+      "end": "2026Q3",
+      "item1": "",
+      "unit": "명 (가임여성 1명당) / 출생아 수(명, 전년동기비 %)",
+      "population": "전국 출생신고 기반 인구동향조사",
+      "seasonal_adjustment": "원계열 (월별·분기별 잠정치 및 연간 확정치)",
+      "comparison_caution": "합계출산율(가임여성 1명당 기대 출생아 수)과 월별·누적 출생아 수 전년동기대비 증가율(예: 2026년 1~9월 출생아 수 14.3% 증가)은 지표 정의와 단위가 다릅니다.",
+      "official_series": [
+        {
+          "period": "2024",
+          "value": "0.75",
+          "unit": "명 (합계출산율)"
+        },
+        {
+          "period": "2025",
+          "value": "0.79",
+          "unit": "명 (합계출산율)"
+        },
+        {
+          "period": "2026 1~9월",
+          "value": "+14.3",
+          "unit": "% (출생아 수 전년동기비 증감률, KTV·통계청 공식발표)"
+        }
+      ],
+      "matched_presidential_statements": [
+        {
+          "doc_id": "DOC-20261102-0038",
+          "paragraph_id": "DOC-20261102-0038-P148",
+          "speech_date": "2026-11-02",
+          "title": "11/2(월) 2027년 예산안 시정연설",
+          "event_name": "2027년 예산안 시정연설",
+          "statement_text": "육아수당 150만 원을 새로 지급하게 됩니다.",
+          "extracted_numbers": [
+            "150만 원"
+          ],
+          "url": "https://www.president.go.kr/speeches/TBnRP9k3",
+          "source_org": "대통령실 홈페이지 (연설문)"
+        },
+        {
+          "doc_id": "DOC-20261102-0038",
+          "paragraph_id": "DOC-20261102-0038-P158",
+          "speech_date": "2026-11-02",
+          "title": "11/2(월) 2027년 예산안 시정연설",
+          "event_name": "2027년 예산안 시정연설",
+          "statement_text": "출생부터 18세까지 부모와 정부가 함께 연 200만 원을 저축할 경우",
+          "extracted_numbers": [
+            "200만 원"
+          ],
+          "url": "https://www.president.go.kr/speeches/TBnRP9k3",
+          "source_org": "대통령실 홈페이지 (연설문)"
+        },
+        {
+          "doc_id": "DOC-20261102-0038",
+          "paragraph_id": "DOC-20261102-0038-P166",
+          "speech_date": "2026-11-02",
+          "title": "11/2(월) 2027년 예산안 시정연설",
+          "event_name": "2027년 예산안 시정연설",
+          "statement_text": "신혼부부에게 혼인지원금 100만 원을 지급하고,",
+          "extracted_numbers": [
+            "100만 원"
+          ],
+          "url": "https://www.president.go.kr/speeches/TBnRP9k3",
+          "source_org": "대통령실 홈페이지 (연설문)"
+        },
+        {
+          "doc_id": "DOC-20261102-0061",
+          "paragraph_id": "DOC-20261102-0061-P03",
+          "speech_date": "2026-11-02",
+          "title": "이재명 대통령, 공적주택 제대로 알리기 현장 방문 및 소통 간담회 관련 안귀령 부대변인 서면 브리핑",
+          "event_name": "이재명 대통령, 공적주택 제대로 알리기 현장 방문 및 소통 간담회",
+          "statement_text": "먼저 이재명 대통령은 공적주택을 직접 둘러보며 이성훈 한국토지주택공사(LH) 사장으로부터 공급 실적과 향후 계획을 보고받았습니다. 이날 방문한 서울 은평구 응암동 공적주택은 지하철 새절역에 인접해 있으며, 방 3개와 화장실 2개, 팬트리 등을 갖춘 23평형 신혼부부를 위한 주택으로 총 72세대 규모입니다. 특히 도심 내 신속한 공급이 가능한 신축 매입임대주택으로, 착공부터 준공까지 약 2년이 소요됐습니다.",
+          "extracted_numbers": [
+            "3개",
+            "2개",
+            "72세대",
+            "2년"
+          ],
+          "url": "https://www.president.go.kr/briefings/SexC8dhP",
+          "source_org": "대통령실 홈페이지 (브리핑)"
+        },
+        {
+          "doc_id": "DOC-20261102-0061",
+          "paragraph_id": "DOC-20261102-0061-P05",
+          "speech_date": "2026-11-02",
+          "title": "이재명 대통령, 공적주택 제대로 알리기 현장 방문 및 소통 간담회 관련 안귀령 부대변인 서면 브리핑",
+          "event_name": "이재명 대통령, 공적주택 제대로 알리기 현장 방문 및 소통 간담회",
+          "statement_text": "이성훈 LH 사장은 전월세시장 안정을 지원하기 위해 2026년부터 2028년까지 3년간 이 같은 청년·신혼부부 주택을 서울에만 2만 호 이상 공급할 계획이라고 밝혔습니다.",
+          "extracted_numbers": [
+            "3년",
+            "2만 호"
+          ],
+          "url": "https://www.president.go.kr/briefings/SexC8dhP",
+          "source_org": "대통령실 홈페이지 (브리핑)"
+        },
+        {
+          "doc_id": "DOC-20260901-0447",
+          "paragraph_id": "DOC-20260901-0447-P88",
+          "speech_date": "2026-09-01",
+          "title": "9/16(수) 한-중앙아시아 비즈니스 서밋 특별세션 기조연설",
+          "event_name": "한-중앙아시아 비즈니스 서밋 특별세션 기조연설",
+          "statement_text": "평균 연령 27세, 출생률 3.1명의 젊은 지역입니다.",
+          "extracted_numbers": [
+            "3.1명"
+          ],
+          "url": "https://www.president.go.kr/speeches/Lj0SVdhs",
+          "source_org": "대통령실 홈페이지 (연설문)"
+        }
+      ]
+    },
+    {
+      "stat_id": "stat_industrial_accident",
+      "category": "산업재해",
+      "policy_major": "노동",
+      "indicator_name": "산업재해 사고사망자 수 및 사고사망만인율",
+      "source_org": "고용노동부 산업재해 현황 공식 통계 / KOSIS",
+      "source_url": "https://www.moel.go.kr/",
+      "stat_code": "",
+      "cycle": "Q",
+      "start": "2024Q1",
+      "end": "2026Q3",
+      "item1": "",
+      "unit": "명 / 만인율(‱)",
+      "population": "산재보험 적용 사업장 재해조사 대상 사망재해 및 승인 기준",
+      "seasonal_adjustment": "원계열 (누적치)",
+      "comparison_caution": "재해조사 대상 사고사망자 수(중대재해처벌법 관련 현장 조사 기준)와 근로복지공단 유족급여 승인 기준 사고사망자 수는 집계 시점과 기준이 다릅니다.",
+      "official_series": [
+        {
+          "period": "2024 연간",
+          "value": "589",
+          "unit": "명 (재해조사 대상 사고사망자)"
+        },
+        {
+          "period": "2025 연간",
+          "value": "553",
+          "unit": "명 (재해조사 대상 사고사망자)"
+        },
+        {
+          "period": "2026 1~3분기",
+          "value": "384",
+          "unit": "명 (재해조사 대상 사고사망자 잠정)"
+        }
+      ],
+      "matched_presidential_statements": [
+        {
+          "doc_id": "DOC-20261109-0001",
+          "paragraph_id": "DOC-20261109-0001-P40",
+          "speech_date": "2026-11-09",
+          "title": "11/9(월) 제64주년 소방의 날 기념사",
+          "event_name": "제64주년 소방의 날 기념사",
+          "statement_text": "화재로 인한 사망자는 15.7%나 감소했습니다.",
+          "extracted_numbers": [
+            "15.7%"
+          ],
+          "url": "https://www.president.go.kr/speeches/OwTQ4tAX",
+          "source_org": "대통령실 홈페이지 (연설문)"
+        },
+        {
+          "doc_id": "DOC-20261109-0002",
+          "paragraph_id": "DOC-20261109-0002-P02",
+          "speech_date": "2026-11-09",
+          "title": "대한민국 정부가 우리 소방의 119가 되겠습니다",
+          "event_name": "대한민국 정부가 우리 소방의 119가 되겠습니다",
+          "statement_text": "언제나 최선을 다하는 여러분의 헌신 덕분에 화재로 인한 사망자는 정부 출범 이후 15.7%나 감소했고, 올봄에는 산불로 인한 사망자가 단 한 명도 발생하지 않았습니다. 국민이 도움을 필요로 하는 곳이라면 전국 어디든 달려가 주신 소방 가족 여러분께 깊이 감사드립니다.",
+          "extracted_numbers": [
+            "15.7%"
+          ],
+          "url": "https://www.president.go.kr/social-media/1M3gf4zQ",
+          "source_org": "대통령 공식 SNS (청와대 아카이브)"
+        },
+        {
+          "doc_id": "DOC-20261109-0005",
+          "paragraph_id": "DOC-20261109-0005-P09",
+          "speech_date": "2026-11-09",
+          "title": "이재명 대통령, 소방공무원 격려 오찬 관련 강유정 수석대변인 서면 브리핑",
+          "event_name": "이재명 대통령, 소방공무원 격려 오찬",
+          "statement_text": "이어 이 대통령은 세종시 소재 식당으로 이동해 국민의 생명과 안전을 지키기 위해 헌신해 온 소방공무원 7명과 오찬 간담회를 가졌습니다.",
+          "extracted_numbers": [
+            "7명"
+          ],
+          "url": "https://www.president.go.kr/briefings/4cPxz7GJ",
+          "source_org": "대통령실 홈페이지 (브리핑)"
+        },
+        {
+          "doc_id": "DOC-20261109-0005",
+          "paragraph_id": "DOC-20261109-0005-P16",
+          "speech_date": "2026-11-09",
+          "title": "이재명 대통령, 소방공무원 격려 오찬 관련 강유정 수석대변인 서면 브리핑",
+          "event_name": "이재명 대통령, 소방공무원 격려 오찬",
+          "statement_text": "이에 최용철 소방청장은 화재 사망자가 지난 정부 당시 363명에서 현 정부 들어 306명으로 감소했다고 설명하며, OECD 국가들과 비교해도 낮은 수준이라고 덧붙였습니다.",
+          "extracted_numbers": [
+            "363명",
+            "306명"
+          ],
+          "url": "https://www.president.go.kr/briefings/4cPxz7GJ",
+          "source_org": "대통령실 홈페이지 (브리핑)"
+        },
+        {
+          "doc_id": "DOC-20261106-0011",
+          "paragraph_id": "DOC-20261106-0011-P02",
+          "speech_date": "2026-11-06",
+          "title": "선제적 대응으로 인명·재산 피해를 크게 줄인 공직자 여러분, 수고 많으셨습니다.",
+          "event_name": "선제적 대응으로 인명·재산 피해를 크게 줄인 공직자 여러분, 수고 많으셨습니다.",
+          "statement_text": "AI 기반 홍수예보를 고도화하고, 농업용 저수지와 발전댐 등 기존 시설을 활용해 10억 4천만 톤의 물그릇을 추가로 확보하는 등 다양한 예방 대책을 추진했습니다. 특히 하천재해로 인한 사망자는 최근 10년 만에 처음으로 한 명도 발생하지 않았습니다.",
+          "extracted_numbers": [
+            "10년"
+          ],
+          "url": "https://www.president.go.kr/social-media/VW61hWnq",
+          "source_org": "대통령 공식 SNS (청와대 아카이브)"
+        },
+        {
+          "doc_id": "DOC-20261101-0088",
+          "paragraph_id": "DOC-20261101-0088-P01",
+          "speech_date": "2026-11-01",
+          "title": "범죄 혐의자 여러분, 이제 해외도 안전한 도피처가 못됩니다. 이제부터 새로운 대한민국에서는 법과 질서를 지키시기 바랍니다.",
+          "event_name": "범죄 혐의자 여러분, 이제 해외도 안전한 도피처가 못됩니다. 이제부터 새로운 대한민국에서는 법과 질서를 지키시기 바랍니다.",
+          "statement_text": "주가조작 '범LG가 3세' 구본현, 8년 해외 도피 끝 캄보디아서 검거",
+          "extracted_numbers": [
+            "8년"
+          ],
+          "url": "https://www.president.go.kr/social-media/96guUYVL",
+          "source_org": "대통령 공식 SNS (청와대 아카이브)"
+        }
+      ]
+    },
+    {
+      "stat_id": "stat_stock_index",
+      "category": "주가지수",
+      "policy_major": "자본시장",
+      "indicator_name": "코스피(KOSPI) 및 코스닥(KOSDAQ) 지수",
+      "source_org": "한국거래소(KRX) / 한국은행 ECOS (802Y001)",
+      "source_url": "https://ecos.bok.or.kr/",
+      "stat_code": "802Y001",
+      "cycle": "M",
+      "start": "202501",
+      "end": "202610",
+      "item1": "0001000",
+      "unit": "포인트 (1980.1.4=100)",
+      "population": "한국거래소 유가증권시장 상장 보통주 시가총액 가중지수",
+      "seasonal_adjustment": "해당 없음 (시장 종가·월평균)",
+      "comparison_caution": "일중 최고치·종가 기준 지수와 월평균 지수, 그리고 PBR(주가순자산비율)·배당성향 등 기업가치 지표는 기준 시점을 명시하여 확인해야 합니다.",
+      "official_series": [],
+      "matched_presidential_statements": [
+        {
+          "doc_id": "DOC-20261106-0009",
+          "paragraph_id": "DOC-20261106-0009-P01",
+          "speech_date": "2026-11-06",
+          "title": "한-동티모르, 평화와 민주주의로 맺어진 인연을 미래를 향한 동행으로 발전시켜 나가겠습니다",
+          "event_name": "한-동티모르, 평화와 민주주의로 맺어진 인연을 미래를 향한 동행으로 발전시켜 나가겠습니다",
+          "statement_text": "오늘 조제 하무스 오르타 동티모르 대통령님과 정상회담을 갖고, 다양한 분야에서 협력 확대 방안을 논의했습니다. 2002년 양국 수교 이래 동티모르 정상으로서는 첫 공식 방한이라 뜻깊었습니다.",
+          "extracted_numbers": [
+            "2002년"
+          ],
+          "url": "https://www.president.go.kr/social-media/jCSfWAqC",
+          "source_org": "대통령 공식 SNS (청와대 아카이브)"
+        },
+        {
+          "doc_id": "DOC-20261106-0009",
+          "paragraph_id": "DOC-20261106-0009-P04",
+          "speech_date": "2026-11-06",
+          "title": "한-동티모르, 평화와 민주주의로 맺어진 인연을 미래를 향한 동행으로 발전시켜 나가겠습니다",
+          "event_name": "한-동티모르, 평화와 민주주의로 맺어진 인연을 미래를 향한 동행으로 발전시켜 나가겠습니다",
+          "statement_text": "한반도를 비롯한 역내 및 국제사회의 평화와 안정, 29년 한-아세안 특별정상회의의 성공적 개최 등을 위해서도 긴밀히 협력해 나가기로 하였습니다.",
+          "extracted_numbers": [
+            "29년"
+          ],
+          "url": "https://www.president.go.kr/social-media/jCSfWAqC",
+          "source_org": "대통령 공식 SNS (청와대 아카이브)"
+        },
+        {
+          "doc_id": "DOC-20261102-0059",
+          "paragraph_id": "DOC-20261102-0059-P04",
+          "speech_date": "2026-11-02",
+          "title": "제50회 국무회의 결과 관련 김성완 대변인 서면 브리핑",
+          "event_name": "제50회 국무회의 결과",
+          "statement_text": "이재명 정부의 국정과제 관련 법령은 총 26건으로 비상계엄을 저지한 국민의 용기와 행동을 기념하고 헌법과 민주주의 수호정신을 계승하기 위해 12월 3일을 ‘12·3 국민주권의 날’로 지정하고, ‘근로자의 날’을 ‘노동절’로 변경하는 내용의 ｢각종 기념일 등에 관한 규정｣ 일부개정령안 대통령령안 등입니다.",
+          "extracted_numbers": [
+            "26건"
+          ],
+          "url": "https://www.president.go.kr/briefings/cmzYXOZ1",
+          "source_org": "대통령실 홈페이지 (브리핑)"
+        },
+        {
+          "doc_id": "DOC-20261101-0110",
+          "paragraph_id": "DOC-20261101-0110-P01",
+          "speech_date": "2026-11-01",
+          "title": "‘조제 하무스 오르타’ 동티모르 대통령 공식 방한 관련 강유정 수석대변인 서면 브리핑",
+          "event_name": "‘조제 하무스 오르타’ 동티모르 대통령 공식 방한",
+          "statement_text": "동티모르 「조제 하무스 오르타」 대통령이 11월 5일(목)부터 7일(토)까지 이재명 대통령의 초청으로 한국을 공식 방문합니다. 오르타 대통령의 이번 방한은 2002년 양국 수교 이래 동티모르 정상의 최초 양자 공식방한입니다. 1996년 노벨평화상을 수상한 오르타 대통령은 한국 국민의 민주주의 수호 노력에 대해서도 아낌없는 찬사를 보내는 등 우리와 각별한 인연이 있는 지도자입니다.",
+          "extracted_numbers": [
+            "2002년",
+            "1996년"
+          ],
+          "url": "https://www.president.go.kr/briefings/8RUdLYMn",
+          "source_org": "대통령실 홈페이지 (브리핑)"
+        },
+        {
+          "doc_id": "DOC-20261002-0227",
+          "paragraph_id": "DOC-20261002-0227-P03",
+          "speech_date": "2026-10-02",
+          "title": "의무공개매수제 관련 토론과 의견을 구합니다.",
+          "event_name": "의무공개매수제 관련 토론과 의견을 구합니다.",
+          "statement_text": "일각에서는 대주주 지분을 포함해 '50%+1주' 매수를 의무화하되, 소액주주 지분까지 공평하게 안분하여 매도권리를 보장해야 한다고 주장합니다. 하지만 이 경우 경영권을 넘기는 대주주가 보유 지분 전체를 매각하지 못하고 남은 주식을 시장가격으로 처분해야 하는 문제가 생깁니다. 자연히 대주주의 매각 유인이 떨어져 기업 구조조정이나 건전한 M&A 자체가 위축될 수 있다는 지적이 나오는 이유입니다.",
+          "extracted_numbers": [
+            "50%"
+          ],
+          "url": "https://www.president.go.kr/social-media/8R9iLYMn",
+          "source_org": "대통령 공식 SNS (청와대 아카이브)"
+        },
+        {
+          "doc_id": "DOC-20261002-0227",
+          "paragraph_id": "DOC-20261002-0227-P06",
+          "speech_date": "2026-10-02",
+          "title": "의무공개매수제 관련 토론과 의견을 구합니다.",
+          "event_name": "의무공개매수제 관련 토론과 의견을 구합니다.",
+          "statement_text": "M&A 활성화를 위해 50% +1 주를 강제매수하게 하되 대주주 지분을 전부 인수하고 남은 부분만 소액주주들이 안분해서 매수청구할 수 있게 하자는 절충적 의견도 있습니다.",
+          "extracted_numbers": [
+            "50%"
+          ],
+          "url": "https://www.president.go.kr/social-media/8R9iLYMn",
+          "source_org": "대통령 공식 SNS (청와대 아카이브)"
+        }
+      ]
+    }
+  ]
+}
