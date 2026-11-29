@@ -7,6 +7,7 @@ import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 import { createEngine } from '../src/engine';
+import { evidenceFirst } from '../src/aiClient';
 import { SUGGESTED_QUESTIONS } from '../src/engine/suggestedQuestions';
 import { TEMPLATE_COUNT } from '../src/engine/responseTemplates';
 import { buildStreamUnits } from '../src/engine/streamPlan';
@@ -474,4 +475,24 @@ describe('정책 세부 집계',()=>{
     expect(t?.type==='table'&&t.rows.some(r=>r[1]==='수출 확대 분석')).toBe(true);
     expect(t?.type==='table'&&t.rows.some(r=>r[1]==='존재하지 않는 용어')).toBe(false);
   });
+});
+
+
+describe('AI 발언 우선 답변',()=>{
+ it('검증된 원문을 그대로 앞에 표시하고 AI 해석은 뒤에 둔다',()=>{
+  const a=engine.answer('지역 균형발전에 대한 구상은?');
+  expect(a.citations.length).toBeGreaterThan(0);
+  const refs=a.citations.map((c,i)=>({...c,quotable:i===0}));
+  const blocks=evidenceFirst(a,refs,new Set(refs.map(c=>c.n)),[{type:'paragraph',segments:[{t:'text',text:'테스트 해석'}]}],'의미는?');
+  const h=blocks.findIndex(b=>b.type==='heading'&&b.text==='AI 해석');
+  const quotes=blocks.slice(0,h).filter(b=>b.type==='quotation'||b.type==='report');
+  expect(quotes.length).toBeGreaterThan(0);
+  for(const q of quotes){if(q.type==='quotation'||q.type==='report'){expect(q.text).toBe(refs.find(c=>c.n===q.cite)?.excerpt);expect(q.type==='quotation').toBe(refs.find(c=>c.n===q.cite)?.quotable);}}
+  expect(h).toBeLessThan(blocks.length-1);
+ });
+ it('통계 질문은 계산 표를 변형하지 않는다',()=>{
+  const a=engine.answer('대통령이 가장 많이 언급한 경제 정책은?');const table=a.blocks.find(b=>b.type==='table');
+  const b=evidenceFirst(a,a.citations,new Set(),[{type:'paragraph',segments:[{t:'text',text:'테스트 해석'}]}],'경제 정책');
+  expect(b[0]).toEqual(table);
+ });
 });

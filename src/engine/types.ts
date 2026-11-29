@@ -76,6 +76,8 @@ export interface CitationRef {
   url: string;
   sourceOrg: string;
   excerpt: string;
+  /** 검색 엔진이 표시 문장을 직접 인용할 수 있다고 검증한 경우만 true */
+  quotable?: boolean;
   /** 같은 발언을 전한 다른 출처 (대표 출처 외) */
   alsoIn: { date: string; kindLabel: string; url: string; title: string; docId: string }[];
 }

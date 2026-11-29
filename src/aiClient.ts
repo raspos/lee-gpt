@@ -30,6 +30,26 @@ export async function rewriteQuestion(query:string,prev:ConversationContextState
   const r=await call({task:'plan',question:query,context});
   return typeof r?.query==='string'&&r.query.trim().length>0&&r.query.length<=300?r.query.trim():null;
 }
+/** Show verified source excerpts before interpretation. Never let the model generate quote text. */
+export function evidenceFirst(a:ComposedAnswer,refs:ComposedAnswer['citations'],cited:Set<number>,analysis:AnswerBlock[],query:string):AnswerBlock[]{
+ const tables=a.blocks.filter(b=>b.type==='table'||b.type==='chart');
+ const citedRefs=refs.filter(c=>cited.has(c.n));
+ const pool=citedRefs.length?citedRefs:refs;
+ const chronological=[...pool].sort((x,y)=>x.date.localeCompare(y.date));
+ const comparative=/달라|변화|바뀌|비교|시기별|전과/.test(query);
+ const chosen:typeof pool=[];
+ const add=(c:typeof pool[number]|undefined)=>{if(c&&!chosen.some(x=>x.n===c.n||x.excerpt===c.excerpt)&&chosen.length<5)chosen.push(c);};
+ if(comparative){add(chronological[0]);add(chronological[chronological.length-1]);}
+ for(const c of pool)add(c);
+ const sorted=chosen.sort((x,y)=>comparative?x.date.localeCompare(y.date):y.date.localeCompare(x.date));
+ const excerpts:AnswerBlock[]=sorted.map(c=>{
+   const original=a.citations.find(x=>x.evidenceId===c.evidenceId&&x.excerpt===c.excerpt);
+   const old=original&&a.blocks.find(b=>(b.type==='quotation'||b.type==='report')&&b.cite===original.n&&b.text===c.excerpt);
+   const direct=c.quotable??(old?old.type==='quotation':/^(대통령 직접 발언|대통령이 직접 쓴 SNS 본문)$/.test(c.attributionLabel));
+   return {type:direct?'quotation':'report',text:c.excerpt,cite:c.n,meta:c.date+' · '+c.kindLabel+(c.venue?' · '+c.venue:'')};
+ });
+ return [...tables,...(excerpts.length?[{type:'heading' as const,text:'실제 발언'},...excerpts]:[]),{type:'heading',text:'AI 해석'},...analysis];
+}
 export async function addAiExplanation(query:string,a:ComposedAnswer,prev:ConversationContextState|null):Promise<ComposedAnswer>{
  const tables=a.blocks.filter(b=>b.type==='table'||b.type==='chart');const preserve=tables.length>0;
  const refs=(preserve?a.citations:a.analysisEvidence?.length?a.analysisEvidence:a.citations).slice(0,24);
@@ -42,10 +62,12 @@ export async function addAiExplanation(query:string,a:ComposedAnswer,prev:Conver
  if(!Array.isArray(r?.sections))return fallback();
  const valid=new Set(evidence.map(e=>e.n)),cited=new Set<number>(),texts:string[]=[];const blocks:AnswerBlock[]=[];
  for(const x of r.sections.slice(0,8)){if(!x||typeof x.heading!=='string'||typeof x.text!=='string'||!x.text.trim()||!Array.isArray(x.sources))continue;const ids=[...new Set<number>(x.sources.filter((n:unknown):n is number=>typeof n==='number'&&valid.has(n)))];if(!ids.length&&!preserve)continue;ids.forEach(n=>cited.add(n));texts.push(x.text);if(x.heading.trim())blocks.push({type:'heading',text:x.heading.slice(0,70)});blocks.push({type:'paragraph',segments:[{t:'text',text:x.text.slice(0,1500)+' '},...ids.map(n=>({t:'cite' as const,n}))]});}
- if(!texts.length)return fallback();if(preserve)blocks.push(...tables);
- const citations=preserve?a.citations:refs.filter(c=>cited.has(c.n));
+ if(!texts.length)return fallback();
+ const ordered=evidenceFirst(a,refs,cited,blocks,query);
+ const displayed=new Set(ordered.flatMap(b=>b.type==='quotation'||b.type==='report'?[b.cite]:[]));
+ const citations=preserve?a.citations:refs.filter(c=>cited.has(c.n)||displayed.has(c.n));
  const followUps=[...new Set(['맥락은?','의미는?','이전 발언과 달라진 점은?',...(Array.isArray(r.followUps)?r.followUps.filter((x:unknown):x is string=>typeof x==='string'&&x.length<=60).slice(0,2):[])])];
- return {...a,noEvidence:false,blocks,citations,followUps,analysisEvidence:undefined,context:{...a.context,aiHistory:[...history,{question:query,answer:texts.join('\n').slice(0,1800)}].slice(-3),lastAnswer:{blocks,citations}}};
+ return {...a,noEvidence:false,blocks:ordered,citations,followUps,analysisEvidence:undefined,context:{...a.context,evidenceIds:citations.map(c=>c.evidenceId),aiHistory:[...history,{question:query,answer:texts.join('\n').slice(0,1800)}].slice(-3),lastAnswer:{blocks:ordered,citations}}};
 }
 
 export async function aiSubtopics(question:string,r:PolicyRanking):Promise<PolicySubtopic[]>{
