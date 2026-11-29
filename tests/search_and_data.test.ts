@@ -217,6 +217,15 @@ describe('LEE GPT Data Integrity & 105 Natural Language Question Verification Su
     }
   });
 
+  it('Timeline: retain latest verified housing remarks, reject irrelevant cultural quotes', () => {
+    const housing = timelinesData.domains.find(d => d.slug === 'real-estate')!;
+    expect(housing.events.some(e => e.speech_date === '2026-11-29' && /핵심 지역|핵심지|부동산|주택|집값|전월세/.test(e.quote))).toBe(true);
+    expect(housing.events[0].speech_date >= '2026-11-29').toBe(true);
+    expect(housing.comparisons.early_vs_recent.sample_quote_a).not.toMatch(/토니상|어쩌면 해피엔딩/);
+    expect(housing.events.every(e => e.quotable !== undefined && e.keywords.length > 0)).toBe(true);
+    console.log('Housing timeline latest:', JSON.stringify(housing.events.slice(0,3).map(e=>({date:e.speech_date,title:e.title,quote:e.quote}))));
+  });
+
   it('5. Verifies 13 Official Statistical Series (ECOS/KOSIS) metadata and side-by-side linking', () => {
     expect(statsData.indicators.length).toBe(13);
     for (const ind of statsData.indicators) {
