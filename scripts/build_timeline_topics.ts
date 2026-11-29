@@ -29,8 +29,8 @@ const year = latest.slice(0,4);
 
 type Topic = { slug: string; name: string; group: string; majors: string[]; concepts?: string[]; terms?: TermSpec[] };
 const topics: Topic[] = [
-  {slug:'real-estate',name:'부동산',group:'경제·금융',majors:['부동산']},
-  {slug:'housing-supply',name:'주택 공급·재건축',group:'경제·금융',majors:['부동산'],concepts:['housing_supply']},
+  {slug:'real-estate',name:'부동산',group:'경제·금융',majors:['부동산'],terms:['부동산','집값','주택','주택시장','주택가격','아파트','전세','월세','전월세','주거','다주택','공적주택','공공주택','공공임대','임대주택','매입임대','재건축','재개발','신도시','택지','분양','종부세','종합부동산세']},
+  {slug:'housing-supply',name:'주택 공급·재건축',group:'경제·금융',majors:['부동산'],terms:['주택공급','공적주택','공공주택','공공임대','임대주택','매입임대','재건축','재개발','신도시','택지',['주택','인허가'],['주택','착공'],['주택','공급'],['아파트','공급'],['부동산','공급']]},
   {slug:'rent',name:'전월세·주거 안정',group:'경제·금융',majors:['부동산'],concepts:['rent']},
   {slug:'finance',name:'금융',group:'경제·금융',majors:['금융']},
   {slug:'exchange-rates',name:'환율·금리',group:'경제·금융',majors:['금융','경제'],concepts:['base_rate'],terms:['환율','원화 가치','외환시장','달러당','통화정책','원화값','달러 강세']},
@@ -97,7 +97,9 @@ const domains: TimelineDomain[] = topics.map(t => {
       for (const [pool,quotable] of [[e.quoteSentences,true],[e.reportSentences,false]] as const) {
         for (const text of pool) {
           if (text.length < 8) continue;
-          const terms = hits(text,specs);
+          // A topic mentioned only in the setup to a separate aside is not the topic of the remark.
+          const aside = !quotable ? text.match(/질문에\s*답하다(?:가)?\s+(.+)/) : null;
+          const terms = hits(aside ? aside[1] : text,specs);
           if (!terms.length) continue;
           if (!best || e.trust > best.e.trust || (e.trust === best.e.trust && (terms.length > best.terms.length || (terms.length===best.terms.length && quotable && !best.quotable)))) best={e,text,terms,quotable};
         }
@@ -114,7 +116,7 @@ const domains: TimelineDomain[] = topics.map(t => {
   // One representative remark per document in the visible stream; counts remain segment-based.
   const seen = new Set<string>();
   const events=rows.filter(r=>{if(seen.has(r.event.doc_id))return false;seen.add(r.event.doc_id);return true}).map(r=>r.event);
-  const related=tracker.filter(p=>specific ? concepts.some(c=>c.tracker?.includes(p.policy_id)) : t.majors.includes(p.policy_major))
+  const related=tracker.filter(p=>specific && concepts.length ? concepts.some(c=>c.tracker?.includes(p.policy_id)) : t.majors.includes(p.policy_major))
     .map(p=>({policy_id:p.policy_id,title:p.title,current_stage:p.current_stage,first_directive_date:p.first_directive_date,policy_announced_date:p.policy_announced_date,ministries:p.ministries}));
   return {slug:t.slug,name:t.name,group:t.group,majors:t.majors,total_speeches:rows.length,directive_speeches:rows.filter(r=>r.event.is_directive).length,
     first_speech:first?{doc_id:first.doc_id,speech_date:first.speech_date,title:first.title,quote:first.quote,url:first.url}:null,
