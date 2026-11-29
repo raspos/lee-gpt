@@ -44,7 +44,7 @@ export function answerToPlainText(a: ComposedAnswer): string {
     lines.push('\n출처');
     for (const c of a.citations) lines.push(`[${c.n}] ${c.date} ${c.kindLabel} ${c.url}`);
   }
-  lines.push('\n— 이재명GPT (DataBrew 독립 서비스, 대통령실 공식 서비스 아님)');
+  lines.push('\n— 이재명GPT (databrew 독립 서비스, 대통령실 공식 서비스 아님)');
   return lines.join('\n');
 }
 

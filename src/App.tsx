@@ -8,6 +8,7 @@ import { TimelineView } from './components/TimelineView';
 import { TrackerView } from './components/TrackerView';
 import { ChatSidebar, ViewId } from './components/chat/ChatSidebar';
 import { PromptComposer } from './components/chat/PromptComposer';
+import { RollingSuggestion } from './components/chat/RollingPlaceholder';
 import { AnswerTurn, Turn } from './components/chat/AnswerTurn';
 import type { ViewTarget } from './components/chat/AnswerRenderer';
 import { useAutoScroll } from './hooks/useAutoScroll';
@@ -39,6 +40,7 @@ export const App: React.FC = () => {
   const [view, setView] = useState<ViewId>('ASK');
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [input, setInput] = useState('');
+  const [composerFocused, setComposerFocused] = useState(false);
   const [turns, setTurns] = useState<Turn[]>([]);
   const [threadId, setThreadId] = useState(() => newId('t'));
   const [engineReady, setEngineReady] = useState(false);
@@ -298,7 +300,7 @@ export const App: React.FC = () => {
                 <PanelLeft className="w-5 h-5" />
               </button>
             )}
-            <button type="button" onClick={startNew} className="px-2 py-1.5 rounded-lg text-[17px] font-semibold tracking-tight hover:bg-[#F4F4F4]">
+            <button type="button" onClick={startNew} className="px-2 py-1 rounded-lg text-[21px] sm:text-[23px] font-bold tracking-tight hover:bg-[#F4F4F4]">
               이재명GPT
             </button>
           </div>
@@ -315,11 +317,23 @@ export const App: React.FC = () => {
               <div className="flex-1 flex flex-col items-center justify-center px-4 pb-[12vh]">
                 <h1 className="text-[26px] sm:text-[30px] font-semibold tracking-tight text-center mb-7">무엇이 궁금하신가요?</h1>
                 <div className="w-full max-w-[760px]">
-                  <PromptComposer value={input} onChange={setInput} onSubmit={(q) => ask(q)} onStop={stop} busy={false} rolling placeholder="대통령의 공개 발언에 대해 질문해 보세요" />
+                  <PromptComposer
+                    value={input}
+                    onChange={setInput}
+                    onSubmit={(q) => ask(q)}
+                    onStop={stop}
+                    busy={false}
+                    placeholder="대통령의 공개 발언에 대해 질문해 보세요"
+                    onFocusChange={setComposerFocused}
+                  />
+                  <RollingSuggestion paused={composerFocused || input.length > 0} onPick={(q) => ask(q)} />
                 </div>
               </div>
               <footer className="px-4 pb-4 text-center text-[12px] text-[#8A8A8A]" style={{ paddingBottom: 'max(16px, env(safe-area-inset-bottom))' }}>
-                DataBrew의 독립 데이터저널리즘 서비스이며 대통령실 공식 서비스가 아닙니다 ·{' '}
+                <a href="https://raspos.github.io/databrew/" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-[#171717]">
+                  databrew
+                </a>
+                의 독립 데이터저널리즘 서비스이며 대통령실 공식 서비스가 아닙니다 ·{' '}
                 <button type="button" onClick={() => navigate('DATA')} className="underline underline-offset-2 hover:text-[#171717]">
                   데이터 및 방법론
                 </button>
@@ -358,7 +372,7 @@ export const App: React.FC = () => {
               )}
               <div className="shrink-0 bg-white px-3 sm:px-4 pt-1" style={{ paddingBottom: 'max(10px, env(safe-area-inset-bottom))' }}>
                 <div className="max-w-[800px] mx-auto">
-                  <PromptComposer value={input} onChange={setInput} onSubmit={(q) => ask(q)} onStop={stop} busy={busy} rolling={false} placeholder="이어서 질문하기" />
+                  <PromptComposer value={input} onChange={setInput} onSubmit={(q) => ask(q)} onStop={stop} busy={busy} placeholder="이어서 질문하기" />
                   <p className="mt-1.5 text-center text-[11.5px] text-[#9A9A9A]">공개 발언 원문을 검색해 정리한 답변입니다. 대통령실 공식 서비스가 아닙니다.</p>
                 </div>
               </div>

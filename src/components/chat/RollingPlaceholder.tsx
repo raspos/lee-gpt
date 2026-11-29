@@ -3,23 +3,22 @@ import { SUGGESTED_QUESTIONS, shortSuggestions } from '../../engine/suggestedQue
 import { prefersReducedMotion } from '../../hooks/useStreamingResponse';
 
 interface Props {
-  active: boolean;
-  focused: boolean;
-  staticText: string;
-  onCurrent: (q: string) => void;
+  /** 입력창에 포커스가 있거나 글자가 있으면 멈춘다 */
+  paused: boolean;
+  onPick: (q: string) => void;
 }
 
-/** 입력창 안에서 예상 질문을 하나씩 바꿔 보여준다. 포커스·입력 중에는 멈춘다. */
-export const RollingPlaceholder: React.FC<Props> = ({ active, focused, staticText, onCurrent }) => {
+/** 입력창 아래에서 예상 질문을 한 줄씩 바꿔 보여준다. 누르면 바로 질문한다. */
+export const RollingSuggestion: React.FC<Props> = ({ paused, onPick }) => {
   const [narrow, setNarrow] = useState(() => typeof window !== 'undefined' && window.innerWidth < 640);
   const list = useMemo(() => {
     const base = narrow ? shortSuggestions() : SUGGESTED_QUESTIONS;
-    // 분야가 고르게 섞이도록 시작점을 날짜로 바꾼다
     const offset = new Date().getDate() % base.length;
     return [...base.slice(offset), ...base.slice(0, offset)].map((s) => s.q);
   }, [narrow]);
   const [idx, setIdx] = useState(0);
   const [phase, setPhase] = useState<'in' | 'out'>('in');
+  const [hover, setHover] = useState(false);
 
   useEffect(() => {
     const onResize = () => setNarrow(window.innerWidth < 640);
@@ -28,11 +27,7 @@ export const RollingPlaceholder: React.FC<Props> = ({ active, focused, staticTex
   }, []);
 
   useEffect(() => {
-    onCurrent(list[idx % list.length]);
-  }, [idx, list, onCurrent]);
-
-  useEffect(() => {
-    if (!active) return;
+    if (paused || hover) return;
     const reduced = prefersReducedMotion();
     let t2: number | undefined;
     const t = window.setInterval(() => {
@@ -51,13 +46,25 @@ export const RollingPlaceholder: React.FC<Props> = ({ active, focused, staticTex
       if (t2) window.clearTimeout(t2);
       setPhase('in');
     };
-  }, [active, list.length]);
+  }, [paused, hover, list.length]);
 
+  const current = list[idx % list.length];
   return (
-    <div className="pointer-events-none absolute left-5 right-14 top-3.5 text-[16px] leading-[1.6] text-[#9A9A9A] truncate" aria-hidden="true">
-      <span className={`inline-block transition-all duration-300 ${phase === 'in' ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-1'}`}>
-        {focused ? staticText : list[idx % list.length]}
-      </span>
+    <div className="mt-4 flex justify-center">
+      <button
+        type="button"
+        onClick={() => onPick(current)}
+        onMouseEnter={() => setHover(true)}
+        onMouseLeave={() => setHover(false)}
+        onFocus={() => setHover(true)}
+        onBlur={() => setHover(false)}
+        aria-label={`예상 질문: ${current}`}
+        className="group inline-flex items-center gap-2 max-w-full px-3.5 py-1.5 rounded-full text-[14px] text-[#737373] hover:bg-[#F4F4F4] hover:text-[#171717] transition-colors"
+      >
+        <span className="shrink-0 text-[12.5px] text-[#9A9A9A]">예상 질문</span>
+        <span className="text-[#D4D4D4]">|</span>
+        <span className={`truncate transition-all duration-300 ${phase === 'in' ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-1'}`}>{current}</span>
+      </button>
     </div>
   );
 };

@@ -129,7 +129,7 @@ export const ChatSidebar: React.FC<Props> = ({
             rel="noopener noreferrer"
             className="w-full flex items-center justify-between px-3 py-2 rounded-xl text-[14px] text-[#737373] hover:bg-[#ECECEC] hover:text-[#171717]"
           >
-            DataBrew
+            databrew
             <ExternalLink className="w-3.5 h-3.5" />
           </a>
         </div>
