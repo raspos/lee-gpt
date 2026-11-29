@@ -17,6 +17,7 @@ export interface EngineIndex {
   maxDate: string;
   minDate: string;
   df: Map<string, number>;
+  postings: Map<string, Set<ValidatedEvidence>>;
   byDoc: Map<string, ValidatedEvidence[]>;
 }
 
@@ -41,7 +42,7 @@ export function buildIndex(evidence: ValidatedEvidence[]): EngineIndex {
     if (arr) arr.push(e);
     else byDoc.set(e.docId, [e]);
   }
-  return { evidence, maxDate, minDate, df: new Map(), byDoc };
+  return { evidence, maxDate, minDate, df: new Map(), postings: new Map(), byDoc };
 }
 
 function specKey(spec: TermSpec): string {
@@ -72,9 +73,11 @@ export function idf(index: EngineIndex, spec: TermSpec): number {
   const key = specKey(spec);
   let df = index.df.get(key);
   if (df === undefined) {
-    df = 0;
-    for (const e of index.evidence) if (specMatches(textOf(e), spec)) df++;
+    const matches = new Set<ValidatedEvidence>();
+    for (const e of index.evidence) if (specMatches(textOf(e), spec)) matches.add(e);
+    df = matches.size;
     index.df.set(key, df);
+    index.postings.set(key, matches);
   }
   const N = index.evidence.length || 1;
   return Math.log(1 + (N - df + 0.5) / (df + 0.5));
@@ -182,7 +185,20 @@ export function scoreEvidence(index: EngineIndex, plan: QueryPlan): ScoredEviden
     else plan.focusMissing.push(term);
   }
 
+  // A concept must match at least one core expression. Unioning postings is
+  // a lossless prefilter; exclusions and exact scoring still run below.
+  const candidates = new Set<ValidatedEvidence>();
+  // Removing excluded terms may create a word boundary, so use the original
+  // complete scan for those concepts to preserve matching semantics.
+  const usePostings = plan.concepts.length > 0 && !plan.concepts.some(c => c.exclude?.length);
+  for (const c of usePostings ? plan.concepts : []) {
+    for (const spec of c.core) {
+      idf(index, spec);
+      for (const e of index.postings.get(specKey(spec)) || []) candidates.add(e);
+    }
+  }
   for (const ev of index.evidence) {
+    if (usePostings && !candidates.has(ev)) continue;
     if (plan.dateFrom && ev.date < plan.dateFrom) continue;
     if (plan.dateTo && ev.date > plan.dateTo) continue;
     if (!eventMatches(ev, plan)) continue;

@@ -134,7 +134,7 @@ export const AnswerTurn: React.FC<Props> = ({
         {turn.status === 'cancelled' && <p className="text-[14px] text-[#737373]">답변을 중단했습니다.</p>}
         {turn.status === 'error' && (
           <p className="text-[15px] text-[#525252]">
-            자료를 불러오지 못해 답변하지 못했습니다. 잠시 후 다시 시도해 주세요.
+            {turn.error && /[가-힣]/.test(turn.error) ? turn.error : '검색 중 오류가 발생했습니다. 다시 시도해 주세요.'}
             <button type="button" className="ml-2 underline" onClick={() => onRetry(turn.id)}>
               다시 시도
             </button>

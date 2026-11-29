@@ -26,7 +26,11 @@ import {
   TrackerDataset,
 } from './types';
 
-const DATA_VERSION = '20261130_v6';
+const DATA_VERSION = '20261130_v7';
+const ANSWER_TIMEOUT_MS = 10000;
+type AnswerReply = { answer?: ComposedAnswer; error?: string };
+type AnswerCache = { answers: Record<string, ComposedAnswer> };
+const cacheKey = (q: string) => q.trim().replace(/\s+/g, ' ').replace(/[?？]+$/, '').trim();
 
 function newId(prefix: string) {
   return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
@@ -68,13 +72,40 @@ export const App: React.FC = () => {
   const turnsRef = useRef<Turn[]>([]);
   turnsRef.current = turns;
 
-  // ── 답변 엔진 워커 (대용량 코퍼스는 첫 화면과 분리해 불러온다)
-  useEffect(() => {
+  // Static answers load independently of the large search corpus.
+  const cacheRef = useRef<Promise<AnswerCache | null> | null>(null);
+  const loadAnswerCache = useCallback(() => {
+    if (!cacheRef.current) {
+      const controller = new AbortController();
+      const timer = window.setTimeout(() => controller.abort(), 3000);
+      cacheRef.current = fetch(`./data/answer_cache.json?v=${DATA_VERSION}`, { signal: controller.signal, cache: 'no-cache' })
+        .then(r => { if (!r.ok) throw new Error('answer cache unavailable'); return r.json() as Promise<AnswerCache>; })
+        .then(data => data && typeof data.answers === 'object' && data.answers !== null ? data : null)
+        .catch(() => null)
+        .finally(() => window.clearTimeout(timer));
+    }
+    return cacheRef.current;
+  }, []);
+
+  const resetWorker = useCallback((message: string) => {
+    const w = workerRef.current;
+    workerRef.current = null;
+    if (w) w.terminate();
+    setEngineReady(false);
+    const callbacks = [...pending.current.values()];
+    pending.current.clear();
+    callbacks.forEach(cb => cb({ error: message }));
+  }, []);
+
+  const startWorker = useCallback((): Worker => {
+    if (workerRef.current) return workerRef.current;
     const w = new Worker(new URL('./answer.worker.ts', import.meta.url), { type: 'module' });
     workerRef.current = w;
     w.onmessage = (e: MessageEvent) => {
+      if (workerRef.current !== w) return;
       const m = e.data;
       if (m.type === 'READY') setEngineReady(true);
+      else if (m.type === 'INIT_ERROR') resetWorker('발언 자료 초기화에 실패했습니다. 다시 시도해 주세요.');
       else if (m.type === 'ANSWER' || m.type === 'ERROR') {
         const cb = pending.current.get(m.id);
         if (cb) {
@@ -83,9 +114,32 @@ export const App: React.FC = () => {
         }
       }
     };
-    w.postMessage({ type: 'INIT', base: new URL('./', window.location.href).href, version: DATA_VERSION });
-    return () => w.terminate();
-  }, []);
+    w.onerror = (e) => {
+      e.preventDefault();
+      if (workerRef.current === w) resetWorker('검색 엔진 실행 오류가 발생했습니다. 다시 시도해 주세요.');
+    };
+    w.onmessageerror = () => {
+      if (workerRef.current === w) resetWorker('검색 결과를 읽지 못했습니다. 다시 시도해 주세요.');
+    };
+    try {
+      w.postMessage({ type: 'INIT', base: new URL('./', window.location.href).href, version: DATA_VERSION });
+    } catch (err) {
+      resetWorker('검색 엔진을 시작하지 못했습니다.');
+      throw err;
+    }
+    return w;
+  }, [resetWorker]);
+
+  useEffect(() => {
+    void loadAnswerCache();
+    return () => {
+      workerRef.current?.terminate();
+      workerRef.current = null;
+      const callbacks = [...pending.current.values()];
+      pending.current.clear();
+      callbacks.forEach(cb => cb({ error: '검색이 중단되었습니다.' }));
+    };
+  }, [loadAnswerCache]);
 
   // ── 탐색 화면용 자료 (첫 화면에는 필요 없으므로 뒤에서 불러온다)
   useEffect(() => {
@@ -103,13 +157,30 @@ export const App: React.FC = () => {
       .catch((err) => console.error('자료를 불러오지 못했습니다', err));
   }, []);
 
-  const askWorker = useCallback((query: string, prev: ConversationContextState | null) => {
-    return new Promise<{ answer?: ComposedAnswer; error?: string }>((resolve) => {
+  const askWorker = useCallback(async (query: string, prev: ConversationContextState | null): Promise<AnswerReply> => {
+    // Context-dependent follow-ups must still use the live engine.
+    if (!prev) {
+      const cache = await loadAnswerCache();
+      const key = cacheKey(query);
+      const hit = cache && Object.prototype.hasOwnProperty.call(cache.answers, key) ? cache.answers[key] : undefined;
+      if (hit) return { answer: { ...hit, query } };
+    }
+    return new Promise<AnswerReply>((resolve) => {
       const id = newId('q');
-      pending.current.set(id, resolve);
-      workerRef.current?.postMessage({ type: 'ASK', id, query, prev });
+      const timer = window.setTimeout(() => {
+        resetWorker('검색 시간이 10초를 초과했습니다. 다시 시도해 주세요.');
+      }, ANSWER_TIMEOUT_MS);
+      pending.current.set(id, (reply) => {
+        window.clearTimeout(timer);
+        resolve(reply);
+      });
+      try {
+        startWorker().postMessage({ type: 'ASK', id, query, prev });
+      } catch {
+        resetWorker('검색 엔진을 시작하지 못했습니다. 다시 시도해 주세요.');
+      }
     });
-  }, []);
+  }, [loadAnswerCache, resetWorker, startWorker]);
 
   const lastContext = (): ConversationContextState | null => {
     const answered = [...turnsRef.current].reverse().find((t) => t.answer);

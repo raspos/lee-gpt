@@ -23,10 +23,15 @@ self.onmessage = async (e: MessageEvent) => {
   if (type === 'INIT') {
     const { base, version } = e.data as { base: string; version: string };
     try {
+      const get = async (file: string) => {
+        const r = await fetch(`${base}data/${file}?v=${version}`);
+        if (!r.ok) throw new Error(`${file}: HTTP ${r.status}`);
+        return r.json();
+      };
       const [corpus, tracker, stats] = await Promise.all([
-        fetch(`${base}data/search_corpus.json?v=${version}`).then((r) => r.json()),
-        fetch(`${base}data/tracker.json?v=${version}`).then((r) => r.json()),
-        fetch(`${base}data/stats_verification.json?v=${version}`).then((r) => r.json()),
+        get('search_corpus.json'),
+        get('tracker.json'),
+        get('stats_verification.json'),
       ]);
       engine = createEngine({ paragraphs: corpus.paragraphs || [], trackers: tracker.policies || [], stats: stats.indicators || [] });
       self.postMessage({ type: 'READY', maxDate: engine.index.maxDate, evidence: engine.index.evidence.length });
