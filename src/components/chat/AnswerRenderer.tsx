@@ -111,11 +111,11 @@ export const AnswerRenderer: React.FC<Props> = ({ blocks, vis, streaming, citati
             const text = paragraphText(b);
             const shownText = v.end >= 0 ? text.slice(0, v.end) : text;
             return (
-              <p key={i} className="my-3">
+              <div key={i} className="my-3"><p>
                 {shownText}
-                {(v.end<0||v.end>=text.length)&&b.segments.map((s,k)=>s.t==='cite'?<React.Fragment key={k}><CiteButton n={s.n} active={activeCite===s.n} onClick={()=>onCite(s.n)}/>{citeCard(s.n)}</React.Fragment>:null)}
+                {(v.end<0||v.end>=text.length)&&b.segments.map((s,k)=>s.t==='cite'?<CiteButton key={k} n={s.n} active={activeCite===s.n} onClick={()=>onCite(s.n)}/>:null)}
                 {isTail && <Cursor />}
-              </p>
+              </p>{(v.end<0||v.end>=text.length)&&b.segments.map((s,k)=>s.t==='cite'?<React.Fragment key={k}>{citeCard(s.n)}</React.Fragment>:null)}</div>
             );
           }
           case 'heading':

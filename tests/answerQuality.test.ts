@@ -8,6 +8,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createEngine } from '../src/engine';
 import { evidenceFirst } from '../src/aiClient';
+import { chartFacts, cleanAiText, chartInterpretationSafe, isDirectFrequency } from '../src/engine/metricFollowup';
 import { SUGGESTED_QUESTIONS } from '../src/engine/suggestedQuestions';
 import { TEMPLATE_COUNT } from '../src/engine/responseTemplates';
 import { buildStreamUnits } from '../src/engine/streamPlan';
@@ -508,4 +509,20 @@ describe('통계 의미 후속 질문 회귀',()=>{
  });
  it('맥락·의미 질문에 문맥이 없으면 무관한 발언을 반환하지 않는다',()=>{expect(engine.answer('의미는?').noEvidence).toBe(true);expect(engine.answer('맥락은?').citations).toHaveLength(0);});
  it('정책 순위 후 의미 질문은 원래 표를 유지한다',()=>{const a=engine.answer('대통령이 가장 많이 언급한 경제 정책은?');const b=engine.answer('의미는?',a.context);expect(b.blocks.find(x=>x.type==='table')).toEqual(a.blocks.find(x=>x.type==='table'));});
+});
+
+
+describe('통계 숫자와 AI 해석 분리',()=>{
+ it('71건이 55건보다 많다는 사실을 코드가 계산한다',()=>{
+ const chart={type:'chart' as const,caption:'부동산 월별 발언 수',unit:'건',points:[{label:'2026-02',value:71,display:'71건'},{label:'2026-10',value:47,display:'47건'},{label:'2026-11',value:55,display:'55건'}]};
+ expect(chartFacts(chart)).toContain('최다 2026-02 71건');expect(chartFacts(chart)).toContain('최신 2026-11 55건');
+ expect(isDirectFrequency('부동산 월별 발언 빈도는?')).toBe(true);expect(isDirectFrequency('부동산 월별 발언 빈도의 의미는?')).toBe(false);
+ expect(chartInterpretationSafe('11월 55건으로 가장 많습니다.')).toBe(false);expect(chartInterpretationSafe('2월에는 투기 억제, 11월에는 조정기 피해 방지를 언급했다.')).toBe(true);
+ expect(cleanAiText('해석입니다. [15][20][24]')).toBe('해석입니다.');
+ });
+ it('실제 그래프 해석은 최고월과 최신월의 발언 및 검증 수치를 함께 노출한다',()=>{
+ const a=engine.answer('부동산 월별 발언 빈도는?');const b=engine.answer('의미는?',a.context);const c=b.blocks.find(x=>x.type==='chart');if(c?.type!=='chart')throw Error('missing chart');const peak=c.points.reduce((x,y)=>y.value>x.value?y:x);const latest=c.points[c.points.length-1];
+ const blocks=evidenceFirst(b,b.citations,new Set([b.citations[0].n]),[{type:'paragraph',segments:[{t:'text',text:'해석'}]}],'의미는?');
+ expect(blocks[0].type).toBe('paragraph');const q=blocks.filter(x=>x.type==='quotation'||x.type==='report');expect(q.some(x=>b.citations.find(y=>y.n===x.cite)?.date.startsWith(peak.label))).toBe(true);expect(q.some(x=>b.citations.find(y=>y.n===x.cite)?.date.startsWith(latest.label))).toBe(true);
+ });
 });

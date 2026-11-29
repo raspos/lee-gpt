@@ -1,5 +1,6 @@
 import type { ComposedAnswer, ConversationContextState, AnswerBlock, PolicyRanking, PolicySubtopic } from './engine/types';
 import { breakdownCandidates, validSubtopics } from './engine/policyBreakdown';
+import { chartFacts, cleanAiText, chartInterpretationSafe, isDirectFrequency } from './engine/metricFollowup';
 
 // GitHub Pages remains free until an operator explicitly publishes a trusted API URL.
 // The Render-hosted copy can use its own same-origin API without configuration.
@@ -35,10 +36,12 @@ export function evidenceFirst(a:ComposedAnswer,refs:ComposedAnswer['citations'],
  const tables=a.blocks.filter(b=>b.type==='table'||b.type==='chart');
  const citedRefs=refs.filter(c=>cited.has(c.n));
  const pool=citedRefs.length?citedRefs:refs;
+ const chart=tables.find(b=>b.type==='chart');
  const chronological=[...pool].sort((x,y)=>x.date.localeCompare(y.date));
  const comparative=/달라|변화|바뀌|비교|시기별|전과/.test(query);
  const chosen:typeof pool=[];
  const add=(c:typeof pool[number]|undefined)=>{if(c&&!chosen.some(x=>x.n===c.n||x.excerpt===c.excerpt)&&chosen.length<5)chosen.push(c);};
+ if(chart?.type==='chart'&&chart.points.length){const peak=chart.points.reduce((x,y)=>y.value>x.value?y:x);const latest=chart.points[chart.points.length-1];for(const month of new Set([peak.label,latest.label])){add(pool.find(c=>c.date.startsWith(month))||refs.find(c=>c.date.startsWith(month)));}}
  if(comparative){add(chronological[0]);add(chronological[chronological.length-1]);}
  for(const c of pool)add(c);
  const sorted=chosen.sort((x,y)=>comparative?x.date.localeCompare(y.date):y.date.localeCompare(x.date));
@@ -46,22 +49,25 @@ export function evidenceFirst(a:ComposedAnswer,refs:ComposedAnswer['citations'],
    const original=a.citations.find(x=>x.evidenceId===c.evidenceId&&x.excerpt===c.excerpt);
    const old=original&&a.blocks.find(b=>(b.type==='quotation'||b.type==='report')&&b.cite===original.n&&b.text===c.excerpt);
    const direct=c.quotable??(old?old.type==='quotation':/^(대통령 직접 발언|대통령이 직접 쓴 SNS 본문)$/.test(c.attributionLabel));
-   return {type:direct?'quotation':'report',text:c.excerpt,cite:c.n,meta:c.date+' · '+c.kindLabel+(c.venue?' · '+c.venue:'')};
+   return {type:direct?'quotation':'report',text:c.excerpt,cite:c.n,meta:c.date+' · '+c.kindLabel+(c.venue&&c.venue!==c.kindLabel?' · '+c.venue:'')};
  });
- return [...tables,...(excerpts.length?[{type:'heading' as const,text:'실제 발언'},...excerpts]:[]),{type:'heading',text:'AI 해석'},...analysis];
+ const facts=tables.flatMap(b=>b.type==='chart'&&/월별/.test(b.caption)?[{type:'paragraph' as const,segments:[{t:'text' as const,text:chartFacts(b)}]}]:[]);
+ return [...facts,...tables,...(excerpts.length?[{type:'heading' as const,text:'실제 발언'},...excerpts]:[]),{type:'heading',text:'AI 해석'},...analysis];
 }
 export async function addAiExplanation(query:string,a:ComposedAnswer,prev:ConversationContextState|null):Promise<ComposedAnswer>{
  const tables=a.blocks.filter(b=>b.type==='table'||b.type==='chart');const preserve=tables.length>0;
+ const monthly=tables.some(b=>b.type==='chart'&&/월별/.test(b.caption));
+ if(preserve&&isDirectFrequency(query))return a;
  const refs=(preserve?a.citations:a.analysisEvidence?.length?a.analysisEvidence:a.citations).slice(0,24);
  if(!refs.length&&!preserve)return a;
  const evidence=refs.map(c=>({n:c.n,date:c.date,kind:c.kindLabel,attribution:c.attributionLabel,title:c.title,excerpt:c.excerpt.slice(0,650)}));
- const metrics=tables.map(b=>b.type==='table'?{columns:b.columns,rows:b.rows.slice(0,48),note:b.note}:b.type==='chart'?{caption:b.caption,points:b.points.slice(0,36),note:b.note}:null);
+ const metrics=tables.map(b=>b.type==='table'?{columns:b.columns,rows:b.rows.slice(0,48),note:b.note}:b.type==='chart'?(/월별/.test(b.caption)&&b.points.length?{caption:b.caption,peakPeriod:b.points.reduce((x,y)=>y.value>x.value?y:x).label,latestPeriod:b.points[b.points.length-1].label,analysisOnly:true,note:b.note}:{caption:b.caption,points:b.points.slice(0,36),note:b.note}):null);
  const history=prev?.aiHistory?.slice(-3)||[];
  const r=await call({task:'analyze',question:query,topic:a.topicLabel,resolved:a.resolvedQuery,period:a.analysisPeriod,history,evidence,metrics});
  const fallback=()=>{const blocks:AnswerBlock[]=[{type:'uncertainty_notice',text:'AI 분석을 완료하지 못해 기존 검색 결과를 표시합니다.'},...a.blocks];return {...a,blocks,context:{...a.context,lastAnswer:{blocks,citations:a.citations}}};};
  if(!Array.isArray(r?.sections))return fallback();
  const valid=new Set(evidence.map(e=>e.n)),cited=new Set<number>(),texts:string[]=[];const blocks:AnswerBlock[]=[];
- for(const x of r.sections.slice(0,8)){if(!x||typeof x.heading!=='string'||typeof x.text!=='string'||!x.text.trim()||!Array.isArray(x.sources))continue;const ids=[...new Set<number>(x.sources.filter((n:unknown):n is number=>typeof n==='number'&&valid.has(n)))];if(!ids.length&&!preserve)continue;ids.forEach(n=>cited.add(n));texts.push(x.text);if(x.heading.trim())blocks.push({type:'heading',text:x.heading.slice(0,70)});blocks.push({type:'paragraph',segments:[{t:'text',text:x.text.slice(0,1500)+' '},...ids.map(n=>({t:'cite' as const,n}))]});}
+ for(const x of r.sections.slice(0,8)){if(!x||typeof x.heading!=='string'||typeof x.text!=='string'||!x.text.trim()||!Array.isArray(x.sources))continue;const ids=[...new Set<number>(x.sources.filter((n:unknown):n is number=>typeof n==='number'&&valid.has(n)))];const t=cleanAiText(x.text);const heading=cleanAiText(x.heading);if(!t||(!ids.length&&(!preserve||monthly))||(monthly&&!chartInterpretationSafe(heading+' '+t)))continue;ids.forEach(n=>cited.add(n));texts.push(t);if(heading.trim())blocks.push({type:'heading',text:heading.slice(0,70)});blocks.push({type:'paragraph',segments:[{t:'text',text:t.slice(0,1500)+' '},...ids.map(n=>({t:'cite' as const,n}))]});}
  if(!texts.length)return fallback();
  const ordered=evidenceFirst(a,refs,cited,blocks,query);
  const displayed=new Set(ordered.flatMap(b=>b.type==='quotation'||b.type==='report'?[b.cite]:[]));

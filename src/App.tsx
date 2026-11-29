@@ -19,7 +19,7 @@ import type { ComposedAnswer, ConversationContextState } from './engine/types';
 import { answerCountryQuery, wantsCountryQuery, type CountryDataset } from './engine/countryQuery';
 import { aiAvailable, rewriteQuestion, addAiExplanation, aiSubtopics } from './aiClient';
 import { isBreakdown, policyRankingOf } from './engine/policyBreakdown';
-import { isInterpretationFollowup, isMetricFollowup } from './engine/metricFollowup';
+import { isInterpretationFollowup, isMetricFollowup, isDirectFrequency } from './engine/metricFollowup';
 import type { TaxonomyConfig } from './searchEngine';
 import {
   DataTransparencyDataset,
@@ -30,7 +30,7 @@ import {
   TrackerDataset,
 } from './types';
 
-const DATA_VERSION = '20261130_v13';
+const DATA_VERSION = '20261130_v14';
 const ANSWER_TIMEOUT_MS = 10000;
 type AnswerReply = { answer?: ComposedAnswer; error?: string };
 type AnswerCache = { answers: Record<string, ComposedAnswer> };
@@ -225,6 +225,7 @@ export const App: React.FC = () => {
       return aiModeRef.current&&r.answer?{answer:await addAiExplanation(query,r.answer,prev)}:r;
     }
     if (!aiModeRef.current) return askLocal(query,prev);
+    if(isDirectFrequency(query)){const r=await askLocal(query,prev);if(r.answer?.blocks.some(b=>b.type==='chart'||b.type==='table'))return r;}
     if (wantsCountryQuery(query,prev)) {const r=await askLocal(query,prev);return r.answer?{answer:await addAiExplanation(query,r.answer,prev)}:r;}
     const rewritten=isInterpretationFollowup(query)?null:await rewriteQuestion(query,prev);
     let reply=await askLocal(rewritten||query,prev,query);
