@@ -332,7 +332,7 @@ export const App: React.FC = () => {
         }`}
       >
         {/* Top Sidebar Bar */}
-        <div className="h-14 px-3.5 flex items-center justify-between border-b border-[#E5E5E5]">
+        <div className="h-16 px-4 flex items-center justify-between border-b border-[#E5E5E5]">
           <button
             type="button"
             onClick={() => setSidebarOpen(false)}
@@ -341,7 +341,7 @@ export const App: React.FC = () => {
           >
             <PanelLeft className="w-5 h-5" />
           </button>
-          <span className="text-sm font-semibold text-[#171717]">이재명GPT</span>
+          <span className="text-lg font-extrabold tracking-tight text-[#171717]">이재명GPT</span>
           <button
             type="button"
             onClick={() => setSidebarOpen(false)}
@@ -469,22 +469,22 @@ export const App: React.FC = () => {
         </div>
       </aside>
 
-      {/* MINIMAL TOP BAR: Only Sidebar Toggle & Small '이재명GPT' Title (Section 1) */}
-      <header className="sticky top-0 z-30 h-14 px-3 sm:px-5 flex items-center justify-between bg-[#FFFFFF]/90 backdrop-blur">
-        <div className="flex items-center gap-2">
+      {/* MINIMAL TOP BAR: Sidebar Toggle & Prominent '이재명GPT' Title */}
+      <header className="sticky top-0 z-30 h-16 px-4 sm:px-6 flex items-center justify-between bg-[#FFFFFF]/90 backdrop-blur">
+        <div className="flex items-center gap-2.5">
           <button
             type="button"
             onClick={() => setSidebarOpen((prev) => !prev)}
             aria-label="사이드바 열기"
             className="p-2 rounded-lg text-[#737373] hover:text-[#171717] hover:bg-[#F4F4F4] transition-colors"
           >
-            <PanelLeft className="w-5 h-5" />
+            <PanelLeft className="w-5 h-5 sm:w-6 sm:h-6" />
           </button>
 
           <button
             type="button"
             onClick={handleStartNewQuestion}
-            className="text-[15px] font-semibold text-[#171717] hover:opacity-80 transition-opacity px-1 py-1"
+            className="text-xl sm:text-2xl font-extrabold tracking-tight text-[#171717] hover:opacity-80 transition-opacity px-1 py-1"
           >
             이재명GPT
           </button>
