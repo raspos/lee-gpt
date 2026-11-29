@@ -228,6 +228,7 @@ export interface SignalDataset {
 }
 
 export interface TimelineEvent {
+  quotable?: boolean;
   doc_id: string;
   speech_date: string;
   title: string;
@@ -245,6 +246,7 @@ export interface TimelineEvent {
 }
 
 export interface TimelineDomain {
+  group?: string;
   slug: string;
   name: string;
   majors: string[];
@@ -270,31 +272,25 @@ export interface TimelineDomain {
     ministries: string[];
   }[];
   comparisons: {
-    early_vs_recent: {
-      label_a: string;
-      label_b: string;
-      count_a: number;
-      count_b: number;
-      directives_a: number;
-      directives_b: number;
-      top_keywords_a: string[];
-      top_keywords_b: string[];
-      sample_quote_a: string;
-      sample_quote_b: string;
-    };
-    h1_vs_h2_2026: {
-      label_a: string;
-      label_b: string;
-      count_a: number;
-      count_b: number;
-      directives_a: number;
-      directives_b: number;
-      top_keywords_a: string[];
-      top_keywords_b: string[];
-      sample_quote_a: string;
-      sample_quote_b: string;
-    };
+    '30d_vs_prev'?: TimelineComparison;
+    early_vs_recent: TimelineComparison;
+    h1_vs_h2_2026: TimelineComparison;
   };
+}
+
+export interface TimelineComparison {
+  label_a: string;
+  label_b: string;
+  count_a: number;
+  count_b: number;
+  directives_a: number;
+  directives_b: number;
+  top_keywords_a: string[];
+  top_keywords_b: string[];
+  sample_quote_a: string;
+  sample_quote_b: string;
+  sample_quotable_a?: boolean;
+  sample_quotable_b?: boolean;
 }
 
 export interface TimelinesDataset {

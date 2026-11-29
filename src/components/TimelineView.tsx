@@ -23,6 +23,7 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
   >('early_vs_recent');
   const [directivesOnly, setDirectivesOnly] = useState(false);
   const [jumpMonth, setJumpMonth] = useState('');
+  const [limit, setLimit] = useState(30);
 
   const activeDomain: TimelineDomain | null = useMemo(() => {
     if (!timelinesData || timelinesData.domains.length === 0) return null;
@@ -44,6 +45,7 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
     if (compareMode === 'h1_vs_h2_2026') {
       return activeDomain.comparisons.h1_vs_h2_2026;
     }
+    if (activeDomain.comparisons['30d_vs_prev']) return activeDomain.comparisons['30d_vs_prev'];
     const domainDocs = documents.filter((d) =>
       d.policy_major.some((m) => activeDomain.majors.includes(m))
     );
@@ -74,6 +76,8 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
       top_keywords_b: getTopKws(docsB),
       sample_quote_a: docsA[0]?.preview_quote || '해당 기간 발언 없음',
       sample_quote_b: docsB[0]?.preview_quote || '해당 기간 발언 없음',
+      sample_quotable_a: false,
+      sample_quotable_b: false,
     };
   }, [activeDomain, compareMode, documents]);
 
@@ -107,27 +111,19 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
           </span>
         </div>
 
-        <div className="flex flex-wrap gap-1.5">
-          {timelinesData.domains.map((dom) => {
-            const isSelected = dom.slug === activeDomain.slug;
-            return (
-              <button
-                key={dom.slug}
-                type="button"
-                onClick={() => {
-                  onSelectSlug(dom.slug);
-                  setJumpMonth('');
-                }}
-                className={`px-3 py-1.5 text-xs font-medium rounded-full transition-colors ${
-                  isSelected
-                    ? 'bg-[#171717] text-[#FFFFFF]'
-                    : 'bg-[#F4F4F4] text-[#737373] hover:text-[#171717]'
-                }`}
-              >
-                {dom.name}
-              </button>
-            );
-          })}
+        <div className="space-y-3">
+          {[...new Set(timelinesData.domains.map(d => d.group || '정책 분야'))].map(group => (
+            <div key={group} className="flex flex-wrap items-center gap-1.5">
+              <span className="text-[11px] font-medium text-[#737373] w-full sm:w-28">{group}</span>
+              {timelinesData.domains.filter(d => (d.group || '정책 분야') === group).map(dom => (
+                <button key={dom.slug} type="button" aria-pressed={dom.slug === activeDomain.slug}
+                  onClick={() => { onSelectSlug(dom.slug); setJumpMonth(''); setLimit(30); }}
+                  className={`px-3 py-1.5 text-xs font-medium rounded-full transition-colors ${dom.slug === activeDomain.slug ? 'bg-[#171717] text-white' : 'bg-[#F4F4F4] text-[#737373] hover:text-[#171717]'}`}>
+                  {dom.name}
+                </button>
+              ))}
+            </div>
+          ))}
         </div>
       </header>
 
@@ -152,7 +148,7 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
                 ...activeDomain.monthly_frequency.map((x) => x.count),
                 1
               );
-              const hPct = Math.max(Math.round((mf.count / maxM) * 100), 8);
+              const hPct = mf.count === 0 ? 0 : Math.max(Math.round((mf.count / maxM) * 100), 8);
               const isSelectedMonth = jumpMonth === mf.month;
               return (
                 <button
@@ -223,7 +219,7 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
                   핵심어: {comparisonData.top_keywords_a.join(', ') || '-'}
                 </div>
                 <p className="text-xs text-[#171717] leading-relaxed line-clamp-3">
-                  “{comparisonData.sample_quote_a}”
+                  {comparisonData.sample_quote_a ? (comparisonData.sample_quotable_a === false ? comparisonData.sample_quote_a : '“' + comparisonData.sample_quote_a + '”') : '해당 기간 발언 없음'}
                 </p>
               </div>
 
@@ -241,7 +237,7 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
                   핵심어: {comparisonData.top_keywords_b.join(', ') || '-'}
                 </div>
                 <p className="text-xs text-[#171717] leading-relaxed line-clamp-3">
-                  “{comparisonData.sample_quote_b}”
+                  {comparisonData.sample_quote_b ? (comparisonData.sample_quotable_b === false ? comparisonData.sample_quote_b : '“' + comparisonData.sample_quote_b + '”') : '해당 기간 발언 없음'}
                 </p>
               </div>
             </div>
@@ -292,7 +288,7 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
         </div>
 
         <div className="relative pl-5 border-l border-[#E5E5E5] space-y-7">
-          {filteredEvents.map((ev) => (
+          {filteredEvents.slice(0, limit).map((ev) => (
             <article key={ev.doc_id} className="relative space-y-1.5">
               <span
                 className={`absolute -left-[25px] top-1.5 w-2.5 h-2.5 rounded-full border border-[#171717] ${
@@ -319,7 +315,7 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
                 {ev.title}
               </button>
               <p className="text-sm text-[#737373] leading-relaxed">
-                “{ev.quote}”
+                {ev.quotable === false ? ev.quote : '“' + ev.quote + '”'}
               </p>
               <div className="flex items-center gap-3 text-xs text-[#737373] pt-0.5">
                 <button
@@ -341,6 +337,7 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
             </article>
           ))}
         </div>
+        {filteredEvents.length > limit && <button type="button" onClick={() => setLimit(n => n + 30)} className="w-full py-3 border border-[#E5E5E5] rounded-xl text-sm hover:bg-[#F9F9F9]">발언 더 보기 ({filteredEvents.length - limit}건)</button>}
       </section>
     </div>
   );
