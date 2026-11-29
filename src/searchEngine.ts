@@ -377,9 +377,9 @@ export function executeAskQuery(
     deadlines: p.dl,
   }));
 
-  // Build ③ 발언의 변화 (Chronological Comparison of matched statements)
+  // Build ③ 발언의 변화 (Reverse-Chronological Comparison of matched statements: Newest first)
   const chronoPool = [...uniqueScored.slice(0, 15)].sort((a, b) =>
-    a.p.date.localeCompare(b.p.date)
+    b.p.date.localeCompare(a.p.date)
   );
   const temporalEvolution: StructuredAnswer['temporalEvolution'] = [];
   const seenEvoDocs = new Set<string>();
@@ -487,7 +487,7 @@ export function executeAskQuery(
     isLowConfidence,
     confirmedMessages,
     coreQuotes,
-    temporalEvolution: temporalEvolution.slice(-6),
+    temporalEvolution: temporalEvolution.slice(0, 6),
     directives,
     followupPolicies,
     linkedStats,

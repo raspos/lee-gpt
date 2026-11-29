@@ -75,7 +75,7 @@ export const ArchiveView: React.FC<ArchiveViewProps> = ({
         }
       }
       return true;
-    });
+    }).sort((a, b) => b.speech_date.localeCompare(a.speech_date));
   }, [
     documents,
     searchQuery,

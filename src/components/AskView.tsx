@@ -226,7 +226,10 @@ export const AskView: React.FC<AskViewProps> = ({
                       주요 발언 원문
                     </h3>
                     <div className="space-y-3">
-                      {answer.coreQuotes.slice(0, 4).map((q) => (
+                      {answer.coreQuotes
+                        .slice(0, 4)
+                        .sort((a, b) => b.date.localeCompare(a.date))
+                        .map((q) => (
                         <article
                           key={q.paragraphId}
                           className="pl-4 border-l-2 border-[#171717] py-1 space-y-1.5"
@@ -416,7 +419,9 @@ export const AskView: React.FC<AskViewProps> = ({
 
                   {isSourcesOpen && (
                     <div className="mt-2 p-3.5 rounded-xl bg-[#F9F9F9] border border-[#E5E5E5] divide-y divide-[#E5E5E5] text-xs">
-                      {answer.allSources.map((src, idx) => (
+                      {[...answer.allSources]
+                        .sort((a, b) => b.date.localeCompare(a.date))
+                        .map((src, idx) => (
                         <div
                           key={src.docId}
                           className="py-2 first:pt-0 last:pb-0 flex items-center justify-between gap-3"

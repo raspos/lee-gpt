@@ -163,11 +163,13 @@ export const TrackerView: React.FC<TrackerViewProps> = ({
             </div>
           </div>
 
-          {/* Step-by-Step Implementation Timeline */}
+          {/* Step-by-Step Implementation Timeline (Newest stage first) */}
           <div className="space-y-3">
-            <h3 className="text-sm font-semibold">이행 단계별 타임라인</h3>
+            <h3 className="text-sm font-semibold">이행 단계별 타임라인 (최신순)</h3>
             <div className="relative pl-5 border-l border-[#171717] space-y-5">
-              {activePolicy.stages.map((st, idx) => (
+              {[...activePolicy.stages]
+                .sort((a, b) => b.date.localeCompare(a.date))
+                .map((st, idx) => (
                 <div
                   key={`${activePolicy.policy_id}-st-${idx}`}
                   className="relative space-y-1"
@@ -191,12 +193,15 @@ export const TrackerView: React.FC<TrackerViewProps> = ({
             </div>
           </div>
 
-          {/* Related Presidential Remarks */}
+          {/* Related Presidential Remarks (Newest first) */}
           {activePolicy.related_speeches.length > 0 && (
             <div className="space-y-3">
-              <h3 className="text-sm font-semibold">근거 대통령 발언</h3>
+              <h3 className="text-sm font-semibold">근거 대통령 발언 (최신순)</h3>
               <div className="divide-y divide-[#E5E5E5] border-t border-b border-[#E5E5E5]">
-                {activePolicy.related_speeches.slice(0, 3).map((rs) => (
+                {[...activePolicy.related_speeches]
+                  .sort((a, b) => b.speech_date.localeCompare(a.speech_date))
+                  .slice(0, 4)
+                  .map((rs) => (
                   <div key={rs.paragraph_id} className="py-3 space-y-1">
                     <div className="flex items-center justify-between text-xs text-[#737373]">
                       <span>
@@ -219,12 +224,14 @@ export const TrackerView: React.FC<TrackerViewProps> = ({
             </div>
           )}
 
-          {/* Related Ministry Follow-up Documents */}
+          {/* Related Ministry Follow-up Documents (Newest first) */}
           {activePolicy.related_followup_docs.length > 0 && (
             <div className="space-y-3">
-              <h3 className="text-sm font-semibold">관계 부처 후속 정책 자료</h3>
+              <h3 className="text-sm font-semibold">관계 부처 후속 정책 자료 (최신순)</h3>
               <div className="divide-y divide-[#E5E5E5] border-t border-b border-[#E5E5E5]">
-                {activePolicy.related_followup_docs.map((fdoc) => (
+                {[...activePolicy.related_followup_docs]
+                  .sort((a, b) => b.published_date.localeCompare(a.published_date))
+                  .map((fdoc) => (
                   <div key={fdoc.doc_id} className="py-3 space-y-1">
                     <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#737373]">
                       <span>

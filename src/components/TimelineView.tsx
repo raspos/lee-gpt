@@ -85,11 +85,13 @@ export const TimelineView: React.FC<TimelineViewProps> = ({
     );
   }
 
-  const filteredEvents = activeDomain.events.filter((ev) => {
-    if (directivesOnly && !ev.is_directive) return false;
-    if (jumpMonth && !ev.speech_date.startsWith(jumpMonth)) return false;
-    return true;
-  });
+  const filteredEvents = [...activeDomain.events]
+    .filter((ev) => {
+      if (directivesOnly && !ev.is_directive) return false;
+      if (jumpMonth && !ev.speech_date.startsWith(jumpMonth)) return false;
+      return true;
+    })
+    .sort((a, b) => b.speech_date.localeCompare(a.speech_date));
 
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 py-8 space-y-10 text-[#171717]">

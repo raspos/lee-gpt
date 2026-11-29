@@ -625,7 +625,10 @@ def build_policy_tracker(docs: List[Dict[str, Any]], paras: List[Dict[str, Any]]
             "last_verified_date": REFERENCE_TODAY,
         })
 
-    # Compute dashboard summary metrics (Section 8-5)
+    policies_out.sort(
+        key=lambda x: (x["latest_directive_date"], x["first_directive_date"]),
+        reverse=True,
+    )
     stage_counts = Counter(p["current_stage"] for p in policies_out)
     cat_counts = Counter(p["policy_major"] for p in policies_out)
     ministry_counts: Counter = Counter()
@@ -979,7 +982,7 @@ def build_dedicated_timelines(docs: List[Dict[str, Any]], paras: List[Dict[str, 
                 imp += 2
             scored_events.append((imp, d))
 
-        # Keep chronological list of top events (up to 45 per domain)
+        # Keep reverse-chronological (newest first) list of top events (up to 45 per domain)
         top_event_ids = {d["doc_id"] for _, d in sorted(scored_events, key=lambda x: x[0], reverse=True)[:45]}
         events_chrono = [
             {
@@ -998,7 +1001,7 @@ def build_dedicated_timelines(docs: List[Dict[str, Any]], paras: List[Dict[str, 
                 "url": d["url"],
                 "source_org": d["source_org"],
             }
-            for d in dom_docs
+            for d in sorted(dom_docs, key=lambda x: x["speech_date"], reverse=True)
             if d["doc_id"] in top_event_ids
         ]
 
