@@ -1,0 +1,42 @@
+name: Live AI gateway smoke test
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/ai-smoke.yml'
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check deployed site and execute two bounded AI requests
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json, urllib.request, urllib.error
+          base='https://lee-gpt-ai.onrender.com/api/ai'
+          def request(url, body=None):
+              req=urllib.request.Request(url, data=None if body is None else json.dumps(body,ensure_ascii=False).encode(),headers={'Origin':'https://raspos.github.io','Content-Type':'application/json','User-Agent':'LEE-GPT-live-smoke'})
+              try:
+                  with urllib.request.urlopen(req,timeout=90) as r:
+                      print('HTTP',r.status, 'CORS',r.headers.get('Access-Control-Allow-Origin'), flush=True)
+                      assert r.headers.get('Access-Control-Allow-Origin')=='https://raspos.github.io'
+                      return json.load(r)
+              except urllib.error.HTTPError as e:
+                  print('HTTP',e.code,e.read().decode()[:300],flush=True)
+                  raise
+          health=request(base+'/health')
+          assert health.get('enabled') is True, health
+          print('Health: enabled', flush=True)
+          plan=request(base,{'task':'plan','question':'일본도 넣어봐','context':{'topic':'미국·중국','query':'미국과 중국 언급 빈도','countries':['미국','중국'],'mode':'count'}})
+          print('Plan:',json.dumps(plan,ensure_ascii=False),flush=True)
+          assert all(x in plan.get('query','') for x in ['미국','중국','일본'])
+          assert '빈도' in plan['query'] or '횟수' in plan['query']
+          # Synthetic evidence tests the transport and schema, not historical facts.
+          summary=request(base,{'task':'explain','question':'제공된 예시 발언의 핵심은?','evidence':[{'n':1,'date':'2026-11-29','kind':'테스트 자료','excerpt':'[합성 테스트 발언] 주택 공급을 늘리고 전월세 시장의 안정을 위해 노력하겠습니다.'}]})
+          print('Explanation:',json.dumps(summary,ensure_ascii=False),flush=True)
+          assert summary.get('summary') and summary.get('sources')==[1]
+          print('LIVE AI SMOKE PASSED',flush=True)
+          PY
