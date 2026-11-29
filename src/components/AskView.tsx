@@ -123,9 +123,9 @@ export const AskView: React.FC<AskViewProps> = ({
                 onBlur={() => setIsFocused(false)}
                 onChange={handleTextareaChange}
                 onKeyDown={handleKeyDown}
-                placeholder={currentPlaceholder}
+                placeholder="대통령의 발언과 정책에 대해 질문해 보세요"
                 aria-label="대통령 발언 및 정책 질문 입력"
-                className="w-full resize-none bg-transparent text-[16px] leading-relaxed text-[#171717] placeholder:text-[#737373] placeholder:transition-opacity placeholder:duration-300 focus:outline-none max-h-40 overflow-y-auto"
+                className="w-full resize-none bg-transparent text-[16px] leading-relaxed text-[#171717] placeholder:text-[#737373] focus:outline-none max-h-40 overflow-y-auto"
               />
 
               <button
@@ -149,6 +149,23 @@ export const AskView: React.FC<AskViewProps> = ({
               </button>
             </div>
           </form>
+
+          {/* Single-line Rolling Suggested Question Below Search Box */}
+          <div className="mt-4 w-full flex items-center justify-center">
+            <button
+              type="button"
+              onClick={() => onExecuteQuery(currentRollingItem.question)}
+              className="group inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-sm text-[#737373] hover:text-[#171717] hover:bg-[#F4F4F4] transition-colors max-w-full"
+            >
+              <span className="text-xs font-medium text-[#737373] group-hover:text-[#171717] shrink-0">
+                예상 질문
+              </span>
+              <span className="text-[#E5E5E5]">|</span>
+              <span className="truncate text-[#171717] font-medium">
+                {currentPlaceholder}
+              </span>
+            </button>
+          </div>
         </div>
       </div>
     );
