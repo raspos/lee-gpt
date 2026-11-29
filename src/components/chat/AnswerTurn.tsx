@@ -61,7 +61,11 @@ export const AnswerTurn: React.FC<Props> = ({
   onProgress,
 }) => {
   const answer = turn.answer;
-  const units = useMemo(() => (answer ? buildStreamUnits(answer.blocks) : null), [answer]);
+  const units = useMemo(() => {
+    if (!answer) return null;
+    const mobile = typeof window !== 'undefined' && window.matchMedia('(max-width: 767px), (max-width: 1024px) and (pointer: coarse)').matches;
+    return mobile ? buildStreamUnits(answer.blocks, 12000, true) : buildStreamUnits(answer.blocks);
+  }, [answer]);
   const { shown, status, stop, finish } = useStreamingResponse(units, `${turn.id}-${turn.runKey}`, turn.instant);
   const [activeCite, setActiveCite] = useState<number | null>(null);
   const [sourcesOpen, setSourcesOpen] = useState(false);

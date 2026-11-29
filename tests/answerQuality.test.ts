@@ -279,3 +279,27 @@ describe('최신 발언 및 문장 관련성 회귀 테스트', () => {
     expect(pickDisplaySentences(ev, ['금융권+이자']).sentences).toEqual([]);
   });
 });
+
+
+describe('모바일 답변 스트리밍', () => {
+  it('인용문과 보도문까지 짧은 구절로 나눠 읽기 가능한 속도로 표시한다', () => {
+    const t = '주택 시장의 가격 변동을 살펴보면서 앞으로 필요한 정책을 준비하고 있습니다. '.repeat(4).trim();
+    const blocks: import('../src/engine/types').AnswerBlock[] = [
+      { type: 'paragraph', segments: [{t:'text', text:'최근 발언은 다음과 같습니다.'}] },
+      { type: 'quotation', text:t, cite:1, meta:'공식 SNS' },
+      { type: 'report', text:t, cite:2, meta:'보도' },
+    ];
+    const desktop = buildStreamUnits(blocks);
+    const mobile = buildStreamUnits(blocks,12000,true);
+    const total = (u: typeof mobile) => u.reduce((sum,x)=>sum+x.delay,0);
+    expect(mobile.length).toBeGreaterThan(desktop.length);
+    expect(total(mobile)).toBeGreaterThan(total(desktop)*2);
+    expect(total(mobile)).toBeLessThanOrEqual(12100);
+    for (const bi of [1,2]) {
+      const part = mobile.filter(u=>u.block===bi);
+      expect(part[0].end).toBeLessThan(t.length);
+      expect(part[part.length-1].end).toBe(t.length);
+      expect(part.every((u,i)=>i===0 || u.end>part[i-1].end)).toBe(true);
+    }
+  });
+});

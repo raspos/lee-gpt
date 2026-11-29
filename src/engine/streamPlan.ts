@@ -19,10 +19,31 @@ export function paragraphText(b: AnswerBlock): string {
   return b.segments.map((s) => (s.t === 'text' ? s.text : '')).join('');
 }
 
-export function buildStreamUnits(blocks: AnswerBlock[], maxTotalMs = 5200): StreamUnit[] {
+export function buildStreamUnits(blocks: AnswerBlock[], maxTotalMs = 5200, mobile = false): StreamUnit[] {
   const units: StreamUnit[] = [];
   blocks.forEach((b, bi) => {
     const isFirstOfBlock = true;
+    if (mobile && (b.type === 'paragraph' || b.type === 'quotation' || b.type === 'report' || b.type === 'uncertainty_notice')) {
+      // Reveal short phrases, including long quoted/report text, instead of flashing entire paragraphs.
+      const text = b.type === 'paragraph' ? paragraphText(b) : b.text;
+      const chunks = Array.from(text.matchAll(/\S+\s*/g));
+      let end = 0;
+      let start = 0;
+      let words = 0;
+      for (const chunk of chunks) {
+        end = (chunk.index ?? end) + chunk[0].length;
+        words++;
+        if (words >= 2 || end - start >= 14) {
+          units.push({ block: bi, end, delay: start === 0 ? 340 : Math.max(150, Math.min(270, (end - start) * 14)) });
+          start = end;
+          words = 0;
+        }
+      }
+      if (start < text.length || !units.length || units[units.length - 1].block !== bi) {
+        units.push({ block: bi, end: text.length, delay: start === 0 ? 340 : 180 });
+      }
+      return;
+    }
     if (b.type === 'paragraph') {
       const text = paragraphText(b);
       const sentences = splitSentences(text);
@@ -56,7 +77,7 @@ export function buildStreamUnits(blocks: AnswerBlock[], maxTotalMs = 5200): Stre
   });
   const total = units.reduce((a, u) => a + u.delay, 0);
   if (total > maxTotalMs) {
-    const f = Math.max(0.3, maxTotalMs / total);
+    const f = mobile ? maxTotalMs / total : Math.max(0.3, maxTotalMs / total);
     units.forEach((u) => (u.delay = Math.round(u.delay * f)));
   }
   if (units.length) units[0].delay = 0;

@@ -123,34 +123,43 @@ export const AnswerRenderer: React.FC<Props> = ({ blocks, vis, streaming, citati
                 {b.text}
               </h3>
             );
-          case 'quotation':
+          case 'quotation': {
+            const shownText = v.end >= 0 ? b.text.slice(0, v.end) : b.text;
+            const complete = v.end < 0 || v.end >= b.text.length;
             return (
               <div key={i} className="my-3 lee-fade-in">
                 <blockquote className="border-l-[3px] border-[#171717] pl-4 py-0.5">
-                  {b.text.split('\n').map((line, li, arr) => (
-                    <p key={li} className="my-1">
-                      {/^[“"].*[”"]$/.test(line) ? line : `“${line}”`}{li === arr.length - 1 && <CiteButton n={b.cite} active={activeCite === b.cite} onClick={() => onCite(b.cite)} />}
-                    </p>
-                  ))}
-                  <div className="text-[12px] text-[#737373] leading-snug">{b.meta}</div>
+                  {shownText.split('\n').map((line, li, arr) => {
+                    const lineDone = complete || li < arr.length - 1;
+                    if (!line && !lineDone) return null;
+                    const open = /^[“"]/.test(line) ? '' : '“';
+                    const close = lineDone && !/[”"]$/.test(line) ? '”' : '';
+                    return <p key={li} className="my-1">{open}{line}{close}{complete && li === arr.length - 1 && <CiteButton n={b.cite} active={activeCite === b.cite} onClick={() => onCite(b.cite)} />}{isTail && !complete && li === arr.length - 1 && <Cursor />}</p>;
+                  })}
+                  {complete && <div className="text-[12px] text-[#737373] leading-snug">{b.meta}</div>}
                 </blockquote>
-                {citeCard(b.cite)}
-                {isTail && <Cursor />}
+                {complete && citeCard(b.cite)}
+                {isTail && complete && <Cursor />}
               </div>
             );
-          case 'report':
+          }
+          case 'report': {
+            const shownText = v.end >= 0 ? b.text.slice(0, v.end) : b.text;
+            const complete = v.end < 0 || v.end >= b.text.length;
             return (
               <div key={i} className="my-3 lee-fade-in">
                 <div className="border-l-[3px] border-[#D4D4D4] pl-4 py-0.5">
                   <p className="my-1 text-[#404040]">
-                    {b.text}
-                    <CiteButton n={b.cite} active={activeCite === b.cite} onClick={() => onCite(b.cite)} />
+                    {shownText}
+                    {complete && <CiteButton n={b.cite} active={activeCite === b.cite} onClick={() => onCite(b.cite)} />}
+                    {isTail && <Cursor />}
                   </p>
-                  <div className="text-[12px] text-[#737373] leading-snug">{b.meta} · 브리핑·보도가 전한 요지</div>
+                  {complete && <div className="text-[12px] text-[#737373] leading-snug">{b.meta} · 브리핑·보도가 전한 요지</div>}
                 </div>
-                {citeCard(b.cite)}
+                {complete && citeCard(b.cite)}
               </div>
             );
+          }
           case 'bullet_list':
             return (
               <ul key={i} className="my-3 list-disc pl-5 space-y-1 lee-fade-in">
@@ -195,7 +204,8 @@ export const AnswerRenderer: React.FC<Props> = ({ blocks, vis, streaming, citati
           case 'uncertainty_notice':
             return (
               <p key={i} className="my-3 text-[#525252]">
-                {b.text}
+                {v.end >= 0 ? b.text.slice(0, v.end) : b.text}
+                {isTail && <Cursor />}
               </p>
             );
           case 'link_row':
