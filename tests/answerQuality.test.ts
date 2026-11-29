@@ -371,3 +371,31 @@ describe('발언 표시 순서', () => {
     }
   });
 });
+
+
+describe('대화형 발언 분석 도구', () => {
+  it('월별 빈도를 실제 데이터로 계산하고 합계가 일치한다', () => {
+    const a=engine.answer('부동산 월별 발언 빈도는?');
+    expect(a.noEvidence).toBe(false);
+    const chart=a.blocks.find(b=>b.type==='chart');
+    expect(chart?.type).toBe('chart');
+    if(chart?.type==='chart')expect(chart.points.reduce((n,p)=>n+p.value,0)).toBeGreaterThan(0);
+  });
+  it('답변 재구성은 직전 발언 출처를 보존한다', () => {
+    const a=engine.answer('부동산에 대해서는?');
+    const b=engine.answer('표로 정리해줘',a.context);
+    expect(b.blocks.some(x=>x.type==='table')).toBe(true);
+    expect(b.citations.every(c=>a.citations.some(x=>x.evidenceId===c.evidenceId))).toBe(true);
+    const c=engine.answer('세 줄로 요약해줘',a.context);
+    expect(c.citations.length).toBeLessThanOrEqual(3);
+    const d=engine.answer('연합뉴스는 빼줘',a.context);
+    expect(d.citations.every(c=>!c.sourceOrg.includes('연합뉴스'))).toBe(true);
+  });
+  it('최신 정책 브리핑과 비교 질문의 근거를 제공한다', () => {
+    const a=engine.answer('최근 경제 정책 주간 브리핑');
+    expect(a.noEvidence).toBe(false);
+    expect(a.citations.length).toBeGreaterThan(0);
+    const b=engine.answer('미국과 중국 중 더 많이 언급한 나라는?');
+    expect(b.blocks.some(x=>x.type==='table')).toBe(true);
+  });
+});

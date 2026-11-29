@@ -113,6 +113,7 @@ export interface ConversationContextState {
   evidenceIds: string[];
   oldestEvidenceDate?: string;
   historicalCutoff?: string;
+  lastAnswer?: { blocks: AnswerBlock[]; citations: CitationRef[] };
 }
 
 export interface ComposedAnswer {

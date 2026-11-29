@@ -9,6 +9,15 @@ export interface SuggestedQuestion {
 }
 
 export const SUGGESTED_QUESTIONS: SuggestedQuestion[] = [
+  // 분석형 질문
+  { q: '부동산 월별 발언 빈도는?', category: '데이터 분석' },
+  { q: '반도체 발언이 가장 많았던 달은?', category: '데이터 분석' },
+  { q: '미국과 중국 중 더 많이 언급한 나라는?', category: '데이터 분석' },
+  { q: '부동산 과거 발언을 표로 정리해줘', category: '요약·변환' },
+  { q: '재생에너지 관련 발언 세 줄로 요약해줘', category: '요약·변환' },
+  { q: '최근 경제 정책 주간 브리핑', category: '브리핑' },
+  { q: '부동산과 함께 언급된 정책은?', category: '관계 분석' },
+  { q: '골프에 대해 뭐라고 했나요?', category: '일상' },
   // 금융
   { q: '금융권의 이자 장사에 대해 뭐라고 했나요?', category: '금융' },
   { q: '가계부채 문제에 대해 어떻게 말했나요?', category: '금융' },
@@ -78,5 +87,5 @@ export const SUGGESTED_QUESTIONS: SuggestedQuestion[] = [
 
 /** 모바일에서 우선 보여줄 짧은 질문 */
 export function shortSuggestions(maxLen = 19): SuggestedQuestion[] {
-  return SUGGESTED_QUESTIONS.filter((s) => s.q.replace(/\s/g, '').length <= maxLen);
+  return SUGGESTED_QUESTIONS.filter((s) => s.q.replace(/\s/g, '').length <= maxLen || ['데이터 분석','요약·변환','브리핑','관계 분석'].includes(s.category));
 }

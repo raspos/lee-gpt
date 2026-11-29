@@ -13,8 +13,11 @@ export const RollingSuggestion: React.FC<Props> = ({ paused, onPick }) => {
   const [narrow, setNarrow] = useState(() => typeof window !== 'undefined' && window.innerWidth < 640);
   const list = useMemo(() => {
     const base = narrow ? shortSuggestions() : SUGGESTED_QUESTIONS;
-    const offset = new Date().getDate() % base.length;
-    return [...base.slice(offset), ...base.slice(0, offset)].map((s) => s.q);
+    const feature = base.filter(s => ['데이터 분석','요약·변환','브리핑','관계 분석'].includes(s.category));
+    const ordinary = base.filter(s => !feature.includes(s));
+    const offset = new Date().getDate() % Math.max(1, ordinary.length);
+    const rotated = [...ordinary.slice(offset), ...ordinary.slice(0, offset)];
+    return [...feature.flatMap((s,i) => [s, ...rotated.slice(i*2,i*2+2)]), ...rotated.slice(feature.length*2)].map(s => s.q);
   }, [narrow]);
   const [idx, setIdx] = useState(0);
   const [phase, setPhase] = useState<'in' | 'out'>('in');

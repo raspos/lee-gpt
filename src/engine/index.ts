@@ -14,6 +14,7 @@ import { buildIndex, EngineIndex, scoreEvidence } from './resultReranker';
 import { validateCorpus } from './speakerValidator';
 import type { ComposedAnswer, ConversationContextState, ValidatedEvidence } from './types';
 import { containment } from './normalize';
+import { createAdvanced, expandNaturalQuery } from './advancedAnswer';
 
 export interface EngineData {
   paragraphs: SearchParagraph[];
@@ -50,8 +51,11 @@ export function createEngine(data: EngineData): Engine {
     return rows;
   };
 
-  const run = (query: string, prev?: ConversationContextState | null, withFollowUps = true): ComposedAnswer => {
-    const plan = planQuery(query, index.maxDate, prev);
+  const run = (query: string, prev?: ConversationContextState | null, withFollowUps = true, allowMulti = true): ComposedAnswer => {
+    const advanced = advancedAnswer(query, prev, allowMulti);
+    if (advanced) return advanced;
+    const rewritten = expandNaturalQuery(query);
+    const plan = planQuery(rewritten, index.maxDate, prev);
     let scored = plan.needsTopic ? [] : scoreEvidence(index, plan);
     if (plan.excludeEvidenceIds?.length) {
       const seen = new Set(plan.excludeEvidenceIds);
@@ -91,7 +95,7 @@ export function createEngine(data: EngineData): Engine {
       }
     }
 
-    return {
+    const result: ComposedAnswer = {
       query,
       resolvedQuery: plan.resolved,
       intent: plan.intent,
@@ -110,7 +114,10 @@ export function createEngine(data: EngineData): Engine {
         selected: selected.map((s) => ({ id: s.ev.id, score: Math.round(s.relevance * 10) / 10, attribution: s.ev.attribution, date: s.ev.date })),
       },
     };
+    result.context.lastAnswer = { blocks: result.blocks, citations: result.citations };
+    return result;
   };
+  const advancedAnswer = createAdvanced(index, (q, prev) => run(q, prev, false, false));
 
   return {
     index,
