@@ -303,3 +303,8 @@ export function prefersLatest(plan: QueryPlan): boolean {
   return !plan.wantsPast && !plan.dateFrom && !plan.dateTo && plan.phrases.length === 0 && !plan.wantsOriginal &&
     (plan.intent === 'direct_quote' || plan.intent === 'stance' || plan.intent === 'recent');
 }
+
+/** Display chronological evidence independently of relevance ranking; comparisons retain their own structure. */
+export function displayNewestFirst(plan: QueryPlan): boolean {
+  return !['change', 'compare', 'implementation'].includes(plan.intent) && !(plan.intent === 'overview' && !!plan.overviewGroup && !plan.concepts.length);
+}

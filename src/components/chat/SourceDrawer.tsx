@@ -1,5 +1,4 @@
 import React from 'react';
-import { ChevronDown, ChevronUp } from 'lucide-react';
 import type { CitationRef } from '../../engine/types';
 
 interface Props {
@@ -21,7 +20,7 @@ export const SourceDrawer: React.FC<Props> = ({ citations, open, onToggle, onOpe
         className="inline-flex items-center gap-1 text-[13px] text-[#737373] hover:text-[#171717] py-1"
       >
         <span>출처 {citations.length}건{extra > 0 ? ` · 같은 발언을 전한 자료 ${extra}건` : ''}</span>
-        {open ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+        <span aria-hidden="true" className="select-none">{open ? '▴' : '▾'}</span>
       </button>
       {open && (
         <ol className="mt-2 space-y-3 text-[13px] leading-relaxed lee-fade-in">

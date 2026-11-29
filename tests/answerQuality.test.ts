@@ -359,3 +359,15 @@ describe('기간 표현과 기관 이전 구분', () => {
     expect(planQuery('공공기관 이전에 대해 뭐라고 했나요?', engine.index.maxDate).wantsPast).toBe(false);
   });
 });
+
+
+describe('발언 표시 순서', () => {
+  it('재생에너지 관련 일반·과거·지시 질문은 최신 발언부터 표시한다', () => {
+    const a = engine.answer('재생에너지에 대해서는?');
+    for (const b of [a, engine.answer('과거 발언 보여줘', a.context), engine.answer('재생에너지 주요 발언'), engine.answer('재생에너지 관련 지시는?')]) {
+      expect(b.noEvidence).toBe(false);
+      const dates = b.citations.map(c => c.date);
+      expect(dates).toEqual([...dates].sort().reverse());
+    }
+  });
+});

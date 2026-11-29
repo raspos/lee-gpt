@@ -1,5 +1,4 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Check, Copy, FileText, RotateCcw, Share2 } from 'lucide-react';
 import type { ComposedAnswer, ConversationContextState } from '../../engine/types';
 import { buildStreamUnits, paragraphText, visibility } from '../../engine/streamPlan';
 import { StreamStatus, useStreamingResponse } from '../../hooks/useStreamingResponse';
@@ -165,19 +164,19 @@ export const AnswerTurn: React.FC<Props> = ({
 
       {answer && done && (
         <div className="lee-fade-in">
-          <div className="flex items-center gap-0.5 -ml-2 text-[#737373]">
+          <div className="flex flex-wrap items-center gap-1 -ml-2 text-[#737373] select-none">
             <IconButton label={copied === 'answer' ? '복사됨' : '답변 복사'} onClick={() => copy(answerToPlainText(answer), 'answer')}>
-              {copied === 'answer' ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
+              {copied === 'answer' ? '복사됨' : '복사'}
             </IconButton>
             <IconButton label="다시 검색" onClick={() => onRetry(turn.id)}>
-              <RotateCcw className="w-4 h-4" />
+              다시 검색
             </IconButton>
             <IconButton label={copied === 'link' ? '링크 복사됨' : '공유 링크'} onClick={share}>
-              {copied === 'link' ? <Check className="w-4 h-4" /> : <Share2 className="w-4 h-4" />}
+              {copied === 'link' ? '링크 복사됨' : '공유'}
             </IconButton>
             {answer.citations.length > 0 && (
               <IconButton label="출처 확인" onClick={() => setSourcesOpen((o) => !o)}>
-                <FileText className="w-4 h-4" />
+                출처
               </IconButton>
             )}
             {copied && <span className="ml-1 text-[12px]">{copied === 'answer' ? '답변을 복사했습니다' : '링크를 복사했습니다'}</span>}
@@ -205,7 +204,7 @@ export const AnswerTurn: React.FC<Props> = ({
 
 function IconButton({ label, onClick, children }: { label: string; onClick: () => void; children: React.ReactNode }) {
   return (
-    <button type="button" onClick={onClick} aria-label={label} title={label} className="p-2 rounded-lg hover:bg-[#F4F4F4] hover:text-[#171717] transition-colors">
+    <button type="button" onClick={onClick} aria-label={label} title={label} className="px-2 py-2 min-h-[36px] text-xs rounded-lg hover:bg-[#F4F4F4] hover:text-[#171717] transition-colors">
       {children}
     </button>
   );
