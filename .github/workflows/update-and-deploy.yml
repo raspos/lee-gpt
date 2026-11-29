@@ -5,6 +5,15 @@ on:
     # Twice daily: 00:00 UTC (09:00 KST) and 12:00 UTC (21:00 KST)
     - cron: '0 0,12 * * *'
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'tests/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'vite.config.ts'
+      - '.github/workflows/update-and-deploy.yml'
 
 permissions:
   contents: write
@@ -23,16 +32,19 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Set up Python 3.12
+        if: github.event_name != 'push'
         uses: actions/setup-python@v5
         with:
           python-version: '3.12'
 
       - name: Install Python dependencies
+        if: github.event_name != 'push'
         run: |
           python -m pip install --upgrade pip
           pip install requests beautifulsoup4 kiwipiepy pillow pytest
 
       - name: Collect latest official speeches & ministry follow-up policies (fault-tolerant)
+        if: github.event_name != 'push'
         env:
           BOK_API_KEY: ${{ secrets.BOK_API_KEY }}
           KOSIS_API_KEY: ${{ secrets.KOSIS_API_KEY }}
@@ -44,11 +56,13 @@ jobs:
           python scripts/collect_official_stats.py || echo "Warning: partial stats update error"
 
       - name: Rebuild NLP corpus, policy tracker, signal metrics & search index
+        if: github.event_name != 'push'
         run: |
           python scripts/build_nlp_corpus.py
           python scripts/build_analytics_and_tracker.py
 
       - name: Run data integrity & 100-question search verification suite
+        if: github.event_name != 'push'
         run: |
           pytest tests/ -q
 
@@ -62,7 +76,11 @@ jobs:
         run: npm ci
 
       - name: Build speech events, dedupe remarks & recompute policy signal (speaker-validated)
+        if: github.event_name != 'push'
         run: npx vite-node scripts/build_events.ts
+
+      - name: Verify frontend and answer regressions
+        run: npm test
 
       - name: Build production bundle
         run: npm run build
@@ -73,4 +91,4 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/raw/ public/data/ data/processed/ docs/ || true
           git diff --staged --quiet || git commit -m "chore(data): automated presidential speech & policy tracker update"
-          git push || true
+          git push
