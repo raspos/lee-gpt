@@ -29,7 +29,11 @@ PUBLIC_DATA_DIR.mkdir(parents=True, exist_ok=True)
 CHUNKS_DIR.mkdir(parents=True, exist_ok=True)
 
 INAUGURATION_DATE = "2025-06-04"
-REFERENCE_TODAY = "2026-11-29"
+from raw_store import today_kst  # noqa: E402
+
+# 실행일(KST) 기준. 정책 이행 추적의 수기 검증일은 별도 상수로 둔다
+REFERENCE_TODAY = today_kst()
+TRACKER_VERIFIED_DATE = "2026-11-29"
 
 
 def parse_date(d: str) -> datetime:
@@ -626,7 +630,7 @@ def build_policy_tracker(docs: List[Dict[str, Any]], paras: List[Dict[str, Any]]
             "has_explicit_deadline": bool(bp["target_deadline"] and "미명시" not in bp["target_deadline"]),
             "related_speeches": matched_speeches,
             "related_followup_docs": matched_followups,
-            "last_verified_date": REFERENCE_TODAY,
+            "last_verified_date": TRACKER_VERIFIED_DATE,
         })
 
     policies_out.sort(

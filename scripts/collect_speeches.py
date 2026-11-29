@@ -26,6 +26,8 @@ from typing import Any, Dict, List, Optional, Tuple
 import requests
 from bs4 import BeautifulSoup
 
+from raw_store import normalize_date as _normalize_date, safe_write_raw, today_kst, record_run
+
 ROOT = Path(__file__).resolve().parent.parent
 RAW_DIR = ROOT / "data" / "raw"
 RAW_DIR.mkdir(parents=True, exist_ok=True)
@@ -37,9 +39,8 @@ HEADERS = {
 
 
 def normalize_date(dt_str: str) -> str:
-    """Normalize various date formats to YYYY-MM-DD."""
-    if not dt_str:
-        return ""
+    """Normalize various date formats to YYYY-MM-DD (일 두 자리 보존, raw_store 공용 함수)."""
+    return _normalize_date(dt_str)
     s = str(dt_str).strip()
     m = re.search(r"(202[5-9])[-./년\s]+(0?[1-9]|1[0-2])[-./월\s]+(0?[1-9]|[12]\d|3[01])", s)
     if m:
@@ -187,7 +188,7 @@ def collect_president_go_kr() -> Dict[str, Any]:
             })
 
     speeches_out.sort(key=lambda x: x["speech_date"], reverse=True)
-    (RAW_DIR / "president_speeches.json").write_text(json.dumps(speeches_out, ensure_ascii=False, indent=2), encoding="utf-8")
+    safe_write_raw("president_speeches.json", speeches_out, source_label="대통령실 연설문")
     log["speeches"] = len(speeches_out)
     print(f"  Saved {len(speeches_out)} full speeches from president.go.kr")
 
@@ -231,7 +232,7 @@ def collect_president_go_kr() -> Dict[str, Any]:
             })
 
     briefings_out.sort(key=lambda x: x["speech_date"], reverse=True)
-    (RAW_DIR / "president_briefings.json").write_text(json.dumps(briefings_out, ensure_ascii=False, indent=2), encoding="utf-8")
+    safe_write_raw("president_briefings.json", briefings_out, source_label="대통령실 브리핑")
     log["briefings"] = len(briefings_out)
     print(f"  Saved {len(briefings_out)} full briefings from president.go.kr")
 
@@ -243,11 +244,20 @@ def collect_president_go_kr() -> Dict[str, Any]:
     sns_out = []
     # To get complete text for SNS posts on president.go.kr, let's fetch details for posts from 2026-10-01 onwards
     # (since X API v2 archive covers 2025-06-04 to 2026-10-12 with 1,051 full posts, and president.go.kr/social-media covers through 2026-11-25!)
+    # 증분 수집: 이미 저장된 게시물(bbs_cd)은 다시 받지 않는다
+    stored_ids = set()
+    try:
+        if os.environ.get("LEEGPT_FULL_REFRESH"):
+            raise RuntimeError("full refresh")
+        stored_ids = {x.get("bbs_cd") for x in json.loads((RAW_DIR / "president_sns_board.json").read_text(encoding="utf-8"))}
+    except Exception:
+        pass
     recent_sns = [
         item for item in sns_list
-        if normalize_date(item.get("WRITE_DT") or item.get("WRITE_DATE", "")) >= "2026-10-01"
+        if normalize_date(item.get("WRITE_DT") or item.get("WRITE_DATE", "")) >= INAUGURATION_DATE
+        and item.get("BBS_CD") not in stored_ids
     ]
-    print(f"  Fetching full detail for {len(recent_sns)} recent official SNS posts (2026-10-01 ~ 2026-11-25)...")
+    print(f"  Fetching full detail for {len(recent_sns)} new official SNS posts (since {INAUGURATION_DATE})...")
     with ThreadPoolExecutor(max_workers=10) as ex:
         future_map = {}
         for item in recent_sns:
@@ -282,7 +292,7 @@ def collect_president_go_kr() -> Dict[str, Any]:
             })
 
     sns_out.sort(key=lambda x: x["speech_date"], reverse=True)
-    (RAW_DIR / "president_sns_board.json").write_text(json.dumps(sns_out, ensure_ascii=False, indent=2), encoding="utf-8")
+    safe_write_raw("president_sns_board.json", sns_out, source_label="대통령실 공식 SNS 게시판")
     log["social_media"] = len(sns_out)
     print(f"  Saved {len(sns_out)} recent SNS posts from president.go.kr")
     return log
@@ -343,7 +353,7 @@ def collect_koreakr_speeches() -> int:
     for page in range(1, 50):
         try:
             r = session.get(
-                f"https://www.korea.kr/briefing/speechList.do?pageIndex={page}&startDate=2025-06-04&endDate=2026-11-25",
+                f"https://www.korea.kr/briefing/speechList.do?pageIndex={page}&startDate=2025-06-04&endDate={today_kst()}",
                 timeout=15,
             )
             soup = BeautifulSoup(r.text, "html.parser")
@@ -374,7 +384,7 @@ def collect_koreakr_speeches() -> int:
                 speeches_out.append(res)
 
     speeches_out.sort(key=lambda x: (x["speech_date"], x["news_id"]), reverse=True)
-    (RAW_DIR / "koreakr_speeches.json").write_text(json.dumps(speeches_out, ensure_ascii=False, indent=2), encoding="utf-8")
+    safe_write_raw("koreakr_speeches.json", speeches_out, source_label="정책브리핑 연설문")
     print(f"  Saved {len(speeches_out)} full presidential speeches from korea.kr")
     return len(speeches_out)
 
@@ -384,7 +394,8 @@ def collect_x_posts() -> int:
     print("[5/5] Importing verified official X posts (@Jaemyung_Lee)...")
     csv_path = ROOT.parent / "x_president_analysis" / "x_president_analysis" / "results_combined" / "posts_fulltext.csv"
     if not csv_path.exists():
-        print("  Warning: posts_fulltext.csv not found")
+        print("  Warning: posts_fulltext.csv not found (X 아카이브 CSV는 로컬 전용) - 기존 원본 보존")
+        record_run("대통령 공식 X", fetched=0, status="unavailable", note="X 게시물 원본 CSV(x_president_analysis)가 이 실행 환경에 없어 갱신하지 못함")
         return 0
 
     posts_out = []
@@ -433,7 +444,7 @@ def collect_x_posts() -> int:
             })
 
     posts_out.sort(key=lambda x: x["speech_date"], reverse=True)
-    (RAW_DIR / "official_x_posts.json").write_text(json.dumps(posts_out, ensure_ascii=False, indent=2), encoding="utf-8")
+    safe_write_raw("official_x_posts.json", posts_out, source_label="대통령 공식 X")
     print(f"  Saved {len(posts_out)} verified official X posts (>= 2025-06-04)")
     return len(posts_out)
 

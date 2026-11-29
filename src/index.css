@@ -25,11 +25,42 @@
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #f5f5f5;
+  background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #a3a3a3;
+  background: #d4d4d4;
+  border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #525252;
+  background: #a3a3a3;
+}
+
+/* ── 대화형 답변 */
+html, body, #root { height: 100%; }
+body { color: #171717; overscroll-behavior-y: none; }
+.lee-answer p { word-break: keep-all; overflow-wrap: anywhere; }
+.lee-cursor {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-left: 4px;
+  border-radius: 9999px;
+  background: #171717;
+  vertical-align: 1px;
+  animation: lee-pulse 1s ease-in-out infinite;
+}
+.lee-dots { display: inline-flex; gap: 4px; }
+.lee-dots i {
+  width: 6px; height: 6px; border-radius: 9999px; background: #A3A3A3;
+  animation: lee-bounce 1.2s ease-in-out infinite;
+}
+.lee-dots i:nth-child(2) { animation-delay: 0.15s; }
+.lee-dots i:nth-child(3) { animation-delay: 0.3s; }
+.lee-fade-in { animation: lee-fade 0.32s ease-out both; }
+@keyframes lee-pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.35; transform: scale(0.8); } }
+@keyframes lee-bounce { 0%, 80%, 100% { opacity: 0.35; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-3px); } }
+@keyframes lee-fade { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .lee-cursor, .lee-dots i, .lee-fade-in { animation: none !important; }
+  * { scroll-behavior: auto !important; transition-duration: 0.01ms !important; }
 }

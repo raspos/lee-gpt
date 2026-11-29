@@ -153,6 +153,9 @@ export interface SignalPeriodData {
   prev_start_date: string;
   prev_end_date: string;
   total_documents: number;
+  /** 중복 제거된 대통령 개별 발언 수 (발언 기준 재계산 이후) */
+  total_segments?: number;
+  total_news_only_segments?: number;
   total_directives: number;
   total_with_deadlines: number;
   total_with_orgs: number;
@@ -332,7 +335,35 @@ export interface StatsVerificationDataset {
   indicators: OfficialStatIndicator[];
 }
 
+export interface EventBasedSummary {
+  updated_at: string;
+  method: string;
+  counts: {
+    raw_documents_total: number;
+    corpus_paragraphs: number;
+    documents_with_validated_remarks: number;
+    validated_paragraphs: number;
+    excluded_paragraphs: number;
+    exclusion_breakdown: Record<string, number>;
+    segments_total: number;
+    segments_official: number;
+    segments_news_only: number;
+    segments_direct: number;
+    official_coverage_pct: number;
+    events_total: number;
+    events_official: number;
+    events_news_only: number;
+    video_transcripts: number;
+  };
+  raw_by_source: { source: string; documents: number; latest: string }[];
+  recent30: { from: string; to: string; documents_by_kind: Record<string, number>; segments_official: number; segments_news_only: number };
+  by_month: { month: string; documents: number; news_documents: number; segments_official: number; segments_news_only: number }[];
+  collection_log: Record<string, { last_run: string; last_success?: string; fetched: number; status: string; note: string; new?: number; total?: number }>;
+  limitations: string[];
+}
+
 export interface DataTransparencyDataset {
+  event_based?: EventBasedSummary;
   updated_at: string;
   collection_period: {
     start_date: string;

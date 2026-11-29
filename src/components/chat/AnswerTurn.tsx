@@ -1,0 +1,208 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import { Check, Copy, FileText, RotateCcw, Share2 } from 'lucide-react';
+import type { ComposedAnswer, ConversationContextState } from '../../engine/types';
+import { buildStreamUnits, paragraphText, visibility } from '../../engine/streamPlan';
+import { StreamStatus, useStreamingResponse } from '../../hooks/useStreamingResponse';
+import { AnswerRenderer, ViewTarget } from './AnswerRenderer';
+import { SourceDrawer } from './SourceDrawer';
+
+export interface Turn {
+  id: string;
+  query: string;
+  prev: ConversationContextState | null;
+  status: 'pending' | 'answered' | 'error' | 'cancelled';
+  answer?: ComposedAnswer;
+  /** 기록 복원처럼 스트리밍 없이 바로 보일 때 */
+  instant: boolean;
+  runKey: number;
+  error?: string;
+}
+
+interface Props {
+  turn: Turn;
+  isLast: boolean;
+  engineReady: boolean;
+  onStatus: (turnId: string, status: StreamStatus) => void;
+  registerControls: (turnId: string, c: { stop: () => void; finish: () => void } | null) => void;
+  onFollowUp: (q: string) => void;
+  onRetry: (turnId: string) => void;
+  onOpenDocument: (docId: string) => void;
+  onNavigate: (view: ViewTarget, param?: string) => void;
+  onProgress: () => void;
+}
+
+export function answerToPlainText(a: ComposedAnswer): string {
+  const lines: string[] = [];
+  for (const b of a.blocks) {
+    if (b.type === 'paragraph') lines.push(paragraphText(b));
+    else if (b.type === 'heading') lines.push(`\n${b.text}`);
+    else if (b.type === 'quotation') lines.push(b.text.split('\n').map((l) => `“${l}”`).join(' ') + ` [${b.cite}]`);
+    else if (b.type === 'report') lines.push(`${b.text} [${b.cite}]`);
+    else if (b.type === 'table') lines.push([b.caption, ...b.rows.map((r) => r.join(' | '))].filter(Boolean).join('\n'));
+  }
+  if (a.citations.length) {
+    lines.push('\n출처');
+    for (const c of a.citations) lines.push(`[${c.n}] ${c.date} ${c.kindLabel} ${c.url}`);
+  }
+  lines.push('\n— 이재명GPT (DataBrew 독립 서비스, 대통령실 공식 서비스 아님)');
+  return lines.join('\n');
+}
+
+export const AnswerTurn: React.FC<Props> = ({
+  turn,
+  isLast,
+  engineReady,
+  onStatus,
+  registerControls,
+  onFollowUp,
+  onRetry,
+  onOpenDocument,
+  onNavigate,
+  onProgress,
+}) => {
+  const answer = turn.answer;
+  const units = useMemo(() => (answer ? buildStreamUnits(answer.blocks) : null), [answer]);
+  const { shown, status, stop, finish } = useStreamingResponse(units, `${turn.id}-${turn.runKey}`, turn.instant);
+  const [activeCite, setActiveCite] = useState<number | null>(null);
+  const [sourcesOpen, setSourcesOpen] = useState(false);
+  const [copied, setCopied] = useState<'' | 'answer' | 'link'>('');
+
+  useEffect(() => {
+    onStatus(turn.id, turn.status === 'pending' ? 'streaming' : status);
+  }, [status, turn.status, turn.id, onStatus]);
+
+  useEffect(() => {
+    registerControls(turn.id, { stop, finish });
+    return () => registerControls(turn.id, null);
+  }, [turn.id, stop, finish, registerControls]);
+
+  useEffect(() => {
+    onProgress();
+  }, [shown, onProgress]);
+
+  const vis = useMemo(() => (units && answer ? visibility(units, shown, answer.blocks.length) : []), [units, shown, answer]);
+  const done = status === 'done';
+  const stopped = status === 'stopped';
+
+  const copy = async (text: string, kind: 'answer' | 'link') => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied(kind);
+      window.setTimeout(() => setCopied(''), 1600);
+    } catch {
+      // 복사 권한이 없으면 무시
+    }
+  };
+
+  const shareUrl = answer
+    ? `${window.location.origin}${window.location.pathname}#ask?q=${encodeURIComponent(answer.resolvedQuery)}`
+    : '';
+
+  const share = async () => {
+    const nav = navigator as Navigator & { share?: (d: { title: string; url: string }) => Promise<void> };
+    if (nav.share && /Android|iPhone|iPad/i.test(navigator.userAgent)) {
+      try {
+        await nav.share({ title: `${answer?.resolvedQuery} — 이재명GPT`, url: shareUrl });
+        return;
+      } catch {
+        // 취소 시 링크 복사로
+      }
+    }
+    copy(shareUrl, 'link');
+  };
+
+  return (
+    <section className="space-y-4" aria-label={`질문: ${turn.query}`}>
+      <div className="flex justify-end">
+        <div className="max-w-[85%] rounded-[20px] bg-[#F4F4F4] px-4 py-2.5 text-[15.5px] leading-relaxed text-[#171717] break-words">{turn.query}</div>
+      </div>
+
+      <div className="min-h-[28px]" aria-live="polite">
+        {turn.status === 'pending' && (
+          <div className="flex items-center gap-2 text-[15px] text-[#737373] py-1">
+            <span className="lee-dots" aria-hidden="true">
+              <i />
+              <i />
+              <i />
+            </span>
+            <span>{engineReady ? '관련 공개 발언을 찾고 있습니다…' : '발언 자료를 불러오고 있습니다…'}</span>
+          </div>
+        )}
+        {turn.status === 'cancelled' && <p className="text-[14px] text-[#737373]">답변을 중단했습니다.</p>}
+        {turn.status === 'error' && (
+          <p className="text-[15px] text-[#525252]">
+            자료를 불러오지 못해 답변하지 못했습니다. 잠시 후 다시 시도해 주세요.
+            <button type="button" className="ml-2 underline" onClick={() => onRetry(turn.id)}>
+              다시 시도
+            </button>
+          </p>
+        )}
+        {answer && (
+          <AnswerRenderer
+            blocks={answer.blocks}
+            vis={vis}
+            streaming={status === 'streaming'}
+            citations={answer.citations}
+            activeCite={activeCite}
+            onCite={(n) => setActiveCite((c) => (c === n ? null : n))}
+            onOpenDocument={onOpenDocument}
+            onNavigate={onNavigate}
+          />
+        )}
+        {answer && stopped && (
+          <div className="mt-2 flex items-center gap-3 text-[13px] text-[#737373]">
+            <span>출력을 멈췄습니다.</span>
+            <button type="button" onClick={finish} className="underline underline-offset-2 hover:text-[#171717]">
+              전체 답변 보기
+            </button>
+          </div>
+        )}
+      </div>
+
+      {answer && done && (
+        <div className="lee-fade-in">
+          <div className="flex items-center gap-0.5 -ml-2 text-[#737373]">
+            <IconButton label={copied === 'answer' ? '복사됨' : '답변 복사'} onClick={() => copy(answerToPlainText(answer), 'answer')}>
+              {copied === 'answer' ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
+            </IconButton>
+            <IconButton label="다시 검색" onClick={() => onRetry(turn.id)}>
+              <RotateCcw className="w-4 h-4" />
+            </IconButton>
+            <IconButton label={copied === 'link' ? '링크 복사됨' : '공유 링크'} onClick={share}>
+              {copied === 'link' ? <Check className="w-4 h-4" /> : <Share2 className="w-4 h-4" />}
+            </IconButton>
+            {answer.citations.length > 0 && (
+              <IconButton label="출처 확인" onClick={() => setSourcesOpen((o) => !o)}>
+                <FileText className="w-4 h-4" />
+              </IconButton>
+            )}
+            {copied && <span className="ml-1 text-[12px]">{copied === 'answer' ? '답변을 복사했습니다' : '링크를 복사했습니다'}</span>}
+          </div>
+          <SourceDrawer citations={answer.citations} open={sourcesOpen} onToggle={() => setSourcesOpen((o) => !o)} onOpenDocument={onOpenDocument} />
+          {isLast && answer.followUps.length > 0 && (
+            <div className="mt-4 flex flex-col items-start gap-2">
+              {answer.followUps.map((f) => (
+                <button
+                  key={f}
+                  type="button"
+                  onClick={() => onFollowUp(f)}
+                  className="text-left text-[14px] text-[#171717] px-3.5 py-2 rounded-2xl border border-[#E5E5E5] hover:bg-[#F4F4F4] transition-colors"
+                >
+                  {f}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+    </section>
+  );
+};
+
+function IconButton({ label, onClick, children }: { label: string; onClick: () => void; children: React.ReactNode }) {
+  return (
+    <button type="button" onClick={onClick} aria-label={label} title={label} className="p-2 rounded-lg hover:bg-[#F4F4F4] hover:text-[#171717] transition-colors">
+      {children}
+    </button>
+  );
+}

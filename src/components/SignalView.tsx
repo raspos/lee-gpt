@@ -134,9 +134,11 @@ export const SignalView: React.FC<SignalViewProps> = ({
         <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2">
           <h1 className="text-2xl font-bold tracking-tight">정책 신호</h1>
           <span className="text-xs text-[#737373]">
-            {activePeriod.start_date} ~ {activePeriod.end_date} · 발언{' '}
-            {activePeriod.total_documents.toLocaleString()}건 · 지시{' '}
-            {activePeriod.total_directives.toLocaleString()}건
+            {activePeriod.start_date} ~ {activePeriod.end_date} ·{' '}
+            {activePeriod.total_segments !== undefined
+              ? `중복 제거한 대통령 발언 ${activePeriod.total_segments.toLocaleString()}건`
+              : `자료 ${activePeriod.total_documents.toLocaleString()}건`}{' '}
+            · 지시 {activePeriod.total_directives.toLocaleString()}건
           </span>
         </div>
 

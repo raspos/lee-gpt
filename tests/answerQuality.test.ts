@@ -1,0 +1,245 @@
+/**
+ * 자연어 응답 엔진 품질 테스트 (실제 공개 자료 기준)
+ * - 회귀 질문 8개, 근거 없는 질문, 예상 질문(롤링) 전체, 분야별 대표 질문
+ * - 발언자 검증·중복·출처 연결·후속 질문·스트리밍 계획의 불변 조건
+ */
+import { describe, expect, it } from 'vitest';
+import fs from 'node:fs';
+import path from 'node:path';
+import { createEngine } from '../src/engine';
+import { SUGGESTED_QUESTIONS } from '../src/engine/suggestedQuestions';
+import { TEMPLATE_COUNT } from '../src/engine/responseTemplates';
+import { buildStreamUnits } from '../src/engine/streamPlan';
+import { cleanSnsText, validateParagraph } from '../src/engine/speakerValidator';
+import { formatPeriodKo, formatStatValue, hasTerm } from '../src/engine/normalize';
+import { planQuery } from '../src/engine/queryIntent';
+import type { ComposedAnswer } from '../src/engine/types';
+import type { SearchParagraph } from '../src/types';
+
+const PUB = path.resolve(__dirname, '../public/data');
+const corpus: SearchParagraph[] = JSON.parse(fs.readFileSync(path.join(PUB, 'search_corpus.json'), 'utf-8')).paragraphs;
+const trackers = JSON.parse(fs.readFileSync(path.join(PUB, 'tracker.json'), 'utf-8')).policies;
+const stats = JSON.parse(fs.readFileSync(path.join(PUB, 'stats_verification.json'), 'utf-8')).indicators;
+const engine = createEngine({ paragraphs: corpus, trackers, stats });
+
+const allText = (a: ComposedAnswer) =>
+  a.blocks
+    .map((b) => (b.type === 'paragraph' ? b.segments.map((s) => (s.t === 'text' ? s.text : '')).join('') : b.type === 'quotation' || b.type === 'report' ? b.text : ''))
+    .join('\n');
+const quotes = (a: ComposedAnswer) => a.blocks.filter((b) => b.type === 'quotation').map((b) => (b as { text: string }).text);
+
+const REGRESSION = [
+  '금융권의 이자 장사에 대해 뭐라고 했나요?',
+  '이재명 대통령은 집값이 떨어지는 것에 대해 뭐라고 했나요?',
+  '코스피 5000에 대해 어떤 발언을 했나요?',
+  '한국은행 기준금리에 대해 직접 언급했나요?',
+  '반도체 산업을 육성하기 위해 무엇을 지시했나요?',
+  '최근 국무회의에서 금융위원회에 어떤 지시를 했나요?',
+];
+
+const UNANSWERABLE = [
+  '화성 탐사 계획에 대해 뭐라고 했나요?',
+  '비트코인 현물 ETF 승인에 대해 어떤 입장인가요?',
+  '월드컵 개최 유치에 대해 뭐라고 했나요?',
+  '양자컴퓨터 암호화폐 해킹 대책은?',
+  '대통령이 좋아하는 음식은 무엇인가요?',
+];
+
+const DOMAIN = [
+  '부동산 가격 상승을 어떻게 바라보고 있나요?',
+  '다주택자에 대해 어떻게 말했나요?',
+  '전세사기 피해자 지원에 대해 뭐라고 했나요?',
+  '가계대출 규제에 대한 입장은?',
+  '빚 때문에 생명을 포기하는 일이 없도록 하라는 지시 내용은?',
+  '주주 보호를 위한 정책 방향은?',
+  '배당 확대에 대해 뭐라고 했나요?',
+  '추경 편성에 대해 어떤 발언을 했나요?',
+  '국가채무 비율은 얼마인가요?',
+  '경제성장률 수치는 어떻게 되나요?',
+  'AI 3대 강국 목표에 대해 뭐라고 했나요?',
+  'GPU 확보에 대해 어떤 지시를 했나요?',
+  '조선업 협력에 대해 어떤 발언을 했나요?',
+  '태양광 발전에 대한 입장은?',
+  '전기요금에 대해 뭐라고 했나요?',
+  '5극 3특에 대해 설명해 주세요',
+  '해양수산부 이전에 대해 뭐라고 했나요?',
+  '중대재해 예방을 위해 고용노동부에 무엇을 지시했나요?',
+  '노란봉투법에 대한 입장은?',
+  '최저임금에 대해 어떤 발언을 했나요?',
+  '기초연금에 대해 어떻게 말했나요?',
+  '응급실 문제에 대해 어떤 지시를 했나요?',
+  '사교육 문제에 대해 뭐라고 했나요?',
+  '청년 정책에 대해 어떤 발언을 했나요?',
+  '트럼프 대통령과의 회담에 대해 뭐라고 했나요?',
+  '시진핑 주석과의 회담에서 무엇을 말했나요?',
+  '북한에 대해 최근 어떤 발언을 했나요?',
+  '전시작전권 환수에 대한 입장은?',
+  '국군의 날 기념사에서 무엇을 강조했나요?',
+  '검찰 개혁에 대한 입장은 어떻게 변화했나요?',
+  '사법부에 대해 어떤 발언을 했나요?',
+  '산불 대응에 대해 어떤 지시를 했나요?',
+  '보훈과 국가유공자 예우에 대해 뭐라고 했나요?',
+  '사이비 종교단체 해산에 대해 무엇을 지시했나요?',
+  '가정폭력 대책에 대해 국무회의에서 어떤 논의가 있었나요?',
+  '국민추천제 도입 취지는 무엇인가요?',
+  '농어촌 기본소득에 대해 뭐라고 했나요?',
+  '취임사에서 밝힌 핵심 메시지는?',
+  '2026년 3월에 부동산에 대해 뭐라고 했나요?',
+  '재생에너지와 원전을 비교해서 어떻게 말했나요?',
+];
+
+describe('응답 엔진 기본 구성', () => {
+  it('문장 템플릿이 150개 이상이다', () => {
+    expect(TEMPLATE_COUNT).toBeGreaterThanOrEqual(150);
+  });
+  it('예상 질문이 50개 이상이고 분야가 고르다', () => {
+    expect(SUGGESTED_QUESTIONS.length).toBeGreaterThanOrEqual(50);
+    expect(new Set(SUGGESTED_QUESTIONS.map((s) => s.category)).size).toBeGreaterThanOrEqual(15);
+  });
+  it('통계 단위·시점을 한국어로 바꾼다', () => {
+    expect(formatPeriodKo('2026Q3')).toBe('2026년 3분기');
+    expect(formatPeriodKo('202511')).toBe('2025년 11월');
+    expect(formatStatValue('1358536.3', '십억원')).toBe('약 1358조5400억원');
+    expect(formatStatValue('3', '연%')).toBe('연 3.00%');
+  });
+  it('짧은 용어는 단어 경계에서만 일치한다', () => {
+    expect(hasTerm('명예대사로 위촉', '예대')).toBe(false);
+    expect(hasTerm('대사이자 친구', '이자')).toBe(false);
+    expect(hasTerm('예대마진이 커졌다', '예대')).toBe(true);
+  });
+});
+
+describe('발언자 검증', () => {
+  it('SNS에 공유된 기사 제목·구분선 아래 기사를 제거한다', () => {
+    const t = cleanSnsText('<생산적 금융 강화는 피할 수 없는 길입니다.>\n\n[단독]\'1주택자 전세대출 14조\' 만기연장 제한 타깃..배수진 친 정부');
+    expect(t).toBe('생산적 금융 강화는 피할 수 없는 길입니다.');
+    const t2 = cleanSnsText('부동산 공화국 탈출은 국가과제입니다.\nㅡㅡㅡㅡㅡ\n‘집 내놓는데 살 사람은 없다’ 강남3구 매물 1년 새 1만건 늘었다.');
+    expect(t2).toBe('부동산 공화국 탈출은 국가과제입니다.');
+    expect(cleanSnsText('“보이스피싱 43% 줄고 동남아서 391명 검거” | 한국경제')).toBe('');
+  });
+  it('브리핑 속 다른 사람의 인용은 대통령 발언으로 쓰지 않는다', () => {
+    const p = { ...corpus[0], id: 'X-P01', doc_id: 'X', src: '대통령실 홈페이지 (브리핑)', speaker: '대통령 직접 인용 브리핑', text: '에르도안 여사는 “한국과 튀르키예는 특별한 우정의 역사를 함께해온 나라”라고 말했습니다.' };
+    expect(validateParagraph(p).ok).toBe(false);
+    const p2 = { ...p, text: '이 대통령은 “부정 청약으로 확인되면 형사처벌은 물론 당첨취소까지 뒤따른다”고 경고했다.', src: '연합뉴스 (대통령 발언 보도)' };
+    const r = validateParagraph(p2);
+    expect(r.ok).toBe(true);
+    expect(r.evidence?.quoteSentences[0]).toContain('부정 청약');
+  });
+  it('간접 화법 브리핑은 직접 인용으로 표시하지 않는다', () => {
+    const p = { ...corpus[0], id: 'Y-P01', doc_id: 'Y', src: '대통령실 홈페이지 (브리핑)', speaker: '대통령 발언·지시 브리핑', text: '이 대통령은 서민들의 대출금리 상승에 선제적으로 대비해야 한다고 강조했습니다.' };
+    const r = validateParagraph(p);
+    expect(r.evidence?.attribution).toBe('reported_indirect');
+    expect(r.evidence?.quoteSentences.length).toBe(0);
+  });
+});
+
+describe('회귀 질문', () => {
+  it('금융권 이자 장사: 무관한 금융 자료를 붙이지 않고, 직접 표현이 없음을 밝힌다', () => {
+    const a = engine.answer(REGRESSION[0]);
+    const text = allText(a);
+    expect(a.noEvidence).toBe(false);
+    expect(a.exactMissing).toBe(true);
+    expect(text).toMatch(/이자 장사/);
+    expect(text).not.toMatch(/국민연금|위임장|수익률/);
+    expect(a.blocks.some((b) => b.type === 'chart')).toBe(false);
+    expect(a.followUps.every((f) => !/부동산|코스피/.test(f))).toBe(true);
+  });
+  it('집값 하락: 주택가격 폭락 대비 발언을 찾는다', () => {
+    const a = engine.answer(REGRESSION[1]);
+    expect(a.noEvidence).toBe(false);
+    expect(quotes(a).join(' ')).toMatch(/폭락|하락/);
+  });
+  it('기준금리: 직접 언급을 원문으로 보여준다', () => {
+    const a = engine.answer(REGRESSION[3]);
+    expect(a.noEvidence).toBe(false);
+    expect(quotes(a).join(' ')).toMatch(/기준금리/);
+  });
+  it('반도체 지시: 지시 표현이 있는 근거를 우선한다', () => {
+    const a = engine.answer(REGRESSION[4]);
+    expect(a.noEvidence).toBe(false);
+    expect(allText(a)).toMatch(/반도체/);
+  });
+  it('국무회의·금융위원회 지시: 국무회의 자료에서 금융위 언급만 쓴다', () => {
+    const a = engine.answer(REGRESSION[5]);
+    expect(a.noEvidence).toBe(false);
+    expect(a.citations.every((c) => /국무회의/.test(c.title + c.venue))).toBe(true);
+  });
+  it('후속 질문: "그 정책은 실제로 시행됐나요?"가 직전 주제의 이행 단계를 보여준다', () => {
+    const first = engine.answer('가계부채 문제에 대해 어떻게 말했나요?');
+    const a = engine.answer('그 정책은 실제로 시행됐나요?', first.context);
+    expect(a.usedContext).toBe(true);
+    expect(a.intent).toBe('implementation');
+    expect(a.blocks.some((b) => b.type === 'table')).toBe(true);
+    expect(a.resolvedQuery).toMatch(/가계부채/);
+  });
+  it('후속 질문: "이전 발언과 달라진 점은 무엇인가요?"는 시기 비교로 답하고 단정하지 않는다', () => {
+    const first = engine.answer('원전 정책 관련 발언은 어떻게 변화했나요?');
+    const a = engine.answer('이전 발언과 달라진 점은 무엇인가요?', first.context);
+    expect(a.usedContext).toBe(true);
+    expect(a.intent).toBe('change');
+    expect(allText(a)).toMatch(/단정|판단하기는 어렵|곧바로 해석하기는 어렵/);
+  });
+  it('문맥 없이 들어온 짧은 후속 질문은 억지로 연결하지 않는다', () => {
+    const plan = planQuery('그래서 실제로 시행됐나요?', '2026-11-29', null);
+    expect(plan.usedContext).toBe(false);
+  });
+});
+
+describe('근거 없는 질문', () => {
+  for (const q of UNANSWERABLE) {
+    it(q, () => {
+      const a = engine.answer(q);
+      expect(a.noEvidence).toBe(true);
+      expect(a.citations.length).toBe(0);
+    });
+  }
+});
+
+describe('예상 질문(롤링)은 모두 실제 근거가 있다', () => {
+  for (const s of SUGGESTED_QUESTIONS) {
+    it(s.q, () => {
+      const a = engine.answer(s.q);
+      expect(a.noEvidence).toBe(false);
+    });
+  }
+});
+
+describe('100개 질문 공통 불변 조건', () => {
+  const all = [...REGRESSION, ...UNANSWERABLE, ...SUGGESTED_QUESTIONS.map((s) => s.q), ...DOMAIN];
+  it(`질문 수 ${all.length}개 (100개 이상)`, () => {
+    expect(all.length).toBeGreaterThanOrEqual(100);
+  });
+  for (const q of all) {
+    it(q, () => {
+      const a = engine.answer(q);
+      expect(a.blocks.length).toBeGreaterThan(0);
+      // 직접 인용 블록에는 기사 제목 흔적이 없어야 한다
+      for (const t of quotes(a)) {
+        expect(t).not.toMatch(/李|\[단독\]|\|\s*(한국경제|매일경제|조선일보)|ㅡㅡ/);
+        expect(t).not.toMatch(/""|“{2}|”{2}/);
+      }
+      // 같은 발언을 두 번 인용하지 않는다
+      const qs = quotes(a);
+      expect(new Set(qs).size).toBe(qs.length);
+      // 인용 블록의 출처는 직접 인용이 허용된 근거여야 한다
+      for (const b of a.blocks) {
+        if (b.type === 'quotation') {
+          const c = a.citations.find((x) => x.n === b.cite);
+          expect(c).toBeTruthy();
+          expect(c!.attributionLabel).not.toMatch(/간접/);
+        }
+      }
+      // 같은 템플릿 문장을 반복하지 않는다
+      const paras = a.blocks.filter((b) => b.type === 'paragraph').map((b) => JSON.stringify(b));
+      expect(new Set(paras).size).toBe(paras.length);
+      expect(a.followUps.length).toBeLessThanOrEqual(3);
+      // 1인칭 대통령 화법 금지 (서비스 문장에서)
+      const service = a.blocks.filter((b) => b.type === 'paragraph').map((b) => JSON.stringify(b)).join(' ');
+      expect(service).not.toMatch(/제가 대통령|저는 대통령/);
+      // 스트리밍 계획은 모든 블록을 덮는다
+      const units = buildStreamUnits(a.blocks);
+      expect(new Set(units.map((u) => u.block)).size).toBe(a.blocks.length);
+      expect(units.reduce((s, u) => s + u.delay, 0)).toBeLessThanOrEqual(5300);
+    });
+  }
+});

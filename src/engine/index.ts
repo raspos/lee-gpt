@@ -1,0 +1,179 @@
+/**
+ * 이재명GPT 응답 엔진 진입점
+ *
+ * 질문 → 의도 분석 → 개념 추출 → 검색·재평가 → 발언자 검증된 근거 → 중복 병합 → 답변 블록 → 후속 질문
+ * 외부 생성형 AI를 쓰지 않으며, 모든 대통령 발언 문장은 원문에서 그대로 가져온다.
+ */
+import type { OfficialStatIndicator, SearchParagraph, TrackedPolicy } from '../types';
+import { CONCEPTS } from './conceptLexicon';
+import { selectEvidence } from './evidenceFilter';
+import { candidateFollowUps } from './followUpEngine';
+import { planQuery, QueryPlan } from './queryIntent';
+import { composeAnswer, statsFor, trackersFor } from './responseComposer';
+import { buildIndex, EngineIndex, scoreEvidence } from './resultReranker';
+import { validateCorpus } from './speakerValidator';
+import type { ComposedAnswer, ConversationContextState, ValidatedEvidence } from './types';
+import { containment } from './normalize';
+
+export interface EngineData {
+  paragraphs: SearchParagraph[];
+  trackers: TrackedPolicy[];
+  stats: OfficialStatIndicator[];
+}
+
+export interface Engine {
+  index: EngineIndex;
+  validationStats: Record<string, number>;
+  answer: (query: string, prev?: ConversationContextState | null) => ComposedAnswer;
+  hasEvidence: (query: string) => boolean;
+}
+
+export function createEngine(data: EngineData): Engine {
+  const { evidence, stats } = validateCorpus(data.paragraphs);
+  const index = buildIndex(evidence);
+  const overviewCache = new Map<string, { label: string; count: number; latest: string; conceptId: string }[]>();
+
+  const overviewRows = (group: NonNullable<QueryPlan['overviewGroup']>) => {
+    const cached = overviewCache.get(group);
+    if (cached) return cached;
+    const rows: { label: string; count: number; latest: string; conceptId: string }[] = [];
+    for (const c of CONCEPTS.filter((x) => x.group === group)) {
+      // 해당 개념만으로 검색해 같은 발언(교차 출처)을 묶은 뒤 센다
+      const plan: QueryPlan = basePlan(c.label, index.maxDate);
+      plan.concepts = [c];
+      const scored = scoreEvidence(index, plan);
+      const clusters = countDistinctRemarks(scored.map((s) => s.ev));
+      if (clusters.count > 0) rows.push({ label: c.label, count: clusters.count, latest: clusters.latest, conceptId: c.id });
+    }
+    rows.sort((a, b) => b.count - a.count);
+    overviewCache.set(group, rows);
+    return rows;
+  };
+
+  const run = (query: string, prev?: ConversationContextState | null, withFollowUps = true): ComposedAnswer => {
+    const plan = planQuery(query, index.maxDate, prev);
+    let scored = scoreEvidence(index, plan);
+    let rows: ReturnType<typeof overviewRows> | undefined;
+    if (plan.intent === 'overview' && plan.overviewGroup && plan.concepts.length === 0) {
+      rows = overviewRows(plan.overviewGroup).slice(0, 6);
+      // 상위 주제의 대표 발언을 근거로 쓴다
+      const topConcepts = rows.slice(0, 3).map((r) => CONCEPTS.find((c) => c.id === r.conceptId)!).filter(Boolean);
+      const merged: ReturnType<typeof scoreEvidence> = [];
+      for (const c of topConcepts) {
+        const p2 = { ...plan, concepts: [c], residualTerms: [] };
+        const sc = scoreEvidence(index, { ...p2, intent: 'stance' }).filter((s) => s.ev.quoteSentences.length > 0);
+        if (sc[0]) merged.push({ ...sc[0], matchedConcepts: [c.id] });
+      }
+      scored = merged;
+    }
+    const { selected, candidates } = selectEvidence(scored, plan);
+    const trackers = trackersFor(plan.concepts, data.trackers);
+    const stats = statsFor(plan, data.stats);
+    const composed = composeAnswer({ plan, selected, maxDate: index.maxDate, trackers, stats, overviewRows: rows });
+
+    const spanDays = selected.length
+      ? (Math.max(...selected.map((s) => Date.parse(s.ev.date))) - Math.min(...selected.map((s) => Date.parse(s.ev.date)))) / 86400000
+      : 0;
+    let followUps: string[] = [];
+    if (withFollowUps && plan.intent === 'overview' && rows) {
+      for (const r of rows.slice(0, 3)) followUps.push(`${r.label}에 대해 어떤 발언을 했나요?`);
+    } else if (withFollowUps) {
+      const ctxForCheck = contextOf(plan, composed.topicLabel, selected.map((s) => s.ev.id));
+      for (const f of candidateFollowUps(plan, trackers, Math.max(spanDays, 120))) {
+        if (followUps.length >= 3) break;
+        const r = run(f, ctxForCheck, false);
+        const ok = r.intent === 'implementation' ? !r.noEvidence || trackersFor(CONCEPTS.filter((c) => r.context.conceptIds.includes(c.id)), data.trackers).length > 0 : !r.noEvidence;
+        if (ok) followUps.push(f);
+      }
+    }
+
+    return {
+      query,
+      resolvedQuery: plan.resolved,
+      intent: plan.intent,
+      usedContext: plan.usedContext,
+      topicLabel: composed.topicLabel,
+      blocks: composed.blocks,
+      citations: composed.citations,
+      followUps,
+      noEvidence: composed.noEvidence,
+      exactMissing: composed.exactMissing,
+      context: contextOf(plan, composed.topicLabel, selected.map((s) => s.ev.id)),
+      debug: {
+        conceptIds: plan.concepts.map((c) => c.id),
+        terms: plan.residualTerms,
+        candidates,
+        selected: selected.map((s) => ({ id: s.ev.id, score: Math.round(s.relevance * 10) / 10, attribution: s.ev.attribution, date: s.ev.date })),
+      },
+    };
+  };
+
+  return {
+    index,
+    validationStats: stats,
+    answer: (q, prev) => run(q, prev, true),
+    hasEvidence: (q) => !run(q, null, false).noEvidence,
+  };
+}
+
+function contextOf(plan: QueryPlan, topicLabel: string, evidenceIds: string[]): ConversationContextState {
+  return {
+    conceptIds: plan.concepts.map((c) => c.id),
+    topicLabel,
+    terms: plan.residualTerms,
+    orgs: plan.orgs.map((o) => o.org),
+    dateFrom: plan.dateFrom,
+    dateTo: plan.dateTo,
+    intent: plan.intent,
+    resolvedQuery: plan.resolved,
+    evidenceIds,
+  };
+}
+
+function basePlan(raw: string, _maxDate: string): QueryPlan {
+  return {
+    raw,
+    resolved: raw,
+    intent: 'stance',
+    usedContext: false,
+    concepts: [],
+    orgs: [],
+    events: [],
+    residualTerms: [],
+    phrases: [],
+    wantsOriginal: false,
+    wantsRecent: false,
+    focusTerms: {},
+  };
+}
+
+/** 교차 출처로 중복된 발언을 하나로 묶어 센다 (날짜 ±2일, 문장 포함도 0.6 이상) */
+
+export function countDistinctRemarks(evs: ValidatedEvidence[]): { count: number; latest: string } {
+  const sorted = [...evs].sort((a, b) => a.date.localeCompare(b.date));
+  const reps: ValidatedEvidence[] = [];
+  let latest = '';
+  let count = 0;
+  for (const e of sorted) {
+    if (e.date > latest) latest = e.date;
+    const t = (e.quoteSentences.length ? e.quoteSentences : e.reportSentences).join(' ');
+    const dup = reps.some((r) => {
+      if (Math.abs(Date.parse(r.date) - Date.parse(e.date)) > 2 * 86400000) return false;
+      if (r.docId === e.docId) return false;
+      const rt = (r.quoteSentences.length ? r.quoteSentences : r.reportSentences).join(' ');
+      const short = t.length < rt.length ? t : rt;
+      const long = t.length < rt.length ? rt : t;
+      return containment(short, long) >= 0.6;
+    });
+    if (!dup) {
+      reps.push(e);
+      count++;
+    }
+    // 비교 범위를 최근 대표 발언으로 제한해 계산량을 줄인다
+    if (reps.length > 400) reps.splice(0, reps.length - 400);
+  }
+  return { count, latest };
+}
+
+export type { ComposedAnswer, ConversationContextState } from './types';
+export { TEMPLATE_COUNT } from './responseTemplates';

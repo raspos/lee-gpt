@@ -28,6 +28,8 @@ import urllib3
 from bs4 import BeautifulSoup
 from requests.adapters import HTTPAdapter
 
+from raw_store import safe_write_raw, today_kst
+
 ROOT = Path(__file__).resolve().parent.parent
 RAW_DIR = ROOT / "data" / "raw"
 RAW_DIR.mkdir(parents=True, exist_ok=True)
@@ -110,7 +112,7 @@ def search_yna_page(page_no: int) -> List[Dict[str, Any]]:
                     "page_no": page_no,
                     "page_size": 10,
                     "from": "20250604",
-                    "to": "20261129",
+                    "to": today_kst().replace("-", ""),
                     "sort": "date",
                     "channel": "basic_kr",
                     "cattr": "A",
@@ -197,7 +199,7 @@ def fetch_yna_article_detail(meta: Dict[str, Any]) -> Optional[Dict[str, Any]]:
 
 
 def collect_yonhap_news(max_pages: int = 85) -> int:
-    print(f"[Yonhap] Searching ars.yna.co.kr across {max_pages} pages (2025-06-04 ~ 2026-11-29)...")
+    print(f"[Yonhap] Searching ars.yna.co.kr across {max_pages} pages (2025-06-04 ~ today)...")
     raw_items: List[Dict[str, Any]] = []
 
     with ThreadPoolExecutor(max_workers=10) as ex:
@@ -247,9 +249,10 @@ def collect_yonhap_news(max_pages: int = 85) -> int:
                 articles_out.append(art)
 
     articles_out.sort(key=lambda x: (x["speech_date"], x["cid"]), reverse=True)
-    (RAW_DIR / "yonhap_news.json").write_text(
-        json.dumps(articles_out, ensure_ascii=False, indent=2), encoding="utf-8"
-    )
+    for a in articles_out:
+        a.setdefault("source_id", f"yna_{a.get('cid')}")
+    # 기존 원본과 병합: 검색 API가 최근 기사만 돌려줘도 과거 기사는 보존된다
+    safe_write_raw("yonhap_news.json", articles_out, key="source_id", source_label="연합뉴스 (2차 출처)")
     print(f"  Saved {len(articles_out)} full Yonhap News presidential articles to data/raw/yonhap_news.json")
     return len(articles_out)
 

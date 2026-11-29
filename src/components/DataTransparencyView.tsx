@@ -1,5 +1,6 @@
 import React from 'react';
 import { DataTransparencyDataset } from '../types';
+import { EventTransparency } from './EventTransparency';
 
 interface DataTransparencyViewProps {
   data: DataTransparencyDataset | null;
@@ -28,9 +29,11 @@ export const DataTransparencyView: React.FC<DataTransparencyViewProps> = ({
         </p>
       </header>
 
+      {data.event_based && <EventTransparency s={data.event_based} />}
+
       {/* 1. 핵심 수치 요약 */}
       <section className="space-y-3">
-        <h2 className="text-base font-semibold">수집 및 검증 현황</h2>
+        <h2 className="text-base font-semibold">문서 기준 수집 현황 (이전 집계 방식)</h2>
         <div className="divide-y divide-[#E5E5E5] border-t border-b border-[#E5E5E5] text-sm">
           <div className="py-2.5 flex items-center justify-between">
             <span className="text-[#737373]">수집 대상 기간</span>

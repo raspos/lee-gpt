@@ -22,6 +22,8 @@ from typing import Any, Dict, List, Optional, Tuple
 import requests
 from bs4 import BeautifulSoup
 
+from raw_store import normalize_date as _normalize_date, safe_write_raw, today_kst
+
 ROOT = Path(__file__).resolve().parent.parent
 RAW_DIR = ROOT / "data" / "raw"
 RAW_DIR.mkdir(parents=True, exist_ok=True)
@@ -33,8 +35,7 @@ HEADERS = {
 
 
 def normalize_date(dt_str: str) -> str:
-    if not dt_str:
-        return ""
+    return _normalize_date(dt_str)
     s = str(dt_str).strip()
     m = re.search(r"(202[5-9])[-./년\s]+(0?[1-9]|1[0-2])[-./월\s]+(0?[1-9]|[12]\d|3[01])", s)
     if m:
@@ -168,7 +169,7 @@ def collect_ministry_followup_docs() -> int:
                 params={
                     "pageIndex": "1",
                     "startDate": INAUGURATION_DATE,
-                    "endDate": "2026-11-25",
+                    "endDate": today_kst(),
                     "srchWord": q,
                     "period": "direct",
                 },
@@ -191,7 +192,7 @@ def collect_ministry_followup_docs() -> int:
                 params={
                     "pageIndex": "1",
                     "startDate": INAUGURATION_DATE,
-                    "endDate": "2026-11-25",
+                    "endDate": today_kst(),
                     "srchWord": q,
                     "period": "direct",
                 },
@@ -254,7 +255,7 @@ def collect_ministry_followup_docs() -> int:
         print("  Warning fetching /actually:", e)
 
     docs_out.sort(key=lambda x: x["published_date"], reverse=True)
-    (RAW_DIR / "ministry_followup_docs.json").write_text(json.dumps(docs_out, ensure_ascii=False, indent=2), encoding="utf-8")
+    safe_write_raw("ministry_followup_docs.json", docs_out, key="doc_id", sort_key="published_date", source_label="관계 부처 후속 자료")
     print(f"  Saved {len(docs_out)} verified ministry follow-up documents")
     return len(docs_out)
 

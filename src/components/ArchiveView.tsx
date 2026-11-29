@@ -1,7 +1,11 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { TaxonomyConfig } from '../searchEngine';
 import { DocumentMeta, StatsVerificationDataset } from '../types';
 
+/**
+ * 발언 아카이브: 기사 목록이 아니라 '발언 사건' 단위의 대통령 발언 기록.
+ * 같은 발언을 전한 여러 자료는 하나의 사건 아래에 묶고, 대표 출처는 공식 원문을 우선한다.
+ */
 interface ArchiveViewProps {
   documents: DocumentMeta[];
   taxonomy: TaxonomyConfig | null;
@@ -10,381 +14,224 @@ interface ArchiveViewProps {
   onOpenDocument: (docId: string, highlightKeyword?: string) => void;
 }
 
-const SPEECH_TYPES = [
-  '취임사 및 주요 연설',
-  '국무회의 모두발언',
-  '국무회의 토론 및 지시',
-  '부처 업무보고',
-  '기자회견',
-  '현장 방문 및 간담회',
-  '경제 관련 회의',
-  '외교 정상회담 및 공동 기자회견',
-  '공식 담화문',
-  '공식 SNS 메시지',
-];
+interface ArchiveEvent {
+  id: string;
+  date: string;
+  title: string;
+  type: '국무회의' | '업무보고' | '기자회견' | '연설·간담회' | '공식 SNS' | '언론 보도';
+  official: boolean;
+  cats: string[];
+  rep: { docId: string; kind: string; url: string; title: string };
+  sources: { docId: string; kind: string; url: string; date: string; title: string }[];
+  segments: { text: string; q: boolean; a: string; cats: string[]; dir: boolean }[];
+  segmentCount: number;
+}
 
-export const ArchiveView: React.FC<ArchiveViewProps> = ({
-  documents,
-  taxonomy,
-  statsData,
-  initialFilterMode,
-  onOpenDocument,
-}) => {
-  const [searchQuery, setSearchQuery] = useState<string>('');
-  const [searchMode, setSearchMode] = useState<'natural' | 'exact' | 'multi_and'>('natural');
-  const [dateFrom, setDateFrom] = useState<string>('2025-06-04');
-  const [dateTo, setDateTo] = useState<string>('2026-11-29');
-  const [selectedCategory, setSelectedCategory] = useState<string>('');
-  const [selectedSpeechType, setSelectedSpeechType] = useState<string>('');
-  const [selectedMinistry, setSelectedMinistry] = useState<string>('');
-  const [onlyDirectives, setOnlyDirectives] = useState<boolean>(
-    initialFilterMode === 'directives'
-  );
-  const [onlyNumbers, setOnlyNumbers] = useState<boolean>(
-    initialFilterMode === 'numbers'
-  );
-  const [showStatsBenchmarks, setShowStatsBenchmarks] = useState<boolean>(false);
-  const [page, setPage] = useState<number>(1);
+const FILTERS = [
+  { id: 'official', label: '공식 발언' },
+  { id: 'all', label: '전체' },
+  { id: 'direct', label: '대통령 직접 발언' },
+  { id: 'sns', label: '공식 SNS' },
+  { id: '국무회의', label: '국무회의' },
+  { id: '업무보고', label: '업무보고' },
+  { id: '기자회견', label: '기자회견' },
+  { id: '연설·간담회', label: '연설·간담회' },
+  { id: 'news', label: '언론 보도' },
+] as const;
+
+const KIND_LABEL: Record<string, string> = { speech: '공식 발언 전문', sns: '공식 SNS', briefing: '대통령실 브리핑', news: '연합뉴스 보도' };
+
+function quoteWrap(text: string) {
+  return /^[“"].*[”"]$/.test(text) ? text : `“${text}”`;
+}
+
+function fmt(d: string) {
+  const [y, m, dd] = d.split('-');
+  return `${y}년 ${Number(m)}월 ${Number(dd)}일`;
+}
+
+export const ArchiveView: React.FC<ArchiveViewProps> = ({ taxonomy, initialFilterMode, onOpenDocument }) => {
+  const [events, setEvents] = useState<ArchiveEvent[] | null>(null);
+  const [filter, setFilter] = useState<(typeof FILTERS)[number]['id']>('official');
+  const [cat, setCat] = useState('');
+  const [q, setQ] = useState('');
+  const [page, setPage] = useState(1);
+  const [openId, setOpenId] = useState('');
   const pageSize = 20;
 
-  const filteredDocs = useMemo(() => {
-    const q = searchQuery.trim();
-    const terms = q.split(/\s+/).filter(Boolean);
+  useEffect(() => {
+    fetch('./data/events.json?v=20261130_v5')
+      .then((r) => r.json())
+      .then((d) => setEvents(d.events || []))
+      .catch(() => setEvents([]));
+  }, []);
 
-    return documents.filter((d) => {
-      if (d.speech_date < dateFrom || d.speech_date > dateTo) return false;
-      if (selectedCategory && !d.policy_major.includes(selectedCategory))
-        return false;
-      if (selectedSpeechType && d.speech_type !== selectedSpeechType)
-        return false;
-      if (selectedMinistry && !d.mentioned_orgs.includes(selectedMinistry))
-        return false;
-      if (onlyDirectives && !d.is_directive) return false;
-      if (onlyNumbers && d.mentioned_numbers.length === 0) return false;
+  useEffect(() => {
+    if (initialFilterMode === 'directives') setFilter('official');
+  }, [initialFilterMode]);
 
-      if (q) {
-        const hay = `${d.title} ${d.event_name} ${d.preview_quote} ${d.keywords.join(
-          ' '
-        )} ${d.mentioned_orgs.join(' ')} ${d.mentioned_numbers.join(' ')}`;
-        if (searchMode === 'exact') {
-          if (!hay.includes(q)) return false;
-        } else if (searchMode === 'multi_and') {
-          if (!terms.every((t) => hay.includes(t))) return false;
-        } else {
-          if (!terms.some((t) => hay.includes(t))) return false;
-        }
+  const filtered = useMemo(() => {
+    if (!events) return [];
+    const terms = q.trim().split(/\s+/).filter(Boolean);
+    return events.filter((e) => {
+      switch (filter) {
+        case 'official':
+          if (!e.official) return false;
+          break;
+        case 'direct':
+          if (!e.sources.some((s) => s.kind === 'speech')) return false;
+          break;
+        case 'sns':
+          if (e.type !== '공식 SNS') return false;
+          break;
+        case 'news':
+          if (!e.sources.some((s) => s.kind === 'news')) return false;
+          break;
+        case 'all':
+          break;
+        default:
+          if (e.type !== filter) return false;
+      }
+      if (cat && !e.cats.includes(cat)) return false;
+      if (terms.length) {
+        const hay = `${e.title} ${e.segments.map((s) => s.text).join(' ')}`;
+        if (!terms.every((t) => hay.includes(t))) return false;
       }
       return true;
-    }).sort((a, b) => b.speech_date.localeCompare(a.speech_date));
-  }, [
-    documents,
-    searchQuery,
-    searchMode,
-    dateFrom,
-    dateTo,
-    selectedCategory,
-    selectedSpeechType,
-    selectedMinistry,
-    onlyDirectives,
-    onlyNumbers,
-  ]);
+    });
+  }, [events, filter, cat, q]);
 
-  const totalPages = Math.max(Math.ceil(filteredDocs.length / pageSize), 1);
-  const currentSlice = filteredDocs.slice(
-    (page - 1) * pageSize,
-    page * pageSize
-  );
-
-  const handleResetFilters = () => {
-    setSearchQuery('');
-    setSearchMode('natural');
-    setDateFrom('2025-06-04');
-    setDateTo('2026-11-29');
-    setSelectedCategory('');
-    setSelectedSpeechType('');
-    setSelectedMinistry('');
-    setOnlyDirectives(false);
-    setOnlyNumbers(false);
-    setPage(1);
-  };
+  useEffect(() => setPage(1), [filter, cat, q]);
+  const slice = filtered.slice((page - 1) * pageSize, page * pageSize);
+  const pages = Math.max(1, Math.ceil(filtered.length / pageSize));
 
   return (
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 py-8 space-y-8 text-[#171717]">
-      {/* Header */}
-      <header className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 border-b border-[#E5E5E5] pb-4">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight">발언 아카이브</h1>
-          <p className="text-xs text-[#737373] mt-1">
-            2025.06.04 취임 이후 공개 발언 원문 {documents.length.toLocaleString()}건
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={() => setShowStatsBenchmarks(!showStatsBenchmarks)}
-          className="text-xs text-[#171717] underline underline-offset-2 self-start sm:self-auto"
-        >
-          {showStatsBenchmarks
-            ? '공식 통계 대조 닫기'
-            : '공식 통계 연계 및 숫자 검증 (13대 지표)'}
-        </button>
+    <div className="max-w-3xl mx-auto px-4 sm:px-6 py-8 text-[#171717]">
+      <header className="pb-4 border-b border-[#E5E5E5]">
+        <h1 className="text-2xl font-bold tracking-tight">발언 아카이브</h1>
+        <p className="mt-1 text-[13px] text-[#737373]">
+          취임 이후 대통령 발언을 회의·행사 단위로 정리했습니다. 같은 발언을 전한 여러 자료는 하나로 묶고, 공식 원문을 대표 출처로 보여줍니다. 실제 발언일 기준 최신순입니다.
+        </p>
       </header>
 
-      {/* Collapsible Official Statistics Verification */}
-      {showStatsBenchmarks && statsData && (
-        <section className="p-4 rounded-xl bg-[#F9F9F9] border border-[#E5E5E5] space-y-4">
-          <div className="text-xs text-[#737373] leading-relaxed">
-            {statsData.verification_principle}
-          </div>
-          <div className="divide-y divide-[#E5E5E5]">
-            {statsData.indicators.map((ind) => {
-              const latest =
-                ind.official_series[ind.official_series.length - 1];
-              return (
-                <div key={ind.stat_id} className="py-3 space-y-1 text-xs">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <strong className="text-sm text-[#171717]">
-                      [{ind.category}] {ind.indicator_name}
-                    </strong>
-                    <a
-                      href={ind.source_url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-[#737373] underline hover:text-[#171717]"
-                    >
-                      {ind.source_org} ↗
-                    </a>
-                  </div>
-                  <div className="text-[#171717]">
-                    최신 관측치:{' '}
-                    {latest
-                      ? `${latest.period} 기준 ${latest.value} (${
-                          latest.unit || ind.unit
-                        })`
-                      : '공식 통계표 참조'}{' '}
-                    · {ind.seasonal_adjustment}
-                  </div>
-                  <p className="text-[#737373]">{ind.comparison_caution}</p>
-                </div>
-              );
-            })}
-          </div>
-        </section>
-      )}
-
-      {/* Search & Filter Panel */}
-      <section className="space-y-3 bg-[#F9F9F9] p-4 rounded-2xl border border-[#E5E5E5]">
-        <div className="flex flex-col sm:flex-row gap-2">
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => {
-              setSearchQuery(e.target.value);
-              setPage(1);
-            }}
-            placeholder="키워드 또는 인용 문구 검색..."
-            aria-label="아카이브 검색어 입력"
-            className="flex-1 rounded-xl border border-[#E5E5E5] bg-[#FFFFFF] px-3.5 py-2 text-sm text-[#171717] placeholder:text-[#737373] focus:outline-none focus:border-[#737373]"
-          />
-          <div className="flex gap-1.5 text-xs shrink-0">
-            {[
-              { id: 'natural', label: '자연어' },
-              { id: 'multi_and', label: '모두 포함' },
-              { id: 'exact', label: '정확한 문구' },
-            ].map((m) => (
-              <button
-                key={m.id}
-                type="button"
-                onClick={() => {
-                  setSearchMode(m.id as typeof searchMode);
-                  setPage(1);
-                }}
-                className={`px-3 py-2 rounded-xl font-medium ${
-                  searchMode === m.id
-                    ? 'bg-[#171717] text-[#FFFFFF]'
-                    : 'bg-[#FFFFFF] text-[#737373] border border-[#E5E5E5]'
-                }`}
-              >
-                {m.label}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
-          <select
-            value={selectedCategory}
-            onChange={(e) => {
-              setSelectedCategory(e.target.value);
-              setPage(1);
-            }}
-            className="rounded-xl border border-[#E5E5E5] bg-[#FFFFFF] px-3 py-2 text-[#171717]"
-          >
-            <option value="">전체 정책 분야</option>
-            {taxonomy?.categories.map((c) => (
-              <option key={c.id} value={c.major}>
-                {c.major}
-              </option>
-            ))}
-          </select>
-
-          <select
-            value={selectedSpeechType}
-            onChange={(e) => {
-              setSelectedSpeechType(e.target.value);
-              setPage(1);
-            }}
-            className="rounded-xl border border-[#E5E5E5] bg-[#FFFFFF] px-3 py-2 text-[#171717]"
-          >
-            <option value="">전체 발언 유형</option>
-            {SPEECH_TYPES.map((st) => (
-              <option key={st} value={st}>
-                {st}
-              </option>
-            ))}
-          </select>
-
-          <select
-            value={selectedMinistry}
-            onChange={(e) => {
-              setSelectedMinistry(e.target.value);
-              setPage(1);
-            }}
-            className="rounded-xl border border-[#E5E5E5] bg-[#FFFFFF] px-3 py-2 text-[#171717]"
-          >
-            <option value="">전체 언급 부처</option>
-            {taxonomy?.ministries.map((m) => (
-              <option key={m} value={m}>
-                {m}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs text-[#737373]">
-          <div className="flex flex-wrap items-center gap-4">
-            <label className="inline-flex items-center gap-1.5 cursor-pointer text-[#171717]">
-              <input
-                type="checkbox"
-                checked={onlyDirectives}
-                onChange={(e) => {
-                  setOnlyDirectives(e.target.checked);
-                  setPage(1);
-                }}
-                className="accent-[#171717]"
-              />
-              <span>지시성 발언만</span>
-            </label>
-            <label className="inline-flex items-center gap-1.5 cursor-pointer text-[#171717]">
-              <input
-                type="checkbox"
-                checked={onlyNumbers}
-                onChange={(e) => {
-                  setOnlyNumbers(e.target.checked);
-                  setPage(1);
-                }}
-                className="accent-[#171717]"
-              />
-              <span>수치 포함 발언만</span>
-            </label>
-          </div>
-
-          <div className="flex items-center gap-3">
-            <span>
-              검색 결과{' '}
-              <strong className="text-[#171717]">
-                {filteredDocs.length.toLocaleString()}
-              </strong>
-              건
-            </span>
-            <button
-              type="button"
-              onClick={handleResetFilters}
-              className="underline hover:text-[#171717]"
-            >
-              초기화
-            </button>
-          </div>
-        </div>
-      </section>
-
-      {/* Results List */}
-      <section className="divide-y divide-[#E5E5E5] border-t border-b border-[#E5E5E5]">
-        {currentSlice.length > 0 ? (
-          currentSlice.map((doc) => (
-            <article key={doc.doc_id} className="py-4 space-y-1.5">
-              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#737373]">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="font-semibold text-[#171717]">
-                    {doc.speech_date}
-                  </span>
-                  <span>·</span>
-                  <span>{doc.speech_type}</span>
-                  <span>·</span>
-                  <span>{doc.source_org}</span>
-                </div>
-                <div className="flex items-center gap-3">
-                  <button
-                    type="button"
-                    onClick={() =>
-                      onOpenDocument(doc.doc_id, searchQuery.trim())
-                    }
-                    className="text-[#171717] font-medium underline underline-offset-2"
-                  >
-                    상세·문단별 탐색
-                  </button>
-                  <a
-                    href={doc.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="underline hover:text-[#171717]"
-                  >
-                    원문 ↗
-                  </a>
-                </div>
-              </div>
-
-              <h2
-                onClick={() => onOpenDocument(doc.doc_id, searchQuery.trim())}
-                className="text-base font-semibold text-[#171717] hover:underline cursor-pointer"
-              >
-                {doc.title}
-              </h2>
-
-              <p className="text-sm text-[#737373] leading-relaxed line-clamp-2">
-                {doc.preview_quote}
-              </p>
-            </article>
-          ))
-        ) : (
-          <div className="py-12 text-center text-sm text-[#737373]">
-            조건에 일치하는 발언 문서가 없습니다.
-          </div>
-        )}
-      </section>
-
-      {/* Pagination */}
-      {totalPages > 1 && (
-        <div className="flex items-center justify-center gap-3 text-xs text-[#737373]">
+      <div className="mt-4 -mx-1 flex gap-1.5 overflow-x-auto pb-1" role="tablist" aria-label="자료 유형">
+        {FILTERS.map((f) => (
           <button
+            key={f.id}
             type="button"
-            disabled={page <= 1}
-            onClick={() => setPage((p) => Math.max(1, p - 1))}
-            className="px-3 py-1.5 rounded-lg border border-[#E5E5E5] disabled:opacity-40 text-[#171717]"
+            role="tab"
+            aria-selected={filter === f.id}
+            onClick={() => setFilter(f.id)}
+            className={`shrink-0 px-3 py-1.5 rounded-full text-[13px] border transition-colors ${
+              filter === f.id ? 'bg-[#171717] text-white border-[#171717]' : 'border-[#E5E5E5] hover:bg-[#F4F4F4]'
+            }`}
           >
+            {f.label}
+          </button>
+        ))}
+      </div>
+
+      <div className="mt-3 flex flex-col sm:flex-row gap-2">
+        <input
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          placeholder="발언 내용·회의명으로 찾기"
+          aria-label="발언 아카이브 검색"
+          className="flex-1 rounded-xl border border-[#E5E5E5] px-3.5 py-2 text-[14px] focus:outline-none focus:border-[#A3A3A3]"
+        />
+        <select
+          value={cat}
+          onChange={(e) => setCat(e.target.value)}
+          aria-label="정책 분야"
+          className="rounded-xl border border-[#E5E5E5] px-3 py-2 text-[14px] bg-white"
+        >
+          <option value="">모든 분야</option>
+          {(taxonomy?.categories || []).map((c) => (
+            <option key={c.major} value={c.major}>
+              {c.major}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      <div className="mt-3 text-[12.5px] text-[#737373]">{events ? `${filtered.length.toLocaleString()}개 발언 사건` : '불러오는 중…'}</div>
+
+      <ul className="mt-2 divide-y divide-[#EFEFEF]">
+        {slice.map((e) => {
+          const news = e.sources.filter((s) => s.kind === 'news');
+          const officialSources = e.sources.filter((s) => s.kind !== 'news');
+          const lead = e.segments.find((s) => s.q) || e.segments[0];
+          const open = openId === e.id;
+          return (
+            <li key={e.id} className="py-4">
+              <div className="flex flex-wrap items-baseline gap-x-2 text-[12.5px] text-[#737373]">
+                <span>{fmt(e.date)}</span>
+                <span>·</span>
+                <span>{e.type}</span>
+                {e.cats.slice(0, 3).map((c) => (
+                  <span key={c} className="px-1.5 rounded bg-[#F4F4F4] text-[#525252]">
+                    {c}
+                  </span>
+                ))}
+              </div>
+              <h2 className="mt-1 text-[16px] font-semibold leading-snug">{e.title}</h2>
+              {lead && (
+                <p className="mt-1.5 text-[14.5px] leading-relaxed text-[#262626]">
+                  {lead.q ? quoteWrap(lead.text) : lead.text}
+                  {!lead.q && <span className="ml-1 text-[12px] text-[#9A9A9A]">(브리핑·보도가 전한 요지)</span>}
+                </p>
+              )}
+              <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12.5px]">
+                <button type="button" onClick={() => onOpenDocument(e.rep.docId)} className="font-medium underline underline-offset-2 hover:opacity-70">
+                  {KIND_LABEL[e.rep.kind] || '원문'} 보기
+                </button>
+                <a href={e.rep.url} target="_blank" rel="noopener noreferrer" className="text-[#737373] underline underline-offset-2 hover:text-[#171717]">
+                  출처 ↗
+                </a>
+                {officialSources.length > 1 && <span className="text-[#737373]">공식 자료 {officialSources.length}건</span>}
+                {news.length > 0 && (e.official ? <span className="text-[#737373]">관련 보도 {news.length}건</span> : <span className="text-[#737373]">언론 보도로만 확인</span>)}
+                {(e.segmentCount > 1 || e.sources.length > 1) && (
+                  <button type="button" onClick={() => setOpenId(open ? '' : e.id)} className="text-[#737373] underline underline-offset-2 hover:text-[#171717]" aria-expanded={open}>
+                    {open ? '접기' : `발언 ${e.segmentCount}건 · 자료 ${e.sources.length}건 펼치기`}
+                  </button>
+                )}
+              </div>
+              {open && (
+                <div className="mt-3 pl-3 border-l-2 border-[#E5E5E5] space-y-2 text-[13.5px] leading-relaxed">
+                  {e.segments.map((s, i) => (
+                    <p key={i} className="text-[#404040]">
+                      {s.q ? quoteWrap(s.text) : s.text}
+                    </p>
+                  ))}
+                  {e.segmentCount > e.segments.length && <p className="text-[12px] text-[#9A9A9A]">외 {e.segmentCount - e.segments.length}건은 원문에서 확인할 수 있습니다.</p>}
+                  <div className="pt-1 text-[12px] text-[#737373] space-y-0.5">
+                    {e.sources.map((s) => (
+                      <div key={s.docId}>
+                        <a href={s.url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-[#171717]">
+                          {s.date.replace(/-/g, '.')} {KIND_LABEL[s.kind]}
+                        </a>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+
+      {pages > 1 && (
+        <nav className="mt-6 flex items-center justify-center gap-3 text-[13px]" aria-label="페이지">
+          <button type="button" disabled={page === 1} onClick={() => setPage((p) => p - 1)} className="px-3 py-1.5 rounded-lg border border-[#E5E5E5] disabled:opacity-40">
             이전
           </button>
-          <span>
-            <strong className="text-[#171717]">{page}</strong> / {totalPages}
+          <span className="text-[#737373]">
+            {page} / {pages}
           </span>
-          <button
-            type="button"
-            disabled={page >= totalPages}
-            onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-            className="px-3 py-1.5 rounded-lg border border-[#E5E5E5] disabled:opacity-40 text-[#171717]"
-          >
+          <button type="button" disabled={page === pages} onClick={() => setPage((p) => p + 1)} className="px-3 py-1.5 rounded-lg border border-[#E5E5E5] disabled:opacity-40">
             다음
           </button>
-        </div>
+        </nav>
       )}
     </div>
   );

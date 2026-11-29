@@ -51,3 +51,14 @@ python scripts/build_nlp_corpus.py             # Kiwi 형태소 분석, 화자 �
 python scripts/build_analytics_and_tracker.py  # TRACKER, SIGNAL, TIMELINE, 검색 인덱스 생성
 pytest tests/ -q                               # 파이프라인 데이터 무결성 테스트
 ```
+
+---
+
+## 4. 응답 엔진과 발언 기록 구조 (2026-11-30 개편)
+
+- **화면**: ChatGPT형 대화 화면(롤링 예상 질문 56개, 접이식 사이드바, 질문 기록 localStorage, 문장·문단 단위 스트리밍, 정지·전체 보기, 출처 접기, 후속 질문)
+- **응답 엔진** `src/engine/`: 질문 의도(10개 유형) → 개념 사전 → 발언자 검증 → 관련성·신뢰도 분리 재평가 → 같은 발언 병합(공식 원문 대표) → 문장 템플릿(163개) 조합 → 응답 블록. 외부 생성형 AI 미사용. 대통령 발언 문장은 원문 그대로만 인용
+- **발언자 검증** `speakerValidator.ts`: SNS에 공유된 기사 제목·발췌 제거, 브리핑·보도의 따옴표 인용은 대통령 주어가 확인된 경우만 직접 인용, 나머지는 간접 인용 또는 제외
+- **발언 사건 구조** `scripts/build_events.ts` → `public/data/events.json`: 발언 사건 → 개별 발언 → 출처. 정책 신호·타임라인 건수는 중복 제거된 대통령 발언 기준으로 재계산(이전 문서 기준 값은 `legacy_document_based`로 보존)
+- **수집 안전장치** `scripts/raw_store.py`: 기존 원본과 병합 저장(수집 실패가 자료 삭제로 이어지지 않음), 출처별 수집 기록 `data/raw/_collection_log.json`, 실행일 기준 종료일
+- **테스트**: `npm test` (회귀·근거 없는 질문·예상 질문 전체·100개 질문 불변 조건 등 190개)
