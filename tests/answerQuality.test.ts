@@ -342,3 +342,20 @@ describe('과거 발언 및 기간 후속 검색', () => {
     expect(c.context.conceptIds).toContain('housing');
   });
 });
+
+
+describe('기간 표현과 기관 이전 구분', () => {
+  it('취임 초기 및 날짜만 지정한 후속 질문에서 기존 주제를 유지한다', () => {
+    const a = engine.answer('부동산 정책에 대한 발언');
+    const p = planQuery('취임 초기에는?', engine.index.maxDate, a.context);
+    expect(p.usedContext).toBe(true);
+    expect(p.dateFrom).toBe('2025-06-04');
+    expect(p.dateTo).toBe('2025-09-30');
+    const q = planQuery('2026년 3월에는?', engine.index.maxDate, a.context);
+    expect(q.usedContext).toBe(true);
+    expect(q.dateFrom).toBe('2026-03-01');
+  });
+  it('공공기관 이전은 과거 검색이 아니다', () => {
+    expect(planQuery('공공기관 이전에 대해 뭐라고 했나요?', engine.index.maxDate).wantsPast).toBe(false);
+  });
+});

@@ -33,8 +33,8 @@ export interface QueryPlan {
   excludeEvidenceIds?: string[];
 }
 
-const RE_PAST = /(?:과거|예전|이전|옛날|지난날|오래전|더\s*오래된|더\s*이른|더\s*이전|더\s*과거)\s*(?:의\s*)?(?:발언|말|기록|자료|에는|엔|에|은|는|도|부터)?/;
-const RE_PAST_CONTROL = /(?:과거|예전|이전|옛날|지난날|오래전|더\s*오래된|더\s*이른|더\s*이전|더\s*과거)\s*(?:의\s*)?(?:발언|말씀|말|기록|자료|에는|엔|에|은|는|도|부터)?/g;
+const RE_PAST = /(?:과거|예전|옛날|지난날|오래전|더\s*오래된|더\s*이른|더\s*이전|더\s*과거)(?=\s|발언|말|기록|자료|에는|엔|에|은|는|도|의|[?!.]|$)|이전\s*(?:의\s*)?(?:발언|말씀|말|기록|자료|에는|엔)/;
+const RE_PAST_CONTROL = /(?:(?:과거|예전|옛날|지난날|오래전|더\s*오래된|더\s*이른|더\s*이전|더\s*과거)(?=\s|발언|말|기록|자료|에는|엔|에|은|는|도|의|[?!.]|$)\s*(?:의\s*)?(?:발언|말씀|말|기록|자료|에는|엔|에|은|는|도|부터)?|이전\s*(?:의\s*)?(?:발언|말씀|말|기록|자료|에는|엔))/g;
 const RE_SHOW_CONTROL = /(?:발언|말씀|말|기록|자료)?\s*(?:보여\s*(?:줘|주세요|주실래요)?|찾아\s*(?:줘|주세요)?|알려\s*(?:줘|주세요)?|뭐라고\s*(?:했나요|했어|했는지)?)/g;
 const dateMinus = (date: string, days: number) => new Date(Date.parse(date) - days * 86400000).toISOString().slice(0, 10);
 const RE_FOLLOWUP_START =
@@ -149,7 +149,7 @@ export function detectDateRange(q: string, maxDate: string): { from?: string; to
 
 /** 개념 사전 밖의 핵심어 (조사 제거) */
 export function extractResidualTerms(q: string, concepts: Concept[], orgs: { aliases: string[] }[]): string[] {
-  let rest = q.replace(RE_PAST_CONTROL, ' ').replace(RE_SHOW_CONTROL, ' ');
+  let rest = q.replace(RE_PAST_CONTROL, ' ').replace(RE_SHOW_CONTROL, ' ').replace(/(?:취임\s*(?:초기|직후|초)|정부\s*출범\s*(?:초기|직후|초))(?:에는|엔|에|의|부터)?/g, ' ');
   for (const c of concepts) {
     const re = new RegExp(c.triggers.source, c.triggers.flags.includes('g') ? c.triggers.flags : `${c.triggers.flags}g`);
     rest = rest.replace(re, ' ');
@@ -258,6 +258,7 @@ export function planQuery(rawQuery: string, maxDate: string, prev?: Conversation
   }
   const hasEventOrDate = events.length > 0 || !!date.from;
   let intent = classifyIntent(raw, hasEventOrDate);
+  if (wantsPast && intent === 'change') intent = hasEventOrDate ? 'specific_time' : 'direct_quote';
   if (usedContext && intent === 'direct_quote' && /원문|전문|자세히/.test(raw)) intent = 'direct_quote';
   const overviewGroup = concepts.length === 0 ? detectOverviewGroup(raw) : undefined;
   if (overviewGroup && /가장|많이|자주|주로|주요|어떤/.test(raw)) intent = 'overview';
