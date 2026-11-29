@@ -9,7 +9,7 @@
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "prebuild": "vite-node scripts/build_answer_cache.ts"
+    "prebuild": "node --test server/ai.test.mjs && vite-node scripts/build_answer_cache.ts"
   },
   "dependencies": {
     "lucide-react": "^0.460.0",

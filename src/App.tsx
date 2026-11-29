@@ -17,6 +17,7 @@ import { useConversationHistory, ThreadRecord } from './hooks/useConversationHis
 import type { StreamStatus } from './hooks/useStreamingResponse';
 import type { ComposedAnswer, ConversationContextState } from './engine/types';
 import { answerCountryQuery, wantsCountryQuery, type CountryDataset } from './engine/countryQuery';
+import { aiAvailable, rewriteQuestion, addAiExplanation } from './aiClient';
 import type { TaxonomyConfig } from './searchEngine';
 import {
   DataTransparencyDataset,
@@ -27,7 +28,7 @@ import {
   TrackerDataset,
 } from './types';
 
-const DATA_VERSION = '20261130_v8';
+const DATA_VERSION = '20261130_v9';
 const ANSWER_TIMEOUT_MS = 10000;
 type AnswerReply = { answer?: ComposedAnswer; error?: string };
 type AnswerCache = { answers: Record<string, ComposedAnswer> };
@@ -50,6 +51,18 @@ export const App: React.FC = () => {
   const [turns, setTurns] = useState<Turn[]>([]);
   const [threadId, setThreadId] = useState(() => newId('t'));
   const [engineReady, setEngineReady] = useState(false);
+  const [aiMode, setAiMode] = useState(false);
+  const [aiChecking, setAiChecking] = useState(false);
+  const [aiNotice, setAiNotice] = useState('');
+  const aiModeRef = useRef(false);
+  const toggleAi = async () => {
+    if (aiModeRef.current) { aiModeRef.current=false; setAiMode(false); setAiNotice(''); return; }
+    if (!window.confirm('AI 분석 모드에서는 질문, 필요한 대화 맥락과 공개 발언 일부가 OpenAI API로 전송됩니다. 개인정보는 입력하지 마세요. 계속할까요?')) return;
+    setAiChecking(true); setAiNotice('');
+    const enabled=await aiAvailable();
+    aiModeRef.current=enabled; setAiMode(enabled); setAiChecking(false);
+    if (!enabled) setAiNotice('AI 분석을 현재 사용할 수 없어 무료 검색을 유지합니다.');
+  };
   const [streamStatus, setStreamStatus] = useState<Record<string, StreamStatus>>({});
   const [progressTick, setProgressTick] = useState(0);
   const { threads, upsert, remove, clearAll } = useConversationHistory();
@@ -170,7 +183,7 @@ export const App: React.FC = () => {
       .catch((err) => console.error('자료를 불러오지 못했습니다', err));
   }, []);
 
-  const askWorker = useCallback(async (query: string, prev: ConversationContextState | null): Promise<AnswerReply> => {
+  const askLocal = useCallback(async (query: string, prev: ConversationContextState | null): Promise<AnswerReply> => {
     // Structured comparisons are computed from compact prevalidated data, even for follow-ups.
     if (wantsCountryQuery(query, prev)) {
       const data = await loadCountryData();
@@ -198,6 +211,24 @@ export const App: React.FC = () => {
       }
     });
   }, [loadAnswerCache, loadCountryData, resetWorker, startWorker]);
+
+  const askWorker = useCallback(async (query: string, prev: ConversationContextState | null): Promise<AnswerReply> => {
+    if (!aiModeRef.current || wantsCountryQuery(query, prev)) return askLocal(query, prev);
+    // Recommendations and deterministic country queries keep the free, exact route.
+    if (!prev) {
+      const cache = await loadAnswerCache();
+      const k=cacheKey(query);
+      if (cache && Object.prototype.hasOwnProperty.call(cache.answers,k)) return {answer:{...cache.answers[k],query}};
+    }
+    const rewritten = await rewriteQuestion(query, prev);
+    let reply = await askLocal(rewritten || query, prev);
+    if (rewritten && rewritten !== query && (!reply.answer || reply.answer.noEvidence)) reply=await askLocal(query,prev);
+    if (reply.answer) {
+      const answer={...reply.answer,query};
+      return {answer: rewritten ? await addAiExplanation(query,answer) : answer};
+    }
+    return reply;
+  }, [askLocal, loadAnswerCache]);
 
   const lastContext = (): ConversationContextState | null => {
     const answered = [...turnsRef.current].reverse().find((t) => t.answer);
@@ -393,12 +424,16 @@ export const App: React.FC = () => {
               이재명GPT
             </button>
           </div>
+          <div className="flex items-center gap-2">
+          <button type="button" onClick={() => void toggleAi()} disabled={aiChecking || busy} aria-pressed={aiMode} className={'rounded-full border px-3 py-1.5 text-xs disabled:opacity-50 '+(aiMode?'bg-[#171717] text-white':'text-[#525252] border-[#E5E5E5]')} title="AI 분석은 선택 사항이며 무료 검색은 계속 사용할 수 있습니다">{aiChecking?'연결 확인 중':aiMode?'AI 분석 ON':'AI 분석'}</button>
           {(!empty || view !== 'ASK') && (
             <button type="button" onClick={startNew} aria-label="새 질문" className="p-2 rounded-lg text-[#737373] hover:bg-[#F4F4F4] hover:text-[#171717]">
               <SquarePen className="w-5 h-5" />
             </button>
           )}
+          </div>
         </header>
+        {aiNotice && <div role="status" className="text-center text-xs text-[#737373] px-3 py-1">{aiNotice} <button className="underline" onClick={()=>setAiNotice('')}>닫기</button></div>}
 
         {view === 'ASK' ? (
           empty ? (

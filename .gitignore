@@ -6,3 +6,8 @@ __pycache__/
 .pytest_cache/
 .env
 scratch_eval/
+
+.ai-budget.json
+.ai-budget.json.tmp
+.env
+.env.local

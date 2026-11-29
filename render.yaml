@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: lee-gpt-ai
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: node --check server/ai.mjs
+    startCommand: node server/ai.mjs
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: AI_DAY_LIMIT
+        value: "2000"
+      - key: AI_MONTH_LIMIT
+        value: "30000"
+      - key: AI_IP_DAY_LIMIT
+        value: "30"
