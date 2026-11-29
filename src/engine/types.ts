@@ -99,6 +99,7 @@ export type AnswerBlock =
   | { type: 'uncertainty_notice'; text: string }
   | { type: 'link_row'; links: { label: string; view: 'TIMELINE' | 'TRACKER' | 'SIGNAL' | 'ARCHIVE'; param?: string }[] };
 
+export interface PeriodComparison { earlyFrom:string; earlyTo:string; recentFrom:string; recentTo:string; conceptIds:string[]; focus?:string }
 export interface PolicyRanking { parents: {id:string;count:number}[]; from:string; to:string }
 export interface PolicySubtopic { parent:string; label:string; terms:string[] }
 
@@ -119,6 +120,7 @@ export interface ConversationContextState {
   oldestEvidenceDate?: string;
   historicalCutoff?: string;
   aiHistory?: {question:string;answer:string}[];
+  periodComparison?: PeriodComparison;
   policyRanking?: PolicyRanking;
   policySubtopics?: PolicySubtopic[];
   countryQuery?: { countries: string[]; from: string; to: string; mode: 'count' | 'monthly' | 'compare' | 'remarks' };

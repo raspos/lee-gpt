@@ -20,6 +20,7 @@ import { answerCountryQuery, wantsCountryQuery, type CountryDataset } from './en
 import { aiAvailable, rewriteQuestion, addAiExplanation, aiSubtopics } from './aiClient';
 import { isBreakdown, policyRankingOf } from './engine/policyBreakdown';
 import { isInterpretationFollowup, isMetricFollowup, isDirectFrequency } from './engine/metricFollowup';
+import { isPeriodComparison, comparisonRefinement } from './engine/comparisonContext';
 import type { TaxonomyConfig } from './searchEngine';
 import {
   DataTransparencyDataset,
@@ -30,7 +31,7 @@ import {
   TrackerDataset,
 } from './types';
 
-const DATA_VERSION = '20261130_v14';
+const DATA_VERSION = '20261130_v15';
 const ANSWER_TIMEOUT_MS = 10000;
 type AnswerReply = { answer?: ComposedAnswer; error?: string };
 type AnswerCache = { answers: Record<string, ComposedAnswer> };
@@ -214,6 +215,10 @@ export const App: React.FC = () => {
   }, [loadAnswerCache, loadCountryData, resetWorker, startWorker]);
 
   const askWorker = useCallback(async (query: string, prev: ConversationContextState | null): Promise<AnswerReply> => {
+    if(isPeriodComparison(query)||comparisonRefinement(query,prev)){
+      const r=await askLocal(query,prev,query);
+      return aiModeRef.current&&r.answer?{answer:await addAiExplanation(query,r.answer,prev)}:r;
+    }
     if(isMetricFollowup(query,prev)){
       const r=await askLocal(query,prev,query);
       return aiModeRef.current&&r.answer?{answer:await addAiExplanation(query,r.answer,prev)}:r;
@@ -231,7 +236,9 @@ export const App: React.FC = () => {
     let reply=await askLocal(rewritten||query,prev,query);
     if(rewritten&&rewritten!==query&&(!reply.answer||(reply.answer.noEvidence&&!reply.answer.analysisEvidence?.length)))reply=await askLocal(query,prev,query);
     if(reply.answer)return {answer:await addAiExplanation(query,{...reply.answer,query},prev)};
-    return askLocal(query,prev);
+    const fallback=await askLocal(query,prev);
+    if(fallback.answer){const a=fallback.answer;const blocks=[{type:'uncertainty_notice' as const,text:'AI 분석을 완료하지 못해 기존 검색 결과를 표시합니다.'},...a.blocks];return {answer:{...a,blocks,context:{...a.context,lastAnswer:{blocks,citations:a.citations}}}};}
+    return fallback;
   }, [askLocal]);
 
   const lastContext = (): ConversationContextState | null => {

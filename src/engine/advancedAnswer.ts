@@ -8,6 +8,7 @@ import { answerCountryQuery, buildCountryDataset, wantsCountryQuery, type Countr
 import { formatDateKo, hasTerm } from './normalize';
 import { isBreakdown, policyRankingOf, validSubtopics } from './policyBreakdown';
 import { isInterpretationFollowup, isMetricFollowup, priorMetrics } from './metricFollowup';
+import { isPeriodComparison, previousComparison, refinementTerm, focusAliases, focusedMatch } from './comparisonContext';
 import { ATTRIBUTION_LABEL, KIND_LABEL } from './speakerValidator';
 import type { AnswerBlock, CitationRef, ComposedAnswer, ConversationContextState, ValidatedEvidence } from './types';
 
@@ -85,10 +86,18 @@ export function createAdvanced(index:EngineIndex, run:Run) {
   };
 
   type Hit={e:ValidatedEvidence,text:string,quotable:boolean,segment:string};
-  const collect=(p:ReturnType<typeof planQuery>):Hit[]=>{
+  const collect=(p:ReturnType<typeof planQuery>,focus?:string):Hit[]=>{
     const out:Hit[]=[];const seen=new Set<string>();
     for(const s of scoreEvidence(index,p)){
-      const display=pickDisplaySentences(s.ev,s.matchedTerms);
+      let display=pickDisplaySentences(s.ev,focus?focusAliases(focus):s.matchedTerms);
+      if(focus){
+        // Match the narrower subject in the actual displayed sentence, not just in its parent topic.
+        const direct=s.ev.quoteSentences.filter(x=>focusedMatch(x,focus));
+        const reports=s.ev.reportSentences.filter(x=>focusedMatch(x,focus));
+        if(!direct.length&&!reports.length)continue;
+        if(!display.sentences.length||!display.sentences.some(x=>focusedMatch(x,focus)))display=direct.length?{sentences:direct.slice(0,2),quotable:true}:{sentences:reports.slice(0,2),quotable:false};
+        if(s.ev.attribution==='reported_quote'&&display.quotable&&display.sentences.join('').length<28&&reports.length)display={sentences:reports.slice(0,2),quotable:false};
+      }
       if(!display.sentences.length)continue;
       const sid=segments().segmentOf.get(s.ev.id)||s.ev.id;
       if(seen.has(sid))continue;
@@ -233,16 +242,26 @@ export function createAdvanced(index:EngineIndex, run:Run) {
   };
 
   const comparePeriods=(q:string,prev?:ConversationContextState|null):ComposedAnswer|null=>{
-    if(!/(?:취임\s*초기|취임\s*직후|초기\s*발언)/.test(q)||!/(?:비교|차이|변화|달라)/.test(q))return null;
-    const p=planQuery(q,index.maxDate,prev);
+    const prior=previousComparison(prev);
+    const narrower=prior?refinementTerm(q):undefined;
+    if(!isPeriodComparison(q)&&!narrower)return null;
+    const p=planQuery(narrower||q,index.maxDate,prev);
+    const focus=narrower||(/주택\s*가격|집값|아파트\s*(?:값|가격)|부동산\s*가격/.test(q)&&p.concepts.some(c=>c.id==='housing')?(q.match(/주택\s*가격|집값|아파트\s*(?:값|가격)|부동산\s*가격/)?.[0]):undefined);
+    if(narrower&&prior){
+      // A refinement is a filter on the previous comparison, not a new unrelated search.
+      p.concepts=CONCEPTS.filter(c=>prior.conceptIds.includes(c.id));
+    }
     if(!p.concepts.length&&prev?.conceptIds.length)p.concepts=CONCEPTS.filter(c=>prev.conceptIds.includes(c.id));
-    if(!p.concepts.length)return null;
-    const topic=p.concepts.map(c=>c.label).join('·');
-    const recentStart=day(index.maxDate,-89);
-    const earlyStart='2025-06-04', earlyEnd='2025-09-30';
-    const scope={...p,focusTerms:{},residualTerms:[],wantsPast:false,wantsRecent:false,intent:'direct_quote' as const};
-    const early=collect({...scope,dateFrom:earlyStart,dateTo:earlyEnd});
-    const recent=collect({...scope,dateFrom:recentStart,dateTo:index.maxDate});
+    if(!p.concepts.length&&!p.residualTerms.length)return null;
+    const topic=focus||p.concepts.map(c=>c.label).join('·')||p.residualTerms.join(' ');
+    const earlyStart=narrower&&prior?prior.earlyFrom:'2025-06-04';
+    const earlyEnd=narrower&&prior?prior.earlyTo:'2025-09-30';
+    const recentStart=narrower&&prior?prior.recentFrom:day(index.maxDate,-89);
+    const recentEnd=narrower&&prior?prior.recentTo:index.maxDate;
+    const scope={...p,focusTerms:{},residualTerms:p.concepts.length?[]:p.residualTerms,wantsPast:false,wantsRecent:false,intent:'direct_quote' as const};
+    const early=collect({...scope,dateFrom:earlyStart,dateTo:earlyEnd},focus);
+    const recent=collect({...scope,dateFrom:recentStart,dateTo:recentEnd},focus);
+    const days=(from:string,to:string)=>Math.round((Date.parse(to)-Date.parse(from))/86400000)+1;
     const facets=(hits:Hit[])=>{
       const counts=new Map<string,number>();
       for(const h of hits)for(const c of p.concepts){
@@ -254,19 +273,23 @@ export function createAdvanced(index:EngineIndex, run:Run) {
       return [...counts].sort((a,b)=>b[1]-a[1]).slice(0,4).map(([k,n])=>k+' '+n+'건').join(' · ')||'확인되지 않음';
     };
     const refs:CitationRef[]=[];const blocks:AnswerBlock[]=[
-      paragraph(topic+' 관련 발언을 취임 초기와 최신 자료 기준 최근 90일로 나눠 비교했습니다.'),
-      {type:'table',columns:['구분','취임 초기','최근 90일'],rows:[['기간',earlyStart+' ~ '+earlyEnd,recentStart+' ~ '+index.maxDate],['관련 발언',early.length+'건',recent.length+'건'],['하루 평균',(early.length/119).toFixed(2)+'건',(recent.length/90).toFixed(2)+'건'],['주요 주제·핵심어',facets(early),facets(recent)]],note:'중복 병합된 공개 발언 기준. 동일 발언에서 여러 핵심어가 집계될 수 있습니다.'}
+      paragraph(topic+' 관련 발언을 '+(narrower?'직전 비교의 두 기간을 그대로 유지해 세부 주제로 좁혀':'취임 초기와 최신 자료 기준 최근 90일로 나눠')+' 비교했습니다.'+(focus?' 실제 발언 문장에 세부 검색 표현이 포함된 경우만 집계했습니다.':'')),
+      {type:'table',columns:['구분','취임 초기','최근 90일'],rows:[['기간',earlyStart+' ~ '+earlyEnd,recentStart+' ~ '+recentEnd],['관련 발언',early.length+'건',recent.length+'건'],['하루 평균',(early.length/days(earlyStart,earlyEnd)).toFixed(2)+'건',(recent.length/days(recentStart,recentEnd)).toFixed(2)+'건'],['주요 주제·핵심어',facets(early),facets(recent)]],note:'중복 병합된 공개 발언 기준. 동일 발언에서 여러 핵심어가 집계될 수 있습니다.'}
     ];
     for(const [label,hits] of [['취임 초기',early],['최근 90일',recent]] as const){
       blocks.push({type:'heading',text:label+' 대표 발언'});
       if(!hits.length){blocks.push(paragraph('이 기간에 확인되는 관련 발언이 없습니다.'));continue;}
-      const first=hits[0], newest=[...hits].sort((a,b)=>b.e.date.localeCompare(a.e.date))[0];
-      for(const h of [first,...(newest.segment===first.segment?[]:[newest])]){
-        const c=citation(h.e,h.text,refs.length+1);refs.push(c);blocks.push(blockFor(c,h.quotable));
+      const newest=[...hits].sort((a,b)=>b.e.date.localeCompare(a.e.date));
+      const pool=[hits[0],newest[0],...hits,...newest];const seen=new Set<string>(),docs=new Map<string,number>();let selected=0;
+      for(const h of pool){if(selected>=12||seen.has(h.segment)||(docs.get(h.e.docId)||0)>=2)continue;seen.add(h.segment);docs.set(h.e.docId,(docs.get(h.e.docId)||0)+1);
+        const c={...citation(h.e,h.text,refs.length+1),quotable:h.quotable};refs.push(c);if(selected<2)blocks.push(blockFor(c,h.quotable));selected++;
       }
     }
     blocks.push(paragraph('공개 발언의 빈도와 강조점 비교입니다. 표현의 차이만으로 정책 입장이 바뀌었다고 단정할 수는 없습니다.'));
-    const a=base(q,topic,blocks,refs,prev,!refs.length);a.context.conceptIds=p.concepts.map(c=>c.id);a.context.dateFrom=undefined;a.context.dateTo=undefined;a.context.lastAnswer=snapshot(a);return a;
+    const a=base(q,topic,blocks,refs,prev,!refs.length);
+    a.usedContext=!!narrower||a.usedContext;a.intent='compare';a.resolvedQuery=topic+' 발언을 취임 초기와 최근으로 비교해줘';
+    a.context={...a.context,conceptIds:p.concepts.map(c=>c.id),intent:'compare',resolvedQuery:a.resolvedQuery,dateFrom:undefined,dateTo:undefined,periodComparison:{earlyFrom:earlyStart,earlyTo:earlyEnd,recentFrom:recentStart,recentTo:recentEnd,conceptIds:p.concepts.map(c=>c.id),focus},lastAnswer:snapshot(a)};
+    a.followUps=['이전 발언과 달라진 점은?','의미는?','맥락은?'];return a;
   };
 
   const briefing=(q:string,prev?:ConversationContextState|null):ComposedAnswer|null=>{
@@ -316,5 +339,5 @@ export function createAdvanced(index:EngineIndex, run:Run) {
   };
 
   return (q:string,prev?:ConversationContextState|null, allowMulti=true):ComposedAnswer|null=>
-    metricMeaning(q,prev)||interpretationWithoutTopic(q,prev)||breakdown(q,prev)||countryAnswer(q,prev)||(allowMulti?multi(q,prev):null)||transform(q,prev)||comparePeriods(q,prev)||briefing(q,prev)||metrics(q,prev);
+    metricMeaning(q,prev)||interpretationWithoutTopic(q,prev)||breakdown(q,prev)||comparePeriods(q,prev)||countryAnswer(q,prev)||(allowMulti?multi(q,prev):null)||transform(q,prev)||briefing(q,prev)||metrics(q,prev);
 }

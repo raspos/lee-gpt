@@ -526,3 +526,28 @@ describe('통계 숫자와 AI 해석 분리',()=>{
  expect(blocks[0].type).toBe('paragraph');const q=blocks.filter(x=>x.type==='quotation'||x.type==='report');expect(q.some(x=>b.citations.find(y=>y.n===x.cite)?.date.startsWith(peak.label))).toBe(true);expect(q.some(x=>b.citations.find(y=>y.n===x.cite)?.date.startsWith(latest.label))).toBe(true);
  });
 });
+
+
+describe('시기 비교 범위 좁히기',()=>{
+ it('부동산 비교 → 주택가격으로 좁히면? 는 두 기간과 비교 형식을 유지한다',()=>{
+  const a=engine.answer('부동산 발언을 취임 초기와 최근으로 비교해줘');
+  const b=engine.answer('주택가격으로 좁히면?',a.context);
+  const t=a.blocks.find(x=>x.type==='table'),u=b.blocks.find(x=>x.type==='table');
+  if(t?.type!=='table'||u?.type!=='table')throw Error('comparison table lost');
+  expect(u.rows[0]).toEqual(t.rows[0]);expect(b.context.periodComparison?.focus).toBe('주택가격');
+  expect(b.usedContext).toBe(true);expect(b.topicLabel).toBe('주택가격');
+  expect(b.citations.length).toBeGreaterThan(0);
+  expect(b.citations.every(c=>/주택\s*가격|집값|아파트\s*(?:값|가격)|부동산\s*가격/.test(c.excerpt))).toBe(true);
+  expect(Number(u.rows[1][1].replace('건',''))).toBeLessThanOrEqual(Number(t.rows[1][1].replace('건','')));
+  expect(Number(u.rows[1][2].replace('건',''))).toBeLessThanOrEqual(Number(t.rows[1][2].replace('건','')));
+  const ai=engine.analyze('주택가격으로 좁히면?','주택가격 관련 발언',a.context);
+  expect(ai.blocks.find(x=>x.type==='table')).toEqual(u);
+ });
+ it('다른 주제의 세부 표현에도 비교 맥락을 유지한다',()=>{
+  const a=engine.answer('금융권 이자 발언을 취임 초기와 최근으로 비교해줘');
+  const b=engine.answer('대출금리로 좁히면?',a.context);
+  expect(b.context.periodComparison?.focus).toBe('대출금리');
+  expect(b.context.periodComparison?.earlyFrom).toBe(a.context.periodComparison?.earlyFrom);
+  expect(b.context.periodComparison?.recentTo).toBe(a.context.periodComparison?.recentTo);
+ });
+});

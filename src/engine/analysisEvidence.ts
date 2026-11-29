@@ -5,11 +5,12 @@ import {buildSegments} from './eventBuilder';
 import {ATTRIBUTION_LABEL,KIND_LABEL} from './speakerValidator';
 import {CONCEPTS} from './conceptLexicon';
 import {isMetricFollowup} from './metricFollowup';
+import {isPeriodComparison,comparisonRefinement} from './comparisonContext';
 import type {ComposedAnswer,ConversationContextState,CitationRef} from './types';
 const compare=(q:string)=>/달라|변화|바뀌|시기별|전과|(?:이전|과거|초기|최근).{0,20}(?:비교|차이)/.test(q);
 const explicit=(q:string)=>/\d{4}년|\d{4}-\d{2}|최근\s*\d+|과거만|당시\s*발언/.test(q);
 export function analysisScope(question:string,query:string,prev:ConversationContextState|null){
- if(isMetricFollowup(question,prev))return {query:question,context:prev};
+ if(isMetricFollowup(question,prev)||isPeriodComparison(question)||comparisonRefinement(question,prev))return {query:question,context:prev};
  if(!prev||explicit(question))return {query,context:prev};
  const interpret=/맥락|의미|의중|의도|함의|시사점|배경|달라|변화/.test(question);
  if(interpret&&!detectConcepts(question).length&&prev.conceptIds.length&&question.length<45){

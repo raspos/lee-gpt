@@ -27,7 +27,7 @@ async function call(body:object):Promise<Record<string,unknown>|null>{
   }catch{return null;}
 }
 export async function rewriteQuestion(query:string,prev:ConversationContextState|null):Promise<string|null>{
-  const context=prev?{topic:prev.topicLabel,query:prev.resolvedQuery,terms:prev.terms.slice(0,12),countries:prev.countryQuery?.countries,from:prev.dateFrom,to:prev.dateTo,mode:prev.countryQuery?.mode,intent:prev.intent,history:prev.aiHistory?.slice(-3)}:null;
+  const context=prev?{topic:prev.topicLabel,query:prev.resolvedQuery,terms:prev.terms.slice(0,12),countries:prev.countryQuery?.countries,from:prev.dateFrom,to:prev.dateTo,mode:prev.countryQuery?.mode,intent:prev.intent,comparison:prev.periodComparison,history:prev.aiHistory?.slice(-3)}:null;
   const r=await call({task:'plan',question:query,context});
   return typeof r?.query==='string'&&r.query.trim().length>0&&r.query.length<=300?r.query.trim():null;
 }
@@ -38,7 +38,7 @@ export function evidenceFirst(a:ComposedAnswer,refs:ComposedAnswer['citations'],
  const pool=citedRefs.length?citedRefs:refs;
  const chart=tables.find(b=>b.type==='chart');
  const chronological=[...pool].sort((x,y)=>x.date.localeCompare(y.date));
- const comparative=/달라|변화|바뀌|비교|시기별|전과/.test(query);
+ const comparative=!!a.context.periodComparison||/달라|변화|바뀌|비교|시기별|전과/.test(query);
  const chosen:typeof pool=[];
  const add=(c:typeof pool[number]|undefined)=>{if(c&&!chosen.some(x=>x.n===c.n||x.excerpt===c.excerpt)&&chosen.length<5)chosen.push(c);};
  if(chart?.type==='chart'&&chart.points.length){const peak=chart.points.reduce((x,y)=>y.value>x.value?y:x);const latest=chart.points[chart.points.length-1];for(const month of new Set([peak.label,latest.label])){add(pool.find(c=>c.date.startsWith(month))||refs.find(c=>c.date.startsWith(month)));}}
@@ -57,13 +57,13 @@ export function evidenceFirst(a:ComposedAnswer,refs:ComposedAnswer['citations'],
 export async function addAiExplanation(query:string,a:ComposedAnswer,prev:ConversationContextState|null):Promise<ComposedAnswer>{
  const tables=a.blocks.filter(b=>b.type==='table'||b.type==='chart');const preserve=tables.length>0;
  const monthly=tables.some(b=>b.type==='chart'&&/월별/.test(b.caption));
- if(preserve&&isDirectFrequency(query))return a;
+ if(preserve&&isDirectFrequency(query)&&!a.context.periodComparison)return a;
  const refs=(preserve?a.citations:a.analysisEvidence?.length?a.analysisEvidence:a.citations).slice(0,24);
  if(!refs.length&&!preserve)return a;
  const evidence=refs.map(c=>({n:c.n,date:c.date,kind:c.kindLabel,attribution:c.attributionLabel,title:c.title,excerpt:c.excerpt.slice(0,650)}));
  const metrics=tables.map(b=>b.type==='table'?{columns:b.columns,rows:b.rows.slice(0,48),note:b.note}:b.type==='chart'?(/월별/.test(b.caption)&&b.points.length?{caption:b.caption,peakPeriod:b.points.reduce((x,y)=>y.value>x.value?y:x).label,latestPeriod:b.points[b.points.length-1].label,analysisOnly:true,note:b.note}:{caption:b.caption,points:b.points.slice(0,36),note:b.note}):null);
  const history=prev?.aiHistory?.slice(-3)||[];
- const r=await call({task:'analyze',question:query,topic:a.topicLabel,resolved:a.resolvedQuery,period:a.analysisPeriod,history,evidence,metrics});
+ const r=await call({task:'analyze',question:query,topic:a.topicLabel,resolved:a.resolvedQuery,period:a.analysisPeriod,comparison:a.context.periodComparison,history,evidence,metrics});
  const fallback=()=>{const blocks:AnswerBlock[]=[{type:'uncertainty_notice',text:'AI 분석을 완료하지 못해 기존 검색 결과를 표시합니다.'},...a.blocks];return {...a,blocks,context:{...a.context,lastAnswer:{blocks,citations:a.citations}}};};
  if(!Array.isArray(r?.sections))return fallback();
  const valid=new Set(evidence.map(e=>e.n)),cited=new Set<number>(),texts:string[]=[];const blocks:AnswerBlock[]=[];
