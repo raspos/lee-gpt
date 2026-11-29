@@ -11,6 +11,8 @@ export interface SuggestedQuestion {
 export const SUGGESTED_QUESTIONS: SuggestedQuestion[] = [
   // 분석형 질문
   { q: '부동산 월별 발언 빈도는?', category: '데이터 분석' },
+  { q: '부동산 발언을 취임 초기와 최근으로 비교해줘', category: '비교 분석' },
+  { q: '가계부채 발언과 실제 정책을 알려줘', category: '금융' },
   { q: '반도체 발언이 가장 많았던 달은?', category: '데이터 분석' },
   { q: '미국과 중국 중 더 많이 언급한 나라는?', category: '데이터 분석' },
   { q: '부동산 과거 발언을 표로 정리해줘', category: '요약·변환' },
@@ -87,5 +89,5 @@ export const SUGGESTED_QUESTIONS: SuggestedQuestion[] = [
 
 /** 모바일에서 우선 보여줄 짧은 질문 */
 export function shortSuggestions(maxLen = 19): SuggestedQuestion[] {
-  return SUGGESTED_QUESTIONS.filter((s) => s.q.replace(/\s/g, '').length <= maxLen || ['데이터 분석','요약·변환','브리핑','관계 분석'].includes(s.category));
+  return SUGGESTED_QUESTIONS.filter((s) => s.q.replace(/\s/g, '').length <= maxLen || ['데이터 분석','요약·변환','브리핑','관계 분석','비교 분석'].includes(s.category));
 }

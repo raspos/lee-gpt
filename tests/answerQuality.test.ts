@@ -408,3 +408,21 @@ it('질문 도우미 기간과 환율 구어 표현은 주제와 날짜를 분�
   expect(Math.round((Date.parse(p.dateTo!)-Date.parse(p.dateFrom!))/86400000)).toBe(29);
   expect(planQuery('환율에 대해 뭐라고 했나요?',engine.index.maxDate).concepts.some(c=>c.id==='exchange_rate')).toBe(true);
 });
+
+
+describe('기간별 비교 및 다중 질문',()=>{
+  it('취임 초기와 최근을 별개 기간으로 비교한다',()=>{
+    const a=engine.answer('부동산 발언을 취임 초기와 최근으로 비교해줘');
+    expect(a.noEvidence).toBe(false);
+    expect(a.blocks.some(b=>b.type==='table')).toBe(true);
+    expect(a.citations.some(c=>c.date<='2025-09-30')).toBe(true);
+    expect(a.citations.some(c=>c.date>='2026-09-01')).toBe(true);
+  });
+  it('발언 검색과 정책 이행 질문을 나눠 응답한다',()=>{
+    const a=engine.answer('가계부채 관련 발언은? 그리고 실제로 시행됐나요?');
+    expect(a.noEvidence).toBe(false);
+    expect(a.blocks.filter(b=>b.type==='heading').length).toBeGreaterThanOrEqual(2);
+    expect(a.blocks.some(b=>b.type==='table')).toBe(true);
+    expect(new Set(a.citations.map(c=>c.n)).size).toBe(a.citations.length);
+  });
+});

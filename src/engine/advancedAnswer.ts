@@ -149,6 +149,43 @@ export function createAdvanced(index:EngineIndex, run:Run) {
     return base(q,topic,blocks,refs,prev);
   };
 
+  const comparePeriods=(q:string,prev?:ConversationContextState|null):ComposedAnswer|null=>{
+    if(!/(?:취임\s*초기|취임\s*직후|초기\s*발언)/.test(q)||!/(?:비교|차이|변화|달라)/.test(q))return null;
+    const p=planQuery(q,index.maxDate,prev);
+    if(!p.concepts.length&&prev?.conceptIds.length)p.concepts=CONCEPTS.filter(c=>prev.conceptIds.includes(c.id));
+    if(!p.concepts.length)return null;
+    const topic=p.concepts.map(c=>c.label).join('·');
+    const recentStart=day(index.maxDate,-89);
+    const earlyStart='2025-06-04', earlyEnd='2025-09-30';
+    const scope={...p,focusTerms:{},residualTerms:[],wantsPast:false,wantsRecent:false,intent:'direct_quote' as const};
+    const early=collect({...scope,dateFrom:earlyStart,dateTo:earlyEnd});
+    const recent=collect({...scope,dateFrom:recentStart,dateTo:index.maxDate});
+    const facets=(hits:Hit[])=>{
+      const counts=new Map<string,number>();
+      for(const h of hits)for(const c of p.concepts){
+        for(const f of c.facets||[]){
+          if(f.terms.some(t=>Array.isArray(t)?t.every(k=>hasTerm(h.text,k)):hasTerm(h.text,t)))counts.set(f.label,(counts.get(f.label)||0)+1);
+        }
+      }
+      if(!counts.size)for(const h of hits)for(const k of new Set(h.e.p.kw||[]))if(k.length>=2&&hasTerm(h.text,k))counts.set(k,(counts.get(k)||0)+1);
+      return [...counts].sort((a,b)=>b[1]-a[1]).slice(0,4).map(([k,n])=>k+' '+n+'건').join(' · ')||'확인되지 않음';
+    };
+    const refs:CitationRef[]=[];const blocks:AnswerBlock[]=[
+      paragraph(topic+' 관련 발언을 취임 초기와 최신 자료 기준 최근 90일로 나눠 비교했습니다.'),
+      {type:'table',columns:['구분','취임 초기','최근 90일'],rows:[['기간',earlyStart+' ~ '+earlyEnd,recentStart+' ~ '+index.maxDate],['관련 발언',early.length+'건',recent.length+'건'],['하루 평균',(early.length/119).toFixed(2)+'건',(recent.length/90).toFixed(2)+'건'],['주요 주제·핵심어',facets(early),facets(recent)]],note:'중복 병합된 공개 발언 기준. 동일 발언에서 여러 핵심어가 집계될 수 있습니다.'}
+    ];
+    for(const [label,hits] of [['취임 초기',early],['최근 90일',recent]] as const){
+      blocks.push({type:'heading',text:label+' 대표 발언'});
+      if(!hits.length){blocks.push(paragraph('이 기간에 확인되는 관련 발언이 없습니다.'));continue;}
+      const first=hits[0], newest=[...hits].sort((a,b)=>b.e.date.localeCompare(a.e.date))[0];
+      for(const h of [first,...(newest.segment===first.segment?[]:[newest])]){
+        const c=citation(h.e,h.text,refs.length+1);refs.push(c);blocks.push(blockFor(c,h.quotable));
+      }
+    }
+    blocks.push(paragraph('공개 발언의 빈도와 강조점 비교입니다. 표현의 차이만으로 정책 입장이 바뀌었다고 단정할 수는 없습니다.'));
+    const a=base(q,topic,blocks,refs,prev,!refs.length);a.context.conceptIds=p.concepts.map(c=>c.id);a.context.dateFrom=undefined;a.context.dateTo=undefined;a.context.lastAnswer=snapshot(a);return a;
+  };
+
   const briefing=(q:string,prev?:ConversationContextState|null):ComposedAnswer|null=>{
     if(!/브리핑|(?:오늘|이번\s*주|이번\s*달|최근\s*7일|최근\s*30일).*주요\s*발언.*(?:정리|요약)/.test(q))return null;
     const p=planQuery(q,index.maxDate,prev);
@@ -186,7 +223,8 @@ export function createAdvanced(index:EngineIndex, run:Run) {
       blocks.push({type:'heading',text:part});
       const m=new Map<number,number>();
       for(const c of a.citations){let n=refs.find(x=>x.evidenceId===c.evidenceId)?.n;if(!n){n=refs.length+1;refs.push({...c,n});}m.set(c.n,n);}
-      blocks.push(...a.blocks.filter(b=>b.type!=='link_row').map(b=>renumber(b,m)));
+      const known=new Set(blocks.filter(b=>b.type==='quotation'||b.type==='report').map(b=>b.text));
+      blocks.push(...a.blocks.filter(b=>b.type!=='link_row'&&(!(b.type==='quotation'||b.type==='report')||!known.has(b.text))).map(b=>renumber(b,m)));
     }
     if(!refs.length)return null;
     const a=base(q,first?.topicLabel||'복합 질문',blocks,refs,prev);
@@ -195,5 +233,5 @@ export function createAdvanced(index:EngineIndex, run:Run) {
   };
 
   return (q:string,prev?:ConversationContextState|null, allowMulti=true):ComposedAnswer|null=>
-    (allowMulti?multi(q,prev):null)||transform(q,prev)||briefing(q,prev)||metrics(q,prev);
+    (allowMulti?multi(q,prev):null)||transform(q,prev)||comparePeriods(q,prev)||briefing(q,prev)||metrics(q,prev);
 }
