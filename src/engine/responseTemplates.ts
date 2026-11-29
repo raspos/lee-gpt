@@ -38,6 +38,10 @@ export type Slot =
   | 'intro_compare'
   | 'intro_directive'
   | 'intro_context'
+  | 'intro_latest'
+  | 'intro_summary'
+  | 'intro_summary_facets'
+  | 'trans_background'
   | 'lead_speech'
   | 'lead_sns'
   | 'lead_briefing_quote'
@@ -80,7 +84,6 @@ const T: Template[] = [
   { id: 'id2', slot: 'intro_direct', text: '이재명 대통령은 {topic}에 대해 {count}차례 공개적으로 언급한 기록이 확인됩니다.', when: (c) => c.count >= 2 && !c.exactMissing },
   { id: 'id3', slot: 'intro_direct', text: '확인된 공개 발언 가운데 {topic}와 직접 맞닿은 내용을 정리했습니다.', when: (c) => c.count >= 2 },
   { id: 'id4', slot: 'intro_direct', text: '취임 이후 공개 발언을 살펴보면 {topic}와 관련된 언급이 {count}건 확인됩니다.', when: (c) => c.count >= 2 },
-  { id: 'id5', slot: 'intro_direct', text: '현재 확인 가능한 공식 자료를 기준으로 {topic} 관련 발언을 말씀드리겠습니다.' },
   { id: 'id6', slot: 'intro_direct', text: '이재명 대통령은 {topic}와 관련해 여러 차례 입장을 밝혔습니다.', when: (c) => c.count >= 3 && !c.exactMissing },
   { id: 'id7', slot: 'intro_direct', text: '{topic}에 관한 발언 중 질문과 가장 가까운 것부터 보겠습니다.', when: (c) => c.count >= 2 },
   { id: 'id8', slot: 'intro_direct', text: '관련 발언은 주로 {kinds}에서 확인됩니다.', when: (c) => c.count >= 2 },
@@ -147,6 +150,19 @@ const T: Template[] = [
   { id: 'ix2', slot: 'intro_context', text: '직전 질문의 주제인 {topic}를 기준으로 답변드리겠습니다.' },
   { id: 'ix3', slot: 'intro_context', text: '{topic}에 이어서 말씀드리면 다음과 같습니다.' },
 
+  // ── 도입: 핵심 요약 (건수 + 가장 최근 시점)
+  { id: 'su1', slot: 'intro_summary', text: '{topic}와 관련된 공개 발언은 {count}건 확인되며, 가장 최근 발언은 {date}에 나왔습니다.' },
+  { id: 'su2', slot: 'intro_summary', text: '{topic}에 대해서는 {count}차례 언급한 기록이 있습니다. 가장 최근은 {date}입니다.' },
+  { id: 'su3', slot: 'intro_summary', text: '{topic} 관련 발언은 {count}건이 확인됩니다. {date} 발언부터 최신순으로 정리했습니다.' },
+  { id: 'sf1', slot: 'intro_summary_facets', text: '{topic}와 관련된 공개 발언은 {count}건 확인되며, 주로 {facets}에 관한 내용입니다. 가장 최근 발언은 {date}에 나왔습니다.' },
+  { id: 'sf2', slot: 'intro_summary_facets', text: '{topic}에 대한 발언은 {facets}에 무게가 실려 있습니다. {date} 발언부터 최신순으로 정리했습니다.' },
+  // ── 도입: 최신 발언 우선
+  { id: 'il1', slot: 'intro_latest', text: '가장 최근인 {date} 발언부터 살펴보겠습니다.' },
+  { id: 'il2', slot: 'intro_latest', text: '{topic}에 관한 가장 최근 발언은 {date}에 나왔습니다. 이 발언부터 보겠습니다.' },
+  { id: 'il3', slot: 'intro_latest', text: '최신 발언({date})을 먼저 보고, 이전 발언과 함께 정리하겠습니다.' },
+  { id: 'tb1', slot: 'trans_background', text: '이전 발언에서도 같은 방향이 확인됩니다.' },
+  { id: 'tb2', slot: 'trans_background', text: '앞서 나온 발언을 함께 보면 정책의 흐름을 확인할 수 있습니다.' },
+  { id: 'tb3', slot: 'trans_background', text: '그 이전에는 다음과 같은 발언이 있었습니다.' },
   // ── 근거 소개: 연설·회의 발언 원문
   { id: 'ls1', slot: 'lead_speech', text: '{date} {venue}에서는 다음과 같이 말했습니다.' },
   { id: 'ls2', slot: 'lead_speech', text: '{date} {venue}에서 이렇게 밝혔습니다.' },
@@ -172,7 +188,7 @@ const T: Template[] = [
   { id: 'lbi3', slot: 'lead_briefing_indirect', text: '{venue}({date})에 따르면 다음과 같습니다.' },
   { id: 'lbi4', slot: 'lead_briefing_indirect', text: '발언 원문은 공개되지 않았지만, {date} 대통령실 브리핑이 그 요지를 전했습니다.' },
   // ── 근거 소개: 언론 보도 직접 인용
-  { id: 'lyq1', slot: 'lead_news_quote', text: '당시 연합뉴스 보도에 따르면 이재명 대통령은 다음과 같이 발언했습니다.' },
+  { id: 'lyq1', slot: 'lead_news_quote', text: '{date} 당시 연합뉴스 보도에 따르면 이재명 대통령은 다음과 같이 발언했습니다.' },
   { id: 'lyq2', slot: 'lead_news_quote', text: '{date} 연합뉴스 보도에 따르면 이 대통령은 이렇게 말했습니다.' },
   { id: 'lyq3', slot: 'lead_news_quote', text: '공식 원문은 확인되지 않지만, {date} 연합뉴스는 이 대통령의 발언을 다음과 같이 전했습니다.' },
   { id: 'lyq4', slot: 'lead_news_quote', text: '{date} 연합뉴스가 보도한 이 대통령의 발언입니다.' },

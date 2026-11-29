@@ -19,6 +19,8 @@ export interface EngineData {
   paragraphs: SearchParagraph[];
   trackers: TrackedPolicy[];
   stats: OfficialStatIndicator[];
+  /** 최신성 기준 시각 고정 (테스트용). 없으면 실행 시각 */
+  nowMs?: number;
 }
 
 export interface Engine {
@@ -52,6 +54,7 @@ export function createEngine(data: EngineData): Engine {
 
   const run = (query: string, prev?: ConversationContextState | null, withFollowUps = true): ComposedAnswer => {
     const plan = planQuery(query, index.maxDate, prev);
+    if (data.nowMs) plan.nowMs = data.nowMs;
     let scored = scoreEvidence(index, plan);
     let rows: ReturnType<typeof overviewRows> | undefined;
     if (plan.intent === 'overview' && plan.overviewGroup && plan.concepts.length === 0) {
@@ -144,6 +147,7 @@ function basePlan(raw: string, _maxDate: string): QueryPlan {
     wantsOriginal: false,
     wantsRecent: false,
     focusTerms: {},
+    rankMode: 'general',
   };
 }
 

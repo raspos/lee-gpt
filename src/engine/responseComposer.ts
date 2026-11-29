@@ -11,6 +11,7 @@ import type { SelectedEvidence } from './evidenceFilter';
 import { formatDateKo, formatPeriodKo, formatStatValue, josa } from './normalize';
 import type { QueryPlan } from './queryIntent';
 import { TemplateCtx, TemplatePicker } from './responseTemplates';
+import { daysAgo, RECENT_WINDOW_DAYS } from './freshness';
 import { ATTRIBUTION_LABEL, KIND_LABEL } from './speakerValidator';
 import type { AnswerBlock, CitationRef, InlineSegment } from './types';
 import type { OfficialStatIndicator, TrackedPolicy } from '../types';
@@ -66,8 +67,9 @@ function leadSlot(e: SelectedEvidence) {
   return e.quotable ? 'lead_news_quote' : 'lead_news_indirect';
 }
 
+/** 인용 아래 출처 표시: 날짜는 도입 문장에 이미 있으므로 반복하지 않는다 */
 function metaOf(e: SelectedEvidence): string {
-  const parts = [formatDateKo(e.ev.date), KIND_LABEL[e.ev.kind]];
+  const parts = [KIND_LABEL[e.ev.kind]];
   if (e.ev.kind === 'speech' || e.ev.kind === 'briefing') parts.push(e.ev.venue);
   return parts.join(' · ');
 }
@@ -186,7 +188,6 @@ export function composeAnswer(input: ComposeInput): ComposeOutput {
         para(picker.pick('notice_impl', {}));
         const directives = selected.slice(0, 2);
         if (directives.length) {
-          para(picker.pick('trans_more', {}));
           directives.forEach((s, i) => pushEvidence(s, directives[i - 1]));
         }
         blocks.push({ type: 'link_row', links: [{ label: '정책 이행 추적에서 자세히 보기', view: 'TRACKER', param: t.policy_id }] });
@@ -206,7 +207,7 @@ export function composeAnswer(input: ComposeInput): ComposeOutput {
         if (chrono.length >= 3 && period !== lastPeriod) {
           blocks.push({ type: 'heading', text: period });
           lastPeriod = period;
-        } else if (i > 0) para(picker.pick('trans_later', {}));
+        }
         pushEvidence(s, chrono[i - 1]);
       });
       para(picker.pick('notice_change', {}));
@@ -218,7 +219,6 @@ export function composeAnswer(input: ComposeInput): ComposeOutput {
       const byDate = [...selected].sort((a, b) => b.ev.date.localeCompare(a.ev.date));
       para(picker.pick('intro_recent', { ...commonVars, date: formatDateKo(byDate[0].ev.date) }));
       byDate.forEach((s, i) => {
-        if (i > 0 && byDate[i - 1].ev.docId !== s.ev.docId) para(i === 1 ? picker.pick('trans_earlier', {}) : null);
         pushEvidence(s, byDate[i - 1]);
       });
       break;
@@ -271,53 +271,80 @@ export function composeAnswer(input: ComposeInput): ComposeOutput {
       break;
     }
     default: {
-      // 직접 발언 · 정책 입장 · 지시
-      const useFacets = facetsInEvidence.length >= 2 && selected.length >= 2 && plan.intent !== 'directive';
-      if (useFacets) {
-        const facetText = joinKo(facetsInEvidence);
+      // 직접 발언 · 정책 입장 · 지시 · 일반 주제
+      // 선정(검색 순위)과 출력 순서를 분리: 같은 문서는 붙여 두고, 문서 묶음은 최신 발언부터 보여준다
+      const groups = groupByDocLatestFirst(selected);
+      const ordered = groups.flat();
+      const nowMs = plan.nowMs ?? Date.now();
+      const latestDate = ordered[0].ev.date;
+      const facetText = facetsInEvidence.length >= 2 ? joinKo(facetsInEvidence) : '';
+      // 첫 문단: 몇 건이 확인되는지와 가장 최근 발언 시점, (있으면) 주된 내용 갈래
+      if (ordered.length === 1) {
+        para(picker.pick(plan.intent === 'directive' ? 'intro_directive' : 'intro_single', commonVars));
+      } else {
         para(
-          picker.pick('intro_facets', {
+          picker.pick(facetText ? 'intro_summary_facets' : 'intro_summary', {
             topic,
+            count: groups.length,
+            date: formatDateKo(latestDate),
             facets: facetText,
-            facetJosa: endsWithBatchim(facetText) ? '이라는' : '라는',
-            facetCount: facetsInEvidence.length,
           })
         );
-        for (const f of facetsInEvidence) {
-          blocks.push({ type: 'heading', text: f });
-          const items = selected.filter((s) => s.facet === f);
-          items.forEach((s, i) => pushEvidence(s, items[i - 1]));
-        }
-        const rest = selected.filter((s) => !s.facet);
-        if (rest.length) {
-          para(picker.pick('trans_more', {}));
-          rest.forEach((s, i) => pushEvidence(s, rest[i - 1]));
-        }
-      } else {
-        const slot =
-          plan.intent === 'directive' ? 'intro_directive' : selected.length === 1 ? 'intro_single' : plan.intent === 'stance' ? 'intro_stance' : 'intro_direct';
-        para(picker.pick(slot, commonVars) || picker.pick('intro_direct', commonVars));
-        selected.forEach((s, i) => {
-          if (i > 0 && selected[i - 1].ev.docId !== s.ev.docId) para(picker.pick('trans_more', {}));
-          pushEvidence(s, selected[i - 1]);
-        });
       }
-      if (plan.intent === 'directive' && trackers.length) {
-        para(picker.pick('trans_impl', {}));
-        blocks.push({ type: 'link_row', links: [{ label: `이행 추적: ${trackers[0].title}`, view: 'TRACKER', param: trackers[0].policy_id }] });
+      const policyTopic = plan.concepts.length > 0;
+      const latestIsFresh = daysAgo(latestDate, nowMs) <= RECENT_WINDOW_DAYS;
+      let headingDone = false;
+      groups.forEach((g, gi) => {
+        // 최신 발언 뒤에 한참 앞선 발언이 이어지면 '기존 정책 방향' 소제목으로 구분
+        if (
+          !headingDone &&
+          gi > 0 &&
+          policyTopic &&
+          latestIsFresh &&
+          plan.intent !== 'directive' &&
+          daysAgo(g[0].ev.date, nowMs) - daysAgo(latestDate, nowMs) > RECENT_WINDOW_DAYS
+        ) {
+          blocks.push({ type: 'heading', text: '기존 정책 방향과 비교' });
+          headingDone = true;
+        }
+        g.forEach((s2, i) => pushEvidence(s2, g[i - 1]));
+      });
+      if (trackers.length && policyTopic) {
+        const t = trackers[0];
+        if (plan.intent !== 'directive') {
+          blocks.push({ type: 'heading', text: '정책 이행 상황' });
+          para(`${t.title} 과제는 이행 추적 자료 기준으로 현재 ‘${t.current_stage}’ 단계입니다.`);
+        }
+        blocks.push({ type: 'link_row', links: [{ label: '정책 이행 추적에서 자세히 보기', view: 'TRACKER', param: t.policy_id }] });
       }
       break;
     }
   }
 
   if (exactMissing && phrase) para(picker.pick('notice_exact_missing', { phrase }));
-  const reportedShown = selected.some((s) => !s.quotable);
-  if (reportedShown && plan.intent !== 'implementation') para(picker.pick('notice_reported', {}));
   if (useCloseSummary(plan, facetsInEvidence, exactMissing)) {
     para(picker.pick('close_summary', { topic, facets: joinKo(facetsInEvidence) }));
   }
 
   return { blocks, citations, topicLabel: topic, exactMissing, noEvidence: false };
+}
+
+/** 같은 문서의 근거는 붙여 두고, 문서 묶음을 최신 발언 순으로 정렬 */
+function groupByDocLatestFirst(items: SelectedEvidence[]): SelectedEvidence[][] {
+  const map = new Map<string, SelectedEvidence[]>();
+  for (const it of items) {
+    const g = map.get(it.ev.docId);
+    if (g) g.push(it);
+    else map.set(it.ev.docId, [it]);
+  }
+  return Array.from(map.values())
+    .map((g) => g.sort((a, b) => paraIdx(a.ev.id) - paraIdx(b.ev.id)))
+    .sort((a, b) => b[0].ev.date.localeCompare(a[0].ev.date));
+}
+
+function paraIdx(id: string): number {
+  const m = id.match(/-P(\d+)$/);
+  return m ? Number(m[1]) : 0;
 }
 
 function useCloseSummary(plan: QueryPlan, facets: string[], exactMissing: boolean) {

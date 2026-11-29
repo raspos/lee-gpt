@@ -88,7 +88,7 @@ function eventType(es: ValidatedEvidence[], official: boolean, repKind: SourceKi
   if (repKind === 'sns') return '공식 SNS';
   if (/국무회의/.test(titles)) return '국무회의';
   if (/업무보고/.test(titles)) return '업무보고';
-  if (/기자회견|기자간담회|질의응답/.test(titles)) return '기자회견';
+  if (/기자회견|기자간담회|질의응답|기자단/.test(titles)) return '기자회견';
   if (es.every((e) => e.kind === 'sns')) return '공식 SNS';
   return '연설·간담회';
 }

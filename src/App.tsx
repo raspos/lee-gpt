@@ -25,7 +25,8 @@ import {
   TrackerDataset,
 } from './types';
 
-const DATA_VERSION = '20261130_v5';
+const DATA_VERSION_FALLBACK = '20261130_v6';
+let DATA_VERSION = DATA_VERSION_FALLBACK;
 
 function newId(prefix: string) {
   return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
@@ -44,6 +45,7 @@ export const App: React.FC = () => {
   const [turns, setTurns] = useState<Turn[]>([]);
   const [threadId, setThreadId] = useState(() => newId('t'));
   const [engineReady, setEngineReady] = useState(false);
+  const [dataUntil, setDataUntil] = useState('');
   const [streamStatus, setStreamStatus] = useState<Record<string, StreamStatus>>({});
   const [progressTick, setProgressTick] = useState(0);
   const { threads, upsert, remove, clearAll } = useConversationHistory();
@@ -73,7 +75,10 @@ export const App: React.FC = () => {
     workerRef.current = w;
     w.onmessage = (e: MessageEvent) => {
       const m = e.data;
-      if (m.type === 'READY') setEngineReady(true);
+      if (m.type === 'READY') {
+        setEngineReady(true);
+        if (m.maxDate) setDataUntil(m.maxDate);
+      }
       else if (m.type === 'ANSWER' || m.type === 'ERROR') {
         const cb = pending.current.get(m.id);
         if (cb) {
@@ -82,7 +87,15 @@ export const App: React.FC = () => {
         }
       }
     };
-    w.postMessage({ type: 'INIT', base: new URL('./', window.location.href).href, version: DATA_VERSION });
+    // 최신 데이터 버전을 캐시 없이 확인한 뒤 그 버전으로 코퍼스를 불러온다 (배포 후 옛 자료가 남지 않게)
+    fetch(`./data/version.json?t=${Date.now()}`, { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .catch(() => null)
+      .then((v) => {
+        if (v?.corpus_hash) DATA_VERSION = v.corpus_hash;
+        if (v?.data_until) setDataUntil(v.data_until);
+        w.postMessage({ type: 'INIT', base: new URL('./', window.location.href).href, version: DATA_VERSION });
+      });
     return () => w.terminate();
   }, []);
 
@@ -333,7 +346,7 @@ export const App: React.FC = () => {
                 <a href="https://raspos.github.io/databrew/" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-[#171717]">
                   databrew
                 </a>
-                의 독립 데이터저널리즘 서비스이며 대통령실 공식 서비스가 아닙니다 ·{' '}
+                의 독립 데이터저널리즘 서비스이며 대통령실 공식 서비스가 아닙니다{dataUntil ? ` · 자료 ${dataUntil.replace(/-/g, '.')}까지` : ''} ·{' '}
                 <button type="button" onClick={() => navigate('DATA')} className="underline underline-offset-2 hover:text-[#171717]">
                   데이터 및 방법론
                 </button>
@@ -373,7 +386,9 @@ export const App: React.FC = () => {
               <div className="shrink-0 bg-white px-3 sm:px-4 pt-1" style={{ paddingBottom: 'max(10px, env(safe-area-inset-bottom))' }}>
                 <div className="max-w-[800px] mx-auto">
                   <PromptComposer value={input} onChange={setInput} onSubmit={(q) => ask(q)} onStop={stop} busy={busy} placeholder="이어서 질문하기" />
-                  <p className="mt-1.5 text-center text-[11.5px] text-[#9A9A9A]">공개 발언 원문을 검색해 정리한 답변입니다. 대통령실 공식 서비스가 아닙니다.</p>
+                  <p className="mt-1.5 text-center text-[11.5px] text-[#9A9A9A]">
+                    공개 발언 원문을 검색해 정리한 답변입니다{dataUntil ? ` · 검색 가능한 자료 ${dataUntil.replace(/-/g, '.')}까지` : ''}. 대통령실 공식 서비스가 아닙니다.
+                  </p>
                 </div>
               </div>
             </main>

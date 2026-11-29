@@ -17,6 +17,7 @@ import {
   StructuredAnswer,
   TrackedPolicy,
 } from './types';
+import { daysAgo, freshnessScore } from './engine/freshness';
 
 export interface TaxonomyConfig {
   categories: {
@@ -287,8 +288,8 @@ export function executeAskQuery(
       if (p.dl.length > 0 && /기한/.test(query)) score += 8.0;
       if (p.orgs.length > 0) score += 2.0;
     } else if (intent === 'recent_trend') {
-      if (p.date >= '2026-10-15') score *= 1.55;
-      else if (p.date >= '2026-09-01') score *= 1.2;
+      // 날짜 고정 가중치 폐지: 검색 시점 기준 연속 감쇠 최신성 점수 사용
+      score *= 1 + freshnessScore(daysAgo(p.date, Date.now())) / 100;
     } else if (intent === 'numeric_stat') {
       if (p.nums.length > 0) score *= 1.4;
     } else if (intent === 'specific_agency') {

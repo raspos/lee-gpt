@@ -3,6 +3,7 @@
  */
 import { CONCEPTS, Concept, EVENT_PATTERNS, ORG_ALIASES, QUERY_STOPWORDS } from './conceptLexicon';
 import type { AnswerIntent, ConversationContextState } from './types';
+import type { RankMode } from './freshness';
 
 export interface QueryPlan {
   raw: string;
@@ -24,6 +25,10 @@ export interface QueryPlan {
   wantsOriginal: boolean;
   /** 넓은 개념 안에서 질문이 콕 집은 표현 (예: 노동 → '최저임금'). 자료에 있으면 근거가 반드시 포함해야 한다 */
   focusTerms: Record<string, string>;
+  /** 관련성·최신성·신뢰도 비중을 정하는 검색 모드 */
+  rankMode: RankMode;
+  /** 검색 실행 시각 (테스트에서 고정 가능) */
+  nowMs?: number;
   /** 채점 단계에서 채움: 자료에 한 번도 없는 콕 집은 표현 */
   focusMissing?: string[];
   /** '최근'이 들어간 질문: 의도와 별개로 최신 발언을 우선한다 */
@@ -38,7 +43,7 @@ const RE_FOLLOWUP_ONLY =
 const INTENT_CUES: { intent: AnswerIntent; re: RegExp }[] = [
   { intent: 'implementation', re: /시행(됐|되었|했|하고|중)|이행(됐|되었|했|상황|여부)|실제로\s*(시행|추진|됐|되었|이뤄|바뀌)|후속\s*(조치|정책)|추진\s*(현황|상황)|진행\s*상황|어떻게\s*됐|결과는|성과는|입법|법안|통과됐|시행일/ },
   { intent: 'change', re: /달라졌|달라진|변화(했|는|가|를)?|바뀌었|바뀐|변했|입장이\s*바|이전\s*발언|예전과|전과\s*(비교|달)|흐름|추이|변천/ },
-  { intent: 'compare', re: /비교(해|하면|하여|해서|해줘|해주세요)?|차이(는|가|점)?|(와|과)\s*(어떻게\s*)?다른|vs|대비해/ },
+  { intent: 'compare', re: /비교(해|하면|하여|해서|해줘|해주세요)?|차이(는|가|점)?|(와|과)\s*(어떻게\s*)?다른|vs/ },
   { intent: 'numeric', re: /얼마|몇\s*(%|퍼센트|호|명|건|조|억|개|번)|수치|통계|규모(는|가)|몇\s*퍼|성장률은|금리는\s*(얼마|몇)|지표/ },
   { intent: 'recent', re: /최근|요즘|근래|최신|이번\s*(주|달)|지난\s*(주|달)|요새/ },
   { intent: 'overview', re: /가장\s*많이|가장\s*자주|주로|전반(적)?|종합|정리해|요약|어떤\s*것들|무엇무엇|핵심\s*(국정|정책|메시지)|주요\s*(정책|발언|메시지)|반복적으로/ },
@@ -203,6 +208,16 @@ function rewriteFollowUp(q: string, intent: AnswerIntent, topic: string): string
   }
 }
 
+/** 질문 유형 → 검색 모드 */
+export function rankModeOf(intent: AnswerIntent, raw: string, hasDate: boolean, hasEvent: boolean, hasPhrase: boolean): RankMode {
+  if (intent === 'change' || intent === 'compare') return 'history';
+  if (hasDate || hasPhrase || /라는\s*발언|라고\s*한\s*발언|했다는\s*발언|발언\s*내용은|당시/.test(raw)) return 'specific';
+  if (intent === 'recent' || /최근|요즘|근래|최신|요새/.test(raw)) return 'recent';
+  if (hasEvent && intent === 'specific_time') return 'specific';
+  if (intent === 'stance' || /현재|지금/.test(raw)) return 'current';
+  return 'general';
+}
+
 /** 질문에 그대로 들어 있는 개념 핵심 표현 중 가장 긴 것 */
 export function focusTermsOf(raw: string, concepts: Concept[]): Record<string, string> {
   const q = raw.replace(/\s/g, '');
@@ -276,5 +291,6 @@ export function planQuery(rawQuery: string, maxDate: string, prev?: Conversation
     wantsOriginal: /원문|전문/.test(raw),
     wantsRecent: /최근|요즘|근래|최신|요새/.test(raw),
     focusTerms: usedContext && prev ? {} : focusTermsOf(raw, concepts),
+    rankMode: rankModeOf(intent, raw, !!date.from, events.length > 0, phrases.length > 0),
   };
 }

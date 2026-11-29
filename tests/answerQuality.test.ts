@@ -20,7 +20,8 @@ const PUB = path.resolve(__dirname, '../public/data');
 const corpus: SearchParagraph[] = JSON.parse(fs.readFileSync(path.join(PUB, 'search_corpus.json'), 'utf-8')).paragraphs;
 const trackers = JSON.parse(fs.readFileSync(path.join(PUB, 'tracker.json'), 'utf-8')).policies;
 const stats = JSON.parse(fs.readFileSync(path.join(PUB, 'stats_verification.json'), 'utf-8')).indicators;
-const engine = createEngine({ paragraphs: corpus, trackers, stats });
+const NOW = Date.parse('2026-11-30T12:00:00+09:00');
+const engine = createEngine({ paragraphs: corpus, trackers, stats, nowMs: NOW });
 
 const allText = (a: ComposedAnswer) =>
   a.blocks
@@ -42,7 +43,7 @@ const UNANSWERABLE = [
   '비트코인 현물 ETF 승인에 대해 어떤 입장인가요?',
   '월드컵 개최 유치에 대해 뭐라고 했나요?',
   '양자컴퓨터 암호화폐 해킹 대책은?',
-  '대통령이 좋아하는 음식은 무엇인가요?',
+  '대통령의 혈액형은 무엇인가요?',
 ];
 
 const DOMAIN = [
@@ -182,6 +183,54 @@ describe('회귀 질문', () => {
   it('문맥 없이 들어온 짧은 후속 질문은 억지로 연결하지 않는다', () => {
     const plan = planQuery('그래서 실제로 시행됐나요?', '2026-11-29', null);
     expect(plan.usedContext).toBe(false);
+  });
+});
+
+describe('최신성·출력 순서·문장 관련성 회귀', () => {
+  const dateOf = (a: ComposedAnswer, i = 0) => a.citations[i]?.date;
+  const LATEST_REAL_ESTATE = [
+    '부동산에 대해 어떻게 생각하나요?',
+    '최근 부동산 관련 발언은?',
+    '집값 하락에 대해 뭐라고 했나요?',
+    '전월세 대책은?',
+    '부동산 폭락에 대비해야 한다고 했나요?',
+    '대통령의 현재 부동산 정책 방향은?',
+    '부동산에 대해서는?',
+  ];
+  for (const q of LATEST_REAL_ESTATE) {
+    it(`${q} → 자료상 가장 최근(11월 29일) 직접 발언이 첫 근거`, () => {
+      const a = engine.answer(q);
+      expect(dateOf(a)).toBe('2026-11-29');
+    });
+  }
+  it('특정 과거 시점 질문에는 최신 발언이 섞이지 않는다', () => {
+    const a = engine.answer('2026년 3월에 부동산에 대해 뭐라고 했나요?');
+    expect(a.citations.every((c) => c.date.startsWith('2026-03'))).toBe(true);
+  });
+  it('일반 주제(골프): 최신순으로 출력하고, 골프와 무관한 인용은 없다', () => {
+    const a = engine.answer('골프에 대해서는?');
+    const ds = a.citations.map((c) => c.date);
+    expect(ds[0]).toBe('2026-11-29');
+    expect([...ds].sort().reverse()).toEqual(ds);
+    for (const b of a.blocks) if (b.type === 'quotation' || b.type === 'report') expect(b.text).toMatch(/골프/);
+  });
+  it('골프 실력·트럼프 골프 약속·야구·음식: 정책 사전 밖 주제도 원문으로 찾는다', () => {
+    expect(engine.answer('골프 실력이 어느 정도인가요?').noEvidence).toBe(false);
+    const t = engine.answer('트럼프 대통령과 골프 약속을 했나요?');
+    expect(quotes(t).join(' ')).toMatch(/골프/);
+    expect(t.citations.length).toBeLessThanOrEqual(2);
+    expect(quotes(engine.answer('야구에 대해 뭐라고 했나요?')).join(' ')).toMatch(/야구/);
+    expect(engine.answer('대통령이 좋아하는 음식은?').noEvidence).toBe(false);
+  });
+  it('가장 최근 금융 정책: 최근 발언부터', () => {
+    const a = engine.answer('가장 최근에 언급한 금융 정책은?');
+    expect(a.noEvidence).toBe(false);
+    expect(dateOf(a) >= '2026-11-01').toBe(true);
+  });
+  it('기계적 연결 문구를 쓰지 않는다', () => {
+    for (const q of ['부동산에 대해서는?', '골프에 대해서는?', 'AI 산업 육성을 위해 어떤 지시를 했나요?']) {
+      expect(allText(engine.answer(q))).not.toMatch(/또 하나 주목할 만한|여기에 더해 다음 발언|함께 볼 만한 발언|현재 확인 가능한 공식 자료를 기준으로/);
+    }
   });
 });
 

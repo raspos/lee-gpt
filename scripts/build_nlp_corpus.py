@@ -47,6 +47,27 @@ def load_taxonomy() -> Dict[str, Any]:
 def infer_speech_type(title: str, source_type: str, full_text: str) -> str:
     """Classify into the 10 required speech types in Section 3-2."""
     t = title or ""
+    # 연합뉴스: 기사라는 이유로 '연설'을 기본값으로 주지 않고 본문 단서로 발언 유형을 가른다
+    if source_type == "yonhap_news":
+        body = (full_text or "")[:1500]
+        hay = t + " " + body
+        if "국무회의" in hay:
+            return "국무회의 토론 및 지시"
+        if "업무보고" in hay:
+            return "부처 업무보고"
+        if re.search(r"기자회견", hay):
+            return "기자회견"
+        if re.search(r"기자단|기자들과|기자간담회|즉석 간담회|질문을 받고|질문에 답|질의응답", hay):
+            return "기자단 질의응답"
+        if re.search(r"정상회담|정상회의|국빈|순방|공동성명|공동언론", hay):
+            return "외교 정상회담 및 공동 기자회견"
+        if re.search(r"엑스|X\(|SNS|페이스북|글을 올려|게시글", hay):
+            return "공식 SNS 메시지"
+        if re.search(r"간담회|현장|방문|타운홀|토론회", hay):
+            return "현장 방문 및 간담회"
+        if re.search(r"연설|기념사|축사|경축사|시정연설|신년사", hay):
+            return "취임사 및 주요 연설"
+        return "기타 공개 발언"
     if source_type in ("official_x", "president_sns_board"):
         return "공식 SNS 메시지"
     if "취임사" in t or "시정연설" in t or "신년사" in t or "기념사" in t or "기조연설" in t or "특별연설" in t:

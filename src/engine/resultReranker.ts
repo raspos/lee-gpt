@@ -11,6 +11,7 @@ import type { Concept, TermSpec } from './conceptLexicon';
 import { countTerm, hasTerm } from './normalize';
 import type { QueryPlan } from './queryIntent';
 import type { ValidatedEvidence } from './types';
+import { daysAgo, freshnessScore, MIN_RELEVANCE, RANK_WEIGHTS } from './freshness';
 
 export interface EngineIndex {
   evidence: ValidatedEvidence[];
@@ -24,6 +25,10 @@ export interface ScoredEvidence {
   ev: ValidatedEvidence;
   relevance: number;
   final: number;
+  /** 이번 질문 최고 관련성 대비 관련성 (0~100) */
+  relN: number;
+  /** 최신성 점수 (0~100) */
+  fresh: number;
   matchedTerms: string[];
   matchedConcepts: string[];
   exactHit: boolean;
@@ -125,6 +130,7 @@ function conceptScore(
 ): { score: number; matched: string[]; exact: boolean; facet?: string } {
   const t = stripExcluded(text, c.exclude);
   let score = 0;
+  const parts: number[] = [];
   const matched: string[] = [];
   let exact = false;
   for (const spec of c.core) {
@@ -132,12 +138,14 @@ function conceptScore(
     const key = specKey(spec);
     const isExact = !Array.isArray(spec) && !!c.exact?.includes(spec);
     if (isExact) exact = true;
-    score += idf(index, spec) * sat(specTf(t, spec)) * (isExact ? 3 : 2);
+    parts.push(idf(index, spec) * sat(specTf(t, spec)) * (isExact ? 3 : 2));
     matched.push(key);
   }
   if (matched.length === 0) return { score: 0, matched, exact: false };
-  // 핵심 표현이 여러 개 겹칠수록 직접 관련성이 높다
-  score *= 1 + Math.min(matched.length - 1, 3) * 0.15;
+  // 가장 강한 일치 하나를 기준으로, 추가 일치는 작게만 더한다
+  // (같은 주제 표현을 많이 늘어놓은 문단이 한 번 직접 언급한 최신 발언을 관련성 기준선 밖으로 밀어내지 않게)
+  parts.sort((x, y) => y - x);
+  score = parts[0] + parts.slice(1, 4).reduce((a2, b2) => a2 + b2, 0) * 0.25;
   for (const s of c.support || []) {
     if (hasTerm(t, s)) score += idf(index, s) * 0.45;
   }
@@ -167,7 +175,6 @@ export function scoreEvidence(index: EngineIndex, plan: QueryPlan): ScoredEviden
   const needResidual = plan.concepts.length === 0 && residualAll.length > 0;
   // 핵심어가 둘 이하면 모두, 셋 이상이면 3분의 2 이상 포함해야 한다
   const minResidual = residualAll.length <= 2 ? residualAll.length : Math.ceil(residualAll.length * 0.67);
-  const recentWindow = 75;
   // 질문이 콕 집은 표현: 자료에 있으면 필수, 없으면 '직접 표현 없음' 안내용으로 남긴다
   const focusOk = new Map<string, string>();
   plan.focusMissing = [];
@@ -176,7 +183,11 @@ export function scoreEvidence(index: EngineIndex, plan: QueryPlan): ScoredEviden
     else plan.focusMissing.push(term);
   }
 
+  const nowMs = plan.nowMs ?? Date.now();
+  const futureLimit = new Date(nowMs + 86400000).toISOString().slice(0, 10);
   for (const ev of index.evidence) {
+    // 미래 날짜(잘못된 타임스탬프)는 검색 대상에서 뺀다
+    if (ev.date > futureLimit) continue;
     if (plan.dateFrom && ev.date < plan.dateFrom) continue;
     if (plan.dateTo && ev.date > plan.dateTo) continue;
     if (!eventMatches(ev, plan)) continue;
@@ -190,8 +201,10 @@ export function scoreEvidence(index: EngineIndex, plan: QueryPlan): ScoredEviden
     let facet: string | undefined;
 
     for (const c of plan.concepts) {
+      // 콕 집은 표현은 넓은 개념의 대표어(사전 첫 두 표현, 예: '부동산')가 아닐 때만 필수로 본다
       const focus = focusOk.get(c.id);
-      if (focus && !hasTerm(text, focus) && !hasTerm(text, focus.replace(/\s/g, ''))) continue;
+      const primary = c.core.slice(0, 2).some((x) => typeof x === 'string' && x === focus);
+      if (focus && !primary && !hasTerm(text, focus) && !hasTerm(text, focus.replace(/\s/g, ''))) continue;
       const r = conceptScore(index, text, c);
       if (r.matched.length === 0) continue;
       relevance += r.score;
@@ -205,8 +218,10 @@ export function scoreEvidence(index: EngineIndex, plan: QueryPlan): ScoredEviden
 
     let residualHits = 0;
     let rarestHit = residualSorted.length === 0;
+    // 보도·브리핑 제목은 질문 일반어 일치에만 약하게 쓴다 (표시 문장은 따로 다시 검증)
+    const titleText = ev.kind === 'news' || ev.kind === 'briefing' ? ev.p.title || '' : '';
     residualSorted.forEach(({ r, w }, i) => {
-      const tf = countTerm(text, r);
+      const tf = countTerm(text, r) || (titleText.includes(r) ? 0.5 : 0);
       if (tf > 0) {
         residualHits++;
         relevance += w * sat(tf) * (plan.concepts.length ? 0.9 : 2);
@@ -215,6 +230,12 @@ export function scoreEvidence(index: EngineIndex, plan: QueryPlan): ScoredEviden
       }
     });
     if (needResidual && (!rarestHit || residualHits < minResidual)) continue;
+    // 주제 개념이 있어도 질문에 드문 낱말(예: 특정 일화·고유명사)이 함께 있으면 그 낱말을 필수로 본다
+    if (!needResidual && residualSorted.length && (index.df.get(residualSorted[0].r) || 0) <= 300 && !rarestHit) continue;
+    // 기관만 지정한 질문: 표시 문장 검증에 쓸 수 있게 일치한 기관명을 남긴다
+    if (plan.concepts.length === 0 && plan.orgs.length) {
+      for (const o of plan.orgs) for (const al of o.aliases) if (hasTerm(text, al)) matchedTerms.push(al);
+    }
 
     for (const ph of plan.phrases) {
       if (text.includes(ph)) {
@@ -240,11 +261,6 @@ export function scoreEvidence(index: EngineIndex, plan: QueryPlan): ScoredEviden
       case 'numeric':
         if (ev.p.nums.length > 0 || /\d/.test(text)) relevance *= 1.25;
         break;
-      case 'recent': {
-        const d = daysBetween(index.maxDate, ev.date);
-        relevance *= d <= recentWindow ? 1.6 - (d / recentWindow) * 0.4 : 0.75;
-        break;
-      }
       case 'specific_time':
         if (ev.p.dir || directiveText) relevance *= 1.15;
         break;
@@ -253,15 +269,28 @@ export function scoreEvidence(index: EngineIndex, plan: QueryPlan): ScoredEviden
     }
     if (plan.orgs.length && plan.intent !== 'directive' && directiveText) relevance *= 1.15;
     if (plan.orgs.length && plan.concepts.length && plan.orgs.some((o) => o.aliases.some((a) => hasTerm(text, a)))) relevance *= 1.2;
-    if (plan.wantsRecent && plan.intent !== 'recent') {
-      const d = daysBetween(index.maxDate, ev.date);
-      relevance *= d <= recentWindow ? 1.5 - (d / recentWindow) * 0.3 : d <= 180 ? 0.9 : 0.6;
-    }
 
     relevance *= qualityFactor(ev);
-    const final = relevance * (0.78 + 0.22 * ev.trust);
-    out.push({ ev, relevance, final, matchedTerms, matchedConcepts, exactHit, facet });
+    out.push({ ev, relevance, final: 0, relN: 0, fresh: 0, matchedTerms, matchedConcepts, exactHit, facet });
   }
-  out.sort((a, b) => b.final - a.final || b.ev.date.localeCompare(a.ev.date));
-  return out;
+  // 관련성·최신성·신뢰도를 0~100으로 정규화해 질문 유형별 비중으로 합친다
+  const top = out.reduce((m, s) => Math.max(m, s.relevance), 0) || 1;
+  const w = RANK_WEIGHTS[plan.rankMode || 'general'];
+  const kept: ScoredEvidence[] = [];
+  for (const s of out) {
+    s.relN = (s.relevance / top) * 100;
+    if (s.relN < MIN_RELEVANCE) continue; // 최신이어도 관련성이 낮으면 제외
+    s.fresh = freshnessScore(daysAgo(s.ev.date, nowMs));
+    s.final = w.rel * s.relN + w.fresh * s.fresh + w.trust * s.ev.trust * 100;
+    kept.push(s);
+  }
+  kept.sort((a, b) => b.final - a.final || b.ev.date.localeCompare(a.ev.date));
+  return kept;
+}
+
+/** 진단용: 관문 통과 여부와 관계없이 한 자료의 점수 구성을 계산 */
+export function explainEvidence(index: EngineIndex, plan: QueryPlan, evId: string) {
+  const all = scoreEvidence(index, { ...plan });
+  const rank = all.findIndex((s) => s.ev.id === evId);
+  return { rank: rank >= 0 ? rank + 1 : null, total: all.length, item: rank >= 0 ? all[rank] : null };
 }

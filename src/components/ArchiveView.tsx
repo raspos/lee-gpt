@@ -60,7 +60,7 @@ export const ArchiveView: React.FC<ArchiveViewProps> = ({ taxonomy, initialFilte
   const pageSize = 20;
 
   useEffect(() => {
-    fetch('./data/events.json?v=20261130_v5')
+    fetch(`./data/events.json?v=${Date.now().toString().slice(0, 7)}`)
       .then((r) => r.json())
       .then((d) => setEvents(d.events || []))
       .catch(() => setEvents([]));

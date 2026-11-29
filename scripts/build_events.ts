@@ -139,6 +139,14 @@ const eventsOut = events.map((e) => ({
   segments: e.segments.slice(0, 6).map((s) => ({ text: s.text, q: s.quotable, a: s.attribution, cats: s.cats, dir: s.dir })),
   segmentCount: e.segments.length,
 }));
+// 서비스가 참조할 데이터 버전 (브라우저 캐시 무효화 + 화면의 '자료 기준일')
+import crypto from 'node:crypto';
+const corpusHash = crypto.createHash('sha1').update(fs.readFileSync(path.join(PUB, 'search_corpus.json'))).digest('hex').slice(0, 12);
+const futureDated = evidence.filter((e) => e.date > new Date(Date.now() + 86400000).toISOString().slice(0, 10)).length;
+fs.writeFileSync(
+  path.join(PUB, 'version.json'),
+  JSON.stringify({ data_until: maxDate, built_at: new Date().toISOString(), corpus_hash: corpusHash, paragraphs: corpus.paragraphs.length, future_dated_excluded: futureDated })
+);
 fs.writeFileSync(path.join(PUB, 'events.json'), JSON.stringify({ updated_at: maxDate, summary, events: eventsOut }));
 
 // ── 정책 신호 재계산 (중복 제거된 개별 발언 기준)

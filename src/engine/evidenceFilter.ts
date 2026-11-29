@@ -5,6 +5,7 @@ import { containment, countTerm } from './normalize';
 import type { QueryPlan } from './queryIntent';
 import type { ScoredEvidence } from './resultReranker';
 import type { ValidatedEvidence } from './types';
+import { daysAgo, RECENT_WINDOW_DAYS } from './freshness';
 
 export interface SelectedEvidence extends ScoredEvidence {
   /** 화면에 보일 문장 (자르지 않은 완결 문장) */
@@ -29,32 +30,46 @@ const LIMITS: Record<string, number> = {
   followup: 3,
 };
 
-/** 질문과 관련된 문장만 골라 완결 문장 단위로 돌려준다 */
+/**
+ * 질문과 관련된 문장만 골라 완결 문장 단위로 돌려준다.
+ * 문단 전체가 관련 있어도 출력할 문장 하나하나를 다시 검증한다.
+ * - 직접 인용 문장에 질문어가 없으면, 질문어가 든 간접 보고 문장을 쓴다
+ * - 둘 다 없으면 빈 배열(이 자료는 쓰지 않음). 앞 문장을 대신 내보내지 않는다
+ * - 검색어가 전혀 없는 질문(회의·날짜만 지정)만 앞 문장을 쓴다
+ */
 export function pickDisplaySentences(ev: ValidatedEvidence, terms: string[]): { sentences: string[]; quotable: boolean } {
-  // 보도 속 아주 짧은 인용(예: '재계 편들기이자 월권행위')은 문맥이 잘리므로, 보도 문장 전체를 간접 인용으로 보여준다
+  const specs = terms.filter(Boolean).map((t) => t.split('+'));
+  const relevantScore = (sentence: string) => specs.reduce((acc, parts) => acc + (parts.every((p) => countTerm(sentence, p) > 0) ? 1 : 0), 0);
+  // 보도 속 아주 짧은 인용은 문맥이 잘리므로 보도 문장 전체를 간접 인용으로 보여준다
   const shortQuotes = ev.attribution === 'reported_quote' && ev.quoteSentences.join('').length < 28 && ev.reportSentences.length > 0;
-  const quotable = ev.quoteSentences.length > 0 && !shortQuotes;
-  const pool = quotable ? ev.quoteSentences : ev.reportSentences;
-  if (pool.length === 0) return { sentences: [], quotable };
-  const flatTerms = terms.flatMap((t) => t.split('+'));
-  const scores = pool.map((s) => flatTerms.reduce((acc, t) => acc + (countTerm(s, t) > 0 ? 1 : 0), 0));
-  let best = 0;
-  scores.forEach((s, i) => {
-    if (s > scores[best]) best = i;
-  });
-  if (scores[best] === 0) {
-    // 문장 하나에 모이지 않고 여러 문장에 걸쳐 일치한 경우: 앞의 두 문장
-    return { sentences: pool.slice(0, Math.min(2, pool.length)), quotable };
+
+  const choose = (pool: string[]): string[] => {
+    if (pool.length === 0) return [];
+    if (specs.length === 0) return pool.slice(0, Math.min(2, pool.length));
+    const scores = pool.map(relevantScore);
+    let best = -1;
+    scores.forEach((sc, i) => {
+      if (sc > 0 && (best < 0 || sc > scores[best])) best = i;
+    });
+    if (best < 0) return [];
+    const picked = [best];
+    if (pool[best].length < 45) {
+      // 아주 짧은 문장은 바로 뒤(없으면 앞) 문장을 붙여 문맥을 보존
+      if (best + 1 < pool.length) picked.push(best + 1);
+      else if (best - 1 >= 0) picked.unshift(best - 1);
+    } else if (best + 1 < pool.length && scores[best + 1] > 0 && pool[best].length + pool[best + 1].length < 300) {
+      picked.push(best + 1);
+    }
+    return picked.map((i) => pool[i]);
+  };
+
+  if (ev.quoteSentences.length > 0 && !shortQuotes) {
+    const q = choose(ev.quoteSentences);
+    if (q.length) return { sentences: q, quotable: true };
   }
-  const picked = [best];
-  // 짧은 문장은 앞뒤 문장을 붙여 문맥을 보존
-  if (pool[best].length < 45) {
-    if (best + 1 < pool.length) picked.push(best + 1);
-    else if (best - 1 >= 0) picked.unshift(best - 1);
-  } else if (best + 1 < pool.length && scores[best + 1] > 0 && pool[best].length + pool[best + 1].length < 300) {
-    picked.push(best + 1);
-  }
-  return { sentences: picked.map((i) => pool[i]), quotable };
+  const r = choose(ev.reportSentences);
+  if (r.length) return { sentences: r, quotable: false };
+  return { sentences: [], quotable: false };
 }
 
 function sameRemark(a: string, b: string): boolean {
@@ -66,19 +81,33 @@ function sameRemark(a: string, b: string): boolean {
 
 export function selectEvidence(scored: ScoredEvidence[], plan: QueryPlan): { selected: SelectedEvidence[]; candidates: number } {
   if (scored.length === 0) return { selected: [], candidates: 0 };
+  // ── 이중 검색: (A) 전체 기간 종합 순위 상위 + (B) 최근 30일 발언 중 관련성 상위
+  // 최신 발언이 전체 기간 상위 후보에 들지 못했다는 이유만으로 영구히 빠지지 않게 한다.
+  const nowMs = plan.nowMs ?? Date.now();
+  const poolA = scored.slice(0, 80);
+  const useRecent = plan.rankMode !== 'specific' && plan.rankMode !== 'history';
+  const poolB = useRecent
+    ? scored
+        .filter((x) => daysAgo(x.ev.date, nowMs) <= RECENT_WINDOW_DAYS)
+        .sort((x, y) => y.relN - x.relN)
+        .slice(0, 12)
+    : [];
+  const seen = new Set<string>();
+  let pool = [...poolA, ...poolB].filter((x) => (seen.has(x.ev.id) ? false : (seen.add(x.ev.id), true)));
+  pool.sort((x, y) => y.final - x.final);
   const top = scored[0].relevance;
-  // 상위 근거 대비 관련성이 크게 떨어지는 자료는 개수를 채우려고 넣지 않는다
-  const floorRatio = plan.concepts.length || plan.residualTerms.length ? 0.38 : 0.2;
-  let pool = scored.filter((s) => s.relevance >= top * floorRatio).slice(0, 80);
   // 지시 질문: 지시 표현이 있는 근거가 충분하면 그것만 쓴다
   if (plan.intent === 'directive' || plan.intent === 'implementation') {
     const dirRe = /지시|주문|당부|요구|요청|하라|해 달라|해달라|해야 한다|검토하|마련하|챙겨|점검하|속도를 내/;
     const dirPool = pool.filter((s) => s.ev.p.dir || dirRe.test(s.ev.searchText));
     if (dirPool.length >= 2) pool = dirPool;
   }
-  if (plan.wantsRecent || plan.intent === 'recent') {
-    // 같은 관련성 구간에서는 최신 발언을 앞으로
-    pool = [...pool].sort((a, b) => b.final * (b.ev.date >= a.ev.date ? 1.05 : 1) - a.final * (a.ev.date >= b.ev.date ? 1.05 : 1));
+  // 현재 입장·일반 질문: 최근 30일 안에 직접 관련 발언(관련성 60 이상)이 있으면 가장 최근 것을 맨 앞에 둔다
+  if (useRecent) {
+    const recentStrong = pool
+      .filter((x) => { const d = daysAgo(x.ev.date, nowMs); return (d <= 7 && x.relN >= 35) || (d <= RECENT_WINDOW_DAYS && x.relN >= 45); })
+      .sort((x, y) => y.ev.date.localeCompare(x.ev.date) || y.relN - x.relN)[0];
+    if (recentStrong) pool = [recentStrong, ...pool.filter((x) => x !== recentStrong)];
   }
   const limit = LIMITS[plan.intent] ?? 4;
   const perDoc = plan.events.length || plan.dateFrom ? 3 : 2;
