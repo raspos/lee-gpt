@@ -1,4 +1,5 @@
-import type { ComposedAnswer, ConversationContextState, AnswerBlock } from './engine/types';
+import type { ComposedAnswer, ConversationContextState, AnswerBlock, PolicyRanking, PolicySubtopic } from './engine/types';
+import { breakdownCandidates, validSubtopics } from './engine/policyBreakdown';
 
 // GitHub Pages remains free until an operator explicitly publishes a trusted API URL.
 // The Render-hosted copy can use its own same-origin API without configuration.
@@ -20,7 +21,7 @@ export async function aiAvailable():Promise<boolean>{
 async function call(body:object):Promise<Record<string,unknown>|null>{
   const url=await endpoint();if(!url)return null;
   try{
-    const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(6500)});
+    const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout('task' in body && body.task==='subtopics'?12000:6500)});
     if(!r.ok)return null;const data=await r.json();return data&&typeof data==='object'?data:null;
   }catch{return null;}
 }
@@ -41,4 +42,9 @@ export async function addAiExplanation(query:string,a:ComposedAnswer):Promise<Co
   const block:AnswerBlock={type:'paragraph',segments:[{t:'text',text:r.summary.slice(0,600)+' '},...sources.map(n=>({t:'cite' as const,n}))]};
   const blocks:AnswerBlock[]=[{type:'heading',text:'AI 근거 요약 (실험)'},block,...a.blocks];
   return {...a,blocks,context:{...a.context,lastAnswer:{blocks,citations:a.citations}}};
+}
+
+export async function aiSubtopics(question:string,r:PolicyRanking):Promise<PolicySubtopic[]>{
+  const result=await call({task:'subtopics',question,parents:breakdownCandidates(r)});
+  return validSubtopics(result?.subtopics,r);
 }

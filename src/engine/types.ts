@@ -97,6 +97,9 @@ export type AnswerBlock =
   | { type: 'uncertainty_notice'; text: string }
   | { type: 'link_row'; links: { label: string; view: 'TIMELINE' | 'TRACKER' | 'SIGNAL' | 'ARCHIVE'; param?: string }[] };
 
+export interface PolicyRanking { parents: {id:string;count:number}[]; from:string; to:string }
+export interface PolicySubtopic { parent:string; label:string; terms:string[] }
+
 export interface ConversationContextState {
   /** 직전 질문에서 확정된 주제 개념 id */
   conceptIds: string[];
@@ -113,6 +116,8 @@ export interface ConversationContextState {
   evidenceIds: string[];
   oldestEvidenceDate?: string;
   historicalCutoff?: string;
+  policyRanking?: PolicyRanking;
+  policySubtopics?: PolicySubtopic[];
   countryQuery?: { countries: string[]; from: string; to: string; mode: 'count' | 'monthly' | 'compare' | 'remarks' };
   lastAnswer?: { blocks: AnswerBlock[]; citations: CitationRef[] };
 }

@@ -17,7 +17,8 @@ import { useConversationHistory, ThreadRecord } from './hooks/useConversationHis
 import type { StreamStatus } from './hooks/useStreamingResponse';
 import type { ComposedAnswer, ConversationContextState } from './engine/types';
 import { answerCountryQuery, wantsCountryQuery, type CountryDataset } from './engine/countryQuery';
-import { aiAvailable, rewriteQuestion, addAiExplanation } from './aiClient';
+import { aiAvailable, rewriteQuestion, addAiExplanation, aiSubtopics } from './aiClient';
+import { isBreakdown, policyRankingOf } from './engine/policyBreakdown';
 import type { TaxonomyConfig } from './searchEngine';
 import {
   DataTransparencyDataset,
@@ -28,7 +29,7 @@ import {
   TrackerDataset,
 } from './types';
 
-const DATA_VERSION = '20261130_v9';
+const DATA_VERSION = '20261130_v10';
 const ANSWER_TIMEOUT_MS = 10000;
 type AnswerReply = { answer?: ComposedAnswer; error?: string };
 type AnswerCache = { answers: Record<string, ComposedAnswer> };
@@ -213,6 +214,11 @@ export const App: React.FC = () => {
   }, [loadAnswerCache, loadCountryData, resetWorker, startWorker]);
 
   const askWorker = useCallback(async (query: string, prev: ConversationContextState | null): Promise<AnswerReply> => {
+    const ranking=isBreakdown(query)?policyRankingOf(prev):undefined;
+    if(ranking&&prev){
+      const policySubtopics=aiModeRef.current?await aiSubtopics(query,ranking):undefined;
+      return askLocal(query,{...prev,policyRanking:ranking,policySubtopics});
+    }
     if (!aiModeRef.current || wantsCountryQuery(query, prev)) return askLocal(query, prev);
     // Recommendations and deterministic country queries keep the free, exact route.
     if (!prev) {
@@ -425,7 +431,6 @@ export const App: React.FC = () => {
             </button>
           </div>
           <div className="flex items-center gap-2">
-          <button type="button" onClick={() => void toggleAi()} disabled={aiChecking || busy} aria-pressed={aiMode} className={'rounded-full border px-3 py-1.5 text-xs disabled:opacity-50 '+(aiMode?'bg-[#171717] text-white':'text-[#525252] border-[#E5E5E5]')} title="AI 분석은 선택 사항이며 무료 검색은 계속 사용할 수 있습니다">{aiChecking?'연결 확인 중':aiMode?'AI 분석 ON':'AI 분석'}</button>
           {(!empty || view !== 'ASK') && (
             <button type="button" onClick={startNew} aria-label="새 질문" className="p-2 rounded-lg text-[#737373] hover:bg-[#F4F4F4] hover:text-[#171717]">
               <SquarePen className="w-5 h-5" />
@@ -451,7 +456,7 @@ export const App: React.FC = () => {
                     onFocusChange={setComposerFocused}
                   />
                   <RollingSuggestion paused={composerFocused || input.length > 0} onPick={(q) => ask(q)} />
-                  <div className="mt-2"><QuestionHelper onPick={setInput} /></div>
+                  <div className="mt-2 flex justify-center items-center gap-2"><QuestionHelper onPick={setInput} /><button type="button" onClick={() => void toggleAi()} disabled={aiChecking || busy} aria-pressed={aiMode} className={'rounded-full border px-3 py-1.5 text-xs disabled:opacity-50 '+(aiMode?'bg-[#171717] text-white border-[#171717]':'text-[#525252] border-[#E5E5E5]')} title="AI 분석은 선택 사항이며 무료 검색은 계속 사용할 수 있습니다">{aiChecking?'연결 확인 중':aiMode?'AI ON':'AI OFF'}</button></div>
                 </div>
               </div>
               <footer className="px-4 pb-4 text-center text-[12px] text-[#8A8A8A]" style={{ paddingBottom: 'max(16px, env(safe-area-inset-bottom))' }}>
@@ -497,7 +502,7 @@ export const App: React.FC = () => {
               )}
               <div className="shrink-0 bg-white px-3 sm:px-4 pt-1" style={{ paddingBottom: 'max(10px, env(safe-area-inset-bottom))' }}>
                 <div className="max-w-[800px] mx-auto">
-                  <div className="mb-2"><QuestionHelper onPick={setInput} hasConversation disabled={busy} /></div>
+                  <div className="mb-2 flex justify-center items-center gap-2"><QuestionHelper onPick={setInput} hasConversation disabled={busy} /><button type="button" onClick={() => void toggleAi()} disabled={aiChecking || busy} aria-pressed={aiMode} className={'rounded-full border px-3 py-1.5 text-xs disabled:opacity-50 '+(aiMode?'bg-[#171717] text-white border-[#171717]':'text-[#525252] border-[#E5E5E5]')} title="AI 분석은 선택 사항이며 무료 검색은 계속 사용할 수 있습니다">{aiChecking?'연결 확인 중':aiMode?'AI ON':'AI OFF'}</button></div>
                   <PromptComposer value={input} onChange={setInput} onSubmit={(q) => ask(q)} onStop={stop} busy={busy} placeholder="이어서 질문하기" />
                   <p className="mt-1.5 text-center text-[11.5px] text-[#9A9A9A]">공개 발언 원문을 검색해 정리한 답변입니다. 대통령실 공식 서비스가 아닙니다.</p>
                 </div>

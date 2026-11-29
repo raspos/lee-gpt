@@ -455,3 +455,23 @@ describe('국가 언급 빈도 문맥 유지',()=>{
     expect(ch.context.countryQuery?.mode).toBe('compare');
   });
 });
+
+
+describe('정책 세부 집계',()=>{
+  it('직전 순위의 기간과 상위 주제를 유지하며 새 세부 표를 생성한다',()=>{
+    const a=engine.answer('대통령이 가장 많이 언급한 경제 정책은?');
+    const b=engine.answer('좀 더 세분화해줘',a.context);
+    const t=b.blocks.find(x=>x.type==='table');
+    expect(t?.type==='table'&&t.columns.includes('세부 주제')).toBe(true);
+    expect(b.context.policyRanking).toEqual(a.context.policyRanking);
+    expect(b.usedContext).toBe(true);
+    if(t?.type==='table')for(const row of t.rows){const parent=Number(row[0].match(/\((\d+)건\)/)?.[1]);const count=Number(row[2].replace(/[^0-9]/g,''));expect(count).toBeLessThanOrEqual(parent);}
+  });
+  it('AI가 제안한 검색 조건을 실제 발언에서 집계한다',()=>{
+    const a=engine.answer('대통령이 가장 많이 언급한 경제 정책은?');
+    const b=engine.answer('ai가 세분화',{...a.context,policySubtopics:[{parent:'trade',label:'수출 확대 분석',terms:['수출']},{parent:'trade',label:'존재하지 않는 용어',terms:['달나라초콜릿무역']}]});
+    const t=b.blocks.find(x=>x.type==='table');
+    expect(t?.type==='table'&&t.rows.some(r=>r[1]==='수출 확대 분석')).toBe(true);
+    expect(t?.type==='table'&&t.rows.some(r=>r[1]==='존재하지 않는 용어')).toBe(false);
+  });
+});

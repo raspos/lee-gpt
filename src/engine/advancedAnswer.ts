@@ -6,6 +6,7 @@ import { pickDisplaySentences } from './evidenceFilter';
 import { buildSegments } from './eventBuilder';
 import { answerCountryQuery, buildCountryDataset, wantsCountryQuery, type CountryDataset } from './countryQuery';
 import { formatDateKo, hasTerm } from './normalize';
+import { isBreakdown, policyRankingOf, validSubtopics } from './policyBreakdown';
 import { ATTRIBUTION_LABEL, KIND_LABEL } from './speakerValidator';
 import type { AnswerBlock, CitationRef, ComposedAnswer, ConversationContextState, ValidatedEvidence } from './types';
 
@@ -124,13 +125,15 @@ export function createAdvanced(index:EngineIndex, run:Run) {
         let hits=collect({...scoped,concepts:[c],orgs:[],events:[],phrases:[]});
         if(/지시/.test(q)&&rank)hits=hits.filter(h=>h.e.p.dir&&/지시|주문|당부|요구|해야|하라|검토|마련|점검/.test(h.text));
         if(relation)hits=hits.filter(h=>currentIds.has(h.segment)&&p.concepts.some(x=>x.core.some(t=>Array.isArray(t)?t.every(k=>hasTerm(h.text,k)):hasTerm(h.text,t))));
-        return {label:c.label,count:hits.length,example:hits.sort((a,b)=>b.e.date.localeCompare(a.e.date))[0]};
+        return {id:c.id,label:c.label,count:hits.length,example:hits.sort((a,b)=>b.e.date.localeCompare(a.e.date))[0]};
       }).filter(r=>r.count).sort((a,b)=>b.count-a.count).slice(0,8);
       if(!rows.length)return base(q,'발언 분석',[paragraph('해당 조건의 발언을 집계할 근거가 부족합니다.')],[],prev,true);
       rows.slice(0,3).forEach(r=>{if(r.example)add(r.example)});
       blocks.push(paragraph(start+' ~ '+end+' 기간의 '+(relation?'같은 발언 문장에 등장한 연관 주제':'등록 정책 주제별 발언 빈도')+'입니다.'));
       blocks.push({type:'table',columns:['순위','정책 주제','발언 수'],rows:rows.map((r,i)=>[String(i+1),r.label,r.count+'건']),note:note+' 한 발언이 여러 주제에 포함될 수 있습니다.'});
-      return base(q,'정책 발언 분석',blocks,refs,prev);
+      const result=base(q,'정책 발언 분석',blocks,refs,prev);
+      if(!relation&&!/지시/.test(q)) {result.context.policyRanking={parents:rows.map(r=>({id:r.id,count:r.count})),from:start,to:end}; result.followUps=['좀 더 세분화해줘',...rows.slice(0,2).map(r=>r.label+' 관련 발언을 보여줘')];}
+      return result;
     }
     if(!p.concepts.length&&!p.orgs.length)return null;
     const hits=collect(scoped);
@@ -150,6 +153,43 @@ export function createAdvanced(index:EngineIndex, run:Run) {
     blocks.push({type:'chart',caption:topic+' 월별 발언 수',unit:'건',points:rows.map(([label,value])=>({label,value,display:value+'건'})),note});
     hits.sort((a,b)=>b.e.date.localeCompare(a.e.date)).slice(0,3).forEach(add);
     return base(q,topic,blocks,refs,prev);
+  };
+
+  const breakdown=(q:string,prev?:ConversationContextState|null):ComposedAnswer|null=>{
+    if(!isBreakdown(q))return null;
+    const ranking=policyRankingOf(prev);
+    if(!ranking)return null;
+    const ai=validSubtopics(prev?.policySubtopics,ranking);
+    const p=planQuery('정책 발언',index.maxDate);
+    const blocks:AnswerBlock[]=[paragraph(ranking.from+' ~ '+ranking.to+' 직전 정책 순위를 세부 주제로 다시 집계했습니다. 상위 주제의 중복 병합 발언 안에서 각 세부 표현을 검색했습니다.')];
+    const refs:CitationRef[]=[];
+    let aiMatched=0;
+    const rows:string[][]=[];
+    for(const parent of ranking.parents){
+      const c=CONCEPTS.find(c=>c.id===parent.id);if(!c)continue;
+      const hits=collect({...p,concepts:[c],orgs:[],events:[],phrases:[],residualTerms:[],focusTerms:{},dateFrom:ranking.from,dateTo:ranking.to,intent:'direct_quote',wantsRecent:false,wantsPast:false});
+      const defaults=(c.facets?.length?c.facets.map(f=>({parent:c.id,label:f.label,terms:f.terms.map(t=>Array.isArray(t)?t.join('+'):t)})):c.core.slice(0,10).map(t=>({parent:c.id,label:Array.isArray(t)?t.join('·'):t,terms:[Array.isArray(t)?t.join('+'):t]})));
+      const aiForParent=ai.filter(x=>x.parent===c.id);
+      const calc=(defs:typeof defaults)=>defs.map(f=>({f,hits:hits.filter(h=>f.terms.some(t=>t.split('+').every(k=>hasTerm(h.text,k))))})).filter(x=>x.hits.length).sort((a,b)=>b.hits.length-a.hits.length||a.f.label.localeCompare(b.f.label,'ko'));
+      const aiRows=calc(aiForParent);
+      const chosen=aiRows.length?aiRows:calc(defaults);
+      aiMatched+=aiRows.length;
+      for(const row of chosen.slice(0,8)){
+        const h=[...row.hits].sort((a,b)=>b.e.date.localeCompare(a.e.date))[0];
+        let n=refs.find(x=>x.evidenceId===h.e.id&&x.excerpt===h.text)?.n;
+        if(!n){n=refs.length+1;refs.push(citation(h.e,h.text,n));}
+        rows.push([c.label+' ('+hits.length+'건)',row.f.label,row.hits.length+'건','['+n+']']);
+      }
+      if(!chosen.length)rows.push([c.label+' ('+hits.length+'건)','세부 표현 확인되지 않음','—','—']);
+    }
+    blocks.push({type:'table',columns:['상위 정책','세부 주제','발언 수','대표 출처'],rows,note:'상위 주제 안에서 실제 발언을 재검색한 결과입니다. 세부 주제끼리 중복될 수 있고 일부 발언은 분류되지 않으므로 합계가 상위 건수와 일치하지 않을 수 있습니다.'});
+    if(aiMatched)blocks.unshift(paragraph('AI가 제안한 세부 분류 중 실제 발언으로 확인된 항목을 표시했습니다. AI가 숫자를 생성하지 않았으며, 일부 주제는 등록 분류를 보완 사용했습니다.'));
+    else blocks.unshift(paragraph('등록 정책 사전의 세부 분류를 적용했습니다. AI 분류가 적용되지 않은 경우에도 실제 발언을 재집계합니다.'));
+    const a=base(q,'정책 세부 발언 분석',blocks,refs,prev,!refs.length);
+    a.usedContext=true;a.context.policyRanking=ranking;a.context.dateFrom=ranking.from;a.context.dateTo=ranking.to;a.context.policySubtopics=undefined;
+    a.resolvedQuery=prev?.resolvedQuery+' — 정책 세분화';a.context.resolvedQuery=a.resolvedQuery;
+    a.followUps=['수출·통상 관련 발언을 보여줘','부동산 정책 관련 발언을 보여줘'];
+    return a;
   };
 
   const comparePeriods=(q:string,prev?:ConversationContextState|null):ComposedAnswer|null=>{
@@ -236,5 +276,5 @@ export function createAdvanced(index:EngineIndex, run:Run) {
   };
 
   return (q:string,prev?:ConversationContextState|null, allowMulti=true):ComposedAnswer|null=>
-    countryAnswer(q,prev)||(allowMulti?multi(q,prev):null)||transform(q,prev)||comparePeriods(q,prev)||briefing(q,prev)||metrics(q,prev);
+    breakdown(q,prev)||countryAnswer(q,prev)||(allowMulti?multi(q,prev):null)||transform(q,prev)||comparePeriods(q,prev)||briefing(q,prev)||metrics(q,prev);
 }
