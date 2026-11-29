@@ -42,6 +42,7 @@ jobs:
         run: |
           # Preserve existing validated data if an upstream government endpoint has temporary maintenance
           python scripts/collect_speeches.py || echo "Warning: partial collection error, retaining validated corpus"
+          python scripts/collect_yonhap_news.py || echo "Warning: partial yonhap collection error"
           python scripts/collect_policy_and_stats.py || echo "Warning: partial follow-up collection error"
           python scripts/collect_official_stats.py || echo "Warning: partial stats update error"
 

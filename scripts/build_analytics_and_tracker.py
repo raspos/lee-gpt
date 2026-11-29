@@ -29,7 +29,7 @@ PUBLIC_DATA_DIR.mkdir(parents=True, exist_ok=True)
 CHUNKS_DIR.mkdir(parents=True, exist_ok=True)
 
 INAUGURATION_DATE = "2025-06-04"
-REFERENCE_TODAY = "2026-11-25"
+REFERENCE_TODAY = "2026-11-29"
 
 
 def parse_date(d: str) -> datetime:
@@ -1175,6 +1175,7 @@ def build_data_transparency(docs: List[Dict[str, Any]], paras: List[Dict[str, An
             {"source": "대통령실 공식 홈페이지 (브리핑 /briefings)", "status": "정상 수집 완료", "protocol": "AJAX JSON + 대통령 직접 발언·지시 화자 분리", "license": "공공누리 제4유형"},
             {"source": "대한민국 정책브리핑 (korea.kr 대통령 연설문)", "status": "정상 수집 완료", "protocol": "연설문 아카이브 전수 수집 및 청와대 원문과 교차 중복 병합", "license": "공공누리 (출처표시)"},
             {"source": "대통령 공식 SNS (@Jaemyung_Lee & 청와대 SNS 아카이브)", "status": "정상 수집 완료", "protocol": "X API v2 검증 원문 및 청와대 SNS 게시판 교차 연동", "license": "공식 공개 계정 원문 인용 및 링크 연결"},
+            {"source": "연합뉴스 (yna.co.kr 대통령 발언 보도)", "status": "정상 수집 완료", "protocol": "국가기간뉴스통신사 연합뉴스 아카이브(2025.06.04~) 속보·종합 중복 제거 및 대통령 직접 인용·지시 화자 분리", "license": "출처 명시 및 연합뉴스 원문 URL 직접 연결"},
             {"source": "대한민국 정책브리핑 부처 보도자료·정책뉴스", "status": "정상 수집 완료", "protocol": "대통령 지시 관련 부처 후속 대책·법령 의결 자료 수집", "license": "공공누리"},
             {"source": "한국은행 ECOS / 통계청 KOSIS", "status": "정상 수집 완료", "protocol": "공식 Open API 시계열 연동 (기준 시점·단위·계절조정 명시)", "license": "공공데이터 이용약관 준수"},
             {"source": "KTV 국민방송 (ktv.go.kr)", "status": "보조 연동 완료", "protocol": "국무회의·업무보고 영상 검색 URL 연결 (일부 스트리밍 전용 영상은 텍스트 전문 미제공으로 공식 브리핑 원문 우선 사용)", "license": "한국정책방송원 저작권 정책 준수"}

@@ -181,7 +181,7 @@ describe('LEE GPT Data Integrity & 105 Natural Language Question Verification Su
   it('2. Ensures every document and paragraph has a valid official source URL and date', () => {
     for (const doc of docsMeta.documents) {
       expect(doc.speech_date).toMatch(/^202[5-9]-\d{2}-\d{2}$/);
-      expect(doc.url).toMatch(/^https:\/\/(www\.president\.go\.kr|www\.korea\.kr|x\.com)\//);
+      expect(doc.url).toMatch(/^https:\/\/(www\.president\.go\.kr|www\.korea\.kr|www\.yna\.co\.kr|x\.com)\//);
       expect(doc.title.length).toBeGreaterThan(1);
       expect(doc.policy_major.length).toBeGreaterThanOrEqual(1);
     }

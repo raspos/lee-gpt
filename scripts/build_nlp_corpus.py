@@ -33,7 +33,7 @@ PROC_DIR.mkdir(parents=True, exist_ok=True)
 PUBLIC_DATA_DIR.mkdir(parents=True, exist_ok=True)
 
 INAUGURATION_DATE = "2025-06-04"
-REFERENCE_TODAY = "2026-11-25"
+REFERENCE_TODAY = "2026-11-29"
 
 
 def load_taxonomy() -> Dict[str, Any]:
@@ -117,28 +117,32 @@ def is_presidential_paragraph(para: str, source_type: str) -> Tuple[bool, str, L
             return False, "reporter_question", []
         return True, "대통령 직접 발언", [p]
 
-    # For briefings (president_briefings), separate presidential remarks/directives from other speakers
+    # For briefings (president_briefings) and Yonhap News (yonhap_news), separate presidential remarks/directives from other speakers
     # Extract direct quotes enclosed in “...” or "..."
     quotes = re.findall(r"[“\"]([^”\"]{8,})[”\"]", p)
 
     has_pres_subj = any(k in p for k in [
-        "이재명 대통령", "이 대통령", "대통령은", "대통령께서", "대통령이", "주재했습니다"
+        "이재명 대통령", "이 대통령", "李대통령", "대통령은", "대통령께서", "대통령이", "주재했습니다", "주재한"
     ])
     has_pres_action = any(k in p for k in [
-        "강조했습니다", "말했습니다", "지시했습니다", "주문했습니다", "당부했습니다",
-        "밝혔습니다", "언급했습니다", "제안했습니다", "물었습니다", "점검했습니다",
-        "평가했습니다", "덧붙였습니다", "촉구했습니다", "설명했습니다", "답했습니다"
+        "강조했", "말했", "지시했", "주문했", "당부했",
+        "밝혔", "언급했", "제안했", "물었", "점검했",
+        "평가했", "덧붙였", "촉구했", "설명했", "답했",
+        "진단했", "지적했", "내비쳤", "거론했", "소개했"
     ])
     other_speaker_only = (
         not has_pres_subj
-        and any(k in p for k in ["참석자는", "참석자들은", "사장은", "장관은", "위원장은", "총리는"])
+        and any(k in p for k in ["참석자는", "참석자들은", "사장은", "장관은", "위원장은", "총리는", "의원은", "대표는"])
         and not has_pres_action
     )
     if other_speaker_only:
         return False, "other_speaker", []
 
     if has_pres_subj or has_pres_action or quotes:
-        role = "대통령 직접 인용 브리핑" if quotes else "대통령 발언·지시 브리핑"
+        if source_type == "yonhap_news":
+            role = "대통령 직접 인용 보도(연합뉴스)" if quotes else "대통령 발언·지시 보도(연합뉴스)"
+        else:
+            role = "대통령 직접 인용 브리핑" if quotes else "대통령 발언·지시 브리핑"
         return True, role, quotes
 
     # Context paragraph in presidential briefing (e.g., agenda summary of Cabinet meeting chaired by President)
@@ -296,14 +300,15 @@ def main():
     pres_briefings = json.loads((RAW_DIR / "president_briefings.json").read_text(encoding="utf-8")) if (RAW_DIR / "president_briefings.json").exists() else []
     pres_sns_board = json.loads((RAW_DIR / "president_sns_board.json").read_text(encoding="utf-8")) if (RAW_DIR / "president_sns_board.json").exists() else []
     official_x = json.loads((RAW_DIR / "official_x_posts.json").read_text(encoding="utf-8")) if (RAW_DIR / "official_x_posts.json").exists() else []
+    yonhap_news = json.loads((RAW_DIR / "yonhap_news.json").read_text(encoding="utf-8")) if (RAW_DIR / "yonhap_news.json").exists() else []
     followup_docs = json.loads((RAW_DIR / "ministry_followup_docs.json").read_text(encoding="utf-8")) if (RAW_DIR / "ministry_followup_docs.json").exists() else []
     official_stats = json.loads((RAW_DIR / "official_statistics.json").read_text(encoding="utf-8")) if (RAW_DIR / "official_statistics.json").exists() else []
 
     print(f"Loaded raw counts: pres_speeches={len(pres_speeches)}, koreakr_speeches={len(koreakr_speeches)}, "
           f"pres_briefings={len(pres_briefings)}, pres_sns={len(pres_sns_board)}, official_x={len(official_x)}, "
-          f"followup_docs={len(followup_docs)}, official_stats={len(official_stats)}")
+          f"yonhap_news={len(yonhap_news)}, followup_docs={len(followup_docs)}, official_stats={len(official_stats)}")
 
-    # Step 1: Deduplicate across president.go.kr and korea.kr / X
+    # Step 1: Deduplicate across president.go.kr and korea.kr / X / Yonhap News
     # When the same speech is on both president.go.kr and korea.kr, designate president.go.kr as primary and link korea.kr as secondary_url
     documents: List[Dict[str, Any]] = []
     dedup_map: Dict[str, Dict[str, Any]] = {}
@@ -316,6 +321,7 @@ def main():
         + pres_briefings
         + official_x
         + pres_sns_board
+        + yonhap_news
     )
 
     for raw in all_raw:

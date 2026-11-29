@@ -1,20 +1,20 @@
 {
-  "updated_at": "2026-11-25T22:30:00+09:00",
+  "updated_at": "2026-11-29T22:30:00+09:00",
   "collection_period": {
     "start_date": "2025-06-04",
-    "end_date": "2026-11-25",
+    "end_date": "2026-11-29",
     "inauguration_filter_strict": true,
     "pre_inauguration_included_count": 0
   },
   "counts": {
-    "total_documents": 2129,
-    "total_presidential_paragraphs": 22752,
-    "total_direct_quote_paragraphs": 18913,
-    "total_directive_documents": 559,
-    "total_directive_paragraphs": 1502,
-    "total_numeric_paragraphs": 1602,
-    "cross_agency_duplicates_merged": 176,
-    "verified_urls_count": 2129,
+    "total_documents": 2636,
+    "total_presidential_paragraphs": 27187,
+    "total_direct_quote_paragraphs": 22032,
+    "total_directive_documents": 787,
+    "total_directive_paragraphs": 2015,
+    "total_numeric_paragraphs": 2083,
+    "cross_agency_duplicates_merged": 220,
+    "verified_urls_count": 2636,
     "invalid_urls_count": 0,
     "policy_tracker_projects": 20,
     "policy_candidate_links": 14,
@@ -29,6 +29,10 @@
     {
       "source": "대통령실 홈페이지 (브리핑)",
       "count": 671
+    },
+    {
+      "source": "연합뉴스 (대통령 발언 보도)",
+      "count": 507
     },
     {
       "source": "대한민국 정책브리핑 (연설문)",
@@ -102,19 +106,19 @@
     },
     {
       "month": "2026-08",
-      "count": 68
+      "count": 171
     },
     {
       "month": "2026-09",
-      "count": 176
+      "count": 298
     },
     {
       "month": "2026-10",
-      "count": 175
+      "count": 329
     },
     {
       "month": "2026-11",
-      "count": 111
+      "count": 239
     }
   ],
   "by_speech_type": [
@@ -124,27 +128,27 @@
     },
     {
       "speech_type": "취임사 및 주요 연설",
-      "count": 553
+      "count": 1001
     },
     {
       "speech_type": "외교 정상회담 및 공동 기자회견",
-      "count": 171
+      "count": 179
     },
     {
       "speech_type": "현장 방문 및 간담회",
-      "count": 153
+      "count": 170
     },
     {
       "speech_type": "국무회의 토론 및 지시",
-      "count": 123
+      "count": 130
     },
     {
       "speech_type": "경제 관련 회의",
-      "count": 42
+      "count": 67
     },
     {
       "speech_type": "기자회견",
-      "count": 7
+      "count": 9
     },
     {
       "speech_type": "부처 업무보고",
@@ -158,79 +162,79 @@
   "by_category": [
     {
       "category": "행정·사법",
-      "count": 802
+      "count": 1057
     },
     {
       "category": "외교·통상",
-      "count": 558
-    },
-    {
-      "category": "산업",
-      "count": 396
-    },
-    {
-      "category": "문화·체육",
-      "count": 395
+      "count": 670
     },
     {
       "category": "경제",
-      "count": 367
+      "count": 466
+    },
+    {
+      "category": "산업",
+      "count": 463
+    },
+    {
+      "category": "문화·체육",
+      "count": 457
     },
     {
       "category": "AI·과학기술",
-      "count": 347
-    },
-    {
-      "category": "에너지·환경",
-      "count": 339
+      "count": 426
     },
     {
       "category": "국방·안보",
-      "count": 285
+      "count": 396
+    },
+    {
+      "category": "에너지·환경",
+      "count": 396
     },
     {
       "category": "지역",
-      "count": 218
-    },
-    {
-      "category": "안전·재난",
-      "count": 166
-    },
-    {
-      "category": "노동",
-      "count": 152
+      "count": 297
     },
     {
       "category": "부동산",
-      "count": 136
+      "count": 206
+    },
+    {
+      "category": "안전·재난",
+      "count": 203
+    },
+    {
+      "category": "노동",
+      "count": 195
     },
     {
       "category": "재정·조세",
-      "count": 124
+      "count": 177
     },
     {
       "category": "교육",
-      "count": 103
+      "count": 143
     },
     {
       "category": "복지",
-      "count": 86
+      "count": 115
     },
     {
       "category": "자본시장",
-      "count": 71
+      "count": 90
     },
     {
       "category": "금융",
-      "count": 61
+      "count": 74
     },
     {
       "category": "인구",
-      "count": 40
+      "count": 46
     },
     {
       "category": "보건·의료",
-      "count": 34
+      "count": 43
     }
   ],
   "collection_logs": [
@@ -257,6 +261,12 @@
       "status": "정상 수집 완료",
       "protocol": "X API v2 검증 원문 및 청와대 SNS 게시판 교차 연동",
       "license": "공식 공개 계정 원문 인용 및 링크 연결"
+    },
+    {
+      "source": "연합뉴스 (yna.co.kr 대통령 발언 보도)",
+      "status": "정상 수집 완료",
+      "protocol": "국가기간뉴스통신사 연합뉴스 아카이브(2025.06.04~) 속보·종합 중복 제거 및 대통령 직접 인용·지시 화자 분리",
+      "license": "출처 명시 및 연합뉴스 원문 URL 직접 연결"
     },
     {
       "source": "대한민국 정책브리핑 부처 보도자료·정책뉴스",

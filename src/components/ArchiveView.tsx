@@ -33,7 +33,7 @@ export const ArchiveView: React.FC<ArchiveViewProps> = ({
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [searchMode, setSearchMode] = useState<'natural' | 'exact' | 'multi_and'>('natural');
   const [dateFrom, setDateFrom] = useState<string>('2025-06-04');
-  const [dateTo, setDateTo] = useState<string>('2026-11-25');
+  const [dateTo, setDateTo] = useState<string>('2026-11-29');
   const [selectedCategory, setSelectedCategory] = useState<string>('');
   const [selectedSpeechType, setSelectedSpeechType] = useState<string>('');
   const [selectedMinistry, setSelectedMinistry] = useState<string>('');
@@ -99,7 +99,7 @@ export const ArchiveView: React.FC<ArchiveViewProps> = ({
     setSearchQuery('');
     setSearchMode('natural');
     setDateFrom('2025-06-04');
-    setDateTo('2026-11-25');
+    setDateTo('2026-11-29');
     setSelectedCategory('');
     setSelectedSpeechType('');
     setSelectedMinistry('');
@@ -293,7 +293,7 @@ export const ArchiveView: React.FC<ArchiveViewProps> = ({
               <input
                 type="date"
                 min="2025-06-04"
-                max="2026-11-25"
+                max="2026-12-31"
                 value={dateFrom}
                 onChange={(e) => {
                   setDateFrom(e.target.value);
@@ -305,7 +305,7 @@ export const ArchiveView: React.FC<ArchiveViewProps> = ({
               <input
                 type="date"
                 min="2025-06-04"
-                max="2026-11-25"
+                max="2026-12-31"
                 value={dateTo}
                 onChange={(e) => {
                   setDateTo(e.target.value);
