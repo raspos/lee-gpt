@@ -1,5 +1,8 @@
-import React, { useEffect, useRef } from 'react';
-import { ArrowUp, Square } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { ArrowUp, Square, Mic } from 'lucide-react';
+
+type VoiceRecognition = {lang:string;interimResults:boolean;continuous:boolean;processLocally?:boolean;start:()=>void;stop:()=>void;abort:()=>void;onresult:((e:{results:ArrayLike<ArrayLike<{transcript:string}>>})=>void)|null;onerror:((e:{error:string})=>void)|null;onend:(()=>void)|null};
+type VoiceWindow = Window & {SpeechRecognition?:new()=>VoiceRecognition;webkitSpeechRecognition?:new()=>VoiceRecognition};
 
 interface Props {
   value: string;
@@ -14,6 +17,21 @@ interface Props {
 
 export const PromptComposer: React.FC<Props> = ({ value, onChange, onSubmit, onStop, busy, placeholder, autoFocus, onFocusChange }) => {
   const ref = useRef<HTMLTextAreaElement | null>(null);
+  const voiceRef = useRef<VoiceRecognition|null>(null);
+  const [listening,setListening]=useState(false);
+  const [voiceNote,setVoiceNote]=useState('');
+  const voiceCtor = typeof window !== 'undefined' ? (window as VoiceWindow).SpeechRecognition || (window as VoiceWindow).webkitSpeechRecognition : undefined;
+  useEffect(()=>()=>{voiceRef.current?.abort()},[]);
+  const voice=()=>{
+    if(listening){voiceRef.current?.stop();return;}
+    if(!voiceCtor){setVoiceNote('이 브라우저는 음성 인식을 지원하지 않습니다. 휴대전화 키보드의 마이크를 이용해 주세요.');return;}
+    if(!window.confirm('브라우저 음성 인식을 사용합니다. 브라우저에 따라 음성이 음성 인식 제공업체로 전송될 수 있습니다. 인식 결과는 검색 전 수정할 수 있습니다. 계속할까요?'))return;
+    const r=new voiceCtor();voiceRef.current=r;r.lang='ko-KR';r.interimResults=false;r.continuous=false;
+    r.onresult=e=>{const t=Array.from(e.results).map(x=>x[0]?.transcript||'').join(' ').trim();if(t)onChange([value.trim(),t].filter(Boolean).join(' '));};
+    r.onerror=e=>{setVoiceNote('음성 입력을 사용할 수 없습니다 ('+e.error+'). 키보드로 질문할 수 있습니다.');setListening(false);};
+    r.onend=()=>{setListening(false);voiceRef.current=null;};
+    try{r.start();setListening(true);setVoiceNote('듣는 중입니다. 음성 인식 결과를 확인한 뒤 검색하세요.');}catch{setListening(false);setVoiceNote('음성 인식을 시작하지 못했습니다.');}
+  };
 
   useEffect(() => {
     const fit = () => {
@@ -44,7 +62,7 @@ export const PromptComposer: React.FC<Props> = ({ value, onChange, onSubmit, onS
       }}
       className="w-full"
     >
-      <div className="relative rounded-[28px] bg-[#FFFFFF] border border-[#E5E5E5] shadow-[0_2px_12px_rgba(0,0,0,0.05)] focus-within:border-[#C9C9C9] transition-colors pl-5 pr-14 py-3.5">
+      <div className="relative rounded-[28px] bg-[#FFFFFF] border border-[#E5E5E5] shadow-[0_2px_12px_rgba(0,0,0,0.05)] focus-within:border-[#C9C9C9] transition-colors pl-5 pr-24 py-3.5">
         <textarea
           ref={ref}
           rows={1}
@@ -63,6 +81,7 @@ export const PromptComposer: React.FC<Props> = ({ value, onChange, onSubmit, onS
           aria-label="대통령의 공개 발언과 정책에 대해 질문하기"
           className="block w-full resize-none bg-transparent placeholder:truncate whitespace-pre-wrap text-[16px] leading-[1.6] text-[#171717] placeholder:text-[#9A9A9A] focus:outline-none max-h-[200px] overflow-y-auto"
         />
+        <button type="button" onClick={voice} disabled={busy} title="브라우저 음성 입력" aria-label={listening?"음성 입력 종료":"음성으로 질문"} aria-pressed={listening} className={`absolute right-[54px] bottom-3 w-9 h-9 flex items-center justify-center rounded-full ${listening?"bg-[#171717] text-white":"text-[#737373] hover:bg-[#F4F4F4]"} disabled:opacity-40`}><Mic className="w-4 h-4" /></button>
         <button
           type="submit"
           aria-label={busy ? '답변 출력 멈추기' : '질문 보내기'}
@@ -72,6 +91,7 @@ export const PromptComposer: React.FC<Props> = ({ value, onChange, onSubmit, onS
           {busy ? <Square className="w-3.5 h-3.5 fill-current" /> : <ArrowUp className="w-[18px] h-[18px] stroke-[2.4]" />}
         </button>
       </div>
+      {voiceNote && <div role="status" className="mt-1 px-2 text-xs text-[#737373]">{voiceNote} <button type="button" onClick={()=>setVoiceNote('')} className="underline">닫기</button></div>}
     </form>
   );
 };

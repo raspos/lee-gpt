@@ -108,6 +108,11 @@ function lastDay(y: number, m: number) {
 export function detectDateRange(q: string, maxDate: string): { from?: string; to?: string; label?: string } {
   const maxY = Number(maxDate.slice(0, 4));
   const maxM = Number(maxDate.slice(5, 7));
+  const rolling = q.match(/최근\s*(\d{1,3})\s*(일|개월|주)/);
+  if (rolling) {
+    const n=Math.max(1,Math.min(730,Number(rolling[1])*(rolling[2]==='개월'?30:rolling[2]==='주'?7:1)));
+    return {from:dateMinus(maxDate,n-1),to:maxDate,label:'최근 '+n+'일 (자료 기준)'};
+  }
   let m = q.match(/(20\d{2})\s*년\s*(\d{1,2})\s*월\s*(\d{1,2})\s*일/);
   if (m) {
     const d = `${m[1]}-${pad(Number(m[2]))}-${pad(Number(m[3]))}`;
@@ -157,6 +162,7 @@ export function extractResidualTerms(q: string, concepts: Concept[], orgs: { ali
   }
   for (const o of orgs) for (const a of o.aliases) rest = rest.split(a).join(' ');
   for (const e of EVENT_PATTERNS) rest = rest.replace(new RegExp(e.query.source, 'g'), ' ');
+  rest = rest.replace(/최근\s*\d{1,3}\s*(?:일|개월|주)/g,' ');
   rest = rest.replace(/(20\d{2})\s*년|\d{1,2}\s*월|\d{1,2}\s*일|올해|작년|지난해|지난\s*달|이번\s*달/g, ' ');
   const tokens = rest
     .replace(/[?.,!'"“”‘’()[\]<>·…~:;/]/g, ' ')

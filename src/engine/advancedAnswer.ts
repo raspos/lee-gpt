@@ -101,7 +101,7 @@ export function createAdvanced(index:EngineIndex, run:Run) {
     const recentDays=period?Math.min(730,Math.max(1,Number(period[1]))*30):/최근\s*30일/.test(q)?30:/최근\s*7일/.test(q)?7:0;
     const end=p.dateTo||index.maxDate;
     const start=p.dateFrom||(recentDays?day(end,1-recentDays):index.minDate);
-    const scoped={...p,dateFrom:start,dateTo:end,focusTerms:{},residualTerms:[],wantsRecent:false,wantsPast:false,intent:'direct_quote' as const};
+    const scoped={...p,dateFrom:start,dateTo:end,focusTerms:{},residualTerms:p.concepts.length||p.orgs.length?[]:p.residualTerms,wantsRecent:false,wantsPast:false,intent:'direct_quote' as const};
     const blocks:AnswerBlock[]=[];const refs:CitationRef[]=[];
     const add=(h:Hit)=>{if(refs.some(c=>c.evidenceId===h.e.id))return;refs.push(citation(h.e,h.text,refs.length+1));};
     const note='발언자 검증 후 교차 출처 중복을 병합한 발언 단위의 집계입니다. 수집 범위에 따라 실제 전체 발언과 다를 수 있습니다.';

@@ -32,6 +32,7 @@ export interface Concept {
 }
 
 export const CONCEPTS: Concept[] = [
+  {id:'exchange_rate',label:'환율·원화 가치',group:'economy',triggers:/환율|원화\s*(?:값|가치|약세|강세)|외환시장|달러\s*(?:강세|약세|가치)/,core:['환율','원화값','원화 가치','원화 약세','원화 강세','외환시장','달러 강세','달러 약세'],category:'금융',timelineSlug:'exchange-rates'},
   // ───────────────────────── 금융
   {
     id: 'interest_profit',

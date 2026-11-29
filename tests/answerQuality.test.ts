@@ -399,3 +399,12 @@ describe('대화형 발언 분석 도구', () => {
     expect(b.blocks.some(x=>x.type==='table')).toBe(true);
   });
 });
+
+
+it('질문 도우미 기간과 환율 구어 표현은 주제와 날짜를 분리한다',()=>{
+  const p=planQuery('최근 30일 부동산 발언',engine.index.maxDate);
+  expect(p.concepts.some(c=>c.id==='housing')).toBe(true);
+  expect(p.dateTo).toBe(engine.index.maxDate);
+  expect(Math.round((Date.parse(p.dateTo!)-Date.parse(p.dateFrom!))/86400000)).toBe(29);
+  expect(planQuery('환율에 대해 뭐라고 했나요?',engine.index.maxDate).concepts.some(c=>c.id==='exchange_rate')).toBe(true);
+});
