@@ -28,8 +28,15 @@ export interface QueryPlan {
   focusMissing?: string[];
   /** '최근'이 들어간 질문: 의도와 별개로 최신 발언을 우선한다 */
   wantsRecent: boolean;
+  wantsPast?: boolean;
+  needsTopic?: boolean;
+  excludeEvidenceIds?: string[];
 }
 
+const RE_PAST = /(?:과거|예전|이전|옛날|지난날|오래전|더\s*오래된|더\s*이른|더\s*이전|더\s*과거)\s*(?:의\s*)?(?:발언|말|기록|자료|에는|엔|에|은|는|도|부터)?/;
+const RE_PAST_CONTROL = /(?:과거|예전|이전|옛날|지난날|오래전|더\s*오래된|더\s*이른|더\s*이전|더\s*과거)\s*(?:의\s*)?(?:발언|말씀|말|기록|자료|에는|엔|에|은|는|도|부터)?/g;
+const RE_SHOW_CONTROL = /(?:발언|말씀|말|기록|자료)?\s*(?:보여\s*(?:줘|주세요|주실래요)?|찾아\s*(?:줘|주세요)?|알려\s*(?:줘|주세요)?|뭐라고\s*(?:했나요|했어|했는지)?)/g;
+const dateMinus = (date: string, days: number) => new Date(Date.parse(date) - days * 86400000).toISOString().slice(0, 10);
 const RE_FOLLOWUP_START =
   /^(그래서|그럼|그러면|그건|그게|그것|그 정책|그 발언|그 지시|그 사안|이건|이게|이 정책|해당|방금|앞서|앞의|위의|그때|그 이후|그 뒤|그렇다면|그리고)/;
 const RE_FOLLOWUP_ONLY =
@@ -142,7 +149,7 @@ export function detectDateRange(q: string, maxDate: string): { from?: string; to
 
 /** 개념 사전 밖의 핵심어 (조사 제거) */
 export function extractResidualTerms(q: string, concepts: Concept[], orgs: { aliases: string[] }[]): string[] {
-  let rest = q;
+  let rest = q.replace(RE_PAST_CONTROL, ' ').replace(RE_SHOW_CONTROL, ' ');
   for (const c of concepts) {
     const re = new RegExp(c.triggers.source, c.triggers.flags.includes('g') ? c.triggers.flags : `${c.triggers.flags}g`);
     rest = rest.replace(re, ' ');
@@ -225,22 +232,30 @@ export function planQuery(rawQuery: string, maxDate: string, prev?: Conversation
   let date = detectDateRange(q, maxDate);
   let residual = extractResidualTerms(q, concepts, orgs);
   let usedContext = false;
+  const wantsPast = RE_PAST.test(raw) && !/변화|달라|비교|차이|대비|전과/.test(raw);
+  const temporalOnly = wantsPast || !!date.from;
 
   // 후속 질문: 짧고, 지시어로 시작하거나 후속 표현뿐이며, 새 주제가 없을 때만 직전 문맥을 쓴다
   const shortQ = raw.replace(/\s/g, '').length <= 28;
-  const looksFollowUp = RE_FOLLOWUP_START.test(raw) || RE_FOLLOWUP_ONLY.test(raw);
-  const noNewTopic = concepts.length === 0 && orgs.length === 0 && residual.filter((t) => t.length >= 2).length <= 1;
+  const looksFollowUp = RE_FOLLOWUP_START.test(raw) || RE_FOLLOWUP_ONLY.test(raw) || temporalOnly;
+  const noNewTopic = concepts.length === 0 && orgs.length === 0 && (temporalOnly ? residual.length === 0 : residual.filter((t) => t.length >= 2).length <= 1);
   if (prev && shortQ && looksFollowUp && noNewTopic && (prev.conceptIds.length > 0 || prev.terms.length > 0 || prev.orgs.length > 0)) {
     usedContext = true;
     concepts = CONCEPTS.filter((c) => prev.conceptIds.includes(c.id));
     orgs = ORG_ALIASES.filter((o) => prev.orgs.includes(o.org));
     residual = prev.terms.slice();
-    if (!date.from && prev.dateFrom && !/최근|요즘|이전|예전|과거|달라|변화/.test(raw)) {
+    if (!date.from && prev.dateFrom && !wantsPast && !/최근|요즘|이전|예전|과거|달라|변화/.test(raw)) {
       date = { from: prev.dateFrom, to: prev.dateTo };
     }
     if (events.length === 0) events = [];
   }
 
+  const needsTopic = wantsPast && !concepts.length && !orgs.length && !residual.length && !events.length;
+  if (wantsPast && !date.from && !date.to && !needsTopic) {
+    const prior = usedContext && prev?.historicalCutoff;
+    const to = prior && prev?.oldestEvidenceDate ? dateMinus(prev.oldestEvidenceDate, 1) : dateMinus(maxDate, 30);
+    date = { from: '2025-06-04', to, label: `취임 이후 ~ ${to}` };
+  }
   const hasEventOrDate = events.length > 0 || !!date.from;
   let intent = classifyIntent(raw, hasEventOrDate);
   if (usedContext && intent === 'direct_quote' && /원문|전문|자세히/.test(raw)) intent = 'direct_quote';
@@ -256,7 +271,7 @@ export function planQuery(rawQuery: string, maxDate: string, prev?: Conversation
   let resolved = raw;
   if (usedContext) {
     const topic = concepts.length ? concepts.map((c) => c.label).join('·') : residual.join(' ') || prev?.topicLabel || '';
-    resolved = rewriteFollowUp(raw, intent, topic);
+    resolved = wantsPast || temporalOnly ? `${topic} — ${raw}` : rewriteFollowUp(raw, intent, topic);
   }
 
   return {
@@ -275,12 +290,15 @@ export function planQuery(rawQuery: string, maxDate: string, prev?: Conversation
     overviewGroup,
     wantsOriginal: /원문|전문/.test(raw),
     wantsRecent: /최근|요즘|근래|최신|요새/.test(raw),
-    focusTerms: usedContext && prev ? {} : focusTermsOf(raw, concepts),
+    focusTerms: usedContext && prev ? (wantsPast || temporalOnly ? focusTermsOf(prev.resolvedQuery, concepts) : {}) : focusTermsOf(raw, concepts),
+    wantsPast,
+    needsTopic,
+    excludeEvidenceIds: wantsPast && usedContext && prev ? prev.evidenceIds : undefined,
   };
 }
 
 /** Open-ended topic questions describe the current record unless a historical scope or exact quotation is requested. */
 export function prefersLatest(plan: QueryPlan): boolean {
-  return !plan.dateFrom && !plan.dateTo && plan.phrases.length === 0 && !plan.wantsOriginal &&
+  return !plan.wantsPast && !plan.dateFrom && !plan.dateTo && plan.phrases.length === 0 && !plan.wantsOriginal &&
     (plan.intent === 'direct_quote' || plan.intent === 'stance' || plan.intent === 'recent');
 }

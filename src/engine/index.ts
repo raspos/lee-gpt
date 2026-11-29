@@ -52,7 +52,11 @@ export function createEngine(data: EngineData): Engine {
 
   const run = (query: string, prev?: ConversationContextState | null, withFollowUps = true): ComposedAnswer => {
     const plan = planQuery(query, index.maxDate, prev);
-    let scored = scoreEvidence(index, plan);
+    let scored = plan.needsTopic ? [] : scoreEvidence(index, plan);
+    if (plan.excludeEvidenceIds?.length) {
+      const seen = new Set(plan.excludeEvidenceIds);
+      scored = scored.filter(s => !seen.has(s.ev.id));
+    }
     let rows: ReturnType<typeof overviewRows> | undefined;
     if (plan.intent === 'overview' && plan.overviewGroup && plan.concepts.length === 0) {
       rows = overviewRows(plan.overviewGroup).slice(0, 6);
@@ -78,7 +82,7 @@ export function createEngine(data: EngineData): Engine {
     if (withFollowUps && plan.intent === 'overview' && rows) {
       for (const r of rows.slice(0, 3)) followUps.push(`${r.label}에 대해 어떤 발언을 했나요?`);
     } else if (withFollowUps) {
-      const ctxForCheck = contextOf(plan, composed.topicLabel, selected.map((s) => s.ev.id));
+      const ctxForCheck = contextOf(plan, composed.topicLabel, selected.map((s) => s.ev.id), selected.map(s => s.ev.date));
       for (const f of candidateFollowUps(plan, trackers, Math.max(spanDays, 120))) {
         if (followUps.length >= 3) break;
         const r = run(f, ctxForCheck, false);
@@ -98,7 +102,7 @@ export function createEngine(data: EngineData): Engine {
       followUps,
       noEvidence: composed.noEvidence,
       exactMissing: composed.exactMissing,
-      context: contextOf(plan, composed.topicLabel, selected.map((s) => s.ev.id)),
+      context: contextOf(plan, composed.topicLabel, selected.map((s) => s.ev.id), selected.map(s => s.ev.date)),
       debug: {
         conceptIds: plan.concepts.map((c) => c.id),
         terms: plan.residualTerms,
@@ -116,7 +120,7 @@ export function createEngine(data: EngineData): Engine {
   };
 }
 
-function contextOf(plan: QueryPlan, topicLabel: string, evidenceIds: string[]): ConversationContextState {
+function contextOf(plan: QueryPlan, topicLabel: string, evidenceIds: string[], evidenceDates: string[] = []): ConversationContextState {
   return {
     conceptIds: plan.concepts.map((c) => c.id),
     topicLabel,
@@ -127,6 +131,8 @@ function contextOf(plan: QueryPlan, topicLabel: string, evidenceIds: string[]): 
     intent: plan.intent,
     resolvedQuery: plan.resolved,
     evidenceIds,
+    oldestEvidenceDate: [...evidenceDates].sort()[0],
+    historicalCutoff: plan.wantsPast ? plan.dateTo : undefined,
   };
 }
 

@@ -153,7 +153,11 @@ export function composeAnswer(input: ComposeInput): ComposeOutput {
 
   // ───────── 근거 없음
   if (selected.length === 0) {
-    para(picker.pick('none', { topic }));
+    if (plan.needsTopic) {
+      para('어떤 주제의 과거 발언을 찾아볼까요? 주제나 날짜를 알려주세요. 예를 들어 부동산 관련 2025년 발언을 검색할 수 있습니다.');
+      return { blocks, citations, topicLabel: topic, exactMissing: false, noEvidence: true };
+    }
+    para(plan.wantsPast && plan.dateTo ? `${formatDateKo(plan.dateTo)}까지의 자료에서 추가로 확인되는 ${topic} 관련 발언을 찾지 못했습니다.` : picker.pick('none', { topic }));
     if (plan.concepts.length && trackers.length) {
       para(picker.pick('trans_impl', {}));
       pushTracker(blocks, trackers[0]);
@@ -162,7 +166,8 @@ export function composeAnswer(input: ComposeInput): ComposeOutput {
     return { blocks, citations, topicLabel: topic, exactMissing: false, noEvidence: true };
   }
 
-  if (plan.usedContext) para(picker.pick('intro_context', { topic }));
+  if (plan.usedContext && !plan.wantsPast) para(picker.pick('intro_context', { topic }));
+  if (plan.wantsPast && plan.dateTo) para(`${topic} 관련 과거 발언을 ${formatDateKo(plan.dateTo)}까지의 공개 자료에서 찾아봤습니다.`);
 
   const dateLabel = formatDateKo(selected[0].ev.date);
   const kinds = Array.from(new Set(selected.map((s) => KIND_LABEL[s.ev.kind])));

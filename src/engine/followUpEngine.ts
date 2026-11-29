@@ -12,6 +12,7 @@ export function candidateFollowUps(plan: QueryPlan, trackers: TrackedPolicy[], s
     if (!out.some((o) => o.replace(/\s/g, '') === norm)) out.push(q);
   };
   const topic = plan.concepts[0]?.label;
+  if (!plan.wantsPast && (topic || plan.residualTerms.length) && !plan.dateFrom && !plan.dateTo) add('과거 발언도 보여줘');
   if (topic) {
     if (plan.intent !== 'implementation' && trackers.length) add('그래서 실제로 시행됐나요?');
     if (plan.intent !== 'recent') add(`${topic}에 대해 최근에는 뭐라고 했나요?`);

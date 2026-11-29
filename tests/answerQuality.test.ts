@@ -303,3 +303,42 @@ describe('모바일 답변 스트리밍', () => {
     }
   });
 });
+
+
+describe('과거 발언 및 기간 후속 검색', () => {
+  it('과거발언 보여줘: 직전 부동산 주제를 이어받아 최근 30일 이전 발언만 반환한다', () => {
+    const a = engine.answer('부동산 정책에 대한 발언');
+    for (const q of ['과거발언 보여줘', '과거 발언 보여줘', '예전에는 뭐라고 했나요?', '이전 발언도 보여주세요']) {
+      const b = engine.answer(q, a.context);
+      expect(b.usedContext).toBe(true);
+      expect(b.noEvidence).toBe(false);
+      expect(b.context.conceptIds).toContain('housing');
+      expect(b.citations.every(c => c.date <= b.context.dateTo!)).toBe(true);
+      expect(b.context.dateTo! < engine.index.maxDate).toBe(true);
+      expect(b.citations.every(c => !a.context.evidenceIds.includes(c.evidenceId))).toBe(true);
+    }
+  });
+  it('독립 과거 질문 및 날짜 지정 후속 질문을 처리한다', () => {
+    const a = engine.answer('부동산 정책 과거 발언 보여줘');
+    expect(a.noEvidence).toBe(false);
+    expect(a.context.dateTo! < engine.index.maxDate).toBe(true);
+    const b = engine.answer('2026년 3월 발언 보여줘', a.context);
+    expect(b.usedContext).toBe(true);
+    expect(b.noEvidence).toBe(false);
+    expect(b.citations.every(c => c.date.startsWith('2026-03'))).toBe(true);
+    const c = engine.answer('과거발언 보여줘');
+    expect(c.noEvidence).toBe(true);
+    expect(allText(c)).toContain('어떤 주제');
+  });
+  it('사전 밖 주제도 과거 발언을 검색하고 신규 주제로 전환할 수 있다', () => {
+    const a = engine.answer('골프에 대해서는?');
+    const b = engine.answer('과거 발언 보여줘', a.context);
+    expect(b.usedContext).toBe(true);
+    expect(b.noEvidence).toBe(false);
+    expect(b.citations.every(c => c.date <= b.context.dateTo!)).toBe(true);
+    expect(allText(b)).toMatch(/골프/);
+    const c = engine.answer('과거 부동산 발언 보여줘', a.context);
+    expect(c.usedContext).toBe(false);
+    expect(c.context.conceptIds).toContain('housing');
+  });
+});

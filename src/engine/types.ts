@@ -111,6 +111,8 @@ export interface ConversationContextState {
   /** 직전 질문(문맥이 반영된 최종 질문) */
   resolvedQuery: string;
   evidenceIds: string[];
+  oldestEvidenceDate?: string;
+  historicalCutoff?: string;
 }
 
 export interface ComposedAnswer {
