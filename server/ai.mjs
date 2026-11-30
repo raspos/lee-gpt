@@ -38,7 +38,7 @@ function normalize(body){
   if(body.task==='plan_v2'){
     const json=(v,n)=>{try{return v&&typeof v==='object'&&JSON.stringify(v).length<=n?v:null;}catch{return null;}};
     const range=body.range&&typeof body.range==='object'?{min:clipped(body.range.min,10),max:clipped(body.range.max,10)}:null;
-    return {task:'plan_v2',question:body.question.trim(),range,previous:json(body.previous,6000),feedback:clipped(body.feedback,300),history:cleanHistory(body.history).map(h=>({question:h.question,answer:h.answer.slice(0,500)}))};
+    return {task:'plan_v2',question:body.question.trim(),range,previous:json(body.previous,11000),feedback:clipped(body.feedback,300),history:cleanHistory(body.history).map(h=>({question:h.question,answer:h.answer.slice(0,500)}))};
   }
   if(body.task==='analyze'){
  const evidence=Array.isArray(body.evidence)?body.evidence.slice(0,24).filter(x=>x&&Number.isInteger(x.n)&&x.n>0&&x.n<=200).map(x=>({n:x.n,date:clipped(x.date,10),kind:clipped(x.kind,50),attribution:clipped(x.attribution,70),title:clipped(x.title,150),excerpt:clipped(x.excerpt,650)})):[];
@@ -68,7 +68,7 @@ const instructions={
 async function generate(body){
   const schema=body.task==='plan_v2'?toolPlanSchema:body.task==='plan'?planSchema:body.task==='subtopics'?subtopicSchema:body.task==='analyze'?analysisSchema:explanationSchema;
   const input=JSON.stringify(body);
-  if(input.length>(body.task==='analyze'?60000:body.task==='plan'||body.task==='plan_v2'?12000:6000))throw Error('input too long');
+  if(input.length>(body.task==='analyze'?60000:body.task==='plan_v2'?18000:body.task==='plan'?12000:6000))throw Error('input too long');
   const response=await fetch('https://api.openai.com/v1/responses',{method:'POST',headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},signal:AbortSignal.timeout(body.task==='analyze'?42000:body.task==='subtopics'||body.task==='plan_v2'?22000:8000),body:JSON.stringify({model:MODEL,store:false,reasoning:{effort:'none'},instructions:instructions[body.task],input,max_output_tokens:body.task==='analyze'?2600:body.task==='subtopics'?1600:body.task==='plan_v2'?1800:350,text:{format:{type:'json_schema',name:body.task,strict:true,schema}}})});
   if(!response.ok)throw Error('upstream '+response.status);
   const out=await response.json();

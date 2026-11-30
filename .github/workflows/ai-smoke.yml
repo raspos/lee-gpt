@@ -42,5 +42,13 @@ jobs:
           print('Subtopics:',json.dumps(breakdown,ensure_ascii=False),flush=True)
           assert {x['parent'] for x in breakdown['subtopics']}=={'trade','housing'}
           assert all(x['label'] and x['terms'] for x in breakdown['subtopics'])
+          # Validate the new planner fields on the actual gateway, in the same bounded planning call.
+          planned=request(base,{'task':'plan_v2','question':'부동산과 수출 정책을 더 세분화해줘','range':{'min':'2025-06-04','max':'2026-11-29'},'previous':{'plan':{'operation':'rank_topics','topic':'경제','focus':'','entities':[],'granularity':'total','from':'','to':'','periods':[],'sources':'all','goal':'show','analysis':False,'aliases':[],'subtopics':[]},'facts':{'ranking':[{'label':'부동산 정책','id':'housing','count':304},{'label':'수출·통상','id':'trade','count':403}]}}})
+          p=planned['plan']
+          print('Structured breakdown plan:',json.dumps(p,ensure_ascii=False),flush=True)
+          assert p['operation']=='breakdown',p
+          assert isinstance(p['aliases'],list) and len(p['subtopics'])>=2,p
+          assert all(s['parent'] in p['entities'] and s['terms'] for s in p['subtopics']),p
+          print('Planner usage:',planned.get('usage'),flush=True)
           print('LIVE AI SMOKE PASSED',flush=True)
           PY

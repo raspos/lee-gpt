@@ -138,9 +138,9 @@ export function createTools(index: EngineIndex) {
         out.push({ e: s.ev, text: d.sentences.join('\n'), quotable: d.quotable, seg: id, score: s.final });
       }
     }
-    // Unknown subjects may use AI-suggested literal alternatives, never a broad concept fallback.
+    // Unknown subjects use the same union of literal alternatives in every period, never a broad concept fallback.
     // Registered broad subjects retain their canonical counting definition across tools.
-    if(!out.length&&!focus&&!p.concepts.length&&!p.orgs.length&&aliases.length){
+    if(!focus&&!p.concepts.length&&!p.orgs.length&&aliases.length){
       for(const e of index.evidence){
         if(e.date<(from||index.minDate)||e.date>(to||index.maxDate)||!sourceOk(e,sources))continue;
         const d=pickDisplaySentences(e,aliases);

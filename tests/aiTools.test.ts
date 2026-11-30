@@ -2,7 +2,8 @@
  * AI ON 도구 실행기 테스트: AI가 만든 계획을 데이터 엔진이 검증·실행하는지 (실제 공개 발언 데이터)
  * 후속 질문의 조건 변경은 '직전 계획 + 바뀐 항목'으로 표현된다. 여기서는 계획을 고정해 엔진 쪽 책임만 검증한다.
  */
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import { aiToolAnswer } from '../src/aiClient';
 import fs from 'node:fs';
 import path from 'node:path';
 import { createEngine } from '../src/engine';
@@ -103,5 +104,36 @@ describe('AI 계획 확장: 검색 표현과 세부 분류',()=>{
   const a=engine.execute('부동산 비교',P({operation:'compare_periods',topic:'부동산'}),null)!;
   const periods=a.context.analysisState!.facts.periods as {from:string;to:string;count:number}[];
   for(const p of periods.filter(p=>p.count>0))expect(a.citations.some(c=>c.date>=p.from&&c.date<=p.to)).toBe(true);
+ });
+});
+
+
+describe('AI 검색 확장과 복구',()=>{
+ it('세부 주제 확장에도 기간과 출처 제한을 유지한다',()=>{
+  const a=engine.execute('주거가격',P({topic:'부동산',focus:'주거 자산의 가격흐름',aliases:['집값','주택가격'],from:'2026-11-01',to:'2026-11-29',sources:'direct'}),null)!;
+  expect(a.noEvidence).toBe(false);
+  expect(a.analysisEvidence!.every(c=>c.date>='2026-11-01'&&c.date<='2026-11-29'&&c.quotable)).toBe(true);
+  expect(a.analysisEvidence!.every(c=>/집값|주택\s*가격|주거 자산의 가격흐름/.test(c.excerpt))).toBe(true);
+ });
+ it('근거 부족 재계획에서 주제·기간·출처를 바꾸지 않고 실제 호출을 최대 3회로 제한한다',async()=>{
+  vi.stubGlobal('location',{hostname:'localhost'});
+  const initial=P({topic:'부동산',focus:'주거 자산의 가격흐름',from:'2026-11-01',to:'2026-11-29',sources:'direct',analysis:true,goal:'meaning'});
+  const replies=[{plan:initial},{plan:P({topic:'경제',from:'',to:'',sources:'all',aliases:['집값','주택가격']})},{sections:[{heading:'의미',text:'주거 시장의 안정성을 강조한다.',sources:[1]}],followUps:[]}];
+  const fetcher=vi.fn(async()=>new Response(JSON.stringify(replies.shift()||{}),{status:200,headers:{'Content-Type':'application/json'}}));vi.stubGlobal('fetch',fetcher);
+  try{
+   const a=await aiToolAnswer('주거 자산의 가격흐름을 분석해줘',null,{min:engine.index.minDate,max:engine.index.maxDate},async(p)=>engine.execute('테스트',p,null),async()=>null);
+   expect(a?.context.analysisState?.plan.topic).toBe('부동산');
+   expect(a?.context.analysisState?.plan.from).toBe('2026-11-01');
+   expect(a?.context.analysisState?.plan.sources).toBe('direct');
+   expect(a?.noEvidence).toBe(false);expect(a?.aiUsage?.calls).toBeLessThanOrEqual(3);expect(fetcher.mock.calls.length).toBeLessThanOrEqual(3);
+  }finally{vi.unstubAllGlobals();}
+ });
+ it('계획 호출 두 번 실패해도 이전 의미 질문은 직전 조건으로 실행한다',async()=>{
+  const prior=engine.execute('부동산 월별',P({operation:'trend',topic:'부동산'}),null)!;
+  vi.stubGlobal('location',{hostname:'localhost'});let n=0;
+  const f=vi.fn(async()=>++n<=2?new Response('{}',{status:503}):new Response(JSON.stringify({sections:[{heading:'의미',text:'주거 안정과 공급 정책이 함께 등장한다.',sources:[1]}],followUps:[]}),{status:200}));vi.stubGlobal('fetch',f);
+  try{const a=await aiToolAnswer('의미는?',prior.context,{min:engine.index.minDate,max:engine.index.maxDate},async(p)=>engine.execute('의미는?',p,prior.context),async()=>null);
+   expect(a?.context.analysisState?.plan.operation).toBe('trend');expect(a?.context.analysisState?.plan.topic).toBe('부동산');expect(a?.aiUsage?.calls).toBe(3);expect(f).toHaveBeenCalledTimes(3);
+  }finally{vi.unstubAllGlobals();}
  });
 });

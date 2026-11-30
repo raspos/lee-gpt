@@ -107,7 +107,10 @@ export async function planTools(
   usage: Usage,
   feedback = '',
 ): Promise<unknown | null> {
-  const previous = prev?.analysisState ? { plan: prev.analysisState.plan, facts: prev.analysisState.facts, topic: prev.topicLabel } : prev ? { topic: prev.topicLabel, query: prev.resolvedQuery } : null;
+  const f=prev?.analysisState?.facts;
+  // Keep the execution plan intact; avoid resending bulky arrays the planner does not need.
+  const facts=f?Object.fromEntries(Object.entries(f).filter(([k])=>['total','peakMonth','peakCount','latestMonth','latestCount','lowMonth','lowCount','ranking','entities','periods','from','to','group','classificationMode','classifications','first','latest'].includes(k))):null;
+  const previous = prev?.analysisState ? { plan: prev.analysisState.plan, facts, topic: prev.topicLabel } : prev ? { topic: prev.topicLabel, query: prev.resolvedQuery } : null;
   const body = { task: 'plan_v2', question, range, previous, feedback, history: prev?.aiHistory?.slice(-3) || [] };
   const r = await call(body);
   addUsage(usage, r);
