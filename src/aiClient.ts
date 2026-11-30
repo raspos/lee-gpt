@@ -184,6 +184,17 @@ function withNotice(a: ComposedAnswer, text: string): ComposedAnswer {
   return { ...a, blocks, context: { ...a.context, lastAnswer: { blocks, citations: a.citations } } };
 }
 
+/** 사용자가 바꾸지 않은 조건은 유지: 같은 분석에서 기간·대상만 바꾼 후속 질문이면 직전의 해석 여부를 이어받는다 */
+function inherit(raw: unknown, prev: ConversationContextState | null): unknown {
+  const p = prev?.analysisState?.plan;
+  if (!raw || typeof raw !== 'object' || !p) return raw;
+  const x = raw as Record<string, unknown>;
+  if (x.operation === p.operation && x.topic === p.topic && x.goal === 'show' && x.analysis === false && p.analysis) {
+    return { ...x, analysis: true, goal: p.goal };
+  }
+  return raw;
+}
+
 /** AI ON 전체 흐름. exec: 워커에서 계획 실행, local: 기존 무료 검색 */
 export async function aiToolAnswer(
   question: string,
@@ -193,7 +204,7 @@ export async function aiToolAnswer(
   local: () => Promise<ComposedAnswer | null>,
 ): Promise<ComposedAnswer | null> {
   const usage: Usage = { calls: 0, inputTokens: 0, outputTokens: 0, cached: 0 };
-  let plan = await planTools(question, prev, range, usage);
+  let plan = inherit(await planTools(question, prev, range, usage), prev);
   let a = plan ? await exec(plan) : null;
   if (plan && (!a || a.noEvidence)) {
     // 근거가 없으면 한 번만 계획을 다시 받는다

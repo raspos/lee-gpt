@@ -218,7 +218,7 @@ export function createTools(index: EngineIndex) {
           { hits: hs.filter((h) => h.e.date.startsWith(latest.m)).sort(byScore), n: 7 },
           { hits: [...hs].sort(byScore), n: 10 },
         ]);
-        return finish({ blocks, metrics: [{ kind: 'monthly_trend', topic: label, ...facts }], facts, topicLabel: label, noEvidence: false, followUps: ['의미는?', '발언이 가장 많았던 달의 핵심 발언은?', '최근과 비교하면?'] }, ev, 4);
+        return finish({ blocks, metrics: [{ kind: 'monthly_trend', topic: label, analysisOnly: true, peakPeriod: peak.m, latestPeriod: latest.m, note: '빈도의 의미는 최다 월과 최신 월의 실제 발언을 비교해 무엇이 집중적으로 다뤄졌는지로 설명한다', ...facts }], facts, topicLabel: label, noEvidence: false, followUps: ['의미는?', '발언이 가장 많았던 달의 핵심 발언은?', '최근과 비교하면?'] }, ev, 4);
       }
       case 'compare_periods': {
         const periods = plan.periods.length >= 2

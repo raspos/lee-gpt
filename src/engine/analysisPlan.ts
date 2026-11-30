@@ -111,6 +111,8 @@ export function validatePlan(raw: unknown, minDate: string, maxDate: string): An
     goal: GOALS.includes(x.goal as Goal) ? (x.goal as Goal) : 'show',
     analysis: x.analysis === true,
   };
+  // focus는 정책 세부 주제 자리다. '핵심 발언'·'원문' 같은 요청 형식이 들어오면 비운다
+  if (/^(?:핵심|주요|대표|실제|관련|직접)?\s*(?:발언|원문|내용|언급|자료|인용)(?:들)?$/.test(plan.focus.replace(/\s+/g, ' ').trim())) plan.focus = '';
   // 의미·변화·함의를 묻는 계획은 해석이 필요하다
   if (plan.goal !== 'show') plan.analysis = true;
   // 실행 조건이 빠진 계획 보정
