@@ -72,3 +72,12 @@ describe('사례 D·E: 월별 빈도', () => {
     expect(a.noEvidence).toBe(true);
   });
 });
+
+describe('도구 간 집계 일관성', () => {
+  it('같은 주제는 순위표와 월별 빈도의 총계가 같다', () => {
+    const r = engine.execute('경제 순위', P({ operation: 'rank_topics', topic: '경제' }), null)!;
+    const row = (r.context.analysisState!.facts.ranking as { label: string; count: number }[]).find((x) => x.label === '부동산 정책')!;
+    const t = engine.execute('부동산 정책 월별', P({ operation: 'trend', topic: '부동산 정책' }), null)!;
+    expect((t.context.analysisState!.facts as { total: number }).total).toBe(row.count);
+  });
+});

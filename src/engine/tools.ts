@@ -116,8 +116,10 @@ export function createTools(index: EngineIndex) {
       wantsPast: false,
       needsTopic: false,
       excludeEvidenceIds: undefined,
-      focusTerms: concepts ? {} : base.focusTerms,
-      residualTerms: concepts ? [] : base.residualTerms,
+      // 주제가 개념 사전으로 확인되면 모든 도구가 같은 기준(개념의 핵심 표현)으로 센다.
+      // 세부 주제는 focus에서 따로 거른다 (도구마다 집계가 달라지지 않게)
+      focusTerms: concepts || base.concepts.length ? {} : base.focusTerms,
+      residualTerms: concepts || base.concepts.length ? [] : base.residualTerms,
       events: [],
     };
     const fterms = focusTerms(focus, topic);

@@ -111,6 +111,8 @@ export function validatePlan(raw: unknown, minDate: string, maxDate: string): An
     goal: GOALS.includes(x.goal as Goal) ? (x.goal as Goal) : 'show',
     analysis: x.analysis === true,
   };
+  // 의미·변화·함의를 묻는 계획은 해석이 필요하다
+  if (plan.goal !== 'show') plan.analysis = true;
   // 실행 조건이 빠진 계획 보정
   if (operation === 'compare_entities' && plan.entities.length < 1) return null;
   if ((operation === 'search' || operation === 'trend') && !plan.topic && !plan.focus) return null;
