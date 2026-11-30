@@ -31,7 +31,7 @@ import {
   TrackerDataset,
 } from './types';
 
-const DATA_VERSION = '20261130_v15';
+const DATA_VERSION = '20261130_v16';
 const ANSWER_TIMEOUT_MS = 10000;
 type AnswerReply = { answer?: ComposedAnswer; error?: string };
 type AnswerCache = { answers: Record<string, ComposedAnswer> };

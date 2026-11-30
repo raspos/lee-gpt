@@ -91,18 +91,18 @@ export function createTools(index: EngineIndex) {
     s === 'all' || (s === 'official' ? e.kind !== 'news' : e.attribution === 'direct' || e.attribution === 'sns_own');
 
   /** 세부 주제 표현: 별칭 + (개념 사전에 있으면) 그 개념의 핵심 표현 */
-  const focusTerms = (focus: string, topic = ''): string[] => {
+  const focusTerms = (focus: string, topic = '', aliases:string[] = []): string[] => {
     if (!focus) return [];
     // 세부 주제가 상위 주제와 다른 개념일 때만 그 개념의 핵심 표현을 보탠다 (같은 개념이면 너무 넓어진다)
     const topicIds = new Set(detectConcepts(topic).map((x) => x.id));
     const c = detectConcepts(focus).find((x) => !topicIds.has(x.id));
     const extra = c ? c.core.filter((t): t is string => typeof t === 'string' && t.length >= 2) : [];
-    return [...new Set([...focusAliases(focus), ...extra])];
+    return [...new Set([...focusAliases(focus), ...extra, ...aliases])];
   };
 
   /** 주제(+세부 주제)·기간·출처 조건의 중복 제거된 발언 목록 */
-  const hits = (topic: string, focus: string, from: string, to: string, sources: AnalysisPlan['sources'], concepts?: Concept[]): Hit[] => {
-    const key = [topic, focus, from, to, sources, concepts?.map((c) => c.id).join(',') || ''].join('|');
+  const hits = (topic: string, focus: string, from: string, to: string, sources: AnalysisPlan['sources'], concepts?: Concept[], aliases:string[] = []): Hit[] => {
+    const key = [topic, focus, from, to, sources, concepts?.map((c) => c.id).join(',') || '',...aliases].join('|');
     const cached = memo.get(key);
     if (cached) return cached;
     const base = planQuery(topic || focus, index.maxDate, null);
@@ -122,7 +122,8 @@ export function createTools(index: EngineIndex) {
       residualTerms: concepts || base.concepts.length ? [] : base.residualTerms,
       events: [],
     };
-    const fterms = focusTerms(focus, topic);
+    const fterms = focusTerms(focus, topic, aliases);
+    const matches=(sentence:string,t:string)=>t.split('+').every(part=>hasTerm(sentence,part)|| (part.replace(/\s/g,'').length>=3&&sentence.replace(/\s/g,'').includes(part.replace(/\s/g,''))));
     const out: Hit[] = [];
     const seen = new Set<string>();
     if (p.concepts.length || p.residualTerms.length || p.orgs.length) {
@@ -130,13 +131,26 @@ export function createTools(index: EngineIndex) {
         if (!sourceOk(s.ev, sources)) continue;
         const d = pickDisplaySentences(s.ev, fterms.length ? fterms : s.matchedTerms);
         if (!d.sentences.length) continue;
-        if (fterms.length && !d.sentences.some((x) => fterms.some((t) => x.replace(/\s/g, '').includes(t.replace(/\s/g, ''))))) continue;
+        if (fterms.length && !d.sentences.some((x) => fterms.some((t) => matches(x,t)))) continue;
         const id = segOf(s.ev.id);
         if (seen.has(id)) continue;
         seen.add(id);
         out.push({ e: s.ev, text: d.sentences.join('\n'), quotable: d.quotable, seg: id, score: s.final });
       }
     }
+    // Unknown subjects may use AI-suggested literal alternatives, never a broad concept fallback.
+    // Registered broad subjects retain their canonical counting definition across tools.
+    if(!out.length&&!focus&&!p.concepts.length&&!p.orgs.length&&aliases.length){
+      for(const e of index.evidence){
+        if(e.date<(from||index.minDate)||e.date>(to||index.maxDate)||!sourceOk(e,sources))continue;
+        const d=pickDisplaySentences(e,aliases);
+        if(!d.sentences.length||!d.sentences.some(s=>aliases.some(t=>matches(s,t))))continue;
+        const id=segOf(e.id);if(seen.has(id))continue;seen.add(id);
+        out.push({e,text:d.sentences.join('\n'),quotable:d.quotable,seg:id,score:d.sentences.reduce((n,s)=>n+aliases.filter(t=>matches(s,t)).length,0)});
+      }
+      out.sort((a,b)=>b.score-a.score||b.e.date.localeCompare(a.e.date));
+    }
+    if(memo.size>=256)memo.delete(memo.keys().next().value!);
     memo.set(key, out);
     return out;
   };
@@ -187,9 +201,12 @@ export function createTools(index: EngineIndex) {
   const byDateDesc = (a: Hit, b: Hit) => b.e.date.localeCompare(a.e.date);
   const byScore = (a: Hit, b: Hit) => b.score - a.score;
 
-  const finish = (r: Omit<ToolResult, 'shown' | 'evidence'>, ev: Hit[], shownN: number, chrono = false): ToolResult => {
+  const finish = (r: Omit<ToolResult, 'shown' | 'evidence'>, ev: Hit[], shownN: number, chrono = false, windows:{from:string;to:string}[]=[]): ToolResult => {
     const evidence = ev.map((h, i) => cite(h, i + 1));
-    const shown = [...evidence].sort((a, b) => (chrono ? a.date.localeCompare(b.date) : b.date.localeCompare(a.date))).slice(0, shownN);
+    const selected:CitationRef[]=[];const add=(c:CitationRef|undefined)=>{if(c&&!selected.some(x=>x.n===c.n)&&selected.length<shownN)selected.push(c);};
+    for(let round=0;round<2;round++)for(const w of windows)add(evidence.filter(c=>c.date>=w.from&&c.date<=w.to)[round]);
+    for(const c of evidence)add(c);
+    const shown = selected.sort((a, b) => (chrono ? a.date.localeCompare(b.date) : b.date.localeCompare(a.date)));
     return { ...r, shown, evidence };
   };
 
@@ -200,11 +217,12 @@ export function createTools(index: EngineIndex) {
     const to = plan.to || index.maxDate;
     const label = topicName(plan);
     const range = `${formatDateKo(from)}~${formatDateKo(to)}`;
-    const note = '발언자 검증 후 같은 발언을 전한 여러 출처를 하나로 묶은 발언 단위 집계입니다.';
+    const expanded=!!plan.aliases?.length&&(!!plan.focus||(!detectConcepts(plan.topic).length&&!ORG_ALIASES.some(o=>o.org===plan.topic||o.aliases.includes(plan.topic))));
+    const note = '발언자 검증 후 같은 발언을 전한 여러 출처를 하나로 묶은 발언 단위 집계입니다.'+(expanded?' 검색 후보 표현: '+plan.aliases!.join('·')+'. 실제 문장 일치로 확인하며 완전한 의미 검색은 아닙니다.':'');
 
     switch (plan.operation) {
       case 'trend': {
-        const hs = hits(plan.topic, plan.focus, from, to, plan.sources);
+        const hs = hits(plan.topic, plan.focus, from, to, plan.sources, undefined, plan.aliases);
         if (!hs.length) return empty(label, `${range} ${label} 관련 발언을 찾지 못했습니다.`);
         const counts = months(from, to).map((m) => ({ m, n: hs.filter((h) => h.e.date.startsWith(m)).length }));
         const peak = counts.reduce((a, b) => (b.n > a.n ? b : a));
@@ -220,7 +238,7 @@ export function createTools(index: EngineIndex) {
           { hits: hs.filter((h) => h.e.date.startsWith(latest.m)).sort(byScore), n: 7 },
           { hits: [...hs].sort(byScore), n: 10 },
         ]);
-        return finish({ blocks, metrics: [{ kind: 'monthly_trend', topic: label, analysisOnly: true, peakPeriod: peak.m, latestPeriod: latest.m, note: '빈도의 의미는 최다 월과 최신 월의 실제 발언을 비교해 무엇이 집중적으로 다뤄졌는지로 설명한다', ...facts }], facts, topicLabel: label, noEvidence: false, followUps: ['의미는?', '발언이 가장 많았던 달의 핵심 발언은?', '최근과 비교하면?'] }, ev, 4);
+        return finish({ blocks, metrics: [{ kind: 'monthly_trend', topic: label, analysisOnly: true, peakPeriod: peak.m, latestPeriod: latest.m, note: '빈도의 의미는 최다 월과 최신 월의 실제 발언을 비교해 무엇이 집중적으로 다뤄졌는지로 설명한다', ...facts }], facts, topicLabel: label, noEvidence: false, followUps: ['의미는?', '발언이 가장 많았던 달의 핵심 발언은?', '최근과 비교하면?'] }, ev, 4, true, [...new Set([peak.m,latest.m])].map(m=>({from:m+'-01',to:m+'-31'})));
       }
       case 'compare_periods': {
         const periods = plan.periods.length >= 2
@@ -229,18 +247,18 @@ export function createTools(index: EngineIndex) {
               { label: '취임 초기', from: index.minDate, to: shift(index.minDate, 118) },
               { label: '최근', from: shift(index.maxDate, -89), to: index.maxDate },
             ];
-        const rows = periods.map((p) => ({ ...p, hs: hits(plan.topic, plan.focus, p.from, p.to, plan.sources) }));
-        if (rows.every((r) => !r.hs.length)) return empty(label, `비교 기간 모두에서 ${label} 관련 발언을 찾지 못했습니다.`);
+        const rows = periods.map((p) => ({ ...p, hs: hits(plan.topic, plan.focus, p.from, p.to, plan.sources, undefined, plan.aliases) }));
+        if (rows.every((r) => !r.hs.length)) return empty(label, `비교 기간 모두에서 ${label} 관련 발언을 찾지 못했습니다. 검색 표현과 수집 범위의 한계일 수 있습니다.`);
         const facts = { periods: rows.map((r) => ({ label: r.label, from: r.from, to: r.to, count: r.hs.length, days: (Date.parse(r.to) - Date.parse(r.from)) / 86400000 + 1 })) };
         const blocks: AnswerBlock[] = [
           { type: 'table', caption: `${label} 기간별 발언 수`, columns: ['기간', '날짜', '발언 수'], rows: rows.map((r) => [r.label, `${r.from} ~ ${r.to}`, `${r.hs.length}건`]), note },
         ];
         for (const r of rows) if (!r.hs.length) blocks.push(para(`${r.label}(${r.from}~${r.to})에는 ${label} 관련 발언이 확인되지 않습니다.`));
         const ev = pickEvidence(rows.map((r) => ({ hits: [...r.hs].sort(byScore), n: Math.floor(22 / rows.length) })));
-        return finish({ blocks, metrics: [{ kind: 'period_comparison', topic: label, ...facts }], facts, topicLabel: label, noEvidence: false, followUps: ['의미는?', '세부 주제로 좁히면?', '정책 수단은 어떻게 달라졌나?'] }, ev, 4, true);
+        return finish({ blocks, metrics: [{ kind: 'period_comparison', topic: label, ...facts }], facts, topicLabel: label, noEvidence: false, followUps: ['의미는?', '세부 주제로 좁히면?', '정책 수단은 어떻게 달라졌나?'] }, ev, 4, true, periods);
       }
       case 'compare_entities': {
-        const within = plan.topic ? new Set(hits(plan.topic, plan.focus, from, to, plan.sources).map((h) => h.seg)) : undefined;
+        const within = plan.topic ? new Set(hits(plan.topic, plan.focus, from, to, plan.sources, undefined, plan.aliases).map((h) => h.seg)) : undefined;
         const rows = plan.entities.map((name) => ({ name, hs: entityHits(name, from, to, plan.sources, within) })).sort((a, b) => b.hs.length - a.hs.length);
         if (rows.every((r) => !r.hs.length)) return empty(label, `${range} ${plan.entities.join('·')} 언급을 찾지 못했습니다.`);
         const blocks: AnswerBlock[] = [];
@@ -284,29 +302,34 @@ export function createTools(index: EngineIndex) {
         const uniq = [...new Map(parents.map((c) => [c.id, c])).values()].slice(0, 4);
         if (!uniq.length) return empty(label, '세분화할 주제를 확인하지 못했습니다. 주제를 함께 적어 주세요.');
         const rows: { parent: string; sub: string; hs: Hit[] }[] = [];
+        const applied:{parent:string;label:string;terms:string[]}[]=[];let proposedParents=0;
         for (const c of uniq) {
           const parentHits = hits(c.label, '', from, to, plan.sources, [c]);
-          const subs = c.facets?.length
+          const registered = c.facets?.length
             ? c.facets.map((f) => ({ label: f.label, terms: f.terms.map((t) => (Array.isArray(t) ? t : [t])) }))
             : c.core.filter((t): t is string => typeof t === 'string').slice(0, 10).map((t) => ({ label: t, terms: [[t]] }));
-          for (const s of subs) {
-            const hs = parentHits.filter((h) => s.terms.some((parts) => parts.every((p) => hasTerm(h.text, p))));
-            if (hs.length) rows.push({ parent: c.label, sub: s.label, hs });
+          const proposed=(plan.subtopics||[]).filter(s=>s.parent===c.id||s.parent===c.label||detectConcepts(s.parent).some(x=>x.id===c.id)).filter(s=>s.label!==c.label).map(s=>({label:s.label,terms:s.terms.map(t=>t.split('+'))}));
+          const calc=(subs:typeof registered)=>subs.map(s=>({s,hs:parentHits.filter(h=>h.text.split('\n').some(line=>s.terms.some(parts=>parts.every(p=>hasTerm(line,p)))))})).filter(x=>x.hs.length>0);
+          const proposedRows=calc(proposed);
+          const used=proposedRows.length?proposedRows:calc(registered);
+          if(proposedRows.length)proposedParents++;
+          for(const {s,hs} of used){
+            rows.push({parent:c.label,sub:s.label,hs});applied.push({parent:c.label,label:s.label,terms:s.terms.map(t=>t.join('+'))});
           }
         }
         if (!rows.length) return empty(label, '세부 주제로 나눌 발언을 찾지 못했습니다.');
         rows.sort((a, b) => (a.parent === b.parent ? b.hs.length - a.hs.length : 0));
-        const facts = { breakdown: rows.map((r) => ({ parent: r.parent, subtopic: r.sub, count: r.hs.length })), from, to };
+        const facts = { breakdown: rows.map((r) => ({ parent: r.parent, subtopic: r.sub, count: r.hs.length })), classifications:applied, classificationMode:proposedParents===uniq.length?'ai_verified':proposedParents?'mixed':'registered', from, to };
         const blocks: AnswerBlock[] = [
-          para(`${uniq.map((c) => c.label).join(', ')} 발언을 세부 주제별로 다시 집계했습니다.`),
-          { type: 'table', caption: '세부 주제별 발언 수', columns: ['상위 주제', '세부 주제', '발언 수'], rows: rows.map((r) => [r.parent, r.sub, `${r.hs.length}건`]), note: `${note} 한 발언이 여러 세부 주제에 포함될 수 있습니다.` },
+          para(`${uniq.map((c) => c.label).join(', ')} 발언을 세부 주제별로 다시 집계했습니다.${proposedParents?' AI가 제안한 세부 분류의 표현을 실제 발언에서 확인했습니다.' : ' 등록된 세부 분류를 사용했습니다.'}${proposedParents>0&&proposedParents<uniq.length?' 일부는 등록 분류로 보완했습니다.':''}`),
+          { type: 'table', caption: '세부 주제별 발언 수', columns: ['상위 주제', '세부 주제', '발언 수'], rows: rows.map((r) => [r.parent, r.sub, `${r.hs.length}건`]), note: `${note} 한 발언이 여러 세부 주제에 포함되거나 분류되지 않을 수 있습니다. AI 분류는 실제 문장 일치에 따른 집계이며 완전한 의미 분류가 아닙니다.` },
         ];
         const ev = pickEvidence(rows.slice(0, 8).map((r) => ({ hits: [...r.hs].sort(byDateDesc), n: 3 })));
         return finish({ blocks, metrics: [{ kind: 'topic_breakdown', ...facts }], facts, topicLabel: `${uniq.map((c) => c.label).join('·')} 세부 주제`, noEvidence: false, followUps: [`${uniq[0].label}만 자세히 분석해줘`, '최근 3개월은?', '의미는?'] }, ev, 3);
       }
       default: {
         // search: 관련 발언 (기간 내 최신·과거·관련성 상위를 고루)
-        const hs = hits(plan.topic, plan.focus, from, to, plan.sources);
+        const hs = hits(plan.topic, plan.focus, from, to, plan.sources, undefined, plan.aliases);
         if (!hs.length) return empty(label, `${plan.from || plan.to ? `${range} ` : ''}${label} 관련 공개 발언을 찾지 못했습니다.`);
         const chrono = [...hs].sort((a, b) => a.e.date.localeCompare(b.e.date));
         const change = plan.goal === 'change';

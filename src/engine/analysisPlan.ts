@@ -17,6 +17,8 @@ export interface PlanPeriod {
   to: string;
 }
 
+export interface PlannedSubtopic { parent:string; label:string; terms:string[] }
+
 export interface AnalysisPlan {
   /** search: 발언 검색 · trend: 월별 빈도 · compare_periods: 기간 비교 · compare_entities: 국가·기관·인물 언급 비교 · rank_topics: 정책 주제 순위 · breakdown: 세부 주제 분류 */
   operation: Operation;
@@ -36,6 +38,10 @@ export interface AnalysisPlan {
   goal: Goal;
   /** 실제 발언에 근거한 AI 해석이 필요한가 */
   analysis: boolean;
+  /** Search expressions suggested by AI, matched only against verified sentences. */
+  aliases?: string[];
+  /** Proposed categories; the engine independently verifies and counts each. */
+  subtopics?: PlannedSubtopic[];
 }
 
 /** OpenAI 구조화 출력용 JSON 스키마 (strict) */
@@ -61,13 +67,35 @@ export const PLAN_JSON_SCHEMA = {
     sources: { type: 'string', enum: ['all', 'official', 'direct'] },
     goal: { type: 'string', enum: [...GOALS] },
     analysis: { type: 'boolean' },
+    aliases: { type: 'array', items: { type: 'string' } },
+    subtopics: { type: 'array', items: { type:'object',properties:{parent:{type:'string'},label:{type:'string'},terms:{type:'array',items:{type:'string'}}},required:['parent','label','terms'],additionalProperties:false } },
   },
-  required: ['operation', 'topic', 'focus', 'entities', 'granularity', 'from', 'to', 'periods', 'sources', 'goal', 'analysis'],
+  required: ['operation', 'topic', 'focus', 'entities', 'granularity', 'from', 'to', 'periods', 'sources', 'goal', 'analysis', 'aliases', 'subtopics'],
   additionalProperties: false,
 } as const;
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const str = (v: unknown, n: number) => (typeof v === 'string' ? v.trim().slice(0, n) : '');
+/** No regex/code/wildcards: bounded literal phrases or same-sentence conjunctions. */
+export function validateSearchTerms(raw:unknown,cap=8):string[]{
+  const generic=/^(?:정책|문제|정부|경제|대통령|발언|대책|시장|가격|지원|확대|강화|개선|안정|분야|국가|국민|한국|대한민국|관련|계획|상황|내용|필요|변화|주택|금융|기업)$/;
+  if(!Array.isArray(raw))return [];
+  return [...new Set(raw.filter((v):v is string=>typeof v==='string'&&v.length<=48).map(v=>v.trim().replace(/\s*\+\s*/g,'+').replace(/\s+/g,' ')).filter(v=>{
+    const parts=v.split('+');
+    return parts.length<=3&&parts.every(p=>p.replace(/\s/g,'').length>=2&&/^[가-힣A-Za-z0-9\s·-]+$/.test(p))&&!(parts.length===1&&generic.test(parts[0]));
+  }))].slice(0,cap);
+}
+export function validateSubtopicPlans(raw:unknown):PlannedSubtopic[]{
+  if(!Array.isArray(raw))return [];
+  const out:PlannedSubtopic[]=[],seen=new Set<string>(),per=new Map<string,number>();
+  for(const v of raw.slice(0,40)){
+    if(!v||typeof v!=='object')continue;
+    const p=str(v.parent,60),label=str(v.label,40),terms=validateSearchTerms(v.terms,5);
+    if(!p||!label||!terms.length||p===label||seen.has(p+'|'+label)||(per.get(p)||0)>=4)continue;
+    seen.add(p+'|'+label);per.set(p,(per.get(p)||0)+1);out.push({parent:p,label,terms});
+  }
+  return out;
+}
 
 function clampDate(d: string, min: string, max: string): string {
   if (!DATE.test(d) || Number.isNaN(Date.parse(d))) return '';
@@ -110,6 +138,8 @@ export function validatePlan(raw: unknown, minDate: string, maxDate: string): An
     sources: x.sources === 'official' || x.sources === 'direct' ? x.sources : 'all',
     goal: GOALS.includes(x.goal as Goal) ? (x.goal as Goal) : 'show',
     analysis: x.analysis === true,
+    aliases: validateSearchTerms(x.aliases),
+    subtopics: operation==='breakdown'?validateSubtopicPlans(x.subtopics):[],
   };
   // focus는 정책 세부 주제 자리다. '핵심 발언'·'원문' 같은 요청 형식이 들어오면 비운다
   if (/^(?:핵심|주요|대표|실제|관련|직접)?\s*(?:발언|원문|내용|언급|자료|인용)(?:들)?$/.test(plan.focus.replace(/\s+/g, ' ').trim())) plan.focus = '';

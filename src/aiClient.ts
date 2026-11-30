@@ -1,6 +1,6 @@
 import type { ComposedAnswer, ConversationContextState, AnswerBlock, PolicyRanking, PolicySubtopic } from './engine/types';
 import { breakdownCandidates, validSubtopics } from './engine/policyBreakdown';
-import { chartFacts, cleanAiText, chartInterpretationSafe, isDirectFrequency } from './engine/metricFollowup';
+import { chartFacts, cleanAiText, chartInterpretationSafe, isDirectFrequency, isInterpretationFollowup } from './engine/metricFollowup';
 import { formatDateKo } from './engine/normalize';
 
 // GitHub Pages remains free until an operator explicitly publishes a trusted API URL.
@@ -23,7 +23,7 @@ export async function aiAvailable():Promise<boolean>{
 async function call(body:object):Promise<Record<string,unknown>|null>{
   const url=await endpoint();if(!url)return null;
   try{
-    const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout('task' in body && body.task==='analyze'?45000:'task' in body && (body.task==='subtopics'||body.task==='plan_v2')?16000:10000)});
+    const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout('task' in body && body.task==='analyze'?45000:'task' in body && (body.task==='subtopics'||body.task==='plan_v2')?24000:10000)});
     if(!r.ok)return null;const data=await r.json();return data&&typeof data==='object'?data:null;
   }catch{return null;}
 }
@@ -92,9 +92,9 @@ export async function aiSubtopics(question:string,r:PolicyRanking):Promise<Polic
 // ─────────────────────────────────────────────────────────────
 type Usage = { calls: number; inputTokens: number; outputTokens: number; cached: number };
 const addUsage = (u: Usage, r: Record<string, unknown> | null) => {
+  u.calls++;
   if (!r) return;
   const x = r.usage as { input?: number; output?: number; cached?: boolean } | undefined;
-  u.calls++;
   u.inputTokens += Number(x?.input) || 0;
   u.outputTokens += Number(x?.output) || 0;
   if (x?.cached) u.cached++;
@@ -109,9 +109,7 @@ export async function planTools(
 ): Promise<unknown | null> {
   const previous = prev?.analysisState ? { plan: prev.analysisState.plan, facts: prev.analysisState.facts, topic: prev.topicLabel } : prev ? { topic: prev.topicLabel, query: prev.resolvedQuery } : null;
   const body = { task: 'plan_v2', question, range, previous, feedback, history: prev?.aiHistory?.slice(-3) || [] };
-  let r = await call(body);
-  // 일시적 전송 실패는 한 번만 다시 시도한다
-  if (!r) r = await call(body);
+  const r = await call(body);
   addUsage(usage, r);
   return r && typeof r.plan === 'object' ? r.plan : null;
 }
@@ -119,12 +117,15 @@ export async function planTools(
 /** 도구 결과(검증된 발언·계산값) 위에 AI 해석을 붙인다. 숫자·인용문은 AI가 만들지 않는다 */
 export async function analyzeTools(question: string, a: ComposedAnswer, prev: ConversationContextState | null, usage: Usage): Promise<ComposedAnswer> {
   const plan = a.context.analysisState?.plan;
-  const refs = (a.analysisEvidence || a.citations).slice(0, 24);
+  const full=(a.analysisEvidence||a.citations);
+  const complex=plan?.operation!=='search'||plan?.goal==='change'||plan?.goal==='implication';
+  const cap=complex?24:12;
+  const refs=[...new Map([...a.citations,...full].map(c=>[c.n,c])).values()].slice(0,cap);
   const evidence = refs.map((c) => ({ n: c.n, date: c.date, kind: c.kindLabel, attribution: c.attributionLabel, title: c.title, excerpt: c.excerpt.slice(0, 650) }));
   const metrics = (a.toolMetrics || []).map((m) => ({ ...m, computedByProgram: true }));
   if (!evidence.length && !metrics.length) return a;
   const history = prev?.aiHistory?.slice(-3) || [];
-  const period = plan?.from || plan?.to ? { from: plan.from || '', to: plan.to || '', total: refs.length } : undefined;
+  const period = plan?.from || plan?.to ? { from: plan.from || '', to: plan.to || '', total: typeof a.context.analysisState?.facts.total==='number'?a.context.analysisState.facts.total:undefined } : undefined;
   const comparison = plan?.operation === 'compare_periods' && plan.periods.length >= 2
     ? { focus: plan.focus, earlyFrom: plan.periods[0].from, earlyTo: plan.periods[0].to, recentFrom: plan.periods[plan.periods.length - 1].from, recentTo: plan.periods[plan.periods.length - 1].to }
     : undefined;
@@ -142,7 +143,7 @@ export async function analyzeTools(question: string, a: ComposedAnswer, prev: Co
     const t = cleanAiText(x.text);
     if (!t || (!ids.length && !hasTables)) continue;
     // 계산된 표가 있는 답변에서 AI가 건수·순위를 새로 쓰면 그 문단은 버린다
-    if (hasTables && !chartInterpretationSafe(t)) continue;
+    if (hasTables && !chartInterpretationSafe((typeof x.heading==='string'?x.heading:'')+' '+t)) continue;
     ids.forEach((n) => cited.add(n));
     texts.push(t);
     const heading = typeof x.heading === 'string' ? cleanAiText(x.heading).slice(0, 70) : '';
@@ -206,14 +207,24 @@ export async function aiToolAnswer(
   const usage: Usage = { calls: 0, inputTokens: 0, outputTokens: 0, cached: 0 };
   let plan = inherit(await planTools(question, prev, range, usage), prev);
   let a = plan ? await exec(plan) : null;
-  if (plan && (!a || a.noEvidence)) {
-    // 근거가 없으면 한 번만 계획을 다시 받는다
-    const retry = await planTools(question, prev, range, usage, a ? '근거 발언을 찾지 못함' : '실행할 수 없는 계획');
-    const b = retry ? await exec(retry) : null;
-    if (b && !b.noEvidence) {
-      plan = retry;
-      a = b;
+  if (!a || a.noEvidence) {
+    // A second planning attempt is the entire retry budget. A zero-result retry may change
+    // search expressions, but never silently change the original topic, date, source or operation.
+    const failed=a?.context.analysisState;
+    const retryContext=failed&&a?{...a.context,aiHistory:prev?.aiHistory}:prev;
+    const retry=inherit(await planTools(question,retryContext,range,usage,a?'근거 부족: 동일한 주제·세부 주제·기간·출처·분석 방식을 유지하고 실제 발언의 동의 표현만 추가':'계획 수립 또는 실행 실패: 사용자 질문과 직전 조건을 유지해 다시 계획'),prev);
+    let candidate=retry;
+    if(failed&&retry&&typeof retry==='object'){
+      const x=retry as Record<string,unknown>;
+      candidate={...failed.plan,aliases:[...(failed.plan.aliases||[]),...(Array.isArray(x.aliases)?x.aliases:[])],subtopics:x.subtopics||failed.plan.subtopics};
     }
+    const b=candidate?await exec(candidate):null;
+    if(b&&(!b.noEvidence||!a)){plan=candidate;a=b;}
+  }
+  // With an unavailable planner, a bare interpretation follow-up can still use the verified
+  // previous scope, rather than falling into an unrelated keyword search.
+  if(!a&&prev?.analysisState&&isInterpretationFollowup(question)&&usage.calls<3){
+    a=await exec({...prev.analysisState.plan,analysis:true,goal:'meaning'});
   }
   if (!a) {
     const l = await local();
@@ -227,6 +238,6 @@ export async function aiToolAnswer(
     a = { ...a, followUps: a.followUps.filter((x) => !same(x)) };
   }
   const wantsAnalysis = (a.context.analysisState?.plan.analysis ?? false) && !a.noEvidence;
-  const out = wantsAnalysis ? await analyzeTools(question, a, prev, usage) : a;
+  const out = wantsAnalysis && usage.calls<3 ? await analyzeTools(question, a, prev, usage) : wantsAnalysis?withNotice(a,'AI 호출 한도에 따라 검증된 검색·집계 결과만 표시합니다.'):a;
   return { ...out, aiUsage: usage };
 }

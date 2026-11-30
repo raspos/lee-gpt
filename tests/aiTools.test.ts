@@ -81,3 +81,27 @@ describe('도구 간 집계 일관성', () => {
     expect((t.context.analysisState!.facts as { total: number }).total).toBe(row.count);
   });
 });
+
+
+describe('AI 계획 확장: 검색 표현과 세부 분류',()=>{
+ it('검증되지 않은 형식과 일반 표현을 제외하고 동의 표현만 제한적으로 받는다',()=>{
+  const p=validatePlan(P({topic:'부동산',focus:'주택가격',aliases:['집값','정책','.*','주택+가격','집값','a'],subtopics:[{parent:'부동산',label:'임의',terms:['집값']}]}),'2025-06-04','2026-11-29');
+  expect(p?.aliases).toEqual(['집값','주택+가격']);expect(p?.subtopics).toEqual([]);
+ });
+ it('AI 세부 분류를 상위 주제의 실제 발언으로만 재집계한다',()=>{
+  const a=engine.execute('부동산 세분화',P({operation:'breakdown',topic:'부동산',entities:['부동산'],subtopics:[{parent:'부동산',label:'가격 조정',terms:['집값','주택가격']},{parent:'부동산',label:'가짜 주제',terms:['달나라초콜릿무역']}]}),null)!;
+  expect(table(a)!.rows.some(r=>r[1]==='가격 조정')).toBe(true);
+  expect(table(a)!.rows.some(r=>r[1]==='가짜 주제')).toBe(false);
+  expect(a.context.analysisState?.facts.classificationMode).toBe('ai_verified');
+ });
+ it('등록 주제의 총계는 AI가 제안한 임의 표현으로 넓히지 않는다',()=>{
+  const a=engine.execute('부동산',P({operation:'trend',topic:'부동산'}),null)!;
+  const b=engine.execute('부동산',P({operation:'trend',topic:'부동산',aliases:['반도체','인공지능']}),null)!;
+  expect(a.context.analysisState?.facts.total).toEqual(b.context.analysisState?.facts.total);
+ });
+ it('시기별 비교의 대표 발언은 근거가 있는 각 기간을 포함한다',()=>{
+  const a=engine.execute('부동산 비교',P({operation:'compare_periods',topic:'부동산'}),null)!;
+  const periods=a.context.analysisState!.facts.periods as {from:string;to:string;count:number}[];
+  for(const p of periods.filter(p=>p.count>0))expect(a.citations.some(c=>c.date>=p.from&&c.date<=p.to)).toBe(true);
+ });
+});
