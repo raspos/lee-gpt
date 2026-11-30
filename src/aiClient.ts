@@ -5,27 +5,48 @@ import { formatDateKo } from './engine/normalize';
 
 // GitHub Pages remains free until an operator explicitly publishes a trusted API URL.
 // The Render-hosted copy can use its own same-origin API without configuration.
+// A failed config fetch must not disable AI for the remainder of the page session.
 let endpointPromise: Promise<string|null>|undefined;
 const endpoint=()=>endpointPromise??(endpointPromise=(async()=>{
   if(location.hostname.endsWith('.onrender.com')||location.hostname==='localhost')return '/api/ai';
   try{
-    const r=await fetch('./ai-config.json',{cache:'no-cache',signal:AbortSignal.timeout(2000)});
+    const r=await fetch('./ai-config.json',{cache:'no-cache',signal:AbortSignal.timeout(10000)});
     if(!r.ok)return null;
     const {endpoint}=await r.json();
     if(typeof endpoint!=='string'||!/^https:\/\/[a-z0-9-]+\.onrender\.com\/api\/ai$/.test(endpoint))return null;
     return endpoint;
   }catch{return null;}
-})());
+})().then(url=>{if(!url)endpointPromise=undefined;return url;}));
+let healthyAt=0;
+let healthPromise:Promise<boolean>|undefined;
+const HEALTH_FRESH_MS=10*60*1000;
+const isHosted=()=>location.hostname.endsWith('.onrender.com')||location.hostname!=='localhost';
+/** Render free instances can sleep. A single shared probe allows cold starts without spending AI tokens. */
 export async function aiAvailable():Promise<boolean>{
-  const url=await endpoint();if(!url)return false;
-  try{const r=await fetch(url+'/health',{signal:AbortSignal.timeout(5000)});return r.ok&&(await r.json()).enabled===true;}catch{return false;}
+  if(healthyAt&&Date.now()-healthyAt<HEALTH_FRESH_MS)return true;
+  if(healthPromise)return healthPromise;
+  healthPromise=(async()=>{
+    const url=await endpoint();if(!url)return false;
+    try{
+      const r=await fetch(url+'/health',{cache:'no-store',signal:AbortSignal.timeout(90000)});
+      if(!r.ok)return false;
+      const enabled=(await r.json()).enabled===true;
+      if(enabled)healthyAt=Date.now();
+      return enabled;
+    }catch{return false;}
+  })().finally(()=>{healthPromise=undefined;});
+  return healthPromise;
 }
 async function call(body:object):Promise<Record<string,unknown>|null>{
+  // Recheck only after inactivity, including a first question after the server has gone to sleep.
+  // localhost (and local test runners) do not need the Render wake-up probe.
+  if(isHosted()&&!await aiAvailable())return null;
   const url=await endpoint();if(!url)return null;
   try{
     const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout('task' in body && body.task==='analyze'?45000:'task' in body && (body.task==='subtopics'||body.task==='plan_v2')?24000:10000)});
-    if(!r.ok)return null;const data=await r.json();return data&&typeof data==='object'?data:null;
-  }catch{return null;}
+    if(!r.ok){if(r.status>=500)healthyAt=0;return null;}
+    const data=await r.json();healthyAt=Date.now();return data&&typeof data==='object'?data:null;
+  }catch{healthyAt=0;return null;}
 }
 export async function rewriteQuestion(query:string,prev:ConversationContextState|null):Promise<string|null>{
   const context=prev?{topic:prev.topicLabel,query:prev.resolvedQuery,terms:prev.terms.slice(0,12),countries:prev.countryQuery?.countries,from:prev.dateFrom,to:prev.dateTo,mode:prev.countryQuery?.mode,intent:prev.intent,comparison:prev.periodComparison,history:prev.aiHistory?.slice(-3)}:null;
