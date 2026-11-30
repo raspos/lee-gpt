@@ -16,6 +16,8 @@ import type { ComposedAnswer, ConversationContextState, ValidatedEvidence } from
 import { containment } from './normalize';
 import { createAdvanced, expandNaturalQuery } from './advancedAnswer';
 import { collectAnalysis, analysisScope } from './analysisEvidence';
+import { createTools, toolAnswer } from './tools';
+import { validatePlan, type AnalysisPlan } from './analysisPlan';
 
 export interface EngineData {
   paragraphs: SearchParagraph[];
@@ -29,6 +31,8 @@ export interface Engine {
   answer: (query: string, prev?: ConversationContextState | null) => ComposedAnswer;
   hasEvidence: (query: string) => boolean;
   analyze: (question:string,query:string,prev:ConversationContextState|null)=>ComposedAnswer;
+  /** AI ON: 검증된 분석 계획을 도구로 실행 (계획이 유효하지 않으면 null) */
+  execute: (question: string, plan: unknown, prev: ConversationContextState | null) => ComposedAnswer | null;
 }
 
 export function createEngine(data: EngineData): Engine {
@@ -121,9 +125,15 @@ export function createEngine(data: EngineData): Engine {
   };
   const advancedAnswer = createAdvanced(index, (q, prev) => run(q, prev, false, false));
 
+  const tools = createTools(index);
   return {
     index,
     validationStats: stats,
+    execute: (question, rawPlan, prev) => {
+      const plan: AnalysisPlan | null = validatePlan(rawPlan, index.minDate, index.maxDate);
+      if (!plan) return null;
+      return toolAnswer(question, plan, tools.execute(plan, prev?.analysisState), prev);
+    },
     answer: (q, prev) => run(q, prev, true),
     hasEvidence: (q) => !run(q, null, false).noEvidence,
     analyze:(question,query,prev)=>{const s=analysisScope(question,query,prev);return collectAnalysis(index,question,s.query,s.context,run(s.query,s.context,false));},

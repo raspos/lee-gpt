@@ -1,0 +1,74 @@
+/**
+ * AI ON 도구 실행기 테스트: AI가 만든 계획을 데이터 엔진이 검증·실행하는지 (실제 공개 발언 데이터)
+ * 후속 질문의 조건 변경은 '직전 계획 + 바뀐 항목'으로 표현된다. 여기서는 계획을 고정해 엔진 쪽 책임만 검증한다.
+ */
+import { describe, expect, it } from 'vitest';
+import fs from 'node:fs';
+import path from 'node:path';
+import { createEngine } from '../src/engine';
+import { validatePlan } from '../src/engine/analysisPlan';
+import type { ComposedAnswer } from '../src/engine/types';
+
+const corpus = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../public/data/search_corpus.json'), 'utf-8')).paragraphs;
+const engine = createEngine({ paragraphs: corpus, trackers: [], stats: [] });
+const P = (o: Record<string, unknown>) => ({ operation: 'search', topic: '', focus: '', entities: [], granularity: 'total', from: '', to: '', periods: [], sources: 'all', goal: 'show', analysis: false, ...o });
+const table = (a: ComposedAnswer) => a.blocks.find((b) => b.type === 'table') as { rows: string[][]; columns: string[] } | undefined;
+
+describe('계획 검증', () => {
+  it('허용되지 않은 작업·형식은 거부하고 날짜를 자료 범위로 보정한다', () => {
+    expect(validatePlan({ operation: 'run_code' }, '2025-06-04', '2026-11-29')).toBeNull();
+    expect(validatePlan(P({ operation: 'compare_entities', entities: [] }), '2025-06-04', '2026-11-29')).toBeNull();
+    const p = validatePlan(P({ topic: '부동산', from: '2020-01-01', to: '2030-01-01' }), '2025-06-04', '2026-11-29');
+    expect(p?.from).toBe('2025-06-04');
+    expect(p?.to).toBe('2026-11-29');
+  });
+});
+
+describe('사례 A: 국가 비교 후속', () => {
+  it('일본을 추가해도 미국·중국 비교가 유지되고 건수는 프로그램이 계산한다', () => {
+    const a1 = engine.execute('미국과 중국 중 더 많이 언급한 나라는?', P({ operation: 'compare_entities', entities: ['미국', '중국'] }), null)!;
+    const a2 = engine.execute('일본까지 포함하면?', P({ operation: 'compare_entities', entities: ['미국', '중국', '일본'] }), a1.context)!;
+    const names = table(a2)!.rows.map((r) => r[1]);
+    expect(names.sort()).toEqual(['미국', '일본', '중국']);
+    const usCount1 = table(a1)!.rows.find((r) => r[1] === '미국')![2];
+    const usCount2 = table(a2)!.rows.find((r) => r[1] === '미국')![2];
+    expect(usCount1).toBe(usCount2);
+    const a3 = engine.execute('월별로 보여줘', P({ operation: 'compare_entities', entities: ['미국', '중국', '일본'], granularity: 'monthly' }), a2.context)!;
+    expect(table(a3)!.columns).toEqual(['월', ...(a3.context.analysisState!.facts.entities as { name: string }[]).map((e) => e.name)]);
+  });
+});
+
+describe('사례 B: 정책 순위 → 세분화', () => {
+  it('세분화는 같은 순위표를 반복하지 않고 직전 상위 주제를 세부 주제로 다시 집계한다', () => {
+    const a1 = engine.execute('가장 많이 언급한 경제 정책은?', P({ operation: 'rank_topics', topic: '경제' }), null)!;
+    const a2 = engine.execute('좀 더 세분화해줘', P({ operation: 'breakdown', topic: '경제' }), a1.context)!;
+    expect(table(a2)!.columns).toEqual(['상위 주제', '세부 주제', '발언 수']);
+    const top = (a1.context.analysisState!.facts.ranking as { label: string }[])[0].label;
+    expect(table(a2)!.rows.some((r) => r[0] === top)).toBe(true);
+  });
+});
+
+describe('사례 C·F: 기간 비교 조건 유지', () => {
+  it('주택가격으로 좁혀도 두 기간 비교가 유지되고 건수는 좁아진다', () => {
+    const a1 = engine.execute('부동산 발언을 취임 초기와 최근으로 비교해줘', P({ operation: 'compare_periods', topic: '부동산' }), null)!;
+    const a2 = engine.execute('주택가격으로 좁히면?', P({ operation: 'compare_periods', topic: '부동산', focus: '주택가격' }), a1.context)!;
+    expect(table(a2)!.rows.length).toBe(2);
+    const n = (a: ComposedAnswer) => table(a)!.rows.reduce((s, r) => s + Number(r[2].replace('건', '')), 0);
+    expect(n(a2)).toBeLessThan(n(a1));
+    for (const b of a2.blocks) if (b.type === 'quotation' || b.type === 'report') expect(b.text.replace(/\s/g, '')).toMatch(/주택가격|집값|아파트|부동산가격/);
+  });
+});
+
+describe('사례 D·E: 월별 빈도', () => {
+  it('최다·최신 월은 프로그램이 계산해 facts로 넘기고, AI에 넘길 근거는 집중 시기 발언을 포함한다', () => {
+    const a = engine.execute('부동산 월별 발언 빈도는?', P({ operation: 'trend', topic: '부동산' }), null)!;
+    const f = a.context.analysisState!.facts as { peakMonth: string; peakCount: number; months: { m: string; n: number }[] };
+    expect(Math.max(...f.months.map((x) => x.n))).toBe(f.peakCount);
+    expect(a.analysisEvidence!.some((c) => c.date.startsWith(f.peakMonth))).toBe(true);
+    expect(a.analysisEvidence!.length).toBeLessThanOrEqual(24);
+  });
+  it('근거가 없는 주제는 근거 없음으로 끝난다 (AI 재계획 대상)', () => {
+    const a = engine.execute('화성 탐사', P({ topic: '화성 탐사 계획' }), null)!;
+    expect(a.noEvidence).toBe(true);
+  });
+});

@@ -17,7 +17,7 @@ import { useConversationHistory, ThreadRecord } from './hooks/useConversationHis
 import type { StreamStatus } from './hooks/useStreamingResponse';
 import type { ComposedAnswer, ConversationContextState } from './engine/types';
 import { answerCountryQuery, wantsCountryQuery, type CountryDataset } from './engine/countryQuery';
-import { aiAvailable, rewriteQuestion, addAiExplanation, aiSubtopics } from './aiClient';
+import { aiAvailable, addAiExplanation, aiToolAnswer } from './aiClient';
 import { isBreakdown, policyRankingOf } from './engine/policyBreakdown';
 import { isInterpretationFollowup, isMetricFollowup, isDirectFrequency } from './engine/metricFollowup';
 import { isPeriodComparison, comparisonRefinement } from './engine/comparisonContext';
@@ -58,6 +58,7 @@ export const App: React.FC = () => {
   const [aiChecking, setAiChecking] = useState(false);
   const [aiNotice, setAiNotice] = useState('');
   const aiModeRef = useRef(false);
+  const rangeRef = useRef<{ min: string; max: string }>({ min: '2025-06-04', max: new Date().toISOString().slice(0, 10) });
   const toggleAi = async () => {
     if (aiModeRef.current) { aiModeRef.current=false; setAiMode(false); setAiNotice(''); return; }
     setAiChecking(true); setAiNotice('');
@@ -132,7 +133,7 @@ export const App: React.FC = () => {
     w.onmessage = (e: MessageEvent) => {
       if (workerRef.current !== w) return;
       const m = e.data;
-      if (m.type === 'READY') setEngineReady(true);
+      if (m.type === 'READY') { setEngineReady(true); if (m.minDate && m.maxDate) rangeRef.current = { min: m.minDate, max: m.maxDate }; }
       else if (m.type === 'INIT_ERROR') resetWorker('발언 자료 초기화에 실패했습니다. 다시 시도해 주세요.');
       else if (m.type === 'ANSWER' || m.type === 'ERROR') {
         const cb = pending.current.get(m.id);
@@ -214,32 +215,26 @@ export const App: React.FC = () => {
     });
   }, [loadAnswerCache, loadCountryData, resetWorker, startWorker]);
 
+  /** AI ON 도구 실행: 검증된 분석 계획을 워커의 데이터 엔진으로 실행 */
+  const execPlan = useCallback((question: string, plan: unknown, prev: ConversationContextState | null) => new Promise<ComposedAnswer | null>((resolve) => {
+    const id = newId('x');
+    const timer = window.setTimeout(() => { pending.current.delete(id); resolve(null); }, 25000);
+    pending.current.set(id, (reply) => { window.clearTimeout(timer); resolve(reply.answer || null); });
+    try { startWorker().postMessage({ type: 'EXEC', id, question, plan, prev }); } catch { window.clearTimeout(timer); resolve(null); }
+  }), [startWorker]);
+
   const askWorker = useCallback(async (query: string, prev: ConversationContextState | null): Promise<AnswerReply> => {
-    if(isPeriodComparison(query)||comparisonRefinement(query,prev)){
-      const r=await askLocal(query,prev,query);
-      return aiModeRef.current&&r.answer?{answer:await addAiExplanation(query,r.answer,prev)}:r;
+    // AI ON: AI가 분석 계획을 세우고 데이터 엔진 도구가 실행한다 (정규식 분기 없음)
+    if (aiModeRef.current) {
+      const answer = await aiToolAnswer(query, prev, rangeRef.current, (plan) => execPlan(query, plan, prev), async () => (await askLocal(query, prev)).answer || null);
+      return answer ? { answer } : askLocal(query, prev);
     }
-    if(isMetricFollowup(query,prev)){
-      const r=await askLocal(query,prev,query);
-      return aiModeRef.current&&r.answer?{answer:await addAiExplanation(query,r.answer,prev)}:r;
-    }
+    // AI OFF: 기존 무료 검색 엔진
+    if(isPeriodComparison(query)||comparisonRefinement(query,prev)||isMetricFollowup(query,prev)) return askLocal(query,prev,query);
     const ranking=isBreakdown(query)?policyRankingOf(prev):undefined;
-    if(ranking&&prev){
-      const policySubtopics=aiModeRef.current?await aiSubtopics(query,ranking):undefined;
-      const r=await askLocal(query,{...prev,policyRanking:ranking,policySubtopics});
-      return aiModeRef.current&&r.answer?{answer:await addAiExplanation(query,r.answer,prev)}:r;
-    }
-    if (!aiModeRef.current) return askLocal(query,prev);
-    if(isDirectFrequency(query)){const r=await askLocal(query,prev);if(r.answer?.blocks.some(b=>b.type==='chart'||b.type==='table'))return r;}
-    if (wantsCountryQuery(query,prev)) {const r=await askLocal(query,prev);return r.answer?{answer:await addAiExplanation(query,r.answer,prev)}:r;}
-    const rewritten=isInterpretationFollowup(query)?null:await rewriteQuestion(query,prev);
-    let reply=await askLocal(rewritten||query,prev,query);
-    if(rewritten&&rewritten!==query&&(!reply.answer||(reply.answer.noEvidence&&!reply.answer.analysisEvidence?.length)))reply=await askLocal(query,prev,query);
-    if(reply.answer)return {answer:await addAiExplanation(query,{...reply.answer,query},prev)};
-    const fallback=await askLocal(query,prev);
-    if(fallback.answer){const a=fallback.answer;const blocks=[{type:'uncertainty_notice' as const,text:'AI 분석을 완료하지 못해 기존 검색 결과를 표시합니다.'},...a.blocks];return {answer:{...a,blocks,context:{...a.context,lastAnswer:{blocks,citations:a.citations}}}};}
-    return fallback;
-  }, [askLocal]);
+    if(ranking&&prev) return askLocal(query,{...prev,policyRanking:ranking});
+    return askLocal(query,prev);
+  }, [askLocal, execPlan]);
 
   const lastContext = (): ConversationContextState | null => {
     const answered = [...turnsRef.current].reverse().find((t) => t.answer);
