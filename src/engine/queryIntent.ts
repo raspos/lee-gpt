@@ -161,7 +161,7 @@ export function extractResidualTerms(q: string, concepts: Concept[], orgs: { ali
     .split(/\s+/)
     .filter(Boolean);
   const particle =
-    /(으로부터|에게서|에서는|에서도|에서|으로는|으로|로는|이라는|라는|이란|에게|한테|께서|까지|부터|처럼|보다|이나|에는|에도|과의|와의|들의|들은|들이|들을|에|의|을|를|은|는|이|가|과|와|도|만|로)$/;
+    /(으로부터|에게서|에서는|에서도|에서|으로는|으로|로는|이라는|라는|이란|이라고|라고|에게|한테|께서|까지|부터|처럼|보다|이나|에는|에도|과의|와의|들의|들은|들이|들을|에|의|을|를|은|는|이|가|과|와|도|만|로)$/;
   const verbish = /(했나요|했는지|했어요|합니까|하나요|인가요|인지|일까요|됐나요|되었나요|있나요|없나요|했던|하는|하던|했고|하고|하며|해서|하기|하려|할|한|된|되는|됐|했|하라|하자|해야|하겠|겠다|이다|입니다|이었|였)$/;
   const out: string[] = [];
   for (const tk of tokens) {
@@ -170,7 +170,7 @@ export function extractResidualTerms(q: string, concepts: Concept[], orgs: { ali
     s = s.replace(verbish, '');
     s = s.replace(particle, '');
     if (s.length < 2 || QUERY_STOPWORDS.has(s)) continue;
-    if (/^(육성|강조|언급|발언|생각|입장|방향|정책|문제|관련|대책|방안|내용|의지|메시지|모습|과정|부분|분야|계획|추진|입장은|발언은|질문)$/.test(s)) continue;
+    if (/^(육성|강조|언급|발언|생각|입장|방향|정책|문제|관련|대책|방안|내용|의지|메시지|모습|과정|부분|분야|계획|추진|입장은|발언은|질문|현재|지금|구상|시각|기조|철학|비전|해법|원칙|이유|배경|취지|목적|평가|전망|현황|상황|동향)$/.test(s)) continue;
     // 개념 사전의 표현 일부인 낱말(예: '이자 장사'의 '장사')은 이미 개념으로 처리됐다
     const inConcept = concepts.some((c) =>
       [...(c.exact || []), ...c.core.flatMap((x) => (Array.isArray(x) ? x : [x]))].some((t) => t.includes(s))
