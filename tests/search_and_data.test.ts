@@ -208,7 +208,7 @@ describe('LEE GPT Data Integrity & 105 Natural Language Question Verification Su
       ['7d', '30d', '90d', '180d', '2026', 'all'].sort()
     );
     expect(signalData.monthly_series.length).toBeGreaterThanOrEqual(17);
-    expect(timelinesData.domains.length).toBeGreaterThanOrEqual(20);
+    expect(timelinesData.domains.length).toBeGreaterThanOrEqual(52);
     expect(new Set(timelinesData.domains.map(d=>d.slug)).size).toBe(timelinesData.domains.length);
     expect(timelinesData.domains.every(d=>!!d.group && !!d.comparisons['30d_vs_prev'])).toBe(true);
     for (const dom of timelinesData.domains) {
