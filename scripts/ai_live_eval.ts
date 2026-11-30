@@ -26,6 +26,7 @@ const CONVERSATIONS: Record<string, string[]> = {
   C: ['부동산 발언을 취임 초기와 최근으로 비교해줘.', '주택가격으로 좁히면?', '의미는?', '주택 공급으로 바꾸면?'],
   D: ['지역 균형발전에 대한 구상은?', '과거 발언도 보여줘.', '최근 발언과 비교해줘.', '정책적으로 어떤 의미인가?'],
   E: ['부동산 월별 발언 빈도는?', '의미는?', '발언이 가장 많았던 달의 핵심 발언은?', '최근과 비교하면?'],
+  F: ['부동산 월별 발언 빈도는?', '그래서 대책이 언제 나온대?', '의미는?'],
   // 같은 의미, 다른 표현
   A2: ['중국이랑 미국 중 어디를 더 자주 얘기했어?', '러시아도 넣어봐', '이걸 달마다 나눠서'],
   C2: ['취임 직후랑 요즘 부동산 얘기 비교', '집값만 놓고 보면?', '왜 이런 차이가 있을까?'],
@@ -46,6 +47,7 @@ const text = (a: ComposedAnswer) =>
     .join('\n');
 
 const out: string[] = [];
+const failures:string[]=[];
 const totals: Record<string, { q: number; calls: number; input: number; output: number; ms: number }> = {};
 const only = process.argv[3] ? process.argv[3].split(',') : Object.keys(CONVERSATIONS);
 for (const name of only) {
@@ -59,6 +61,7 @@ for (const name of only) {
     const ms = Date.now() - t;
     if (!a) {
       out.push(`\nQ: ${q}\n(응답 없음)`);
+      if(name==='F')failures.push(q+': 응답 없음');
       continue;
     }
     const plan = a.context.analysisState?.plan;
@@ -67,9 +70,20 @@ for (const name of only) {
     const k = totals[kind] || (totals[kind] = { q: 0, calls: 0, input: 0, output: 0, ms: 0 });
     k.q++; k.calls += u.calls; k.input += u.inputTokens; k.output += u.outputTokens; k.ms += ms;
     out.push(`\nQ: ${q}\n계획: ${JSON.stringify(plan)}\n호출 ${u.calls}회 · 입력 ${u.inputTokens} · 출력 ${u.outputTokens} 토큰 · 캐시 ${u.cached} · ${ms}ms\n${text(a)}\n-- 후속: ${a.followUps.join(' / ')}`);
+    if(name==='F'){
+      const plain=text(a);const quote=a.blocks.filter(b=>b.type==='quotation'||b.type==='report');
+      if(!plan||!/(부동산|주택|주거)/.test(plan.topic))failures.push(q+': topic lost');
+      if(u.calls>3)failures.push(q+': call budget exceeded');
+      if(quote.some(b=>/신발\(밑창\)|등산화를 바라보며/.test(b.text)))failures.push(q+': irrelevant quote');
+      if(q.includes('월별')&&!a.blocks.some(b=>b.type==='chart'))failures.push(q+': chart missing');
+      if(!q.includes('월별')&&(!a.blocks.some(b=>b.type==='heading'&&b.text==='핵심 답변')||a.blocks.some(b=>b.type==='uncertainty_notice')))failures.push(q+': grounded AI answer missing');
+      if(q.includes('언제')&&!/발표|시행|일정|준비|시점/.test(plain))failures.push(q+': timing not addressed');
+    }
     prev = a.context;
   }
 }
 out.push('\n################ 질문 유형별 합계\n' + Object.entries(totals).map(([k, v]) => `${k}: 질문 ${v.q} · 평균 호출 ${(v.calls / v.q).toFixed(1)} · 평균 입력 ${Math.round(v.input / v.q)} · 평균 출력 ${Math.round(v.output / v.q)} · 평균 ${Math.round(v.ms / v.q)}ms`).join('\n'));
 fs.writeFileSync(process.argv[2] || 'scratch_eval/ai_live.txt', out.join('\n'));
 console.log(out[out.length - 1]);
+
+if(failures.length){console.error(failures.join('\n'));process.exitCode=1;}
