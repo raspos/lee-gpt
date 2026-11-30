@@ -53,7 +53,7 @@ for (const name of only) {
   out.push(`\n################ 대화 ${name}`);
   for (const q of CONVERSATIONS[name]) {
     const t = Date.now();
-    const exec = async (plan: unknown) => engine.execute(q, plan, prev);
+    const exec = async (plan: unknown) => { const r = engine.execute(q, plan, prev); if (!r) out.push(`(실행 불가 계획: ${JSON.stringify(plan)})`); return r; };
     const local = async () => engine.answer(q, prev);
     const a = await aiToolAnswer(q, prev, range, exec, local);
     const ms = Date.now() - t;

@@ -164,6 +164,8 @@ export function createTools(index: EngineIndex) {
     return out;
   };
 
+  /** 내용 없이 '이같이 말했다'로 끝나는 보도 문장은 근거로 쓰지 않는다 */
+  const vacuous = (h: Hit) => !h.quotable && /(?:이같이|이렇게|이처럼)\s*(?:말|밝|언급|적|강조|설명|전)/.test(h.text) && !/[“"]/.test(h.text);
   /** 근거 고르기: 최근·과거·높은 관련성을 고루, 문서당 2개까지 */
   const pickEvidence = (pools: { hits: Hit[]; n: number }[], cap = 24): Hit[] => {
     const chosen: Hit[] = [];
@@ -173,7 +175,7 @@ export function createTools(index: EngineIndex) {
       let c = 0;
       for (const h of pool) {
         if (c >= n || chosen.length >= cap) break;
-        if (used.has(h.seg) || (docs.get(h.e.docId) || 0) >= 2) continue;
+        if (used.has(h.seg) || (docs.get(h.e.docId) || 0) >= 2 || vacuous(h)) continue;
         used.add(h.seg);
         docs.set(h.e.docId, (docs.get(h.e.docId) || 0) + 1);
         chosen.push(h);
