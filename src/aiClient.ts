@@ -1,6 +1,7 @@
 import type { ComposedAnswer, ConversationContextState, AnswerBlock, PolicyRanking, PolicySubtopic } from './engine/types';
 import { breakdownCandidates, validSubtopics } from './engine/policyBreakdown';
 import { chartFacts, cleanAiText, chartInterpretationSafe, isDirectFrequency } from './engine/metricFollowup';
+import { formatDateKo } from './engine/normalize';
 
 // GitHub Pages remains free until an operator explicitly publishes a trusted API URL.
 // The Render-hosted copy can use its own same-origin API without configuration.
@@ -22,7 +23,7 @@ export async function aiAvailable():Promise<boolean>{
 async function call(body:object):Promise<Record<string,unknown>|null>{
   const url=await endpoint();if(!url)return null;
   try{
-    const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout('task' in body && body.task==='analyze'?45000:'task' in body && body.task==='subtopics'?15000:10000)});
+    const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout('task' in body && body.task==='analyze'?45000:'task' in body && (body.task==='subtopics'||body.task==='plan_v2')?16000:10000)});
     if(!r.ok)return null;const data=await r.json();return data&&typeof data==='object'?data:null;
   }catch{return null;}
 }
@@ -107,7 +108,10 @@ export async function planTools(
   feedback = '',
 ): Promise<unknown | null> {
   const previous = prev?.analysisState ? { plan: prev.analysisState.plan, facts: prev.analysisState.facts, topic: prev.topicLabel } : prev ? { topic: prev.topicLabel, query: prev.resolvedQuery } : null;
-  const r = await call({ task: 'plan_v2', question, range, previous, feedback, history: prev?.aiHistory?.slice(-3) || [] });
+  const body = { task: 'plan_v2', question, range, previous, feedback, history: prev?.aiHistory?.slice(-3) || [] };
+  let r = await call(body);
+  // 일시적 전송 실패는 한 번만 다시 시도한다
+  if (!r) r = await call(body);
   addUsage(usage, r);
   return r && typeof r.plan === 'object' ? r.plan : null;
 }
@@ -151,7 +155,7 @@ export async function analyzeTools(question: string, a: ComposedAnswer, prev: Co
   const extra = refs.filter((c) => cited.has(c.n) && !shownIds.has(c.n)).slice(0, Math.max(0, 5 - shownIds.size));
   const base = [...a.blocks];
   const insertAt = base.findIndex((b) => b.type === 'heading' && b.text === '실제 발언');
-  const extraBlocks: AnswerBlock[] = extra.map((c) => ({ type: c.quotable ? 'quotation' : 'report', text: c.excerpt, cite: c.n, meta: `${c.date} · ${c.kindLabel}` }));
+  const extraBlocks: AnswerBlock[] = extra.map((c) => ({ type: c.quotable ? 'quotation' : 'report', text: c.excerpt, cite: c.n, meta: `${formatDateKo(c.date)} · ${c.kindLabel}` }));
   if (extraBlocks.length) {
     if (insertAt < 0) base.push({ type: 'heading', text: '실제 발언' }, ...extraBlocks);
     else base.push(...extraBlocks);
@@ -164,7 +168,8 @@ export async function analyzeTools(question: string, a: ComposedAnswer, prev: Co
   const used = new Set([...shownIds, ...cited, ...extra.map((c) => c.n)]);
   const citations = refs.filter((c) => used.has(c.n));
   const aiFollow = Array.isArray(r.followUps) ? r.followUps.filter((x: unknown): x is string => typeof x === 'string' && x.length <= 60) : [];
-  const followUps = [...new Set([...aiFollow.slice(0, 2), ...a.followUps])].slice(0, 3);
+  const same = (x: string) => x.replace(/[\s?.!]/g, '') === question.replace(/[\s?.!]/g, '');
+  const followUps = [...new Set([...aiFollow.slice(0, 2), ...a.followUps])].filter((x) => !same(x)).slice(0, 3);
   return {
     ...a,
     blocks,
@@ -201,7 +206,14 @@ export async function aiToolAnswer(
   }
   if (!a) {
     const l = await local();
-    return l ? { ...withNotice(l, 'AI 분석을 사용할 수 없어 기본 검색 결과를 표시합니다.'), aiUsage: usage } : null;
+    if (!l) return null;
+    // 직전 분석 상태는 다음 질문을 위해 그대로 넘긴다
+    const kept = prev?.analysisState ? { ...l, context: { ...l.context, analysisState: prev.analysisState } } : l;
+    return { ...withNotice(kept, 'AI 분석을 사용할 수 없어 기본 검색 결과를 표시합니다.'), aiUsage: usage };
+  }
+  if (!(a.context.analysisState?.plan.analysis)) {
+    const same = (x: string) => x.replace(/[\s?.!]/g, '') === question.replace(/[\s?.!]/g, '');
+    a = { ...a, followUps: a.followUps.filter((x) => !same(x)) };
   }
   const wantsAnalysis = (a.context.analysisState?.plan.analysis ?? false) && !a.noEvidence;
   const out = wantsAnalysis ? await analyzeTools(question, a, prev, usage) : a;
