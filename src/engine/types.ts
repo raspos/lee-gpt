@@ -125,10 +125,16 @@ export interface ConversationContextState {
   policySubtopics?: PolicySubtopic[];
   countryQuery?: { countries: string[]; from: string; to: string; mode: 'count' | 'monthly' | 'compare' | 'remarks' };
   lastAnswer?: { blocks: AnswerBlock[]; citations: CitationRef[] };
+  /** AI ON: 직전 분석 계획과 프로그램이 계산한 요약 사실 */
+  analysisState?: import('./analysisPlan').AnalysisState;
 }
 
 export interface ComposedAnswer {
   analysisEvidence?: CitationRef[];
+  /** AI ON 도구 실행 결과의 계산값 (AI에 그대로 전달, 변경 금지) */
+  toolMetrics?: Record<string, unknown>[];
+  /** AI ON 사용량 (질문 단위 합계) */
+  aiUsage?: { calls: number; inputTokens: number; outputTokens: number; cached: number };
   analysisPeriod?: {from:string;to:string;total:number};
   query: string;
   /** 후속 질문일 때 문맥을 반영해 다시 쓴 질문. 공유 링크에 사용한다. */
