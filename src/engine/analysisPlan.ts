@@ -40,6 +40,8 @@ export interface AnalysisPlan {
   analysis: boolean;
   /** Search expressions suggested by AI, matched only against verified sentences. */
   aliases?: string[];
+  /** Evidence-priority phrases: never change the counted population. */
+  evidenceTerms?: string[];
   /** Proposed categories; the engine independently verifies and counts each. */
   subtopics?: PlannedSubtopic[];
 }
@@ -68,9 +70,10 @@ export const PLAN_JSON_SCHEMA = {
     goal: { type: 'string', enum: [...GOALS] },
     analysis: { type: 'boolean' },
     aliases: { type: 'array', items: { type: 'string' } },
+    evidenceTerms: {type:'array',items:{type:'string'}},
     subtopics: { type: 'array', items: { type:'object',properties:{parent:{type:'string'},label:{type:'string'},terms:{type:'array',items:{type:'string'}}},required:['parent','label','terms'],additionalProperties:false } },
   },
-  required: ['operation', 'topic', 'focus', 'entities', 'granularity', 'from', 'to', 'periods', 'sources', 'goal', 'analysis', 'aliases', 'subtopics'],
+  required: ['operation', 'topic', 'focus', 'entities', 'granularity', 'from', 'to', 'periods', 'sources', 'goal', 'analysis', 'aliases', 'subtopics', 'evidenceTerms'],
   additionalProperties: false,
 } as const;
 
@@ -139,6 +142,7 @@ export function validatePlan(raw: unknown, minDate: string, maxDate: string): An
     goal: GOALS.includes(x.goal as Goal) ? (x.goal as Goal) : 'show',
     analysis: x.analysis === true,
     aliases: validateSearchTerms(x.aliases),
+    evidenceTerms: validateSearchTerms(x.evidenceTerms,8),
     subtopics: operation==='breakdown'?validateSubtopicPlans(x.subtopics):[],
   };
   // focus는 정책 세부 주제 자리다. '핵심 발언'·'원문' 같은 요청 형식이 들어오면 비운다

@@ -3,7 +3,7 @@
  * 후속 질문의 조건 변경은 '직전 계획 + 바뀐 항목'으로 표현된다. 여기서는 계획을 고정해 엔진 쪽 책임만 검증한다.
  */
 import { describe, expect, it, vi } from 'vitest';
-import { aiToolAnswer } from '../src/aiClient';
+import { aiToolAnswer, ensureAnalysisIntent } from '../src/aiClient';
 import fs from 'node:fs';
 import path from 'node:path';
 import { createEngine } from '../src/engine';
@@ -134,6 +134,49 @@ describe('AI 검색 확장과 복구',()=>{
   const f=vi.fn(async()=>++n<=2?new Response('{}',{status:503}):new Response(JSON.stringify({sections:[{heading:'의미',text:'주거 안정과 공급 정책이 함께 등장한다.',sources:[1]}],followUps:[]}),{status:200}));vi.stubGlobal('fetch',f);
   try{const a=await aiToolAnswer('의미는?',prior.context,{min:engine.index.minDate,max:engine.index.maxDate},async(p)=>engine.execute('의미는?',p,prior.context),async()=>null);
    expect(a?.context.analysisState?.plan.operation).toBe('trend');expect(a?.context.analysisState?.plan.topic).toBe('부동산');expect(a?.aiUsage?.calls).toBe(3);expect(f).toHaveBeenCalledTimes(3);
+  }finally{vi.unstubAllGlobals();}
+ });
+});
+
+
+describe('핵심 답변·근거 선별',()=>{
+ it('AI ON의 내용 질문은 잘못 분류된 단순 조회도 해석으로 전환한다',()=>{
+  const p=P({topic:'부동산'});
+  expect(ensureAnalysisIntent('이재명 대통령의 부동산 정책 방향은?',p)).toMatchObject({analysis:true,goal:'meaning'});
+  expect(ensureAnalysisIntent('그래서 대책을 내놓는데?',p)).toMatchObject({analysis:true});
+  expect(ensureAnalysisIntent('실제 발언 원문만',p)).toMatchObject({analysis:false});
+ });
+ it('대표 발언의 단순 신발 농담을 제거하고 핵심 답변부터 배치한다',async()=>{
+  const initial=P({topic:'부동산',analysis:true,goal:'meaning',evidenceTerms:['주택 공급','공공주택','전월세 대책']});
+  const a=engine.execute('대책은?',initial,null)!;
+  expect(a.analysisEvidence?.some(c=>/신발\(밑창\)|등산화를 바라보며/.test(c.excerpt))).toBe(false);
+  const selected=a.analysisEvidence![0];
+  vi.stubGlobal('location',{hostname:'localhost'});
+  const replies=[{plan:initial},{sections:[{heading:'대책',text:'주택 공급과 관련한 방향을 밝혔다.',sources:[selected.n]}],evidenceOrder:[selected.n],researchTerms:[],followUps:[]}];
+  vi.stubGlobal('fetch',vi.fn(async()=>new Response(JSON.stringify(replies.shift()||{}),{status:200})));
+  try{
+    const b=await aiToolAnswer('대책은?',null,{min:engine.index.minDate,max:engine.index.maxDate},async p=>engine.execute('대책은?',p,null),async()=>null);
+    expect(b?.blocks[0]).toMatchObject({type:'heading',text:'핵심 답변'});
+    expect(b?.blocks[1].type).toBe('paragraph');
+    const shown=b?.blocks.filter(x=>x.type==='quotation'||x.type==='report')||[];
+    expect(shown.length).toBe(1);
+    expect(shown[0]).toMatchObject({text:selected.excerpt,cite:selected.n});
+    expect(b?.aiUsage?.calls).toBe(2);
+  }finally{vi.unstubAllGlobals();}
+ });
+ it('추가 취재는 같은 검색 조건에서만 실행하고 API 3회 이내로 마친다',async()=>{
+  const initial=P({topic:'부동산',from:'2026-02-01',to:'2026-11-29',sources:'all',analysis:true,goal:'meaning',evidenceTerms:['주택 공급']});
+  const first=engine.execute('대책은?',initial,null)!;
+  const selected=first.analysisEvidence![0];
+  const more=engine.execute('대책은?',{...initial,evidenceTerms:['공공주택','다주택']},null)!;
+  const plans:unknown[]=[];
+  vi.stubGlobal('location',{hostname:'localhost'});
+  const replies=[{plan:initial},{sections:[{heading:'핵심',text:'주택 공급을 언급했다.',sources:[selected.n]}],evidenceOrder:[selected.n],researchTerms:['공공주택','다주택'],followUps:[]},{sections:[{heading:'핵심',text:'공공주택 정책과 공급 방향을 함께 검토한다.',sources:[selected.n]}],evidenceOrder:[selected.n],researchTerms:[],followUps:[]}];
+  vi.stubGlobal('fetch',vi.fn(async()=>new Response(JSON.stringify(replies.shift()||{}),{status:200})));
+  try{
+    const a=await aiToolAnswer('대책은?',null,{min:engine.index.minDate,max:engine.index.maxDate},async p=>{plans.push(p);return plans.length===1?first:more;},async()=>null);
+    expect(plans.length).toBe(2);expect(plans[1]).toMatchObject({topic:'부동산',from:'2026-02-01',to:'2026-11-29',sources:'all',operation:'search'});
+    expect(a?.aiUsage?.calls).toBeLessThanOrEqual(3);
   }finally{vi.unstubAllGlobals();}
  });
 });

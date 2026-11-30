@@ -180,6 +180,12 @@ export function createTools(index: EngineIndex) {
 
   /** 내용 없이 '이같이 말했다'로 끝나는 보도 문장은 근거로 쓰지 않는다 */
   const vacuous = (h: Hit) => !h.quotable && /(?:이같이|이렇게|이처럼)\s*(?:말|밝|언급|적|강조|설명|전)/.test(h.text) && !/[“"]/.test(h.text);
+  // Reporter narration of a physical gesture or joke is not policy evidence simply
+  // because it contains "on a question about X". Counts retain their existing definition.
+  const offTopicAside = (h: Hit) => !h.quotable &&
+    /(?:질문|답변|답하다|답하던|설명하다).{0,100}(?:바라보|웃음|농담|신발|등산화|밑창|박수)/.test(h.text) &&
+    /(?:웃음|농담|신발|등산화|밑창|박수)/.test(h.text) &&
+    !/(?:공급|규제|세제|지원|대책|시행|발표|지시|매입|정책을|법률|금리)/.test(h.text);
   /** 근거 고르기: 최근·과거·높은 관련성을 고루, 문서당 2개까지 */
   const pickEvidence = (pools: { hits: Hit[]; n: number }[], cap = 24): Hit[] => {
     const chosen: Hit[] = [];
@@ -189,7 +195,7 @@ export function createTools(index: EngineIndex) {
       let c = 0;
       for (const h of pool) {
         if (c >= n || chosen.length >= cap) break;
-        if (used.has(h.seg) || (docs.get(h.e.docId) || 0) >= 2 || vacuous(h)) continue;
+        if (used.has(h.seg) || (docs.get(h.e.docId) || 0) >= 2 || vacuous(h) || offTopicAside(h)) continue;
         used.add(h.seg);
         docs.set(h.e.docId, (docs.get(h.e.docId) || 0) + 1);
         chosen.push(h);
@@ -333,10 +339,14 @@ export function createTools(index: EngineIndex) {
         if (!hs.length) return empty(label, `${plan.from || plan.to ? `${range} ` : ''}${label} 관련 공개 발언을 찾지 못했습니다.`);
         const chrono = [...hs].sort((a, b) => a.e.date.localeCompare(b.e.date));
         const change = plan.goal === 'change';
+        const cues=plan.evidenceTerms||[];
+        const priority=(h:Hit)=>h.text.split('\n').reduce((n,s)=>Math.max(n,cues.filter(c=>c.split('+').every(k=>hasTerm(s,k))).length),0);
+        const byPriority=(a:Hit,b:Hit)=>priority(b)-priority(a)||b.score-a.score||byDateDesc(a,b);
+        const cut=shift(to,-89);const older=hs.filter(h=>h.e.date<cut);const recent=hs.filter(h=>h.e.date>=cut);
         const ev = pickEvidence(
           change
             ? [{ hits: chrono.slice(0, Math.ceil(chrono.length / 2)).sort(byScore), n: 9 }, { hits: chrono.slice(Math.ceil(chrono.length / 2)).sort(byScore), n: 9 }, { hits: [...hs].sort(byScore), n: 6 }]
-            : [{ hits: [...hs].sort(byDateDesc), n: 6 }, { hits: [...hs].sort(byScore), n: 10 }, { hits: chrono, n: 4 }],
+            : plan.analysis ? [{hits:[...recent].sort(byPriority),n:6},{hits:[...older].sort(byPriority),n:5},{hits:[...hs].sort(byPriority),n:8},{hits:chrono,n:3}] : [{ hits: [...hs].sort(byDateDesc), n: 6 }, { hits: [...hs].sort(byScore), n: 10 }, { hits: chrono, n: 4 }],
         );
         const facts = { total: hs.length, first: chrono[0].e.date, latest: chrono[chrono.length - 1].e.date, from, to };
         return finish({ blocks: [], metrics: [], facts, topicLabel: label, noEvidence: false, followUps: ['의미는?', '이전 발언과 달라진 점은?', '최근 3개월은?'] }, ev, change ? 5 : 4, change);
