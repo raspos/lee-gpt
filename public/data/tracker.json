@@ -3,7 +3,7 @@
   "methodology_note": "대통령의 공개 지시 문장이 포함된 발언과 관계 부처의 공식 보도자료·법령·예산 자료를 키워드·소관 부처·날짜 선후 관계·공식 문서 내 대통령 지시 인용 여부로 연결합니다. 명시적인 공식 문서 근거가 확보된 경우에만 확정 연결로 분류하며, 후속 자료가 아직 확인되지 않았다고 해서 정책 실패나 미이행으로 단정하지 않습니다. 대통령의 국정 운영 성과를 단일 점수로 환산하지 않으며 진행 상태별 집계 기준과 분모(전체 추적 대상 20대 핵심 정책 지시 과제 및 전체 지시성 발언 문단)를 투명하게 공개합니다.",
   "summary": {
     "total_tracked_policies": 20,
-    "total_directive_paragraphs_in_corpus": 1588,
+    "total_directive_paragraphs_in_corpus": 1590,
     "followup_confirmed_count": 18,
     "followup_unconfirmed_count": 2,
     "avg_days_to_followup_announcement": 304.8,
@@ -255,8 +255,8 @@
       "has_explicit_deadline": true,
       "related_speeches": [
         {
-          "doc_id": "DOC-20261125-0032",
-          "paragraph_id": "DOC-20261125-0032-P04",
+          "doc_id": "DOC-20261125-0035",
+          "paragraph_id": "DOC-20261125-0035-P04",
           "speech_date": "2026-11-25",
           "title": "李대통령 \"공적임대주택, 중산층도 선택하는 주거사다리 역할\"",
           "event_name": "李대통령 \"공적임대주택, 중산층도 선택하는 주거사다리 역할\"",
@@ -276,8 +276,8 @@
           ]
         },
         {
-          "doc_id": "DOC-20261125-0036",
-          "paragraph_id": "DOC-20261125-0036-P04",
+          "doc_id": "DOC-20261125-0039",
+          "paragraph_id": "DOC-20261125-0039-P04",
           "speech_date": "2026-11-25",
           "title": "공적주택을 확실한 주거 선택지로 만들겠습니다",
           "event_name": "공적주택을 확실한 주거 선택지로 만들겠습니다",
@@ -295,8 +295,8 @@
           ]
         },
         {
-          "doc_id": "DOC-20261125-0040",
-          "paragraph_id": "DOC-20261125-0040-P07",
+          "doc_id": "DOC-20261125-0043",
+          "paragraph_id": "DOC-20261125-0043-P07",
           "speech_date": "2026-11-25",
           "title": "이재명 대통령, 공적주택 제대로 알리기 현장 방문 및 소통 간담회 관련 안귀령 부대변인 서면 브리핑",
           "event_name": "이재명 대통령, 공적주택 제대로 알리기 현장 방문 및 소통 간담회",
@@ -309,8 +309,8 @@
           "deadlines": []
         },
         {
-          "doc_id": "DOC-20261125-0029",
-          "paragraph_id": "DOC-20261125-0029-P06",
+          "doc_id": "DOC-20261125-0032",
+          "paragraph_id": "DOC-20261125-0032-P06",
           "speech_date": "2026-11-25",
           "title": "LH \"5년간 공적주택 50만호 착공\"…李대통령 \"초과 달성하라\"",
           "event_name": "LH \"5년간 공적주택 50만호 착공\"…李대통령 \"초과 달성하라\"",
@@ -323,8 +323,8 @@
           "deadlines": []
         },
         {
-          "doc_id": "DOC-20261124-0043",
-          "paragraph_id": "DOC-20261124-0043-P07",
+          "doc_id": "DOC-20261124-0046",
+          "paragraph_id": "DOC-20261124-0046-P07",
           "speech_date": "2026-11-24",
           "title": "李대통령 \"부동산시장 조정 예측돼…'미분양 불안' 해소해줘야\"",
           "event_name": "李대통령 \"부동산시장 조정 예측돼…'미분양 불안' 해소해줘야\"",
@@ -445,8 +445,8 @@
       "has_explicit_deadline": true,
       "related_speeches": [
         {
-          "doc_id": "DOC-20261125-0029",
-          "paragraph_id": "DOC-20261125-0029-P06",
+          "doc_id": "DOC-20261125-0032",
+          "paragraph_id": "DOC-20261125-0032-P06",
           "speech_date": "2026-11-25",
           "title": "LH \"5년간 공적주택 50만호 착공\"…李대통령 \"초과 달성하라\"",
           "event_name": "LH \"5년간 공적주택 50만호 착공\"…李대통령 \"초과 달성하라\"",
@@ -459,8 +459,8 @@
           "deadlines": []
         },
         {
-          "doc_id": "DOC-20261125-0040",
-          "paragraph_id": "DOC-20261125-0040-P04",
+          "doc_id": "DOC-20261125-0043",
+          "paragraph_id": "DOC-20261125-0043-P04",
           "speech_date": "2026-11-25",
           "title": "이재명 대통령, 공적주택 제대로 알리기 현장 방문 및 소통 간담회 관련 안귀령 부대변인 서면 브리핑",
           "event_name": "이재명 대통령, 공적주택 제대로 알리기 현장 방문 및 소통 간담회",
@@ -473,8 +473,8 @@
           "deadlines": []
         },
         {
-          "doc_id": "DOC-20260911-0805",
-          "paragraph_id": "DOC-20260911-0805-P07",
+          "doc_id": "DOC-20260911-0808",
+          "paragraph_id": "DOC-20260911-0808-P07",
           "speech_date": "2026-09-11",
           "title": "제46차 대통령 주재 수석보좌관회의 관련 강유정 수석대변인 브리핑",
           "event_name": "제46차 대통령 주재 수석보좌관회의",
@@ -487,8 +487,8 @@
           "deadlines": []
         },
         {
-          "doc_id": "DOC-20251222-2107",
-          "paragraph_id": "DOC-20251222-2107-P07",
+          "doc_id": "DOC-20251222-2110",
+          "paragraph_id": "DOC-20251222-2110-P07",
           "speech_date": "2025-12-22",
           "title": "우리 어르신들의 노고와 헌신에 머리 숙여 존경을 표합니다",
           "event_name": "우리 어르신들의 노고와 헌신에 머리 숙여 존경을 표합니다",
@@ -503,8 +503,8 @@
           "deadlines": []
         },
         {
-          "doc_id": "DOC-20251101-2314",
-          "paragraph_id": "DOC-20251101-2314-P09",
+          "doc_id": "DOC-20251101-2317",
+          "paragraph_id": "DOC-20251101-2317-P09",
           "speech_date": "2025-11-01",
           "title": "APEC 정상회의 의장국 기자회견 모두 발언",
           "event_name": "APEC 정상회의 의장국 기자회견 모두 발언",
@@ -625,8 +625,8 @@
       "has_explicit_deadline": true,
       "related_speeches": [
         {
-          "doc_id": "DOC-20261102-0241",
-          "paragraph_id": "DOC-20261102-0241-P35",
+          "doc_id": "DOC-20261102-0244",
+          "paragraph_id": "DOC-20261102-0244-P35",
           "speech_date": "2026-11-02",
           "title": "11/2(월) 2027년 예산안 시정연설",
           "event_name": "2027년 예산안 시정연설",
@@ -641,8 +641,8 @@
           "deadlines": []
         },
         {
-          "doc_id": "DOC-20261027-0309",
-          "paragraph_id": "DOC-20261027-0309-P06",
+          "doc_id": "DOC-20261027-0312",
+          "paragraph_id": "DOC-20261027-0312-P06",
           "speech_date": "2026-10-27",
           "title": "제46회 국무회의 결과 관련 강유정 수석대변인 서면 브리핑",
           "event_name": "제46회 국무회의 결과",
@@ -655,8 +655,8 @@
           "deadlines": []
         },
         {
-          "doc_id": "DOC-20260402-1649",
-          "paragraph_id": "DOC-20260402-1649-P14",
+          "doc_id": "DOC-20260402-1652",
+          "paragraph_id": "DOC-20260402-1652-P14",
           "speech_date": "2026-04-02",
           "title": "4/2(목) 2026 추가경정예산안 시정연설",
           "event_name": "2026 추가경정예산안 시정연설",
@@ -673,8 +673,8 @@
           "deadlines": []
         },
         {
-          "doc_id": "DOC-20250712-2745",
-          "paragraph_id": "DOC-20250712-2745-P07",
+          "doc_id": "DOC-20250712-2748",
+          "paragraph_id": "DOC-20250712-2748-P07",
           "speech_date": "2025-07-12",
           "title": "2025년 7월 12일 국민 여러분께 보고드립니다",
           "event_name": "2025년 7월 12일 국민 여러분께 보고드립니다",
@@ -687,8 +687,8 @@
           "deadlines": []
         },
         {
-          "doc_id": "DOC-20250712-2747",
-          "paragraph_id": "DOC-20250712-2747-P04",
+          "doc_id": "DOC-20250712-2750",
+          "paragraph_id": "DOC-20250712-2750-P04",
           "speech_date": "2025-07-12",
           "title": "국민과 함께 경제 회복의 길로 나아가겠습니다",
           "event_name": "국민과 함께 경제 회복의 길로 나아가겠습니다",
@@ -794,8 +794,8 @@
       "has_explicit_deadline": true,
       "related_speeches": [
         {
-          "doc_id": "DOC-20261126-0028",
-          "paragraph_id": "DOC-20261126-0028-P17",
+          "doc_id": "DOC-20261126-0031",
+          "paragraph_id": "DOC-20261126-0031-P17",
           "speech_date": "2026-11-26",
           "title": "제54차 대통령 주재 수석 보좌관회의 관련 김성완 대변인 서면 브리핑",
           "event_name": "제54차 대통령 주재 수석 보좌관회의",
@@ -808,8 +808,8 @@
           "deadlines": []
         },
         {
-          "doc_id": "DOC-20261124-0046",
-          "paragraph_id": "DOC-20261124-0046-P01",
+          "doc_id": "DOC-20261124-0049",
+          "paragraph_id": "DOC-20261124-0049-P01",
           "speech_date": "2026-11-24",
           "title": "李대통령 \"종교활동 빙자 불법행위…실효적 조치 검토해야\"",
           "event_name": "李대통령 \"종교활동 빙자 불법행위…실효적 조치 검토해야\"",
@@ -822,8 +822,8 @@
           "deadlines": []
         },
         {
-          "doc_id": "DOC-20261103-0228",
-          "paragraph_id": "DOC-20261103-0228-P20",
+          "doc_id": "DOC-20261103-0231",
+          "paragraph_id": "DOC-20261103-0231-P20",
           "speech_date": "2026-11-03",
           "title": "제47회 국무회의 결과 관련 김성완 대변인 서면 브리핑",
           "event_name": "제47회 국무회의 결과",
@@ -838,8 +838,8 @@
           "deadlines": []
         },
         {
-          "doc_id": "DOC-20261006-0507",
-          "paragraph_id": "DOC-20261006-0507-P07",
+          "doc_id": "DOC-20261006-0510",
+          "paragraph_id": "DOC-20261006-0510-P07",
           "speech_date": "2026-10-06",
           "title": "李대통령 \"농지 전용해 태양광사업하면 몇배 소득…지금이 기회\"",
           "event_name": "李대통령 \"농지 전용해 태양광사업하면 몇배 소득…지금이 기회\"",
@@ -854,8 +854,8 @@
           "deadlines": []
         },
         {
-          "doc_id": "DOC-20251209-2139",
-          "paragraph_id": "DOC-20251209-2139-P10",
+          "doc_id": "DOC-20251209-2142",
+          "paragraph_id": "DOC-20251209-2142-P10",
           "speech_date": "2025-12-09",
           "title": "제53회 국무회의 결과 관련 강유정 대변인 브리핑",
           "event_name": "제53회 국무회의 결과",
@@ -941,8 +941,8 @@
       "has_explicit_deadline": true,
       "related_speeches": [
         {
-          "doc_id": "DOC-20261125-0034",
-          "paragraph_id": "DOC-20261125-0034-P05",
+          "doc_id": "DOC-20261125-0037",
+          "paragraph_id": "DOC-20261125-0037-P05",
           "speech_date": "2026-11-25",
           "title": "李대통령 \"가정폭력, 피해자가 처벌 불원해도 책임묻게 법 개정\"",
           "event_name": "李대통령 \"가정폭력, 피해자가 처벌 불원해도 책임묻게 법 개정\"",
@@ -955,8 +955,8 @@
           "deadlines": []
         },
         {
-          "doc_id": "DOC-20261125-0034",
-          "paragraph_id": "DOC-20261125-0034-P02",
+          "doc_id": "DOC-20261125-0037",
+          "paragraph_id": "DOC-20261125-0037-P02",
           "speech_date": "2026-11-25",
           "title": "李대통령 \"가정폭력, 피해자가 처벌 불원해도 책임묻게 법 개정\"",
           "event_name": "李대통령 \"가정폭력, 피해자가 처벌 불원해도 책임묻게 법 개정\"",
@@ -969,8 +969,8 @@
           "deadlines": []
         },
         {
-          "doc_id": "DOC-20261125-0038",
-          "paragraph_id": "DOC-20261125-0038-P06",
+          "doc_id": "DOC-20261125-0041",
+          "paragraph_id": "DOC-20261125-0041-P06",
           "speech_date": "2026-11-25",
           "title": "여성이 두려움 없이 살아갈 수 있는 사회, 나라의 책무입니다.",
           "event_name": "여성이 두려움 없이 살아갈 수 있는 사회, 나라의 책무입니다.",
@@ -983,8 +983,8 @@
           "deadlines": []
         },
         {
-          "doc_id": "DOC-20261103-0228",
-          "paragraph_id": "DOC-20261103-0228-P16",
+          "doc_id": "DOC-20261103-0231",
+          "paragraph_id": "DOC-20261103-0231-P16",
           "speech_date": "2026-11-03",
           "title": "제47회 국무회의 결과 관련 김성완 대변인 서면 브리핑",
           "event_name": "제47회 국무회의 결과",
@@ -1001,8 +1001,8 @@
           "deadlines": []
         },
         {
-          "doc_id": "DOC-20261023-0332",
-          "paragraph_id": "DOC-20261023-0332-P13",
+          "doc_id": "DOC-20261023-0335",
+          "paragraph_id": "DOC-20261023-0335-P13",
           "speech_date": "2026-10-23",
           "title": "이재명 대통령 주재 초안전사회 범정부 대응회의 관련 강유정 수석대변인 서면 브리핑",
           "event_name": "이재명 대통령 주재 초안전사회 범정부 대응회의",
@@ -1019,21 +1019,21 @@
       ],
       "related_followup_docs": [
         {
-          "doc_id": "koreakr_press_release_156790984",
-          "title": "인신매매등 피해자 보호·지원을 위한 관계부처 협력 강화",
+          "doc_id": "koreakr_press_release_156791470",
+          "title": "초등돌봄 신청, '정부24'에서 한 번에!",
           "ministry": "성평등가족부",
-          "published_date": "2026-11-26",
-          "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156790984",
+          "published_date": "2026-11-30",
+          "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156791470",
           "summary": "“이 자료는 성평등가족부의 보도자료를 전재하여 제공함을 알려드립니다.”",
           "explicit_citation": false,
           "match_status": "자동 연결 후보 (주제·부처·시기 일치)"
         },
         {
-          "doc_id": "koreakr_press_release_156790986",
-          "title": "청소년 돌봄부터 디지털 시민교육까지 2026년 청소년활동진흥사업 성과공유회 개최",
+          "doc_id": "koreakr_press_release_156790984",
+          "title": "인신매매등 피해자 보호·지원을 위한 관계부처 협력 강화",
           "ministry": "성평등가족부",
           "published_date": "2026-11-26",
-          "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156790986",
+          "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156790984",
           "summary": "“이 자료는 성평등가족부의 보도자료를 전재하여 제공함을 알려드립니다.”",
           "explicit_citation": false,
           "match_status": "자동 연결 후보 (주제·부처·시기 일치)"
@@ -1112,8 +1112,8 @@
       "has_explicit_deadline": false,
       "related_speeches": [
         {
-          "doc_id": "DOC-20261124-0048",
-          "paragraph_id": "DOC-20261124-0048-P15",
+          "doc_id": "DOC-20261124-0051",
+          "paragraph_id": "DOC-20261124-0051-P15",
           "speech_date": "2026-11-24",
           "title": "제50회 국무회의 결과 관련 김성완 대변인 서면 브리핑",
           "event_name": "제50회 국무회의 결과",
@@ -1128,8 +1128,8 @@
           "deadlines": []
         },
         {
-          "doc_id": "DOC-20261124-0047",
-          "paragraph_id": "DOC-20261124-0047-P04",
+          "doc_id": "DOC-20261124-0050",
+          "paragraph_id": "DOC-20261124-0050-P04",
           "speech_date": "2026-11-24",
           "title": "李대통령 \"시험 부정행위, 중대범죄…엄두도 못 내게 처벌 강화\"(종합)",
           "event_name": "李대통령 \"시험 부정행위, 중대범죄…엄두도 못 내게 처벌 강화\"(종합)",
@@ -1142,8 +1142,8 @@
           "deadlines": []
         },
         {
-          "doc_id": "DOC-20261120-0065",
-          "paragraph_id": "DOC-20261120-0065-P04",
+          "doc_id": "DOC-20261120-0068",
+          "paragraph_id": "DOC-20261120-0068-P04",
           "speech_date": "2026-11-20",
           "title": "李대통령 \"AI 부정 등 환경변화…국가시험 A부터 Z까지 개편\"",
           "event_name": "李대통령 \"AI 부정 등 환경변화…국가시험 A부터 Z까지 개편\"",
@@ -1158,8 +1158,8 @@
           ]
         },
         {
-          "doc_id": "DOC-20260417-1589",
-          "paragraph_id": "DOC-20260417-1589-P03",
+          "doc_id": "DOC-20260417-1592",
+          "paragraph_id": "DOC-20260417-1592-P03",
           "speech_date": "2026-04-17",
           "title": "공공기관 및 유관기관 업무보고 관련 전은수 대변인 서면 브리핑",
           "event_name": "공공기관 및 유관기관 업무보고",
@@ -1172,8 +1172,8 @@
           "deadlines": []
         },
         {
-          "doc_id": "DOC-20251209-2139",
-          "paragraph_id": "DOC-20251209-2139-P12",
+          "doc_id": "DOC-20251209-2142",
+          "paragraph_id": "DOC-20251209-2142-P12",
           "speech_date": "2025-12-09",
           "title": "제53회 국무회의 결과 관련 강유정 대변인 브리핑",
           "event_name": "제53회 국무회의 결과",
@@ -1297,8 +1297,8 @@
       "has_explicit_deadline": true,
       "related_speeches": [
         {
-          "doc_id": "DOC-20261124-0048",
-          "paragraph_id": "DOC-20261124-0048-P08",
+          "doc_id": "DOC-20261124-0051",
+          "paragraph_id": "DOC-20261124-0051-P08",
           "speech_date": "2026-11-24",
           "title": "제50회 국무회의 결과 관련 김성완 대변인 서면 브리핑",
           "event_name": "제50회 국무회의 결과",
@@ -1311,8 +1311,8 @@
           "deadlines": []
         },
         {
-          "doc_id": "DOC-20261124-0047",
-          "paragraph_id": "DOC-20261124-0047-P04",
+          "doc_id": "DOC-20261124-0050",
+          "paragraph_id": "DOC-20261124-0050-P04",
           "speech_date": "2026-11-24",
           "title": "李대통령 \"시험 부정행위, 중대범죄…엄두도 못 내게 처벌 강화\"(종합)",
           "event_name": "李대통령 \"시험 부정행위, 중대범죄…엄두도 못 내게 처벌 강화\"(종합)",
@@ -1325,8 +1325,8 @@
           "deadlines": []
         },
         {
-          "doc_id": "DOC-20261120-0065",
-          "paragraph_id": "DOC-20261120-0065-P11",
+          "doc_id": "DOC-20261120-0068",
+          "paragraph_id": "DOC-20261120-0068-P11",
           "speech_date": "2026-11-20",
           "title": "李대통령 \"AI 부정 등 환경변화…국가시험 A부터 Z까지 개편\"",
           "event_name": "李대통령 \"AI 부정 등 환경변화…국가시험 A부터 Z까지 개편\"",
@@ -1339,8 +1339,8 @@
           "deadlines": []
         },
         {
-          "doc_id": "DOC-20261117-0097",
-          "paragraph_id": "DOC-20261117-0097-P03",
+          "doc_id": "DOC-20261117-0100",
+          "paragraph_id": "DOC-20261117-0100-P03",
           "speech_date": "2026-11-17",
           "title": "李대통령 \"부정행위는 중대범죄…수능 신뢰 절대 흔들려선 안돼\"(종합)",
           "event_name": "李대통령 \"부정행위는 중대범죄…수능 신뢰 절대 흔들려선 안돼\"(종합)",
@@ -1353,8 +1353,8 @@
           "deadlines": []
         },
         {
-          "doc_id": "DOC-20261117-0106",
-          "paragraph_id": "DOC-20261117-0106-P03",
+          "doc_id": "DOC-20261117-0109",
+          "paragraph_id": "DOC-20261117-0109-P03",
           "speech_date": "2026-11-17",
           "title": "이재명 대통령 주재 '대학수학능력시험 비상 점검회의' 관련 강유정 수석 대변인 서면 브리핑",
           "event_name": "이재명 대통령 주재 '대학수학능력시험 비상 점검회의' 관련 강유정 수석 대변인 서면 브리핑",
@@ -1475,8 +1475,8 @@
       "has_explicit_deadline": true,
       "related_speeches": [
         {
-          "doc_id": "DOC-20261124-0048",
-          "paragraph_id": "DOC-20261124-0048-P07",
+          "doc_id": "DOC-20261124-0051",
+          "paragraph_id": "DOC-20261124-0051-P07",
           "speech_date": "2026-11-24",
           "title": "제50회 국무회의 결과 관련 김성완 대변인 서면 브리핑",
           "event_name": "제50회 국무회의 결과",
@@ -1489,8 +1489,8 @@
           "deadlines": []
         },
         {
-          "doc_id": "DOC-20261016-0389",
-          "paragraph_id": "DOC-20261016-0389-P05",
+          "doc_id": "DOC-20261016-0392",
+          "paragraph_id": "DOC-20261016-0392-P05",
           "speech_date": "2026-10-16",
           "title": "李대통령 \"부마항쟁과 5·18, 헌법에 담아야\"…개헌 논의 요청(종합)",
           "event_name": "李대통령 \"부마항쟁과 5·18, 헌법에 담아야\"…개헌 논의 요청(종합)",
@@ -1503,8 +1503,8 @@
           "deadlines": []
         },
         {
-          "doc_id": "DOC-20251204-2157",
-          "paragraph_id": "DOC-20251204-2157-P04",
+          "doc_id": "DOC-20251204-2160",
+          "paragraph_id": "DOC-20251204-2160-P04",
           "speech_date": "2025-12-04",
           "title": "대통령 주재 제17차 수석보좌관 회의 관련 강유정 대변인 브리핑",
           "event_name": "대통령 주재 제17차 수석보좌관 회의",
@@ -1517,8 +1517,8 @@
           "deadlines": []
         },
         {
-          "doc_id": "DOC-20251203-2166",
-          "paragraph_id": "DOC-20251203-2166-P11",
+          "doc_id": "DOC-20251203-2169",
+          "paragraph_id": "DOC-20251203-2169-P11",
           "speech_date": "2025-12-03",
           "title": "빛의 혁명 1주년을 맞아 국민께 드리는 말씀",
           "event_name": "빛의 혁명 1주년을 맞아 국민께 드리는 말씀",
@@ -1531,8 +1531,8 @@
           "deadlines": []
         },
         {
-          "doc_id": "DOC-20251203-2167",
-          "paragraph_id": "DOC-20251203-2167-P08",
+          "doc_id": "DOC-20251203-2170",
+          "paragraph_id": "DOC-20251203-2170-P08",
           "speech_date": "2025-12-03",
           "title": "5부 요인 초청 오찬 관련 이규연 홍보소통수석 브리핑",
           "event_name": "5부 요인 초청 오찬 관련 이규연 홍보소통수석 브리핑",
@@ -1654,8 +1654,8 @@
       "has_explicit_deadline": true,
       "related_speeches": [
         {
-          "doc_id": "DOC-20261124-0048",
-          "paragraph_id": "DOC-20261124-0048-P05",
+          "doc_id": "DOC-20261124-0051",
+          "paragraph_id": "DOC-20261124-0051-P05",
           "speech_date": "2026-11-24",
           "title": "제50회 국무회의 결과 관련 김성완 대변인 서면 브리핑",
           "event_name": "제50회 국무회의 결과",
@@ -1671,8 +1671,8 @@
           "deadlines": []
         },
         {
-          "doc_id": "DOC-20261123-0051",
-          "paragraph_id": "DOC-20261123-0051-P08",
+          "doc_id": "DOC-20261123-0054",
+          "paragraph_id": "DOC-20261123-0054-P08",
           "speech_date": "2026-11-23",
           "title": "李대통령 지지율 37.3%로 2주연속 소폭상승…30%대 중후반 횡보[리얼미터](종합)",
           "event_name": "李대통령 지지율 37.3%로 2주연속 소폭상승…30%대 중후반 횡보[리얼미터](종합)",
@@ -1687,8 +1687,8 @@
           "deadlines": []
         },
         {
-          "doc_id": "DOC-20261121-0057",
-          "paragraph_id": "DOC-20261121-0057-P06",
+          "doc_id": "DOC-20261121-0060",
+          "paragraph_id": "DOC-20261121-0060-P06",
           "speech_date": "2026-11-21",
           "title": "李대통령 \"수능 부정행위 신고포상금 건당 최소 1억…행위자수만큼 가산\"",
           "event_name": "李대통령 \"수능 부정행위 신고포상금 건당 최소 1억…행위자수만큼 가산\"",
@@ -1703,8 +1703,8 @@
           "deadlines": []
         },
         {
-          "doc_id": "DOC-20261120-0073",
-          "paragraph_id": "DOC-20261120-0073-P02",
+          "doc_id": "DOC-20261120-0076",
+          "paragraph_id": "DOC-20261120-0076-P02",
           "speech_date": "2026-11-20",
           "title": "제53차 대통령 주재 수석보좌관회의 관련 강유정 수석대변인 서면브리핑",
           "event_name": "제53차 대통령 주재 수석보좌관회의",
@@ -1719,8 +1719,8 @@
           "deadlines": []
         },
         {
-          "doc_id": "DOC-20260106-2056",
-          "paragraph_id": "DOC-20260106-2056-P13",
+          "doc_id": "DOC-20260106-2059",
+          "paragraph_id": "DOC-20260106-2059-P13",
           "speech_date": "2026-01-06",
           "title": "이재명 대통령 천지닝 상하이 당서기 접견 및 만찬 관련 강유정 대변인 브리핑",
           "event_name": "이재명 대통령 천지닝 상하이 당서기 접견 및 만찬",
@@ -1841,8 +1841,8 @@
       "has_explicit_deadline": true,
       "related_speeches": [
         {
-          "doc_id": "DOC-20261124-0048",
-          "paragraph_id": "DOC-20261124-0048-P10",
+          "doc_id": "DOC-20261124-0051",
+          "paragraph_id": "DOC-20261124-0051-P10",
           "speech_date": "2026-11-24",
           "title": "제50회 국무회의 결과 관련 김성완 대변인 서면 브리핑",
           "event_name": "제50회 국무회의 결과",
@@ -1855,8 +1855,8 @@
           "deadlines": []
         },
         {
-          "doc_id": "DOC-20261111-0153",
-          "paragraph_id": "DOC-20261111-0153-P11",
+          "doc_id": "DOC-20261111-0156",
+          "paragraph_id": "DOC-20261111-0156-P11",
           "speech_date": "2026-11-11",
           "title": "李대통령 \"농지개혁·CPTPP, 농업인에 도움이 되도록 추진\"(종합)",
           "event_name": "李대통령 \"농지개혁·CPTPP, 농업인에 도움이 되도록 추진\"(종합)",
@@ -1871,8 +1871,8 @@
           "deadlines": []
         },
         {
-          "doc_id": "DOC-20261111-0155",
-          "paragraph_id": "DOC-20261111-0155-P02",
+          "doc_id": "DOC-20261111-0158",
+          "paragraph_id": "DOC-20261111-0158-P02",
           "speech_date": "2026-11-11",
           "title": "앞으로 입찰 담합 꿈도 꾸지 마십시오.",
           "event_name": "앞으로 입찰 담합 꿈도 꾸지 마십시오.",
@@ -1887,8 +1887,8 @@
           "deadlines": []
         },
         {
-          "doc_id": "DOC-20260804-1049",
-          "paragraph_id": "DOC-20260804-1049-P01",
+          "doc_id": "DOC-20260804-1052",
+          "paragraph_id": "DOC-20260804-1052-P01",
           "speech_date": "2026-08-04",
           "title": "李대통령 \"공정위, 경제檢 역할 제대로…담합 꿈 못꾸게 해달라\"",
           "event_name": "李대통령 \"공정위, 경제檢 역할 제대로…담합 꿈 못꾸게 해달라\"",
@@ -1903,8 +1903,8 @@
           "deadlines": []
         },
         {
-          "doc_id": "DOC-20260714-1162",
-          "paragraph_id": "DOC-20260714-1162-P10",
+          "doc_id": "DOC-20260714-1165",
+          "paragraph_id": "DOC-20260714-1165-P10",
           "speech_date": "2026-07-14",
           "title": "제30회 국무회의 관련 강유정 수석대변인 서면 브리핑",
           "event_name": "제30회 국무회의",
@@ -2034,8 +2034,8 @@
       "has_explicit_deadline": true,
       "related_speeches": [
         {
-          "doc_id": "DOC-20261112-0142",
-          "paragraph_id": "DOC-20261112-0142-P03",
+          "doc_id": "DOC-20261112-0145",
+          "paragraph_id": "DOC-20261112-0145-P03",
           "speech_date": "2026-11-12",
           "title": "李대통령 \"국내 자본시장 여전히 저평가…생태계 혁신 박차\"",
           "event_name": "李대통령 \"국내 자본시장 여전히 저평가…생태계 혁신 박차\"",
@@ -2048,8 +2048,8 @@
           "deadlines": []
         },
         {
-          "doc_id": "DOC-20260928-0627",
-          "paragraph_id": "DOC-20260928-0627-P03",
+          "doc_id": "DOC-20260928-0630",
+          "paragraph_id": "DOC-20260928-0630-P03",
           "speech_date": "2026-09-28",
           "title": "9/28(월) ‘코리아 프리미엄 위크’ 영상 축사",
           "event_name": "‘코리아 프리미엄 위크’ 영상 축사",
@@ -2062,8 +2062,8 @@
           "deadlines": []
         },
         {
-          "doc_id": "DOC-20260512-1497",
-          "paragraph_id": "DOC-20260512-1497-P07",
+          "doc_id": "DOC-20260512-1500",
+          "paragraph_id": "DOC-20260512-1500-P07",
           "speech_date": "2026-05-12",
           "title": "제21회 국무회의 겸 제8차 비상경제점검회의 관련 강유정 수석대변인 서면 브리핑",
           "event_name": "제21회 국무회의 겸 제8차 비상경제점검회의",
@@ -2078,8 +2078,8 @@
           "deadlines": []
         },
         {
-          "doc_id": "DOC-20250925-2454",
-          "paragraph_id": "DOC-20250925-2454-P04",
+          "doc_id": "DOC-20250925-2457",
+          "paragraph_id": "DOC-20250925-2457-P04",
           "speech_date": "2025-09-25",
           "title": "코리아 디스카운트를 끝내고, 코리아 프리미엄 시대를 열겠습니다",
           "event_name": "코리아 디스카운트를 끝내고, 코리아 프리미엄 시대를 열겠습니다",
@@ -2094,8 +2094,8 @@
           ]
         },
         {
-          "doc_id": "DOC-20250611-2873",
-          "paragraph_id": "DOC-20250611-2873-P03",
+          "doc_id": "DOC-20250611-2876",
+          "paragraph_id": "DOC-20250611-2876-P03",
           "speech_date": "2025-06-11",
           "title": "불공정거래 근절을 위한 현장 간담회",
           "event_name": "불공정거래 근절을 위한 현장 간담회",
@@ -2209,8 +2209,8 @@
       "has_explicit_deadline": true,
       "related_speeches": [
         {
-          "doc_id": "DOC-20261020-0367",
-          "paragraph_id": "DOC-20261020-0367-P06",
+          "doc_id": "DOC-20261020-0370",
+          "paragraph_id": "DOC-20261020-0370-P06",
           "speech_date": "2026-10-20",
           "title": "제45회 국무회의 결과 관련 강유정 수석대변인 서면 브리핑",
           "event_name": "제45회 국무회의 결과",
@@ -2223,8 +2223,8 @@
           "deadlines": []
         },
         {
-          "doc_id": "DOC-20260811-1008",
-          "paragraph_id": "DOC-20260811-1008-P07",
+          "doc_id": "DOC-20260811-1011",
+          "paragraph_id": "DOC-20260811-1011-P07",
           "speech_date": "2026-08-11",
           "title": "李대통령 \"제복입은 영웅 지키는 것이 국가와 국민 지키는 것\"",
           "event_name": "李대통령 \"제복입은 영웅 지키는 것이 국가와 국민 지키는 것\"",
@@ -2237,8 +2237,8 @@
           "deadlines": []
         },
         {
-          "doc_id": "DOC-20260811-1019",
-          "paragraph_id": "DOC-20260811-1019-P05",
+          "doc_id": "DOC-20260811-1022",
+          "paragraph_id": "DOC-20260811-1022-P05",
           "speech_date": "2026-08-11",
           "title": "이재명 대통령, 국립소방병원 개원식 관련 안귀령 부대변인 서면브리핑",
           "event_name": "이재명 대통령, 국립소방병원 개원식",
@@ -2253,8 +2253,8 @@
           "deadlines": []
         },
         {
-          "doc_id": "DOC-20260624-1284",
-          "paragraph_id": "DOC-20260624-1284-P16",
+          "doc_id": "DOC-20260624-1287",
+          "paragraph_id": "DOC-20260624-1287-P16",
           "speech_date": "2026-06-24",
           "title": "이재명 대통령, 해병대 연평부대 격려 방문 관련 강유정 수석대변인 서면 브리핑",
           "event_name": "이재명 대통령, 해병대 연평부대 격려 방문",
@@ -2269,8 +2269,8 @@
           "deadlines": []
         },
         {
-          "doc_id": "DOC-20260321-1716",
-          "paragraph_id": "DOC-20260321-1716-P15",
+          "doc_id": "DOC-20260321-1719",
+          "paragraph_id": "DOC-20260321-1719-P15",
           "speech_date": "2026-03-21",
           "title": "이재명 대통령, 대전 대덕구 안전공업 화재 현장 점검 관련 강유정 대변인 서면 브리핑",
           "event_name": "이재명 대통령, 대전 대덕구 안전공업 화재 현장 점검",
@@ -2387,8 +2387,8 @@
       "has_explicit_deadline": true,
       "related_speeches": [
         {
-          "doc_id": "DOC-20261128-0007",
-          "paragraph_id": "DOC-20261128-0007-P10",
+          "doc_id": "DOC-20261128-0010",
+          "paragraph_id": "DOC-20261128-0010-P10",
           "speech_date": "2026-11-28",
           "title": "11/28(토) 동해 GS 인공지능 데이터센터 착공식 이재명 대통령 축사",
           "event_name": "동해 GS 인공지능 데이터센터 착공식 이재명 대통령 축사",
@@ -2401,8 +2401,8 @@
           "deadlines": []
         },
         {
-          "doc_id": "DOC-20261128-0009",
-          "paragraph_id": "DOC-20261128-0009-P05",
+          "doc_id": "DOC-20261128-0012",
+          "paragraph_id": "DOC-20261128-0012-P05",
           "speech_date": "2026-11-28",
           "title": "강원 동해에서 대한민국 인공지능 산업의 새로운 도약이 시작됩니다.",
           "event_name": "강원 동해에서 대한민국 인공지능 산업의 새로운 도약이 시작됩니다.",
@@ -2415,8 +2415,8 @@
           "deadlines": []
         },
         {
-          "doc_id": "DOC-20261121-0058",
-          "paragraph_id": "DOC-20261121-0058-P16",
+          "doc_id": "DOC-20261121-0061",
+          "paragraph_id": "DOC-20261121-0061-P16",
           "speech_date": "2026-11-21",
           "title": "李대통령 \"AI데이터센터·메모리 수요 더 늘 것…속도가 생명\"(종합)",
           "event_name": "李대통령 \"AI데이터센터·메모리 수요 더 늘 것…속도가 생명\"(종합)",
@@ -2429,8 +2429,8 @@
           "deadlines": []
         },
         {
-          "doc_id": "DOC-20261112-0150",
-          "paragraph_id": "DOC-20261112-0150-P24",
+          "doc_id": "DOC-20261112-0153",
+          "paragraph_id": "DOC-20261112-0153-P24",
           "speech_date": "2026-11-12",
           "title": "이재명 대통령 주재 메가프로젝트 제4차 민관합동 점검회의 관련 김성완 대변인 서면 브리핑",
           "event_name": "이재명 대통령 주재 메가프로젝트 제4차 민관합동 점검회의",
@@ -2443,8 +2443,8 @@
           "deadlines": []
         },
         {
-          "doc_id": "DOC-20260929-0611",
-          "paragraph_id": "DOC-20260929-0611-P02",
+          "doc_id": "DOC-20260929-0614",
+          "paragraph_id": "DOC-20260929-0614-P02",
           "speech_date": "2026-09-29",
           "title": "에너지 환경부 김성환 장관님과 공직자 여러분 정말 잘 하셨습니다.",
           "event_name": "에너지 환경부 김성환 장관님과 공직자 여러분 정말 잘 하셨습니다.",
@@ -2576,8 +2576,8 @@
       "has_explicit_deadline": true,
       "related_speeches": [
         {
-          "doc_id": "DOC-20261121-0058",
-          "paragraph_id": "DOC-20261121-0058-P05",
+          "doc_id": "DOC-20261121-0061",
+          "paragraph_id": "DOC-20261121-0061-P05",
           "speech_date": "2026-11-21",
           "title": "李대통령 \"AI데이터센터·메모리 수요 더 늘 것…속도가 생명\"(종합)",
           "event_name": "李대통령 \"AI데이터센터·메모리 수요 더 늘 것…속도가 생명\"(종합)",
@@ -2590,8 +2590,8 @@
           "deadlines": []
         },
         {
-          "doc_id": "DOC-20261113-0134",
-          "paragraph_id": "DOC-20261113-0134-P12",
+          "doc_id": "DOC-20261113-0137",
+          "paragraph_id": "DOC-20261113-0137-P12",
           "speech_date": "2026-11-13",
           "title": "李대통령 주재로 100분간 자본시장 정책 간담회…체질개선 논의",
           "event_name": "李대통령 주재로 100분간 자본시장 정책 간담회…체질개선 논의",
@@ -2604,8 +2604,8 @@
           "deadlines": []
         },
         {
-          "doc_id": "DOC-20261112-0150",
-          "paragraph_id": "DOC-20261112-0150-P24",
+          "doc_id": "DOC-20261112-0153",
+          "paragraph_id": "DOC-20261112-0153-P24",
           "speech_date": "2026-11-12",
           "title": "이재명 대통령 주재 메가프로젝트 제4차 민관합동 점검회의 관련 김성완 대변인 서면 브리핑",
           "event_name": "이재명 대통령 주재 메가프로젝트 제4차 민관합동 점검회의",
@@ -2618,8 +2618,8 @@
           "deadlines": []
         },
         {
-          "doc_id": "DOC-20261102-0241",
-          "paragraph_id": "DOC-20261102-0241-P45",
+          "doc_id": "DOC-20261102-0244",
+          "paragraph_id": "DOC-20261102-0244-P45",
           "speech_date": "2026-11-02",
           "title": "11/2(월) 2027년 예산안 시정연설",
           "event_name": "2027년 예산안 시정연설",
@@ -2632,8 +2632,8 @@
           "deadlines": []
         },
         {
-          "doc_id": "DOC-20260629-1256",
-          "paragraph_id": "DOC-20260629-1256-P02",
+          "doc_id": "DOC-20260629-1259",
+          "paragraph_id": "DOC-20260629-1259-P02",
           "speech_date": "2026-06-29",
           "title": "지역이 선도하고 세계로 뻗어나갈 '한국형 AI산업혁명'이 시작됩니다.",
           "event_name": "지역이 선도하고 세계로 뻗어나갈 '한국형 AI산업혁명'이 시작됩니다.",
@@ -2749,8 +2749,8 @@
       "has_explicit_deadline": true,
       "related_speeches": [
         {
-          "doc_id": "DOC-20261102-0236",
-          "paragraph_id": "DOC-20261102-0236-P15",
+          "doc_id": "DOC-20261102-0239",
+          "paragraph_id": "DOC-20261102-0239-P15",
           "speech_date": "2026-11-02",
           "title": "李대통령 \"불평등 양극화 그늘 여전…'모두의 성장' 대전환해야\"(종합)",
           "event_name": "李대통령 \"불평등 양극화 그늘 여전…'모두의 성장' 대전환해야\"(종합)",
@@ -2767,8 +2767,8 @@
           ]
         },
         {
-          "doc_id": "DOC-20261102-0241",
-          "paragraph_id": "DOC-20261102-0241-P23",
+          "doc_id": "DOC-20261102-0244",
+          "paragraph_id": "DOC-20261102-0244-P23",
           "speech_date": "2026-11-02",
           "title": "11/2(월) 2027년 예산안 시정연설",
           "event_name": "2027년 예산안 시정연설",
@@ -2784,8 +2784,8 @@
           "deadlines": []
         },
         {
-          "doc_id": "DOC-20261022-0335",
-          "paragraph_id": "DOC-20261022-0335-P04",
+          "doc_id": "DOC-20261022-0338",
+          "paragraph_id": "DOC-20261022-0338-P04",
           "speech_date": "2026-10-22",
           "title": "李대통령 \"잠재성장률 역사적 전환점…균형성장 마중물 삼아야\"",
           "event_name": "李대통령 \"잠재성장률 역사적 전환점…균형성장 마중물 삼아야\"",
@@ -2798,8 +2798,8 @@
           "deadlines": []
         },
         {
-          "doc_id": "DOC-20260918-0738",
-          "paragraph_id": "DOC-20260918-0738-P36",
+          "doc_id": "DOC-20260918-0741",
+          "paragraph_id": "DOC-20260918-0741-P36",
           "speech_date": "2026-09-18",
           "title": "9/18(금) 이재명 대통령 기자회견 모두발언",
           "event_name": "이재명 대통령 기자회견 모두발언",
@@ -2812,8 +2812,8 @@
           "deadlines": []
         },
         {
-          "doc_id": "DOC-20260827-0912",
-          "paragraph_id": "DOC-20260827-0912-P03",
+          "doc_id": "DOC-20260827-0915",
+          "paragraph_id": "DOC-20260827-0915-P03",
           "speech_date": "2026-08-27",
           "title": "이재명 대통령, 시장·군수·구청장 초청 오찬 간담회 관련 안귀령 부대변인 서면 브리핑",
           "event_name": "이재명 대통령, 시장·군수·구청장 초청 오찬 간담회",
@@ -2838,22 +2838,22 @@
           "match_status": "확정 연결 (공식 문서 근거 확인)"
         },
         {
+          "doc_id": "koreakr_policy_news_148973950",
+          "title": "지방우대지수 최초 마련…서울에서 멀수록 더 지원",
+          "ministry": "행정안전부",
+          "published_date": "2026-10-20",
+          "url": "https://www.korea.kr/news/policyNewsView.do?newsId=148973950",
+          "summary": "정부가 서울과의 거리, 지역 발전 정도, 인구감소지역 여부 등을 반영한 '지방우대지수'를 마련하고 2027년부터 재정·세제·규제·조달 등 정책에 활용한다.\n행정안전부는 지방우대지수 마련에 관한 규정을 담은 '지방자치분권 및 지역균형발전에 관한 특별법 시행령' 개정안이 20일 국무회의에서 의결됐다고 밝혔다.\n지방우대지수의 구체적인 산정 기준과 활용 방안 등을 담은 '지방우대지수 운영 및 관리 규정' 고시 제정안은 21일부터 12일간 행정예고된다.\n정부는 수도권 집중과 지방소멸 위기에 대응하기 위해 …",
+          "explicit_citation": true,
+          "match_status": "확정 연결 (공식 문서 근거 확인)"
+        },
+        {
           "doc_id": "koreakr_policy_news_148973945",
           "title": "이 대통령, \"모든 위협으로부터 국민 일상 지키는 데 국정 역량 집중\"",
           "ministry": "정부 합동·관계부처",
           "published_date": "2026-10-20",
           "url": "https://www.korea.kr/news/policyNewsView.do?newsId=148973945",
           "summary": "이재명 대통령이 \"국가는 모든 위협으로부터 국민의 일상을 안전하게 지켜야 할 책무가 있다\"면서 \"국민의 목숨을 살리는 정부, 국민의 일상을 지키는 나라를 만드는 데 국정 역량을 집중해야 한다\"고 강조했다.\n이 대통령은 20일 청와대에서 열린 국무회의 모두발언에서 \"국민의 생명과 안전을 위해 목숨 바쳐 헌신한 고(故) 김진석 소방위를 우리 국민들은 영원히 기억할 것\"이라며 이 같이 밝혔다.\n이재명 대통령이 20일 청와대에서 열린 국무회의에서 발언하고 있다. 2026.10.20 (ⓒ뉴스1, 청와대통신…",
-          "explicit_citation": true,
-          "match_status": "확정 연결 (공식 문서 근거 확인)"
-        },
-        {
-          "doc_id": "koreakr_policy_news_148973950",
-          "title": "지방우대지수 최초 마련…서울에서 멀수록 더 지원",
-          "ministry": "행정안전부",
-          "published_date": "2026-10-02",
-          "url": "https://www.korea.kr/news/policyNewsView.do?newsId=148973950",
-          "summary": "정부가 서울과의 거리, 지역 발전 정도, 인구감소지역 여부 등을 반영한 '지방우대지수'를 마련하고 2027년부터 재정·세제·규제·조달 등 정책에 활용한다.\n행정안전부는 지방우대지수 마련에 관한 규정을 담은 '지방자치분권 및 지역균형발전에 관한 특별법 시행령' 개정안이 20일 국무회의에서 의결됐다고 밝혔다.\n지방우대지수의 구체적인 산정 기준과 활용 방안 등을 담은 '지방우대지수 운영 및 관리 규정' 고시 제정안은 21일부터 12일간 행정예고된다.\n정부는 수도권 집중과 지방소멸 위기에 대응하기 위해 …",
           "explicit_citation": true,
           "match_status": "확정 연결 (공식 문서 근거 확인)"
         },
@@ -2935,8 +2935,8 @@
       "has_explicit_deadline": true,
       "related_speeches": [
         {
-          "doc_id": "DOC-20261022-0336",
-          "paragraph_id": "DOC-20261022-0336-P02",
+          "doc_id": "DOC-20261022-0339",
+          "paragraph_id": "DOC-20261022-0339-P02",
           "speech_date": "2026-10-22",
           "title": "李대통령 \"핼러윈 등 인파밀집 예상지역 안전관리 면밀 점검\"",
           "event_name": "李대통령 \"핼러윈 등 인파밀집 예상지역 안전관리 면밀 점검\"",
@@ -2949,8 +2949,8 @@
           "deadlines": []
         },
         {
-          "doc_id": "DOC-20260817-0971",
-          "paragraph_id": "DOC-20260817-0971-P06",
+          "doc_id": "DOC-20260817-0974",
+          "paragraph_id": "DOC-20260817-0974-P06",
           "speech_date": "2026-08-17",
           "title": "거제를 비롯한 남부 지방의 폭우 피해가 우려됩니다. 갑작스러운 폭우로 생명을 잃으신 분의 명복을 빌며, 유가족께 깊은…",
           "event_name": "거제를 비롯한 남부 지방의 폭우 피해가 우려됩니다. 갑작스러운 폭우로 생명을 잃으신 분의 명복을 빌며, 유가족께 깊은…",
@@ -2963,8 +2963,8 @@
           "deadlines": []
         },
         {
-          "doc_id": "DOC-20260804-1054",
-          "paragraph_id": "DOC-20260804-1054-P04",
+          "doc_id": "DOC-20260804-1057",
+          "paragraph_id": "DOC-20260804-1057-P04",
           "speech_date": "2026-08-04",
           "title": "李대통령 \"폭염, 국가재난 사태로 보고 필요한 조치 총력 추진\"",
           "event_name": "李대통령 \"폭염, 국가재난 사태로 보고 필요한 조치 총력 추진\"",
@@ -2977,8 +2977,8 @@
           "deadlines": []
         },
         {
-          "doc_id": "DOC-20260718-1148",
-          "paragraph_id": "DOC-20260718-1148-P04",
+          "doc_id": "DOC-20260718-1151",
+          "paragraph_id": "DOC-20260718-1151-P04",
           "speech_date": "2026-07-18",
           "title": "최근 경기도에서 발생한 물류창고 화재에 이어 오늘 인천 쿠팡 물류센터에서도 대형 화재가 발생했습니다.",
           "event_name": "최근 경기도에서 발생한 물류창고 화재에 이어 오늘 인천 쿠팡 물류센터에서도 대형 화재가 발생했습니다.",
@@ -2991,8 +2991,8 @@
           "deadlines": []
         },
         {
-          "doc_id": "DOC-20260321-1716",
-          "paragraph_id": "DOC-20260321-1716-P09",
+          "doc_id": "DOC-20260321-1719",
+          "paragraph_id": "DOC-20260321-1719-P09",
           "speech_date": "2026-03-21",
           "title": "이재명 대통령, 대전 대덕구 안전공업 화재 현장 점검 관련 강유정 대변인 서면 브리핑",
           "event_name": "이재명 대통령, 대전 대덕구 안전공업 화재 현장 점검",
@@ -3121,8 +3121,8 @@
       "has_explicit_deadline": true,
       "related_speeches": [
         {
-          "doc_id": "DOC-20260630-1252",
-          "paragraph_id": "DOC-20260630-1252-P16",
+          "doc_id": "DOC-20260630-1255",
+          "paragraph_id": "DOC-20260630-1255-P16",
           "speech_date": "2026-06-30",
           "title": "제28회 국무회의 겸 제13차 비상경제점검회의 관련 강유정 수석대변인 서면브리핑",
           "event_name": "제28회 국무회의 겸 제13차 비상경제점검회의",
@@ -3135,8 +3135,8 @@
           "deadlines": []
         },
         {
-          "doc_id": "DOC-20260428-1538",
-          "paragraph_id": "DOC-20260428-1538-P02",
+          "doc_id": "DOC-20260428-1541",
+          "paragraph_id": "DOC-20260428-1541-P02",
           "speech_date": "2026-04-28",
           "title": "산업재해노동자의 날, 추모를 넘어 책임과 다짐의 시간으로",
           "event_name": "산업재해노동자의 날, 추모를 넘어 책임과 다짐의 시간으로",
@@ -3149,8 +3149,8 @@
           "deadlines": []
         },
         {
-          "doc_id": "DOC-20260428-1539",
-          "paragraph_id": "DOC-20260428-1539-P07",
+          "doc_id": "DOC-20260428-1542",
+          "paragraph_id": "DOC-20260428-1542-P07",
           "speech_date": "2026-04-28",
           "title": "제18회 국무회의 겸 제6차 비상경제점검회의 관련 강유정 수석대변인 서면 브리핑",
           "event_name": "제18회 국무회의 겸 제6차 비상경제점검회의",
@@ -3165,8 +3165,8 @@
           "deadlines": []
         },
         {
-          "doc_id": "DOC-20260324-1703",
-          "paragraph_id": "DOC-20260324-1703-P02",
+          "doc_id": "DOC-20260324-1706",
+          "paragraph_id": "DOC-20260324-1706-P02",
           "speech_date": "2026-03-24",
           "title": "한국노동조합총연맹 초청 간담회 관련 전은수 부대변인 서면 브리핑",
           "event_name": "한국노동조합총연맹 초청 간담회",
@@ -3179,8 +3179,8 @@
           "deadlines": []
         },
         {
-          "doc_id": "DOC-20260306-1790",
-          "paragraph_id": "DOC-20260306-1790-P18",
+          "doc_id": "DOC-20260306-1793",
+          "paragraph_id": "DOC-20260306-1793-P18",
           "speech_date": "2026-03-06",
           "title": "제26차 대통령 주재 수석보좌관회의 결과 관련 강유정 대변인 브리핑",
           "event_name": "제26차 대통령 주재 수석보좌관회의 결과",
@@ -3299,8 +3299,8 @@
       "has_explicit_deadline": true,
       "related_speeches": [
         {
-          "doc_id": "DOC-20261124-0045",
-          "paragraph_id": "DOC-20261124-0045-P03",
+          "doc_id": "DOC-20261124-0048",
+          "paragraph_id": "DOC-20261124-0048-P03",
           "speech_date": "2026-11-24",
           "title": "李대통령 \"소모적 다툼보다 내년 예산·민생경제과제 처리 먼저\"(종합)",
           "event_name": "李대통령 \"소모적 다툼보다 내년 예산·민생경제과제 처리 먼저\"(종합)",
@@ -3313,8 +3313,8 @@
           "deadlines": []
         },
         {
-          "doc_id": "DOC-20261124-0048",
-          "paragraph_id": "DOC-20261124-0048-P06",
+          "doc_id": "DOC-20261124-0051",
+          "paragraph_id": "DOC-20261124-0051-P06",
           "speech_date": "2026-11-24",
           "title": "제50회 국무회의 결과 관련 김성완 대변인 서면 브리핑",
           "event_name": "제50회 국무회의 결과",
@@ -3327,8 +3327,8 @@
           "deadlines": []
         },
         {
-          "doc_id": "DOC-20261111-0153",
-          "paragraph_id": "DOC-20261111-0153-P06",
+          "doc_id": "DOC-20261111-0156",
+          "paragraph_id": "DOC-20261111-0156-P06",
           "speech_date": "2026-11-11",
           "title": "李대통령 \"농지개혁·CPTPP, 농업인에 도움이 되도록 추진\"(종합)",
           "event_name": "李대통령 \"농지개혁·CPTPP, 농업인에 도움이 되도록 추진\"(종합)",
@@ -3341,8 +3341,8 @@
           "deadlines": []
         },
         {
-          "doc_id": "DOC-20260402-1649",
-          "paragraph_id": "DOC-20260402-1649-P16",
+          "doc_id": "DOC-20260402-1652",
+          "paragraph_id": "DOC-20260402-1652-P16",
           "speech_date": "2026-04-02",
           "title": "4/2(목) 2026 추가경정예산안 시정연설",
           "event_name": "2026 추가경정예산안 시정연설",
@@ -3355,8 +3355,8 @@
           "deadlines": []
         },
         {
-          "doc_id": "DOC-20250912-2505",
-          "paragraph_id": "DOC-20250912-2505-P06",
+          "doc_id": "DOC-20250912-2508",
+          "paragraph_id": "DOC-20250912-2508-P06",
           "speech_date": "2025-09-12",
           "title": "2025년 9월 12일 국민 여러분께 보고드립니다",
           "event_name": "2025년 9월 12일 국민 여러분께 보고드립니다",
@@ -3468,8 +3468,8 @@
       "has_explicit_deadline": true,
       "related_speeches": [
         {
-          "doc_id": "DOC-20261118-0096",
-          "paragraph_id": "DOC-20261118-0096-P03",
+          "doc_id": "DOC-20261118-0099",
+          "paragraph_id": "DOC-20261118-0099-P03",
           "speech_date": "2026-11-18",
           "title": "이재명 대통령, 중국 화남지역 한국인 간담회 개최 관련 김성완 대변인 서면브리핑",
           "event_name": "이재명 대통령, 중국 화남지역 한국인 간담회 개최",
@@ -3482,8 +3482,8 @@
           "deadlines": []
         },
         {
-          "doc_id": "DOC-20261111-0153",
-          "paragraph_id": "DOC-20261111-0153-P06",
+          "doc_id": "DOC-20261111-0156",
+          "paragraph_id": "DOC-20261111-0156-P06",
           "speech_date": "2026-11-11",
           "title": "李대통령 \"농지개혁·CPTPP, 농업인에 도움이 되도록 추진\"(종합)",
           "event_name": "李대통령 \"농지개혁·CPTPP, 농업인에 도움이 되도록 추진\"(종합)",
@@ -3496,8 +3496,8 @@
           "deadlines": []
         },
         {
-          "doc_id": "DOC-20261105-0189",
-          "paragraph_id": "DOC-20261105-0189-P08",
+          "doc_id": "DOC-20261105-0192",
+          "paragraph_id": "DOC-20261105-0192-P08",
           "speech_date": "2026-11-05",
           "title": "李대통령 \"청년 기술인재, 韓 미래…존중받는 사회 되도록 노력\"",
           "event_name": "李대통령 \"청년 기술인재, 韓 미래…존중받는 사회 되도록 노력\"",
@@ -3513,8 +3513,8 @@
           "deadlines": []
         },
         {
-          "doc_id": "DOC-20261105-0196",
-          "paragraph_id": "DOC-20261105-0196-P01",
+          "doc_id": "DOC-20261105-0199",
+          "paragraph_id": "DOC-20261105-0199-P01",
           "speech_date": "2026-11-05",
           "title": "자랑스러운 청년 기술인재 여러분이 대한민국의 미래입니다",
           "event_name": "자랑스러운 청년 기술인재 여러분이 대한민국의 미래입니다",
@@ -3527,8 +3527,8 @@
           "deadlines": []
         },
         {
-          "doc_id": "DOC-20250610-2879",
-          "paragraph_id": "DOC-20250610-2879-P02",
+          "doc_id": "DOC-20250610-2882",
+          "paragraph_id": "DOC-20250610-2882-P02",
           "speech_date": "2025-06-10",
           "title": "국민과 함께, '국민주권정부'의 문을 엽니다",
           "event_name": "국민과 함께, '국민주권정부'의 문을 엽니다",
@@ -3657,8 +3657,8 @@
       "has_explicit_deadline": true,
       "related_speeches": [
         {
-          "doc_id": "DOC-20260929-0606",
-          "paragraph_id": "DOC-20260929-0606-P02",
+          "doc_id": "DOC-20260929-0609",
+          "paragraph_id": "DOC-20260929-0609-P02",
           "speech_date": "2026-09-29",
           "title": "李대통령 \"주거·일자리·서민금융 3대 핵심사회정책 추진\"",
           "event_name": "李대통령 \"주거·일자리·서민금융 3대 핵심사회정책 추진\"",
@@ -3671,8 +3671,8 @@
           "deadlines": []
         },
         {
-          "doc_id": "DOC-20260929-0606",
-          "paragraph_id": "DOC-20260929-0606-P04",
+          "doc_id": "DOC-20260929-0609",
+          "paragraph_id": "DOC-20260929-0609-P04",
           "speech_date": "2026-09-29",
           "title": "李대통령 \"주거·일자리·서민금융 3대 핵심사회정책 추진\"",
           "event_name": "李대통령 \"주거·일자리·서민금융 3대 핵심사회정책 추진\"",
@@ -3685,8 +3685,8 @@
           "deadlines": []
         },
         {
-          "doc_id": "DOC-20260921-0699",
-          "paragraph_id": "DOC-20260921-0699-P13",
+          "doc_id": "DOC-20260921-0702",
+          "paragraph_id": "DOC-20260921-0702-P13",
           "speech_date": "2026-09-21",
           "title": "李대통령 \"깊이 고민하고 더 낮은 자세로 국정 다듬어갈 것\"(종합)",
           "event_name": "李대통령 \"깊이 고민하고 더 낮은 자세로 국정 다듬어갈 것\"(종합)",
@@ -3699,8 +3699,8 @@
           "deadlines": []
         },
         {
-          "doc_id": "DOC-20260811-1018",
-          "paragraph_id": "DOC-20260811-1018-P09",
+          "doc_id": "DOC-20260811-1021",
+          "paragraph_id": "DOC-20260811-1021-P09",
           "speech_date": "2026-08-11",
           "title": "제35회 국무회의 관련 강유정 수석대변인 서면 브리핑",
           "event_name": "제35회 국무회의",
@@ -3715,8 +3715,8 @@
           "deadlines": []
         },
         {
-          "doc_id": "DOC-20260506-1514",
-          "paragraph_id": "DOC-20260506-1514-P13",
+          "doc_id": "DOC-20260506-1517",
+          "paragraph_id": "DOC-20260506-1517-P13",
           "speech_date": "2026-05-06",
           "title": "제20회 국무회의 겸 제7차 비상경제점검회의 관련 강유정 수석대변인 서면 브리핑",
           "event_name": "제20회 국무회의 겸 제7차 비상경제점검회의",

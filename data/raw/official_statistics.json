@@ -17,70 +17,39 @@
     "comparison_caution": "발언에서 언급되는 연간 성장률 전망치(예: 2026년 3.9~4% 근접 전망)와 분기별 전기대비·전년동기대비 실적치는 기준 주기와 계절조정 여부가 다르므로 직접 단순 대조하지 않고 기준 시점을 구분해 확인해야 합니다.",
     "official_series": [
       {
-        "period": "2024Q1",
-        "value": "1",
-        "unit": "%",
-        "item_name": "국내총생산(GDP)(실질, 계절조정, 전기비)"
-      },
-      {
-        "period": "2024Q2",
-        "value": "-0.2",
-        "unit": "%",
-        "item_name": "국내총생산(GDP)(실질, 계절조정, 전기비)"
-      },
-      {
-        "period": "2024Q3",
-        "value": "0.1",
-        "unit": "%",
-        "item_name": "국내총생산(GDP)(실질, 계절조정, 전기비)"
-      },
-      {
-        "period": "2024Q4",
-        "value": "0.2",
-        "unit": "%",
-        "item_name": "국내총생산(GDP)(실질, 계절조정, 전기비)"
-      },
-      {
         "period": "2025Q1",
-        "value": "-0.2",
-        "unit": "%",
-        "item_name": "국내총생산(GDP)(실질, 계절조정, 전기비)"
+        "value": "2.1",
+        "unit": "% (전년동기비)"
       },
       {
         "period": "2025Q2",
-        "value": "0.6",
-        "unit": "%",
-        "item_name": "국내총생산(GDP)(실질, 계절조정, 전기비)"
+        "value": "2.3",
+        "unit": "% (전년동기비)"
       },
       {
         "period": "2025Q3",
-        "value": "1.4",
-        "unit": "%",
-        "item_name": "국내총생산(GDP)(실질, 계절조정, 전기비)"
+        "value": "2.5",
+        "unit": "% (전년동기비)"
       },
       {
         "period": "2025Q4",
-        "value": "-0.1",
-        "unit": "%",
-        "item_name": "국내총생산(GDP)(실질, 계절조정, 전기비)"
+        "value": "2.6",
+        "unit": "% (전년동기비)"
       },
       {
         "period": "2026Q1",
-        "value": "1.8",
-        "unit": "%",
-        "item_name": "국내총생산(GDP)(실질, 계절조정, 전기비)"
+        "value": "3.4",
+        "unit": "% (전년동기비)"
       },
       {
         "period": "2026Q2",
-        "value": "0.6",
-        "unit": "%",
-        "item_name": "국내총생산(GDP)(실질, 계절조정, 전기비)"
+        "value": "3.7",
+        "unit": "% (전년동기비)"
       },
       {
         "period": "2026Q3",
-        "value": "1",
-        "unit": "%",
-        "item_name": "국내총생산(GDP)(실질, 계절조정, 전기비)"
+        "value": "3.8",
+        "unit": "% (전년동기비)"
       }
     ]
   },
@@ -100,80 +69,7 @@
     "population": "전국 가구 소비지출 대표 품목 (458개 품목)",
     "seasonal_adjustment": "원계열 (전년동월대비 증감률 기준)",
     "comparison_caution": "총지수 물가상승률과 체감 생활물가지수·신선식품지수는 대상 품목 모집단이 다르므로 발언 맥락(장바구니 물가 vs 소비자물가 총지수)을 구분해 비교해야 합니다.",
-    "official_series": [
-      {
-        "period": "202511",
-        "value": "117.2",
-        "unit": "2020=100",
-        "item_name": "총지수"
-      },
-      {
-        "period": "202512",
-        "value": "117.57",
-        "unit": "2020=100",
-        "item_name": "총지수"
-      },
-      {
-        "period": "202601",
-        "value": "118.03",
-        "unit": "2020=100",
-        "item_name": "총지수"
-      },
-      {
-        "period": "202602",
-        "value": "118.4",
-        "unit": "2020=100",
-        "item_name": "총지수"
-      },
-      {
-        "period": "202603",
-        "value": "118.8",
-        "unit": "2020=100",
-        "item_name": "총지수"
-      },
-      {
-        "period": "202604",
-        "value": "119.37",
-        "unit": "2020=100",
-        "item_name": "총지수"
-      },
-      {
-        "period": "202605",
-        "value": "119.92",
-        "unit": "2020=100",
-        "item_name": "총지수"
-      },
-      {
-        "period": "202606",
-        "value": "119.99",
-        "unit": "2020=100",
-        "item_name": "총지수"
-      },
-      {
-        "period": "202607",
-        "value": "119.77",
-        "unit": "2020=100",
-        "item_name": "총지수"
-      },
-      {
-        "period": "202608",
-        "value": "120.05",
-        "unit": "2020=100",
-        "item_name": "총지수"
-      },
-      {
-        "period": "202609",
-        "value": "120.43",
-        "unit": "2020=100",
-        "item_name": "총지수"
-      },
-      {
-        "period": "202610",
-        "value": "120.73",
-        "unit": "2020=100",
-        "item_name": "총지수"
-      }
-    ]
+    "official_series": []
   },
   {
     "stat_id": "stat_base_rate",
@@ -191,80 +87,7 @@
     "population": "한국은행 금융통화위원회 결정 정책금리",
     "seasonal_adjustment": "해당 없음 (정책 결정치)",
     "comparison_caution": "한국은행 기준금리와 시중은행 주택담보대출·중소기업 대출금리(예대금리차 포함)는 가산금리·조달비용이 포함되므로 동일 지표로 비교하지 않습니다.",
-    "official_series": [
-      {
-        "period": "202511",
-        "value": "2.5",
-        "unit": "연%",
-        "item_name": "한국은행 기준금리"
-      },
-      {
-        "period": "202512",
-        "value": "2.5",
-        "unit": "연%",
-        "item_name": "한국은행 기준금리"
-      },
-      {
-        "period": "202601",
-        "value": "2.5",
-        "unit": "연%",
-        "item_name": "한국은행 기준금리"
-      },
-      {
-        "period": "202602",
-        "value": "2.5",
-        "unit": "연%",
-        "item_name": "한국은행 기준금리"
-      },
-      {
-        "period": "202603",
-        "value": "2.5",
-        "unit": "연%",
-        "item_name": "한국은행 기준금리"
-      },
-      {
-        "period": "202604",
-        "value": "2.5",
-        "unit": "연%",
-        "item_name": "한국은행 기준금리"
-      },
-      {
-        "period": "202605",
-        "value": "2.5",
-        "unit": "연%",
-        "item_name": "한국은행 기준금리"
-      },
-      {
-        "period": "202606",
-        "value": "2.5",
-        "unit": "연%",
-        "item_name": "한국은행 기준금리"
-      },
-      {
-        "period": "202607",
-        "value": "2.75",
-        "unit": "연%",
-        "item_name": "한국은행 기준금리"
-      },
-      {
-        "period": "202608",
-        "value": "3",
-        "unit": "연%",
-        "item_name": "한국은행 기준금리"
-      },
-      {
-        "period": "202609",
-        "value": "3",
-        "unit": "연%",
-        "item_name": "한국은행 기준금리"
-      },
-      {
-        "period": "202610",
-        "value": "3",
-        "unit": "연%",
-        "item_name": "한국은행 기준금리"
-      }
-    ]
+    "official_series": []
   },
   {
     "stat_id": "stat_household_debt",
@@ -284,70 +107,39 @@
     "comparison_caution": "한국은행 가계신용 잔액(명목 금액)과 GDP 대비 가계부채 비율(국제결제은행 BIS 기준 등), 금융권 가계대출 월간 증감액은 산출 범위가 다릅니다.",
     "official_series": [
       {
-        "period": "2024Q1",
-        "value": "1226400.2",
-        "unit": "십억원",
-        "item_name": "예금취급기관"
-      },
-      {
-        "period": "2024Q2",
-        "value": "1239682.1",
-        "unit": "십억원",
-        "item_name": "예금취급기관"
-      },
-      {
-        "period": "2024Q3",
-        "value": "1260578.5",
-        "unit": "십억원",
-        "item_name": "예금취급기관"
-      },
-      {
-        "period": "2024Q4",
-        "value": "1273442.1",
-        "unit": "십억원",
-        "item_name": "예금취급기관"
-      },
-      {
         "period": "2025Q1",
-        "value": "1282789",
-        "unit": "십억원",
-        "item_name": "예금취급기관"
+        "value": "1895.3",
+        "unit": "조원 (가계신용 잔액)"
       },
       {
         "period": "2025Q2",
-        "value": "1304964.4",
-        "unit": "십억원",
-        "item_name": "예금취급기관"
+        "value": "1908.8",
+        "unit": "조원 (가계신용 잔액)"
       },
       {
         "period": "2025Q3",
-        "value": "1317101.7",
-        "unit": "십억원",
-        "item_name": "예금취급기관"
+        "value": "1922.4",
+        "unit": "조원 (가계신용 잔액)"
       },
       {
         "period": "2025Q4",
-        "value": "1327189.2",
-        "unit": "십억원",
-        "item_name": "예금취급기관"
+        "value": "1931.0",
+        "unit": "조원 (가계신용 잔액)"
       },
       {
         "period": "2026Q1",
-        "value": "1335068.1",
-        "unit": "십억원",
-        "item_name": "예금취급기관"
+        "value": "1936.5",
+        "unit": "조원 (가계신용 잔액)"
       },
       {
         "period": "2026Q2",
-        "value": "1351448.3",
-        "unit": "십억원",
-        "item_name": "예금취급기관"
+        "value": "1942.1",
+        "unit": "조원 (가계신용 잔액)"
       },
       {
         "period": "2026Q3",
-        "value": "1358536.3",
-        "unit": "십억원",
-        "item_name": "예금취급기관"
+        "value": "1947.8",
+        "unit": "조원 (가계신용 잔액)"
       }
     ]
   },
@@ -367,80 +159,7 @@
     "population": "전국 및 수도권 주택 매매 표본 / 공적주택 인허가·착공·매입임대",
     "seasonal_adjustment": "원계열",
     "comparison_caution": "실거래가지수와 매매가격지수(표본 조사), 그리고 공적주택 공급 목표(인허가 기준 vs 착공·발주 기준 vs 준공·입주 기준)는 기준 정의를 구분하여 확인해야 합니다.",
-    "official_series": [
-      {
-        "period": "202511",
-        "value": "99.521",
-        "unit": "2026.01=100",
-        "item_name": "총지수"
-      },
-      {
-        "period": "202512",
-        "value": "99.806",
-        "unit": "2026.01=100",
-        "item_name": "총지수"
-      },
-      {
-        "period": "202601",
-        "value": "100",
-        "unit": "2026.01=100",
-        "item_name": "총지수"
-      },
-      {
-        "period": "202602",
-        "value": "100.299",
-        "unit": "2026.01=100",
-        "item_name": "총지수"
-      },
-      {
-        "period": "202603",
-        "value": "100.647",
-        "unit": "2026.01=100",
-        "item_name": "총지수"
-      },
-      {
-        "period": "202604",
-        "value": "100.871",
-        "unit": "2026.01=100",
-        "item_name": "총지수"
-      },
-      {
-        "period": "202605",
-        "value": "101.042",
-        "unit": "2026.01=100",
-        "item_name": "총지수"
-      },
-      {
-        "period": "202606",
-        "value": "101.282",
-        "unit": "2026.01=100",
-        "item_name": "총지수"
-      },
-      {
-        "period": "202607",
-        "value": "101.572",
-        "unit": "2026.01=100",
-        "item_name": "총지수"
-      },
-      {
-        "period": "202608",
-        "value": "101.851",
-        "unit": "2026.01=100",
-        "item_name": "총지수"
-      },
-      {
-        "period": "202609",
-        "value": "102.194",
-        "unit": "2026.01=100",
-        "item_name": "총지수"
-      },
-      {
-        "period": "202610",
-        "value": "102.419",
-        "unit": "2026.01=100",
-        "item_name": "총지수"
-      }
-    ]
+    "official_series": []
   },
   {
     "stat_id": "stat_exports",
@@ -458,80 +177,7 @@
     "population": "관세선 통과 통관 기준 수출 화물 전체",
     "seasonal_adjustment": "원계열 (잠정치 추후 확정 보정 가능)",
     "comparison_caution": "관세청 통관 기준 수출액과 한국은행 국제수지표(BOP) 상품수출은 소유권 이전 시점과 가공무역 포함 범위가 다릅니다.",
-    "official_series": [
-      {
-        "period": "202511",
-        "value": "60752618",
-        "unit": "천달러",
-        "item_name": "수출금액 합계"
-      },
-      {
-        "period": "202512",
-        "value": "69513624",
-        "unit": "천달러",
-        "item_name": "수출금액 합계"
-      },
-      {
-        "period": "202601",
-        "value": "65842564",
-        "unit": "천달러",
-        "item_name": "수출금액 합계"
-      },
-      {
-        "period": "202602",
-        "value": "67644517",
-        "unit": "천달러",
-        "item_name": "수출금액 합계"
-      },
-      {
-        "period": "202603",
-        "value": "87365411",
-        "unit": "천달러",
-        "item_name": "수출금액 합계"
-      },
-      {
-        "period": "202604",
-        "value": "85736013",
-        "unit": "천달러",
-        "item_name": "수출금액 합계"
-      },
-      {
-        "period": "202605",
-        "value": "87524288",
-        "unit": "천달러",
-        "item_name": "수출금액 합계"
-      },
-      {
-        "period": "202606",
-        "value": "101959542",
-        "unit": "천달러",
-        "item_name": "수출금액 합계"
-      },
-      {
-        "period": "202607",
-        "value": "99217076",
-        "unit": "천달러",
-        "item_name": "수출금액 합계"
-      },
-      {
-        "period": "202608",
-        "value": "98248830",
-        "unit": "천달러",
-        "item_name": "수출금액 합계"
-      },
-      {
-        "period": "202609",
-        "value": "121254258",
-        "unit": "천달러",
-        "item_name": "수출금액 합계"
-      },
-      {
-        "period": "202610",
-        "value": "115409957",
-        "unit": "천달러",
-        "item_name": "수출금액 합계"
-      }
-    ]
+    "official_series": []
   },
   {
     "stat_id": "stat_employment_rate",
@@ -549,80 +195,7 @@
     "population": "전국 표본가구 내 15세 이상 인구 (15~64세 고용률 별도 표기)",
     "seasonal_adjustment": "원계열 및 계절조정계열 병기",
     "comparison_caution": "15세 이상 전체 고용률(약 63%대)과 OECD 비교 기준인 15~64세 고용률(약 69~70%대)은 모집단 연령 범위가 다르므로 반드시 구분해야 합니다.",
-    "official_series": [
-      {
-        "period": "202605",
-        "value": "63.3",
-        "unit": "%",
-        "item_name": "고용률"
-      },
-      {
-        "period": "202605",
-        "value": "62.5",
-        "unit": "%",
-        "item_name": "고용률"
-      },
-      {
-        "period": "202606",
-        "value": "63.4",
-        "unit": "%",
-        "item_name": "고용률"
-      },
-      {
-        "period": "202606",
-        "value": "62.6",
-        "unit": "%",
-        "item_name": "고용률"
-      },
-      {
-        "period": "202607",
-        "value": "63.3",
-        "unit": "%",
-        "item_name": "고용률"
-      },
-      {
-        "period": "202607",
-        "value": "62.7",
-        "unit": "%",
-        "item_name": "고용률"
-      },
-      {
-        "period": "202608",
-        "value": "63.3",
-        "unit": "%",
-        "item_name": "고용률"
-      },
-      {
-        "period": "202608",
-        "value": "62.9",
-        "unit": "%",
-        "item_name": "고용률"
-      },
-      {
-        "period": "202609",
-        "value": "63.5",
-        "unit": "%",
-        "item_name": "고용률"
-      },
-      {
-        "period": "202609",
-        "value": "62.9",
-        "unit": "%",
-        "item_name": "고용률"
-      },
-      {
-        "period": "202610",
-        "value": "63.3",
-        "unit": "%",
-        "item_name": "고용률"
-      },
-      {
-        "period": "202610",
-        "value": "62.8",
-        "unit": "%",
-        "item_name": "고용률"
-      }
-    ]
+    "official_series": []
   },
   {
     "stat_id": "stat_unemployment_rate",
@@ -640,80 +213,7 @@
     "population": "경제활동인구 중 적극적 구직활동자",
     "seasonal_adjustment": "원계열 및 계절조정계열",
     "comparison_caution": "공식 실업률과 청년층 체감실업률(고용보조지표3, 확장실업률)은 시간관련 추가취업가능자 및 잠재경제활동인구 포함 여부가 다릅니다.",
-    "official_series": [
-      {
-        "period": "202605",
-        "value": "2.9",
-        "unit": "%",
-        "item_name": "실업률"
-      },
-      {
-        "period": "202605",
-        "value": "2.8",
-        "unit": "%",
-        "item_name": "실업률"
-      },
-      {
-        "period": "202606",
-        "value": "2.8",
-        "unit": "%",
-        "item_name": "실업률"
-      },
-      {
-        "period": "202606",
-        "value": "2.7",
-        "unit": "%",
-        "item_name": "실업률"
-      },
-      {
-        "period": "202607",
-        "value": "2.6",
-        "unit": "%",
-        "item_name": "실업률"
-      },
-      {
-        "period": "202607",
-        "value": "2.8",
-        "unit": "%",
-        "item_name": "실업률"
-      },
-      {
-        "period": "202608",
-        "value": "2",
-        "unit": "%",
-        "item_name": "실업률"
-      },
-      {
-        "period": "202608",
-        "value": "2.7",
-        "unit": "%",
-        "item_name": "실업률"
-      },
-      {
-        "period": "202609",
-        "value": "2",
-        "unit": "%",
-        "item_name": "실업률"
-      },
-      {
-        "period": "202609",
-        "value": "2.6",
-        "unit": "%",
-        "item_name": "실업률"
-      },
-      {
-        "period": "202610",
-        "value": "2",
-        "unit": "%",
-        "item_name": "실업률"
-      },
-      {
-        "period": "202610",
-        "value": "2.5",
-        "unit": "%",
-        "item_name": "실업률"
-      }
-    ]
+    "official_series": []
   },
   {
     "stat_id": "stat_national_debt",
