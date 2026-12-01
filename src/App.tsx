@@ -34,7 +34,7 @@ import {
   TrackerDataset,
 } from './types';
 
-const DATA_VERSION = '20261201_v18';
+const DATA_VERSION = '20261201_v32';
 const ANSWER_TIMEOUT_MS = 10000;
 const HOME_TITLE = '이재명GPT — 대통령의 말, 일관성을 추적합니다';
 type AnswerReply = { answer?: ComposedAnswer; error?: string };
@@ -75,20 +75,21 @@ export const App: React.FC = () => {
   const topicReportRef = useRef<TopicAnalysisReport | null>(null);
   topicReportRef.current = topicReport;
 
-  const toggleAi = async () => {
-    if (aiModeRef.current) {
+  const changeSearchMode = async (mode: 'basic' | 'ai') => {
+    if (mode === 'basic') {
       aiModeRef.current = false;
       setAiMode(false);
       setAiNotice('');
       return;
     }
+    if (aiModeRef.current) return;
     setAiChecking(true);
     setAiNotice('');
     const enabled = await aiAvailable();
     aiModeRef.current = enabled;
     setAiMode(enabled);
     setAiChecking(false);
-    if (!enabled) setAiNotice('AI 서버 연결에 실패했습니다. AI OFF 버튼을 다시 눌러 연결할 수 있습니다.');
+    if (!enabled) setAiNotice('AI 서버 연결에 실패해 기본 검색 모드로 동작합니다.');
   };
 
   const [streamStatus, setStreamStatus] = useState<Record<string, StreamStatus>>({});
@@ -757,19 +758,6 @@ export const App: React.FC = () => {
             </button>
           </div>
           <div className="flex items-center gap-1.5">
-            <button
-              type="button"
-              onClick={() => void toggleAi()}
-              disabled={aiChecking || busy || topicBusy}
-              aria-pressed={aiMode}
-              className={
-                'rounded-full border px-2.5 py-1 text-[11.5px] disabled:opacity-50 transition-colors ' +
-                (aiMode ? 'bg-[#171717] text-white border-[#171717]' : 'text-[#525252] border-[#E5E5E5] hover:bg-[#F4F4F4]')
-              }
-              title="AI ON: 추가 질문과 새 주제 심층 분석에 OpenAI API를 연결합니다. 사전 생성된 주요 주제는 AI OFF에서도 볼 수 있습니다."
-            >
-              {aiChecking ? 'AI 연결 중…' : aiMode ? 'AI ON' : 'AI OFF'}
-            </button>
             {(!empty || view !== 'ASK') && (
               <button
                 type="button"
@@ -799,6 +787,8 @@ export const App: React.FC = () => {
               loading={topicLoading}
               error={topicError}
               aiMode={aiMode}
+              aiChecking={aiChecking}
+              onChangeSearchMode={(m) => void changeSearchMode(m)}
               engineReady={engineReady}
               turns={topicTurns}
               streamStatus={streamStatus}
@@ -860,7 +850,17 @@ export const App: React.FC = () => {
                   <div className="mb-2 flex justify-center items-center">
                     <QuestionHelper onPick={setInput} hasConversation disabled={busy} />
                   </div>
-                  <PromptComposer value={input} onChange={setInput} onSubmit={(q) => ask(q)} onStop={stop} busy={busy} placeholder="이어서 질문하기" />
+                  <PromptComposer
+                    value={input}
+                    onChange={setInput}
+                    onSubmit={(q) => ask(q)}
+                    onStop={stop}
+                    busy={busy}
+                    placeholder="이어서 질문하기"
+                    searchMode={aiMode ? 'ai' : 'basic'}
+                    searchModeLoading={aiChecking}
+                    onChangeSearchMode={(m) => void changeSearchMode(m)}
+                  />
                   <p className="mt-1.5 text-center text-[11.5px] text-[#9A9A9A]">
                     공개 발언 원문을 검색해 정리한 답변입니다. 대통령실 공식 서비스가 아닙니다.
                   </p>

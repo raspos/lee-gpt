@@ -11,3 +11,4 @@ scratch_eval/
 .ai-budget.json.tmp
 .env
 .env.local
+data/experiments/model_comparison_checkpoint.json

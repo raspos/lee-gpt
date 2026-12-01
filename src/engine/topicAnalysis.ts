@@ -16,6 +16,7 @@ import { scoreEvidence, type EngineIndex } from './resultReranker';
 import { ATTRIBUTION_LABEL, KIND_LABEL } from './speakerValidator';
 import type { ValidatedEvidence } from './types';
 import type { SubtopicFacet, TopicDefinition } from './topicCatalog';
+import type { FullTopicRemarkRecord } from './analysisValidator';
 
 export type ContextBucket =
   | '국무회의'
@@ -88,12 +89,27 @@ export interface PolicyShiftAnalysis {
   title: '말의 변화';
   subtitle: 'POLICY SHIFT';
   status: 'confirmed' | 'no_shift' | 'insufficient';
-  changeType: '입장 전환' | '정책 보완' | '강조점 이동' | '환경 변화 대응' | '변화 미확인' | '자료 부족';
+  changeType:
+    | '기존 입장과 상충'
+    | '명시적 입장 변경'
+    | '정책 수단 추가'
+    | '강조점 이동'
+    | '상황 변화 대응'
+    | '기존 입장 재확인'
+    | '입장 전환'
+    | '정책 보완'
+    | '환경 변화 대응'
+    | '변화 미확인'
+    | '자료 부족';
+  firstShiftDate?: string;
   headline: string;
   summary: string;
+  detailAnalysis?: string;
   dimensions: { label: string; before: string; after: string }[];
   earlyQuotes: TopicEvidenceQuote[];
   recentQuotes: TopicEvidenceQuote[];
+  counterQuotes?: TopicEvidenceQuote[];
+  counterNote?: string;
   caveat?: string;
 }
 
@@ -105,6 +121,7 @@ export interface ConsistencyAnalysis {
   status: 'confirmed' | 'insufficient';
   headline: string;
   summary: string;
+  detailAnalysis?: string;
   principles: {
     principle: string;
     spanLabel: string;
@@ -112,6 +129,8 @@ export interface ConsistencyAnalysis {
     description: string;
     quotes: TopicEvidenceQuote[];
   }[];
+  counterQuotes?: TopicEvidenceQuote[];
+  counterNote?: string;
   caveat?: string;
 }
 
@@ -121,8 +140,10 @@ export interface MessageContextAnalysis {
   title: '말의 온도차';
   subtitle: 'MESSAGE CONTEXT';
   status: 'confirmed' | 'insufficient';
+  sameIssue?: string;
   headline: string;
   summary: string;
+  detailAnalysis?: string;
   contexts: {
     contextName: string;
     count: number;
@@ -141,6 +162,7 @@ export interface FadeOutAnalysis {
   status: 'confirmed' | 'no_fadeout' | 'insufficient';
   headline: string;
   summary: string;
+  detailAnalysis?: string;
   items: {
     subtopic: string;
     earlyCount: number;
@@ -165,6 +187,7 @@ export interface WordsAndActionsAnalysis {
   status: 'confirmed' | 'partial' | 'unverified';
   headline: string;
   summary: string;
+  detailAnalysis?: string;
   items: {
     policyId?: string;
     title: string;
@@ -185,6 +208,18 @@ export interface WordsAndActionsAnalysis {
   caveat?: string;
 }
 
+export interface TopicAnalysisMeta {
+  mode: string;
+  primaryModel: string;
+  deepModel?: string;
+  verifyModel?: string;
+  analyzedRemarkCount: number;
+  chunkCount: number;
+  generatedAt: string;
+  totalCostUsd?: number;
+  totalCostKrw?: number;
+}
+
 export interface TopicAnalysisReport {
   slug: string;
   title: string;
@@ -198,6 +233,8 @@ export interface TopicAnalysisReport {
   contentHash: string;
   generatedAt: string;
   aiEnriched: boolean;
+  pipelineVersion?: string;
+  analysisMeta?: TopicAnalysisMeta;
   cardHeadline: string;
   stats: TopicStatsSummary;
   monthly: TopicMonthlyPoint[];
@@ -261,7 +298,7 @@ function stripExcluded(text: string, exclude?: string[]): string {
   return out;
 }
 
-function isPolicySubstantive(text: string, quotable: boolean): boolean {
+export function isPolicySubstantive(text: string, quotable: boolean): boolean {
   const s = text.trim();
   if (s.length < 18) return false;
   if (CULTURAL_NOISE_RE.test(s)) return false;
@@ -350,6 +387,7 @@ interface MatchedRemark {
   segId: string;
   e: ValidatedEvidence;
   text: string;
+  fullText: string;
   quotable: boolean;
   subtopics: string[];
   primarySubtopic: string;
@@ -359,6 +397,23 @@ interface MatchedRemark {
   eligibleForFeature: boolean;
   alsoInCount: number;
   sourceDocIds: string[];
+}
+
+function buildValidatedFullText(ev: ValidatedEvidence, fallbackText: string, topicExclude?: string[]): string {
+  const candidates = [fallbackText, ...ev.quoteSentences, ...ev.reportSentences];
+  const out: string[] = [];
+  const seen = new Set<string>();
+  for (const raw of candidates) {
+    const s = String(raw || '').trim();
+    if (!s || seen.has(s)) continue;
+    if (out.length > 0 && isThirdPartyClaimOnly(s)) continue;
+    if (out.length > 0 && CULTURAL_NOISE_RE.test(s)) continue;
+    if (topicExclude?.some((ex) => s.includes(ex))) continue;
+    seen.add(s);
+    out.push(s);
+    if (out.join(' ').length >= 800) break;
+  }
+  return (out.join(' ').trim() || fallbackText).slice(0, 900);
 }
 
 function toQuote(m: MatchedRemark, label?: string): TopicEvidenceQuote {
@@ -377,7 +432,8 @@ function toQuote(m: MatchedRemark, label?: string): TopicEvidenceQuote {
   };
 }
 
-function matchSubtopics(text: string, facets: SubtopicFacet[]): string[] {
+function matchSubtopics(text: string, facets: SubtopicFacet[], quotable = false): string[] {
+  if (!isPolicySubstantive(text, quotable) || isThirdPartyClaimOnly(text)) return [];
   const scored: { label: string; count: number; idx: number }[] = [];
   facets.forEach((f, idx) => {
     const count = f.terms.filter((spec) => specHit(text, spec)).length;
@@ -486,27 +542,15 @@ function cleanSnippet(text: string, maxLen = 78): string {
   return oneLine.slice(0, maxLen).replace(/\s+\S*$/, '') + '…';
 }
 
-/**
- * 주제 분석 리포트 생성 (기존 검색 엔진과 동일한 집계 기준 + 6대 품질 보완)
- */
-export function buildTopicAnalysisReport(
+function collectMatchedRemarks(
   topic: TopicDefinition,
   index: EngineIndex,
   segmentsData: { segments: SegmentRecord[]; segmentOf: Map<string, string> },
-  trackers: TrackedPolicy[],
-  updatedAt: string
-): TopicAnalysisReport {
+  corpusMinDate: string,
+  corpusMaxDate: string
+): MatchedRemark[] {
   const byId = new Map(index.evidence.map((e) => [e.id, e]));
   const segById = new Map(segmentsData.segments.map((s) => [s.id, s]));
-  const corpusMinDate = index.minDate || '2025-06-04';
-  const corpusMaxDate = index.maxDate || updatedAt || '2026-11-30';
-
-  const totalByMonth = new Map<string, number>();
-  for (const seg of segmentsData.segments) {
-    const ym = seg.date.slice(0, 7);
-    totalByMonth.set(ym, (totalByMonth.get(ym) || 0) + 1);
-  }
-
   const matched: MatchedRemark[] = [];
   const countConcepts = topic.countConceptIds?.length
     ? CONCEPTS.filter((c) => topic.countConceptIds!.includes(c.id))
@@ -580,12 +624,13 @@ export function buildTopicAnalysisReport(
         !isThirdPartyClaimOnly(chosenText);
 
       const isDir = chosenEv.p.dir || DIRECTIVE_RE.test(chosenText);
-      const subs = matchSubtopics(chosenText, topic.subtopics);
+      const subs = matchSubtopics(chosenText, topic.subtopics, chosenQuotable);
       const sourceDocIds = [...new Set(members.map((m) => m.docId))];
       matched.push({
         segId: sid,
         e: chosenEv,
         text: chosenText,
+        fullText: eligible ? buildValidatedFullText(chosenEv, chosenText, topic.exclude) : chosenText,
         quotable: chosenQuotable,
         subtopics: subs,
         primarySubtopic: subs[0] || topic.shortLabel,
@@ -617,7 +662,7 @@ export function buildTopicAnalysisReport(
             if (topic.exclude?.some((ex) => rawSentence.includes(ex))) continue;
             const hitCount = topic.terms.filter((spec) => specHit(targetText, spec)).length;
             if (hitCount === 0) continue;
-            const subs = matchSubtopics(targetText, topic.subtopics);
+            const subs = matchSubtopics(targetText, topic.subtopics, quotable);
             const better =
               !best ||
               (quotable && !best.quotable && e.trust >= best.e.trust - 0.1) ||
@@ -633,6 +678,7 @@ export function buildTopicAnalysisReport(
         segId: seg.id,
         e: best.e,
         text: best.text,
+        fullText: buildValidatedFullText(best.e, best.text, topic.exclude),
         quotable: best.quotable,
         subtopics: best.subtopics,
         primarySubtopic: best.subtopics[0] || topic.shortLabel,
@@ -647,6 +693,60 @@ export function buildTopicAnalysisReport(
   }
 
   matched.sort((a, b) => a.e.date.localeCompare(b.e.date) || b.substantiveScore - a.substantiveScore);
+  return matched;
+}
+
+/** 주제별 전체 검증 발언 원문 레코드 추출 (AI 전수 분석 파이프라인용) */
+export function extractTopicFullRemarks(
+  topic: TopicDefinition,
+  index: EngineIndex,
+  segmentsData: { segments: SegmentRecord[]; segmentOf: Map<string, string> }
+): FullTopicRemarkRecord[] {
+  const corpusMinDate = index.minDate || '2025-06-04';
+  const corpusMaxDate = index.maxDate || '2026-12-31';
+  const matched = collectMatchedRemarks(topic, index, segmentsData, corpusMinDate, corpusMaxDate);
+  return matched.map((m, idx) => ({
+    rid: `R${String(idx + 1).padStart(3, '0')}`,
+    id: m.segId,
+    docId: m.e.docId,
+    date: m.e.date,
+    displayText: m.text,
+    fullText: m.fullText,
+    quotable: m.quotable,
+    attributionLabel: ATTRIBUTION_LABEL[m.e.attribution],
+    venue: m.e.venue,
+    contextCategory: m.contextCategory,
+    sourceOrg: m.e.p.src,
+    title: m.e.p.title,
+    url: m.e.p.url,
+    subtopics: m.subtopics,
+    primarySubtopic: m.primarySubtopic,
+    isDirective: m.isDirective,
+    policySubstantive: m.eligibleForFeature && isPolicySubstantive(m.text, m.quotable),
+    isThirdPartyOnly: isThirdPartyClaimOnly(m.text),
+  }));
+}
+
+/**
+ * 주제 분석 리포트 생성 (기존 검색 엔진과 동일한 집계 기준 + 6대 품질 보완)
+ */
+export function buildTopicAnalysisReport(
+  topic: TopicDefinition,
+  index: EngineIndex,
+  segmentsData: { segments: SegmentRecord[]; segmentOf: Map<string, string> },
+  trackers: TrackedPolicy[],
+  updatedAt: string
+): TopicAnalysisReport {
+  const corpusMinDate = index.minDate || '2025-06-04';
+  const corpusMaxDate = index.maxDate || updatedAt || '2026-11-30';
+
+  const totalByMonth = new Map<string, number>();
+  for (const seg of segmentsData.segments) {
+    const ym = seg.date.slice(0, 7);
+    totalByMonth.set(ym, (totalByMonth.get(ym) || 0) + 1);
+  }
+
+  const matched = collectMatchedRemarks(topic, index, segmentsData, corpusMinDate, corpusMaxDate);
 
   const uniqueDocs = new Set(matched.map((m) => m.e.docId));
   const uniqueSources = new Set(matched.flatMap((m) => m.sourceDocIds));
@@ -956,7 +1056,7 @@ function buildConsistency(
         principle: st.label,
         spanLabel: `${aligned[0].e.date.slice(2, 7).replace('-', '.')}~${aligned[aligned.length - 1].e.date.slice(2, 7).replace('-', '.')} (${aligned.length}건 · ${quarters.length}개 분기)`,
         periodCount: quarters.length,
-        description: `정책 대상과 방향(목표·수단)이 일치하는 발언이 ${quarters.length}개 분기에 걸쳐 ${aligned.length}건 확인됩니다.`,
+        description: `${quarters.length}개 분기에서 정책 대상·수단·방향이 일치하는 발언 ${aligned.length}건이 확인됐습니다.`,
         quotes,
       });
     }
@@ -989,7 +1089,7 @@ function buildConsistency(
         principle: label,
         spanLabel: `${chosenPool[0].e.date.slice(2, 7).replace('-', '.')}~${chosenPool[chosenPool.length - 1].e.date.slice(2, 7).replace('-', '.')} (${chosenPool.length}건 · ${quarters.length}개 분기)`,
         periodCount: quarters.length,
-        description: `동일한 정책 방향을 지향하는 발언이 ${quarters.length}개 분기에 걸쳐 ${chosenPool.length}건 확인됩니다.`,
+        description: `${quarters.length}개 분기에서 같은 정책 방향을 지향하는 발언 ${chosenPool.length}건이 이어졌습니다.`,
         quotes,
       });
     }

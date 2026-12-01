@@ -11,6 +11,14 @@ services:
         value: production
       - key: OPENAI_API_KEY
         sync: false
+      - key: AI_QA_MODEL
+        value: gpt-6-luna
+      - key: AI_PLAN_EFFORT
+        value: none
+      - key: AI_ANALYZE_MODEL
+        value: gpt-6-luna
+      - key: AI_ANALYZE_EFFORT
+        value: low
       - key: AI_DAY_LIMIT
         value: "2000"
       - key: AI_MONTH_LIMIT

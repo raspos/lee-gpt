@@ -13,9 +13,24 @@ interface Props {
   placeholder: string;
   autoFocus?: boolean;
   onFocusChange?: (focused: boolean) => void;
+  searchMode?: 'basic' | 'ai';
+  searchModeLoading?: boolean;
+  onChangeSearchMode?: (mode: 'basic' | 'ai') => void;
 }
 
-export const PromptComposer: React.FC<Props> = ({ value, onChange, onSubmit, onStop, busy, placeholder, autoFocus, onFocusChange }) => {
+export const PromptComposer: React.FC<Props> = ({
+  value,
+  onChange,
+  onSubmit,
+  onStop,
+  busy,
+  placeholder,
+  autoFocus,
+  onFocusChange,
+  searchMode = 'basic',
+  searchModeLoading = false,
+  onChangeSearchMode,
+}) => {
   const ref = useRef<HTMLTextAreaElement | null>(null);
   const voiceRef = useRef<VoiceRecognition|null>(null);
   const [listening,setListening]=useState(false);
@@ -91,6 +106,40 @@ export const PromptComposer: React.FC<Props> = ({ value, onChange, onSubmit, onS
           {busy ? <Square className="w-3.5 h-3.5 fill-current" /> : <ArrowUp className="w-[18px] h-[18px] stroke-[2.4]" />}
         </button>
       </div>
+      {onChangeSearchMode && (
+        <div className="mt-2 flex items-center justify-between px-2" role="group" aria-label="검색 방식 선택">
+          <div className="inline-flex items-center rounded-full border border-[#E5E5E5] bg-[#FAFAFA] p-0.5 text-[12px]">
+            <button
+              type="button"
+              data-search-mode="basic"
+              disabled={searchModeLoading || busy}
+              aria-pressed={searchMode === 'basic'}
+              onClick={() => onChangeSearchMode('basic')}
+              className={`px-2.5 py-1 rounded-full transition-colors disabled:opacity-50 ${
+                searchMode === 'basic'
+                  ? 'bg-[#171717] text-white font-medium'
+                  : 'text-[#666666] hover:text-[#171717]'
+              }`}
+            >
+              기본 검색
+            </button>
+            <button
+              type="button"
+              data-search-mode="ai"
+              disabled={searchModeLoading || busy}
+              aria-pressed={searchMode === 'ai'}
+              onClick={() => onChangeSearchMode('ai')}
+              className={`px-2.5 py-1 rounded-full transition-colors disabled:opacity-50 ${
+                searchMode === 'ai'
+                  ? 'bg-[#171717] text-white font-medium'
+                  : 'text-[#666666] hover:text-[#171717]'
+              }`}
+            >
+              {searchModeLoading ? '연결 확인 중…' : 'AI 심층 분석'}
+            </button>
+          </div>
+        </div>
+      )}
       {voiceNote && <div role="status" className="mt-1 px-2 text-xs text-[#737373]">{voiceNote} <button type="button" onClick={()=>setVoiceNote('')} className="underline">닫기</button></div>}
     </form>
   );

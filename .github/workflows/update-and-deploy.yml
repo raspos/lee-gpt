@@ -81,6 +81,8 @@ jobs:
         run: npx vite-node scripts/build_events.ts
 
       - name: Generate expanded timeline topics & 3.0 topic consistency analyses
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
         run: |
           npx vite-node scripts/build_timeline_topics.ts
           npx vite-node scripts/build_topic_analyses.ts

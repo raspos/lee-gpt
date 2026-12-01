@@ -19,66 +19,67 @@ export function paragraphText(b: AnswerBlock): string {
   return b.segments.map((s) => (s.t === 'text' ? s.text : '')).join('');
 }
 
+function pushPhraseChunks(
+  units: StreamUnit[],
+  blockIndex: number,
+  text: string,
+  baseFirstDelay: number,
+  charFactor: number,
+  minDelay: number,
+  maxDelay: number,
+  maxWords = 3,
+  maxChars = 15
+) {
+  const chunks = Array.from(text.matchAll(/\S+\s*/g));
+  let end = 0;
+  let start = 0;
+  let words = 0;
+  for (const chunk of chunks) {
+    end = (chunk.index ?? end) + chunk[0].length;
+    words++;
+    if (words >= maxWords || end - start >= maxChars) {
+      const len = end - start;
+      units.push({
+        block: blockIndex,
+        end,
+        delay: start === 0 ? baseFirstDelay : Math.max(minDelay, Math.min(maxDelay, Math.round(len * charFactor))),
+      });
+      start = end;
+      words = 0;
+    }
+  }
+  if (start < text.length || units.length === 0 || units[units.length - 1].block !== blockIndex) {
+    units.push({
+      block: blockIndex,
+      end: text.length,
+      delay: start === 0 ? baseFirstDelay : Math.max(minDelay, 90),
+    });
+  }
+}
+
 export function buildStreamUnits(blocks: AnswerBlock[], maxTotalMs = 5200, mobile = false): StreamUnit[] {
   const units: StreamUnit[] = [];
   blocks.forEach((b, bi) => {
-    const isFirstOfBlock = true;
-    if (mobile && (b.type === 'paragraph' || b.type === 'quotation' || b.type === 'report' || b.type === 'uncertainty_notice')) {
-      // Reveal short phrases, including long quoted/report text, instead of flashing entire paragraphs.
+    if (b.type === 'paragraph' || b.type === 'quotation' || b.type === 'report' || b.type === 'uncertainty_notice') {
       const text = b.type === 'paragraph' ? paragraphText(b) : b.text;
-      const chunks = Array.from(text.matchAll(/\S+\s*/g));
-      let end = 0;
-      let start = 0;
-      let words = 0;
-      for (const chunk of chunks) {
-        end = (chunk.index ?? end) + chunk[0].length;
-        words++;
-        if (words >= 2 || end - start >= 14) {
-          units.push({ block: bi, end, delay: start === 0 ? 340 : Math.max(150, Math.min(270, (end - start) * 14)) });
-          start = end;
-          words = 0;
-        }
-      }
-      if (start < text.length || !units.length || units[units.length - 1].block !== bi) {
-        units.push({ block: bi, end: text.length, delay: start === 0 ? 340 : 180 });
+      if (mobile) {
+        pushPhraseChunks(units, bi, text, 320, 13, 120, 240, 2, 14);
+      } else {
+        // PC에서도 문장을 한 번에 띄우지 않고 2~3어절 단위로 타이핑하듯 순차 출력
+        pushPhraseChunks(units, bi, text, 190, 5.5, 45, 115, 3, 16);
       }
       return;
     }
-    if (b.type === 'paragraph') {
-      const text = paragraphText(b);
-      const sentences = splitSentences(text);
-      let cursor = 0;
-      sentences.forEach((s, si) => {
-        const start = text.indexOf(s, cursor);
-        const sentEnd = start >= 0 ? start + s.length : text.length;
-        if (s.length > 70) {
-          // 긴 문장은 어절 4~5개씩
-          const words = s.split(' ');
-          let acc = start >= 0 ? start : cursor;
-          for (let i = 0; i < words.length; i += 5) {
-            const chunk = words.slice(i, i + 5).join(' ');
-            acc += chunk.length + (i + 5 < words.length ? 1 : 0);
-            units.push({ block: bi, end: Math.min(acc, sentEnd), delay: i === 0 ? (si === 0 && isFirstOfBlock ? 260 : 160) : 70 });
-          }
-        } else {
-          units.push({ block: bi, end: sentEnd, delay: si === 0 ? 260 : 170 });
-        }
-        cursor = sentEnd;
-      });
-      if (units.length === 0 || units[units.length - 1].block !== bi) units.push({ block: bi, end: text.length, delay: 220 });
-      units[units.length - 1].end = text.length;
-    } else if (b.type === 'heading') {
-      units.push({ block: bi, end: -1, delay: 320 });
-    } else if (b.type === 'quotation' || b.type === 'report') {
-      units.push({ block: bi, end: -1, delay: 360 });
+    if (b.type === 'heading') {
+      units.push({ block: bi, end: -1, delay: mobile ? 280 : 180 });
     } else {
-      units.push({ block: bi, end: -1, delay: 380 });
+      units.push({ block: bi, end: -1, delay: mobile ? 340 : 220 });
     }
   });
   const total = units.reduce((a, u) => a + u.delay, 0);
   if (total > maxTotalMs) {
-    const f = mobile ? maxTotalMs / total : Math.max(0.3, maxTotalMs / total);
-    units.forEach((u) => (u.delay = Math.round(u.delay * f)));
+    const f = mobile ? maxTotalMs / total : Math.max(0.28, maxTotalMs / total);
+    units.forEach((u) => (u.delay = Math.max(24, Math.round(u.delay * f))));
   }
   if (units.length) units[0].delay = 0;
   return units;

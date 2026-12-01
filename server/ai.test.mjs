@@ -22,3 +22,9 @@ test('AI disabled without key; rejects foreign origins; static site remains acce
     assert.equal(main.status,200);
   }finally{child.kill();await once(child,'exit').catch(()=>{});}
 });
+
+test('Astra models are explicitly rejected via AI_QA_MODEL/AI_ANALYZE_MODEL',async()=>{
+  const child=spawn(process.execPath,['server/ai.mjs'],{env:{...process.env,PORT:'0',OPENAI_API_KEY:'',NODE_ENV:'production',AI_QA_MODEL:'gpt-6-astra'},stdio:['ignore','pipe','pipe']});
+  const [code]=await once(child,'exit');
+  assert.notEqual(code,0);
+});
