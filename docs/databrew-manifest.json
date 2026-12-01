@@ -10,7 +10,7 @@
   "deployment_url": "https://raspos.github.io/lee-gpt/",
   "repository_url": "https://github.com/raspos/lee-gpt",
   "assets": {
-    "thumbnail": "https://raspos.github.io/lee-gpt/thumbnail.png",
+    "thumbnail": "https://raspos.github.io/lee-gpt/thumbnail.png?v=2",
     "og_image": "https://raspos.github.io/lee-gpt/og-image.png",
     "logo": "https://raspos.github.io/lee-gpt/logo.svg"
   },
