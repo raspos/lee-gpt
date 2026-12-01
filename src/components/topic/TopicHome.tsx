@@ -18,6 +18,9 @@ export const TopicHome: React.FC<TopicHomeProps> = ({
   onOpenTopic,
   onNavigateData,
 }) => {
+  const GROUP_SIZE = 3;
+  const groupCount = Math.max(1, Math.ceil(ROLLING_TOPICS.length / GROUP_SIZE));
+
   const [focused, setFocused] = useState(false);
   const [rollIdx, setRollIdx] = useState(0);
   const [phase, setPhase] = useState<'in' | 'out'>('in');
@@ -26,28 +29,29 @@ export const TopicHome: React.FC<TopicHomeProps> = ({
   const paused = focused || input.length > 0 || hoverRoll;
 
   useEffect(() => {
-    if (paused) return;
+    if (paused || groupCount <= 1) return;
     const reduced = prefersReducedMotion();
     let swapTimer: number | undefined;
     const timer = window.setInterval(() => {
       if (reduced) {
-        setRollIdx((i) => (i + 1) % ROLLING_TOPICS.length);
+        setRollIdx((i) => (i + 1) % groupCount);
         return;
       }
       setPhase('out');
       swapTimer = window.setTimeout(() => {
-        setRollIdx((i) => (i + 1) % ROLLING_TOPICS.length);
+        setRollIdx((i) => (i + 1) % groupCount);
         setPhase('in');
       }, 200);
-    }, 2800);
+    }, 3000);
     return () => {
       window.clearInterval(timer);
       if (swapTimer) window.clearTimeout(swapTimer);
       setPhase('in');
     };
-  }, [paused]);
+  }, [paused, groupCount]);
 
-  const currentRoll = ROLLING_TOPICS[rollIdx % ROLLING_TOPICS.length];
+  const activeGroup = rollIdx % groupCount;
+  const visibleTopics = ROLLING_TOPICS.slice(activeGroup * GROUP_SIZE, activeGroup * GROUP_SIZE + GROUP_SIZE);
 
   return (
     <main className="flex-1 overflow-y-auto flex flex-col bg-white text-[#171717]">
@@ -69,27 +73,37 @@ export const TopicHome: React.FC<TopicHomeProps> = ({
             />
           </div>
 
-          <div className="mt-4 flex justify-center w-full">
-            <button
-              type="button"
-              onClick={() => onOpenTopic(currentRoll.slug)}
-              onMouseEnter={() => setHoverRoll(true)}
-              onMouseLeave={() => setHoverRoll(false)}
-              onFocus={() => setHoverRoll(true)}
-              onBlur={() => setHoverRoll(false)}
-              aria-label={`추천 주제: ${currentRoll.label}`}
-              className="inline-flex items-center gap-2 max-w-full px-3.5 py-1.5 rounded-full text-[13.5px] text-[#737373] hover:bg-[#F4F4F4] hover:text-[#171717] transition-colors"
+          <div
+            className="mt-4 flex flex-wrap items-center justify-center gap-x-1.5 gap-y-1.5 w-full max-w-full"
+            role="group"
+            aria-label="추천 주제"
+            onMouseEnter={() => setHoverRoll(true)}
+            onMouseLeave={() => setHoverRoll(false)}
+            onFocus={() => setHoverRoll(true)}
+            onBlur={(e) => {
+              if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+                setHoverRoll(false);
+              }
+            }}
+          >
+            <span className="shrink-0 text-[12px] text-[#9A9A9A] px-1">추천 주제</span>
+            <div
+              className={`flex flex-wrap items-center justify-center gap-1.5 transition-all duration-200 ${
+                phase === 'in' ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-1'
+              }`}
             >
-              <span className="shrink-0 text-[12px] text-[#9A9A9A]">추천 주제</span>
-              <span className="text-[#D4D4D4]">|</span>
-              <span
-                className={`truncate transition-all duration-300 ${
-                  phase === 'in' ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-1'
-                }`}
-              >
-                {currentRoll.label}
-              </span>
-            </button>
+              {visibleTopics.map((topic) => (
+                <button
+                  key={topic.slug}
+                  type="button"
+                  data-rolling-topic={topic.slug}
+                  onClick={() => onOpenTopic(topic.slug)}
+                  className="px-3 py-1 rounded-full text-[13px] text-[#6B6B6B] bg-[#F7F7F7] hover:bg-[#ECECEC] hover:text-[#171717] transition-colors whitespace-nowrap"
+                >
+                  {topic.label}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
       </div>
