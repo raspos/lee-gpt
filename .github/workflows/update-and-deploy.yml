@@ -80,8 +80,10 @@ jobs:
         if: github.event_name != 'push'
         run: npx vite-node scripts/build_events.ts
 
-      - name: Generate expanded timeline topics
-        run: npx vite-node scripts/build_timeline_topics.ts
+      - name: Generate expanded timeline topics & 3.0 topic consistency analyses
+        run: |
+          npx vite-node scripts/build_timeline_topics.ts
+          npx vite-node scripts/build_topic_analyses.ts
 
       - name: Verify frontend and answer regressions
         run: npm test

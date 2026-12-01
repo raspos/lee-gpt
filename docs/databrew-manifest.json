@@ -1,26 +1,26 @@
 {
   "service_name": "이재명GPT",
   "english_name": "LEE GPT",
-  "slogan": "대통령의 말에서 국정의 방향을 읽다.",
-  "one_line_intro": "2025년 6월 4일 취임 이후 이재명 대통령의 공개 발언 2,129건(22,752문단)을 수집·분류·분석하고 자연어 질문(ASK)부터 정책 신호(SIGNAL), 후속 정책 이행(TRACKER), 공식 통계까지 추적하는 독립 데이터저널리즘 플랫폼.",
-  "description": "대통령의 말투를 흉내 내는 챗봇이 아니라, 대통령의 공개 발언을 데이터로 읽는 독립 데이터저널리즘 웹서비스다. 외부 생성형 AI API를 일절 사용하지 않고 한국어 형태소 분석(Kiwi)과 BM25·동의어 확장 엔진을 통해 대통령실 연설문·브리핑·대한민국 정책브리핑·공식 SNS 원문을 연결하며, 국무회의 지시 사항이 실제 부처 정책·법령·예산으로 이행되는 전 과정을 추적한다.",
+  "slogan": "대통령의 말, 일관성을 추적합니다.",
+  "editorial_principle": "판단보다 기록, 주장보다 근거.",
+  "one_line_intro": "2025년 6월 4일 취임 이후 이재명 대통령의 공개 발언 원문을 주제별로 검증해 말의 변화·일관성·온도차·사라진 말·말과 행동을 추적하는 독립 데이터저널리즘 서비스.",
+  "description": "대통령 발언을 검색하는 챗봇에서 나아가, 주제별 데이터저널리즘 분석 페이지로 대통령의 말의 변화와 일관성을 원문과 데이터로 검증하는 독립 프로젝트다. 모든 통계와 인용문은 발언자 검증·중복 제거를 거친 공개 원문에서 직접 계산되며, 5대 핵심 분석과 후속 심층 질문을 제공한다.",
   "project_hub": "databrew",
   "category": "정치·정책 데이터저널리즘",
   "type": "INTELLIGENCE / DATA",
   "deployment_url": "https://raspos.github.io/lee-gpt/",
   "repository_url": "https://github.com/raspos/lee-gpt",
   "assets": {
-    "thumbnail": "https://raspos.github.io/lee-gpt/thumbnail.png?v=2",
-    "og_image": "https://raspos.github.io/lee-gpt/og-image.png",
+    "thumbnail": "https://raspos.github.io/lee-gpt/thumbnail.png?v=3",
+    "og_image": "https://raspos.github.io/lee-gpt/og-image.png?v=3",
     "logo": "https://raspos.github.io/lee-gpt/logo.svg"
   },
   "key_data_and_features": [
-    "2025.06.04 취임 이후 공개 발언 2,129건(22,752문단) 및 부처 후속 정책 문서 1,179건 전수 구축 (취임 이전 자료 100% 배제)",
-    "ASK (정책에 묻다): 외부 AI API 없이 BM25 + 형태소 분석 + 정책 동의어 사전으로 작동하는 리서치형 자연어 질의응답",
-    "SIGNAL (정책 신호): 7일/30일/90일/180일/올해/전체 기간별 19대 정책 비중 변화, 스트림 그래프, 키워드 히트맵, 동시 언급 네트워크",
-    "TIMELINE (발언의 흐름): 부동산·금융·자본시장·재정·AI·노동·기본사회 등 10대 분야별 전용 연대기 및 두 기간 발언 비교",
-    "TRACKER (정책 이행): 대통령 공개 지시 → 부처 검토 → 정책 발표 → 입법·예산 → 시행 → 후속 결과 7단계 추적",
-    "ARCHIVE & STATS: 11종 다차원 검색 아카이브 및 한국은행 ECOS·통계청 KOSIS 13대 공식 통계 대조 검증",
-    "DATA: 수집 범위, 화자 분리·중복 병합 기준, 검색·지표 산식, 이용 조건 투명 공개"
+    "2025.06.04 취임 이후 공개 발언 원문 전수 수집·발언자 검증·교차 출처 중복 병합",
+    "주제별 5대 일관성 분석 (01 말의 변화 · 02 말의 일관성 · 03 말의 온도차 · 04 사라진 말 · 05 말과 행동)",
+    "주제별 월별 발언 빈도 그래프 및 전체 기간 균형 대표 발언 타임라인",
+    "사전 생성 12대 핵심 주제 정적 JSON (AI OFF에서도 전체 분석 제공, 데이터 해시 기반 변경분만 재분석)",
+    "주제 맥락 연계 후속 질문 및 AI ON/OFF 하이브리드 분석 엔진",
+    "정책 신호(SIGNAL), 발언 타임라인(TIMELINE), 정책 이행 추적(TRACKER), 아카이브(ARCHIVE), 데이터 투명성(DATA)"
   ]
 }

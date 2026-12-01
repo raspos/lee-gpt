@@ -18,6 +18,9 @@ import { createAdvanced, expandNaturalQuery } from './advancedAnswer';
 import { collectAnalysis, analysisScope } from './analysisEvidence';
 import { createTools, toolAnswer } from './tools';
 import { validatePlan, type AnalysisPlan } from './analysisPlan';
+import { buildSegments, type SegmentRecord } from './eventBuilder';
+import { resolveTopicDefinition } from './topicCatalog';
+import { buildTopicAnalysisReport, type TopicAnalysisReport } from './topicAnalysis';
 
 export interface EngineData {
   paragraphs: SearchParagraph[];
@@ -33,6 +36,8 @@ export interface Engine {
   analyze: (question:string,query:string,prev:ConversationContextState|null)=>ComposedAnswer;
   /** AI ON: 검증된 분석 계획을 도구로 실행 (계획이 유효하지 않으면 null) */
   execute: (question: string, plan: unknown, prev: ConversationContextState | null) => ComposedAnswer | null;
+  /** 3.0 주제별 데이터저널리즘 분석 리포트 생성 (자유 입력 주제 및 동적 분석) */
+  topicReport: (slugOrQuery: string) => TopicAnalysisReport;
 }
 
 export function createEngine(data: EngineData): Engine {
@@ -126,6 +131,8 @@ export function createEngine(data: EngineData): Engine {
   const advancedAnswer = createAdvanced(index, (q, prev) => run(q, prev, false, false));
 
   const tools = createTools(index);
+  let cachedSegments: SegmentRecord[] | undefined;
+  const getSegments = () => (cachedSegments ??= buildSegments(index.evidence).segments);
   return {
     index,
     validationStats: stats,
@@ -137,6 +144,10 @@ export function createEngine(data: EngineData): Engine {
     answer: (q, prev) => run(q, prev, true),
     hasEvidence: (q) => !run(q, null, false).noEvidence,
     analyze:(question,query,prev)=>{const s=analysisScope(question,query,prev);return collectAnalysis(index,question,s.query,s.context,run(s.query,s.context,false));},
+    topicReport: (slugOrQuery) => {
+      const def = resolveTopicDefinition(slugOrQuery);
+      return buildTopicAnalysisReport(def, index.evidence, getSegments(), data.trackers, index.maxDate);
+    },
   };
 }
 

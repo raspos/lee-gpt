@@ -2,7 +2,7 @@ import React from 'react';
 import { Activity, Archive, CheckCircle2, Clock, Database, ExternalLink, PanelLeftClose, SquarePen, Trash2 } from 'lucide-react';
 import type { ThreadRecord } from '../../hooks/useConversationHistory';
 
-export type ViewId = 'ASK' | 'SIGNAL' | 'TIMELINE' | 'TRACKER' | 'ARCHIVE' | 'DATA';
+export type ViewId = 'ASK' | 'TOPIC' | 'SIGNAL' | 'TIMELINE' | 'TRACKER' | 'ARCHIVE' | 'DATA';
 
 interface Props {
   open: boolean;
@@ -60,7 +60,7 @@ export const ChatSidebar: React.FC<Props> = ({
         <div className="px-2">
           <button type="button" onClick={onNew} className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[14px] font-medium text-[#171717] hover:bg-[#ECECEC]">
             <SquarePen className="w-4 h-4" />
-            새 질문
+            새 주제 탐색
           </button>
         </div>
 

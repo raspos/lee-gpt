@@ -61,6 +61,18 @@ self.onmessage = async (e: MessageEvent) => {
     if (engine) run();
     else if (initError) self.postMessage({ type: 'ERROR', id, message: initError });
     else execQueue.push(run);
+  } else if (type === 'TOPIC') {
+    const { id, slugOrQuery } = e.data;
+    const run = () => {
+      try {
+        self.postMessage({ type: 'TOPIC_REPORT', id, result: engine!.topicReport(slugOrQuery) });
+      } catch (err) {
+        self.postMessage({ type: 'ERROR', id, message: String(err) });
+      }
+    };
+    if (engine) run();
+    else if (initError) self.postMessage({ type: 'ERROR', id, message: initError });
+    else execQueue.push(run);
   } else if (type === 'ASK') {
     const { id, query, prev, analysisQuestion } = e.data;
     if (engine) answer(id,query,prev||null,analysisQuestion);

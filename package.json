@@ -3,13 +3,13 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "이재명GPT (LEE GPT) — 대통령의 말에서 국정의 방향을 읽다. 인터랙티브 데이터저널리즘 플랫폼",
+  "description": "이재명GPT (LEE GPT) — 대통령의 말, 일관성을 추적합니다. 판단보다 기록, 주장보다 근거.",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "test": "vitest run tests",
-    "prebuild": "node --test server/ai.test.mjs && vite-node scripts/build_answer_cache.ts"
+    "prebuild": "node --test server/ai.test.mjs && vite-node scripts/build_answer_cache.ts && vite-node scripts/build_topic_analyses.ts"
   },
   "dependencies": {
     "lucide-react": "^0.460.0",

@@ -8,19 +8,22 @@ import { TimelineView } from './components/TimelineView';
 import { TrackerView } from './components/TrackerView';
 import { ChatSidebar, ViewId } from './components/chat/ChatSidebar';
 import { PromptComposer } from './components/chat/PromptComposer';
-import { RollingSuggestion } from './components/chat/RollingPlaceholder';
 import { QuestionHelper } from './components/chat/QuestionHelper';
 import { AnswerTurn, Turn } from './components/chat/AnswerTurn';
 import type { ViewTarget } from './components/chat/AnswerRenderer';
+import { TopicHome } from './components/topic/TopicHome';
+import { TopicAnalysisPage } from './components/topic/TopicAnalysisPage';
 import { useAutoScroll } from './hooks/useAutoScroll';
 import { useConversationHistory, ThreadRecord } from './hooks/useConversationHistory';
 import type { StreamStatus } from './hooks/useStreamingResponse';
 import type { ComposedAnswer, ConversationContextState } from './engine/types';
 import { answerCountryQuery, wantsCountryQuery, type CountryDataset } from './engine/countryQuery';
-import { aiAvailable, addAiExplanation, aiToolAnswer } from './aiClient';
+import { aiAvailable, aiToolAnswer } from './aiClient';
 import { isBreakdown, policyRankingOf } from './engine/policyBreakdown';
-import { isInterpretationFollowup, isMetricFollowup, isDirectFrequency } from './engine/metricFollowup';
+import { isMetricFollowup } from './engine/metricFollowup';
 import { isPeriodComparison, comparisonRefinement } from './engine/comparisonContext';
+import { classifyMainInput, resolveTopicDefinition } from './engine/topicCatalog';
+import type { TopicAnalysisReport, TopicReportIndex } from './engine/topicAnalysis';
 import type { TaxonomyConfig } from './searchEngine';
 import {
   DataTransparencyDataset,
@@ -31,9 +34,11 @@ import {
   TrackerDataset,
 } from './types';
 
-const DATA_VERSION = '20261130_v16';
+const DATA_VERSION = '20261201_v17';
 const ANSWER_TIMEOUT_MS = 10000;
+const HOME_TITLE = '이재명GPT — 대통령의 말, 일관성을 추적합니다';
 type AnswerReply = { answer?: ComposedAnswer; error?: string };
+type TopicReply = { report?: TopicAnalysisReport; error?: string };
 type AnswerCache = { answers: Record<string, ComposedAnswer> };
 const cacheKey = (q: string) => q.trim().replace(/\s+/g, ' ').replace(/[?？]+$/, '').trim();
 
@@ -50,7 +55,6 @@ export const App: React.FC = () => {
   const [view, setView] = useState<ViewId>('ASK');
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [input, setInput] = useState('');
-  const [composerFocused, setComposerFocused] = useState(false);
   const [turns, setTurns] = useState<Turn[]>([]);
   const [threadId, setThreadId] = useState(() => newId('t'));
   const [engineReady, setEngineReady] = useState(false);
@@ -59,13 +63,35 @@ export const App: React.FC = () => {
   const [aiNotice, setAiNotice] = useState('');
   const aiModeRef = useRef(false);
   const rangeRef = useRef<{ min: string; max: string }>({ min: '2025-06-04', max: new Date().toISOString().slice(0, 10) });
+
+  // 3.0 주제별 분석 페이지 상태
+  const [topicIndex, setTopicIndex] = useState<TopicReportIndex | null>(null);
+  const [activeTopicSlug, setActiveTopicSlug] = useState('');
+  const [topicReport, setTopicReport] = useState<TopicAnalysisReport | null>(null);
+  const [topicLoading, setTopicLoading] = useState(false);
+  const [topicError, setTopicError] = useState('');
+  const [topicTurns, setTopicTurns] = useState<Turn[]>([]);
+  const topicTurnsRef = useRef<Turn[]>([]);
+  topicTurnsRef.current = topicTurns;
+  const topicReportRef = useRef<TopicAnalysisReport | null>(null);
+  topicReportRef.current = topicReport;
+
   const toggleAi = async () => {
-    if (aiModeRef.current) { aiModeRef.current=false; setAiMode(false); setAiNotice(''); return; }
-    setAiChecking(true); setAiNotice('');
-    const enabled=await aiAvailable();
-    aiModeRef.current=enabled; setAiMode(enabled); setAiChecking(false);
+    if (aiModeRef.current) {
+      aiModeRef.current = false;
+      setAiMode(false);
+      setAiNotice('');
+      return;
+    }
+    setAiChecking(true);
+    setAiNotice('');
+    const enabled = await aiAvailable();
+    aiModeRef.current = enabled;
+    setAiMode(enabled);
+    setAiChecking(false);
     if (!enabled) setAiNotice('AI 서버 연결에 실패했습니다. AI OFF 버튼을 다시 눌러 연결할 수 있습니다.');
   };
+
   const [streamStatus, setStreamStatus] = useState<Record<string, StreamStatus>>({});
   const [progressTick, setProgressTick] = useState(0);
   const { threads, upsert, remove, clearAll } = useConversationHistory();
@@ -84,10 +110,38 @@ export const App: React.FC = () => {
   const [transparencyData, setTransparencyData] = useState<DataTransparencyDataset | null>(null);
 
   const workerRef = useRef<Worker | null>(null);
-  const pending = useRef(new Map<string, (r: { answer?: ComposedAnswer; error?: string }) => void>());
+  const pending = useRef(new Map<string, (r: AnswerReply) => void>());
+  const pendingTopic = useRef(new Map<string, (r: TopicReply) => void>());
   const controls = useRef(new Map<string, { stop: () => void; finish: () => void }>());
   const turnsRef = useRef<Turn[]>([]);
   turnsRef.current = turns;
+
+  // 사전 생성된 12대 핵심 주제 분석 JSON (AI OFF에서도 즉시 열람)
+  const topicIndexRef = useRef<Promise<TopicReportIndex | null> | null>(null);
+  const loadTopicIndex = useCallback(() => {
+    if (!topicIndexRef.current) {
+      const controller = new AbortController();
+      const timer = window.setTimeout(() => controller.abort(), 5000);
+      topicIndexRef.current = fetch(`./data/topic_analyses.json?v=${DATA_VERSION}`, {
+        signal: controller.signal,
+        cache: 'no-cache',
+      })
+        .then((r) => {
+          if (!r.ok) throw new Error('topic analyses unavailable');
+          return r.json() as Promise<TopicReportIndex>;
+        })
+        .then((data) => {
+          if (data && data.topics && typeof data.topics === 'object') {
+            setTopicIndex(data);
+            return data;
+          }
+          return null;
+        })
+        .catch(() => null)
+        .finally(() => window.clearTimeout(timer));
+    }
+    return topicIndexRef.current;
+  }, []);
 
   // Static answers load independently of the large search corpus.
   const cacheRef = useRef<Promise<AnswerCache | null> | null>(null);
@@ -96,8 +150,11 @@ export const App: React.FC = () => {
       const controller = new AbortController();
       const timer = window.setTimeout(() => controller.abort(), 3000);
       cacheRef.current = fetch(`./data/answer_cache.json?v=${DATA_VERSION}`, { signal: controller.signal, cache: 'no-cache' })
-        .then(r => { if (!r.ok) throw new Error('answer cache unavailable'); return r.json() as Promise<AnswerCache>; })
-        .then(data => data && typeof data.answers === 'object' && data.answers !== null ? data : null)
+        .then((r) => {
+          if (!r.ok) throw new Error('answer cache unavailable');
+          return r.json() as Promise<AnswerCache>;
+        })
+        .then((data) => (data && typeof data.answers === 'object' && data.answers !== null ? data : null))
         .catch(() => null)
         .finally(() => window.clearTimeout(timer));
     }
@@ -110,8 +167,13 @@ export const App: React.FC = () => {
       const c = new AbortController();
       const timer = window.setTimeout(() => c.abort(), 3000);
       countryRef.current = fetch(`./data/country_mentions.json?v=${DATA_VERSION}`, { signal: c.signal, cache: 'no-cache' })
-        .then(r => { if (!r.ok) throw new Error('country data unavailable'); return r.json() as Promise<CountryDataset>; })
-        .then(d => d?.schema === 1 && d.matches ? d : null).catch(() => null).finally(() => window.clearTimeout(timer));
+        .then((r) => {
+          if (!r.ok) throw new Error('country data unavailable');
+          return r.json() as Promise<CountryDataset>;
+        })
+        .then((d) => (d?.schema === 1 && d.matches ? d : null))
+        .catch(() => null)
+        .finally(() => window.clearTimeout(timer));
     }
     return countryRef.current;
   }, []);
@@ -123,7 +185,10 @@ export const App: React.FC = () => {
     setEngineReady(false);
     const callbacks = [...pending.current.values()];
     pending.current.clear();
-    callbacks.forEach(cb => cb({ error: message }));
+    callbacks.forEach((cb) => cb({ error: message }));
+    const topicCallbacks = [...pendingTopic.current.values()];
+    pendingTopic.current.clear();
+    topicCallbacks.forEach((cb) => cb({ error: message }));
   }, []);
 
   const startWorker = useCallback((): Worker => {
@@ -133,13 +198,27 @@ export const App: React.FC = () => {
     w.onmessage = (e: MessageEvent) => {
       if (workerRef.current !== w) return;
       const m = e.data;
-      if (m.type === 'READY') { setEngineReady(true); if (m.minDate && m.maxDate) rangeRef.current = { min: m.minDate, max: m.maxDate }; }
-      else if (m.type === 'INIT_ERROR') resetWorker('발언 자료 초기화에 실패했습니다. 다시 시도해 주세요.');
-      else if (m.type === 'ANSWER' || m.type === 'ERROR') {
+      if (m.type === 'READY') {
+        setEngineReady(true);
+        if (m.minDate && m.maxDate) rangeRef.current = { min: m.minDate, max: m.maxDate };
+      } else if (m.type === 'INIT_ERROR') {
+        resetWorker('발언 자료 초기화에 실패했습니다. 다시 시도해 주세요.');
+      } else if (m.type === 'TOPIC_REPORT') {
+        const cb = pendingTopic.current.get(m.id);
+        if (cb) {
+          pendingTopic.current.delete(m.id);
+          cb({ report: m.result });
+        }
+      } else if (m.type === 'ANSWER' || m.type === 'ERROR') {
         const cb = pending.current.get(m.id);
         if (cb) {
           pending.current.delete(m.id);
           cb(m.type === 'ANSWER' ? { answer: m.result } : { error: m.message });
+        }
+        const tcb = pendingTopic.current.get(m.id);
+        if (tcb && m.type === 'ERROR') {
+          pendingTopic.current.delete(m.id);
+          tcb({ error: m.message });
         }
       }
     };
@@ -160,20 +239,32 @@ export const App: React.FC = () => {
   }, [resetWorker]);
 
   useEffect(() => {
+    void loadTopicIndex();
     void loadAnswerCache();
     return () => {
       workerRef.current?.terminate();
       workerRef.current = null;
       const callbacks = [...pending.current.values()];
       pending.current.clear();
-      callbacks.forEach(cb => cb({ error: '검색이 중단되었습니다.' }));
+      callbacks.forEach((cb) => cb({ error: '검색이 중단되었습니다.' }));
+      const topicCallbacks = [...pendingTopic.current.values()];
+      pendingTopic.current.clear();
+      topicCallbacks.forEach((cb) => cb({ error: '분석이 중단되었습니다.' }));
     };
-  }, [loadAnswerCache]);
+  }, [loadAnswerCache, loadTopicIndex]);
 
-  // ── 탐색 화면용 자료 (첫 화면에는 필요 없으므로 뒤에서 불러온다)
+  // 탐색 화면용 자료 (백그라운드 로드)
   useEffect(() => {
     const get = (f: string) => fetch(`./data/${f}?v=${DATA_VERSION}`).then((r) => r.json());
-    Promise.all([get('taxonomy.json'), get('docs_meta.json'), get('signal.json'), get('timelines.json'), get('tracker.json'), get('stats_verification.json'), get('data_transparency.json')])
+    Promise.all([
+      get('taxonomy.json'),
+      get('docs_meta.json'),
+      get('signal.json'),
+      get('timelines.json'),
+      get('tracker.json'),
+      get('stats_verification.json'),
+      get('data_transparency.json'),
+    ])
       .then(([tax, docs, sig, tl, trk, st, dt]) => {
         setTaxonomy(tax);
         setDocuments(docs.documents || []);
@@ -186,55 +277,141 @@ export const App: React.FC = () => {
       .catch((err) => console.error('자료를 불러오지 못했습니다', err));
   }, []);
 
-  const askLocal = useCallback(async (query: string, prev: ConversationContextState | null, analysisQuestion?:string): Promise<AnswerReply> => {
-    // Structured comparisons are computed from compact prevalidated data, even for follow-ups.
-    if (wantsCountryQuery(query, prev)) {
-      const data = await loadCountryData();
-      if (data) { const answer = answerCountryQuery(query, prev, data); if (answer) return { answer }; }
-    }
-    if (!prev && analysisQuestion===undefined) {
-      const cache = await loadAnswerCache();
-      const key = cacheKey(query);
-      const hit = cache && Object.prototype.hasOwnProperty.call(cache.answers, key) ? cache.answers[key] : undefined;
-      if (hit) return { answer: { ...hit, query } };
-    }
-    return new Promise<AnswerReply>((resolve) => {
-      const id = newId('q');
-      const timer = window.setTimeout(() => {
-        resetWorker('검색 시간이 10초를 초과했습니다. 다시 시도해 주세요.');
-      }, analysisQuestion===undefined?ANSWER_TIMEOUT_MS:25000);
-      pending.current.set(id, (reply) => {
-        window.clearTimeout(timer);
-        resolve(reply);
-      });
-      try {
-        startWorker().postMessage({ type: 'ASK', id, query, prev, analysisQuestion });
-      } catch {
-        resetWorker('검색 엔진을 시작하지 못했습니다. 다시 시도해 주세요.');
+  const buildTopicInWorker = useCallback(
+    (slugOrQuery: string): Promise<TopicReply> =>
+      new Promise((resolve) => {
+        const id = newId('topic');
+        const timer = window.setTimeout(() => {
+          pendingTopic.current.delete(id);
+          resolve({ error: '주제 분석 시간이 초과되었습니다. 다시 시도해 주세요.' });
+        }, 20000);
+        pendingTopic.current.set(id, (reply) => {
+          window.clearTimeout(timer);
+          resolve(reply);
+        });
+        try {
+          startWorker().postMessage({ type: 'TOPIC', id, slugOrQuery });
+        } catch {
+          window.clearTimeout(timer);
+          resolve({ error: '분석 엔진을 시작하지 못했습니다.' });
+        }
+      }),
+    [startWorker]
+  );
+
+  const openTopic = useCallback(
+    async (slugOrQuery: string, opts?: { skipHash?: boolean }) => {
+      const def = resolveTopicDefinition(slugOrQuery);
+      controls.current.forEach((c) => c.finish());
+      if (window.innerWidth < 1024) setSidebarOpen(false);
+      setView('TOPIC');
+      setActiveTopicSlug(def.slug);
+      setTopicTurns([]);
+      setTopicError('');
+      setInput('');
+      if (!opts?.skipHash) setHashSilently(`/topic/${def.slug}`);
+      document.title = `${def.title} — 이재명GPT`;
+
+      const idx = await loadTopicIndex();
+      const prebuilt = idx?.topics?.[def.slug];
+      if (prebuilt) {
+        setTopicReport(prebuilt);
+        setTopicLoading(false);
+        return;
       }
-    });
-  }, [loadAnswerCache, loadCountryData, resetWorker, startWorker]);
 
-  /** AI ON 도구 실행: 검증된 분석 계획을 워커의 데이터 엔진으로 실행 */
-  const execPlan = useCallback((question: string, plan: unknown, prev: ConversationContextState | null) => new Promise<ComposedAnswer | null>((resolve) => {
-    const id = newId('x');
-    const timer = window.setTimeout(() => { pending.current.delete(id); resolve(null); }, 25000);
-    pending.current.set(id, (reply) => { window.clearTimeout(timer); resolve(reply.answer || null); });
-    try { startWorker().postMessage({ type: 'EXEC', id, question, plan, prev }); } catch { window.clearTimeout(timer); resolve(null); }
-  }), [startWorker]);
+      // 사전 생성 목록에 없는 자유 입력 주제: Web Worker에서 실시간 5대 분석 생성
+      setTopicReport(null);
+      setTopicLoading(true);
+      const { report, error } = await buildTopicInWorker(def.isCustom ? def.title : def.slug);
+      setTopicLoading(false);
+      if (report) {
+        setTopicReport(report);
+        document.title = `${report.title} — 이재명GPT`;
+      } else {
+        setTopicError(error || '주제 분석을 생성하지 못했습니다.');
+      }
+    },
+    [buildTopicInWorker, loadTopicIndex]
+  );
 
-  const askWorker = useCallback(async (query: string, prev: ConversationContextState | null): Promise<AnswerReply> => {
-    // AI ON: AI가 분석 계획을 세우고 데이터 엔진 도구가 실행한다 (정규식 분기 없음)
-    if (aiModeRef.current) {
-      const answer = await aiToolAnswer(query, prev, rangeRef.current, (plan) => execPlan(query, plan, prev), async () => (await askLocal(query, prev)).answer || null);
-      return answer ? { answer } : askLocal(query, prev);
-    }
-    // AI OFF: 기존 무료 검색 엔진
-    if(isPeriodComparison(query)||comparisonRefinement(query,prev)||isMetricFollowup(query,prev)) return askLocal(query,prev,query);
-    const ranking=isBreakdown(query)?policyRankingOf(prev):undefined;
-    if(ranking&&prev) return askLocal(query,{...prev,policyRanking:ranking});
-    return askLocal(query,prev);
-  }, [askLocal, execPlan]);
+  const askLocal = useCallback(
+    async (query: string, prev: ConversationContextState | null, analysisQuestion?: string): Promise<AnswerReply> => {
+      if (wantsCountryQuery(query, prev)) {
+        const data = await loadCountryData();
+        if (data) {
+          const answer = answerCountryQuery(query, prev, data);
+          if (answer) return { answer };
+        }
+      }
+      if (!prev && analysisQuestion === undefined) {
+        const cache = await loadAnswerCache();
+        const key = cacheKey(query);
+        const hit = cache && Object.prototype.hasOwnProperty.call(cache.answers, key) ? cache.answers[key] : undefined;
+        if (hit) return { answer: { ...hit, query } };
+      }
+      return new Promise<AnswerReply>((resolve) => {
+        const id = newId('q');
+        const timer = window.setTimeout(() => {
+          resetWorker('검색 시간이 10초를 초과했습니다. 다시 시도해 주세요.');
+        }, analysisQuestion === undefined ? ANSWER_TIMEOUT_MS : 25000);
+        pending.current.set(id, (reply) => {
+          window.clearTimeout(timer);
+          resolve(reply);
+        });
+        try {
+          startWorker().postMessage({ type: 'ASK', id, query, prev, analysisQuestion });
+        } catch {
+          resetWorker('검색 엔진을 시작하지 못했습니다. 다시 시도해 주세요.');
+        }
+      });
+    },
+    [loadAnswerCache, loadCountryData, resetWorker, startWorker]
+  );
+
+  const execPlan = useCallback(
+    (question: string, plan: unknown, prev: ConversationContextState | null) =>
+      new Promise<ComposedAnswer | null>((resolve) => {
+        const id = newId('x');
+        const timer = window.setTimeout(() => {
+          pending.current.delete(id);
+          resolve(null);
+        }, 25000);
+        pending.current.set(id, (reply) => {
+          window.clearTimeout(timer);
+          resolve(reply.answer || null);
+        });
+        try {
+          startWorker().postMessage({ type: 'EXEC', id, question, plan, prev });
+        } catch {
+          window.clearTimeout(timer);
+          resolve(null);
+        }
+      }),
+    [startWorker]
+  );
+
+  const askWorker = useCallback(
+    async (query: string, prev: ConversationContextState | null): Promise<AnswerReply> => {
+      if (aiModeRef.current) {
+        const answer = await aiToolAnswer(
+          query,
+          prev,
+          rangeRef.current,
+          (plan) => execPlan(query, plan, prev),
+          async () => (await askLocal(query, prev)).answer || null
+        );
+        return answer ? { answer } : askLocal(query, prev);
+      }
+      if (isPeriodComparison(query) || comparisonRefinement(query, prev) || isMetricFollowup(query, prev)) {
+        return askLocal(query, prev, query);
+      }
+      const ranking = isBreakdown(query) ? policyRankingOf(prev) : undefined;
+      if (ranking && prev) return askLocal(query, { ...prev, policyRanking: ranking });
+      return askLocal(query, prev);
+    },
+    [askLocal, execPlan]
+  );
 
   const lastContext = (): ConversationContextState | null => {
     const answered = [...turnsRef.current].reverse().find((t) => t.answer);
@@ -245,7 +422,6 @@ export const App: React.FC = () => {
     (q: string, opts?: { fresh?: boolean }) => {
       const query = q.trim();
       if (!query) return;
-      // 이전 답변이 출력 중이면 즉시 마무리해 충돌을 막는다
       controls.current.forEach((c) => c.finish());
       const fresh = !!opts?.fresh;
       const prev = fresh ? null : lastContext();
@@ -265,7 +441,10 @@ export const App: React.FC = () => {
         );
         if (answer) {
           setHashSilently(`ask?q=${encodeURIComponent(answer.resolvedQuery)}`);
-          const queries = [...(fresh ? [] : turnsRef.current.filter((t) => t.id !== turn.id && t.status === 'answered').map((t) => t.query)), query];
+          const queries = [
+            ...(fresh ? [] : turnsRef.current.filter((t) => t.id !== turn.id && t.status === 'answered').map((t) => t.query)),
+            query,
+          ];
           upsert(tid, queries);
         }
       });
@@ -273,16 +452,123 @@ export const App: React.FC = () => {
     [askWorker, threadId, upsert]
   );
 
+  // 메인 검색창 입력: 주제어면 주제별 5대 분석 페이지로, 자연어 질문이면 기존 대화형 분석으로 연결
+  const handleMainSubmit = useCallback(
+    (raw: string) => {
+      const decision = classifyMainInput(raw);
+      if (decision.mode === 'topic') {
+        void openTopic(decision.topic.isCustom ? decision.topic.title : decision.topic.slug);
+      } else if (decision.query) {
+        ask(decision.query, { fresh: true });
+      }
+    },
+    [ask, openTopic]
+  );
+
+  // 주제 분석 페이지 하단 추가 질문 (주제·기간·선택 분석 항목 맥락 자동 전달)
+  const askInTopic = useCallback(
+    (raw: string, analysisSection?: string) => {
+      const query = raw.trim();
+      if (!query) return;
+      const rep = topicReportRef.current;
+
+      // 완전히 새로운 단일 주제어를 입력하면 새 주제 페이지로 이동
+      const classified = classifyMainInput(query);
+      if (
+        !analysisSection &&
+        classified.mode === 'topic' &&
+        !classified.topic.isCustom &&
+        rep &&
+        classified.topic.slug !== rep.slug &&
+        !rep.conceptIds.some((id) => classified.topic.conceptIds.includes(id))
+      ) {
+        void openTopic(classified.topic.slug);
+        return;
+      }
+
+      controls.current.forEach((c) => c.finish());
+      const prevAnswered = [...topicTurnsRef.current].reverse().find((t) => t.answer)?.answer?.context || null;
+
+      // 주제 페이지 기본 문맥 구성
+      const topicSeedContext: ConversationContextState | null = rep
+        ? {
+            conceptIds: rep.conceptIds,
+            topicLabel: rep.title,
+            terms: rep.isCustom ? [rep.title] : [],
+            orgs: [],
+            dateFrom: rep.stats.firstDate || undefined,
+            dateTo: rep.stats.latestDate || undefined,
+            intent: 'stance',
+            resolvedQuery: analysisSection ? `${rep.title} (${analysisSection})` : rep.title,
+            evidenceIds: rep.timeline.slice(0, 12).map((t) => t.id),
+            analysisState: {
+              plan: {
+                operation: 'search',
+                topic: rep.title,
+                focus: '',
+                entities: [],
+                granularity: 'total',
+                from: rep.stats.firstDate || rangeRef.current.min,
+                to: rep.stats.latestDate || rangeRef.current.max,
+                periods: [],
+                sources: 'all',
+                goal: 'meaning',
+                analysis: true,
+              },
+              facts: {
+                total: rep.stats.remarkCount,
+                first: rep.stats.firstDate,
+                latest: rep.stats.latestDate,
+                from: rep.stats.firstDate,
+                to: rep.stats.latestDate,
+              },
+            },
+          }
+        : null;
+
+      const prev = prevAnswered || topicSeedContext;
+      const turn: Turn = { id: newId('tturn'), query, prev, status: 'pending', instant: false, runKey: 0 };
+      setTopicTurns((ts) => [...ts, turn]);
+
+      // AI OFF일 때 짧은 주제 내 후속 질문('세제 정책만 비교해줘', '집값으로 좁히면?' 등)도 주제어가 빠지지 않게 보완
+      const contextualQuery =
+        !aiModeRef.current && rep && !query.includes(rep.shortLabel) && !query.includes(rep.title)
+          ? `${rep.shortLabel} ${query}`
+          : query;
+
+      askWorker(aiModeRef.current ? query : contextualQuery, prev).then(({ answer, error }) => {
+        setTopicTurns((ts) =>
+          ts.map((t) => {
+            if (t.id !== turn.id || t.status === 'cancelled') return t;
+            return answer ? { ...t, status: 'answered', answer: { ...answer, query } } : { ...t, status: 'error', error };
+          })
+        );
+      });
+    },
+    [askWorker, openTopic]
+  );
+
   const retry = useCallback(
     (turnId: string) => {
       const t = turnsRef.current.find((x) => x.id === turnId);
-      if (!t) return;
-      setTurns((ts) => ts.map((x) => (x.id === turnId ? { ...x, status: 'pending', answer: undefined } : x)));
-      askWorker(t.query, t.prev).then(({ answer, error }) => {
-        setTurns((ts) =>
-          ts.map((x) => (x.id === turnId ? (answer ? { ...x, status: 'answered', answer, instant: false, runKey: x.runKey + 1 } : { ...x, status: 'error', error }) : x))
-        );
-      });
+      if (t) {
+        setTurns((ts) => ts.map((x) => (x.id === turnId ? { ...x, status: 'pending', answer: undefined } : x)));
+        askWorker(t.query, t.prev).then(({ answer, error }) => {
+          setTurns((ts) =>
+            ts.map((x) => (x.id === turnId ? (answer ? { ...x, status: 'answered', answer, instant: false, runKey: x.runKey + 1 } : { ...x, status: 'error', error }) : x))
+          );
+        });
+        return;
+      }
+      const tt = topicTurnsRef.current.find((x) => x.id === turnId);
+      if (tt) {
+        setTopicTurns((ts) => ts.map((x) => (x.id === turnId ? { ...x, status: 'pending', answer: undefined } : x)));
+        askWorker(tt.query, tt.prev).then(({ answer, error }) => {
+          setTopicTurns((ts) =>
+            ts.map((x) => (x.id === turnId ? (answer ? { ...x, status: 'answered', answer, instant: false, runKey: x.runKey + 1 } : { ...x, status: 'error', error }) : x))
+          );
+        });
+      }
     },
     [askWorker]
   );
@@ -309,18 +595,29 @@ export const App: React.FC = () => {
   const startNew = () => {
     controls.current.forEach((c) => c.finish());
     setTurns([]);
+    setTopicTurns([]);
     setInput('');
     setThreadId(newId('t'));
     setView('ASK');
     if (window.innerWidth < 1024) setSidebarOpen(false);
     setHashSilently('');
-    document.title = '이재명GPT';
+    document.title = HOME_TITLE;
   };
 
-  // ── 주소(#) 기반 이동과 공유 링크
+  // 주소(#) 기반 이동과 공유 링크 (/#/topic/:slug 및 기존 해시 모두 지원)
   const routeFromHash = useCallback(() => {
-    const raw = window.location.hash.replace(/^#/, '');
-    if (!raw) return;
+    const raw = window.location.hash.replace(/^#\/?/, '');
+    if (!raw) {
+      setView('ASK');
+      setTurns([]);
+      document.title = HOME_TITLE;
+      return;
+    }
+    if (raw.startsWith('topic/')) {
+      const slug = raw.slice('topic/'.length);
+      if (slug) void openTopic(slug, { skipHash: true });
+      return;
+    }
     if (raw.startsWith('ask')) {
       const i = raw.indexOf('?q=');
       if (i >= 0) {
@@ -344,19 +641,22 @@ export const App: React.FC = () => {
       setView('ARCHIVE');
       if (p) setModalDocId(p);
     } else if (head === 'data') setView('DATA');
-  }, [ask]);
+  }, [ask, openTopic]);
 
   useEffect(() => {
     routeFromHash();
     window.addEventListener('hashchange', routeFromHash);
     return () => window.removeEventListener('hashchange', routeFromHash);
-    // 처음 한 번 + 사용자가 주소를 바꿀 때만
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const navigate = (v: ViewId | ViewTarget, param?: string) => {
     controls.current.forEach((c) => c.finish());
     if (window.innerWidth < 1024) setSidebarOpen(false);
+    if (v === 'TOPIC') {
+      void openTopic(param || activeTopicSlug || 'real-estate');
+      return;
+    }
     if (v === 'TIMELINE') {
       const dom = timelinesData?.domains.find((d) => d.slug === param || d.name === param || (param ? d.majors.includes(param) : false));
       const slug = dom ? dom.slug : param || timelineSlug;
@@ -373,8 +673,14 @@ export const App: React.FC = () => {
       setHashSilently(last?.answer ? `ask?q=${encodeURIComponent(last.answer.resolvedQuery)}` : '');
     } else setHashSilently(v.toLowerCase());
     setView(v);
-    const titles: Record<string, string> = { SIGNAL: '정책 신호', TIMELINE: '발언 타임라인', TRACKER: '정책 이행 추적', ARCHIVE: '발언 아카이브', DATA: '데이터 및 방법론' };
-    document.title = titles[v] ? `${titles[v]} — 이재명GPT` : '이재명GPT';
+    const titles: Record<string, string> = {
+      SIGNAL: '정책 신호',
+      TIMELINE: '발언 타임라인',
+      TRACKER: '정책 이행 추적',
+      ARCHIVE: '발언 아카이브',
+      DATA: '데이터 및 방법론',
+    };
+    document.title = titles[v] ? `${titles[v]} — 이재명GPT` : HOME_TITLE;
   };
 
   const onStatus = useCallback((id: string, s: StreamStatus) => setStreamStatus((m) => (m[id] === s ? m : { ...m, [id]: s })), []);
@@ -392,9 +698,19 @@ export const App: React.FC = () => {
     else controls.current.get(lastTurn.id)?.stop();
   };
 
+  const lastTopicTurn = topicTurns[topicTurns.length - 1];
+  const topicBusy = !!lastTopicTurn && (lastTopicTurn.status === 'pending' || streamStatus[lastTopicTurn.id] === 'streaming');
+  const stopTopic = () => {
+    if (!lastTopicTurn) return;
+    if (lastTopicTurn.status === 'pending') {
+      setTopicTurns((ts) => ts.map((t) => (t.id === lastTopicTurn.id ? { ...t, status: 'cancelled' } : t)));
+    } else {
+      controls.current.get(lastTopicTurn.id)?.stop();
+    }
+  };
+
   const scroll = useAutoScroll(`${turns.length}-${progressTick}`);
   useEffect(() => {
-    // 새 질문을 보내면 다시 따라가기
     scroll.setFollow(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [turns.length]);
@@ -419,56 +735,90 @@ export const App: React.FC = () => {
       />
 
       <div className="flex-1 min-w-0 flex flex-col">
-        <header className="h-14 shrink-0 px-2 sm:px-3 flex items-center justify-between bg-white" style={{ paddingTop: 'env(safe-area-inset-top)' }}>
+        <header
+          className="h-14 shrink-0 px-2 sm:px-3 flex items-center justify-between bg-white border-b border-[#F2F2F2]"
+          style={{ paddingTop: 'env(safe-area-inset-top)' }}
+        >
           <div className="flex items-center gap-1">
             {!sidebarOpen && (
-              <button type="button" onClick={() => setSidebarOpen(true)} aria-label="사이드바 열기" className="p-2 rounded-lg text-[#737373] hover:bg-[#F4F4F4] hover:text-[#171717]">
+              <button
+                type="button"
+                onClick={() => setSidebarOpen(true)}
+                aria-label="사이드바 열기"
+                className="p-2 rounded-lg text-[#737373] hover:bg-[#F4F4F4] hover:text-[#171717]"
+              >
                 <PanelLeft className="w-5 h-5" />
               </button>
             )}
-            <button type="button" onClick={startNew} className="px-2 py-1 rounded-lg text-[21px] sm:text-[23px] font-bold tracking-tight hover:bg-[#F4F4F4]">
+            <button
+              type="button"
+              onClick={startNew}
+              className="px-2 py-1 rounded-lg text-[21px] sm:text-[23px] font-bold tracking-tight hover:bg-[#F4F4F4]"
+            >
               이재명GPT
             </button>
           </div>
           <div className="flex items-center gap-2">
-          {(!empty || view !== 'ASK') && (
-            <button type="button" onClick={startNew} aria-label="새 질문" className="p-2 rounded-lg text-[#737373] hover:bg-[#F4F4F4] hover:text-[#171717]">
-              <SquarePen className="w-5 h-5" />
-            </button>
-          )}
+            {(!empty || view !== 'ASK') && (
+              <button
+                type="button"
+                onClick={startNew}
+                aria-label="새 주제 탐색"
+                className="p-2 rounded-lg text-[#737373] hover:bg-[#F4F4F4] hover:text-[#171717]"
+              >
+                <SquarePen className="w-5 h-5" />
+              </button>
+            )}
           </div>
         </header>
-        {aiNotice && <div role="status" className="text-center text-xs text-[#737373] px-3 py-1">{aiNotice} <button className="underline" onClick={()=>setAiNotice('')}>닫기</button></div>}
 
-        {view === 'ASK' ? (
+        {aiNotice && (
+          <div role="status" className="text-center text-xs text-[#737373] px-3 py-1 bg-[#FAFAFA] border-b border-[#ECECEC]">
+            {aiNotice}{' '}
+            <button type="button" className="underline" onClick={() => setAiNotice('')}>
+              닫기
+            </button>
+          </div>
+        )}
+
+        {view === 'TOPIC' ? (
+          <main className="flex-1 overflow-y-auto bg-white">
+            <TopicAnalysisPage
+              report={topicReport}
+              loading={topicLoading}
+              error={topicError}
+              aiMode={aiMode}
+              aiChecking={aiChecking}
+              onToggleAi={() => void toggleAi()}
+              engineReady={engineReady}
+              turns={topicTurns}
+              streamStatus={streamStatus}
+              busy={topicBusy}
+              onAskInTopic={askInTopic}
+              onStop={stopTopic}
+              onRetry={retry}
+              onStatus={onStatus}
+              registerControls={registerControls}
+              onProgress={onProgress}
+              onOpenDocument={openDoc}
+              onNavigate={(v, p) => navigate(v, p)}
+              onBackHome={startNew}
+              onSwitchTopic={(s) => void openTopic(s)}
+            />
+          </main>
+        ) : view === 'ASK' ? (
           empty ? (
-            <main className="flex-1 overflow-y-auto flex flex-col">
-              <div className="flex-1 flex flex-col items-center justify-center px-4 pb-[12vh]">
-                <h1 className="text-[26px] sm:text-[30px] font-semibold tracking-tight text-center mb-7">무엇이 궁금하신가요?</h1>
-                <div className="w-full max-w-[760px]">
-                  <PromptComposer
-                    value={input}
-                    onChange={setInput}
-                    onSubmit={(q) => ask(q)}
-                    onStop={stop}
-                    busy={false}
-                    placeholder="대통령의 공개 발언에 대해 질문해 보세요"
-                    onFocusChange={setComposerFocused}
-                  />
-                  <RollingSuggestion paused={composerFocused || input.length > 0} onPick={(q) => ask(q)} />
-                  <div className="mt-2 flex justify-center items-center gap-2"><QuestionHelper onPick={setInput} /><button type="button" onClick={() => void toggleAi()} disabled={aiChecking || busy} aria-pressed={aiMode} className={'rounded-full border px-3 py-1.5 text-xs disabled:opacity-50 '+(aiMode?'bg-[#171717] text-white border-[#171717]':'text-[#525252] border-[#E5E5E5]')} title="AI ON: 질문과 관련 공개 발언을 OpenAI API로 분석합니다.">{aiChecking?'AI 서버 연결 중…':aiMode?'AI ON':'AI OFF'}</button></div>
-                </div>
-              </div>
-              <footer className="px-4 pb-4 text-center text-[12px] text-[#8A8A8A]" style={{ paddingBottom: 'max(16px, env(safe-area-inset-bottom))' }}>
-                <a href="https://raspos.github.io/databrew/" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-[#171717]">
-                  databrew
-                </a>
-                의 독립 데이터저널리즘 서비스이며 대통령실 공식 서비스가 아닙니다 ·{' '}
-                <button type="button" onClick={() => navigate('DATA')} className="underline underline-offset-2 hover:text-[#171717]">
-                  데이터 및 방법론
-                </button>
-              </footer>
-            </main>
+            <TopicHome
+              input={input}
+              onChangeInput={setInput}
+              onSubmitInput={handleMainSubmit}
+              onOpenTopic={(slug) => void openTopic(slug)}
+              onNavigateData={() => navigate('DATA')}
+              topicIndex={topicIndex}
+              aiMode={aiMode}
+              aiChecking={aiChecking}
+              onToggleAi={() => void toggleAi()}
+            />
           ) : (
             <main className="flex-1 min-h-0 flex flex-col relative">
               <div ref={scroll.ref} onScroll={scroll.onScroll} className="flex-1 overflow-y-auto overscroll-contain" style={{ overflowAnchor: 'none' }}>
@@ -503,9 +853,26 @@ export const App: React.FC = () => {
               )}
               <div className="shrink-0 bg-white px-3 sm:px-4 pt-1" style={{ paddingBottom: 'max(10px, env(safe-area-inset-bottom))' }}>
                 <div className="max-w-[800px] mx-auto">
-                  <div className="mb-2 flex justify-center items-center gap-2"><QuestionHelper onPick={setInput} hasConversation disabled={busy} /><button type="button" onClick={() => void toggleAi()} disabled={aiChecking || busy} aria-pressed={aiMode} className={'rounded-full border px-3 py-1.5 text-xs disabled:opacity-50 '+(aiMode?'bg-[#171717] text-white border-[#171717]':'text-[#525252] border-[#E5E5E5]')} title="AI ON: 질문과 관련 공개 발언을 OpenAI API로 분석합니다.">{aiChecking?'AI 서버 연결 중…':aiMode?'AI ON':'AI OFF'}</button></div>
+                  <div className="mb-2 flex justify-center items-center gap-2">
+                    <QuestionHelper onPick={setInput} hasConversation disabled={busy} />
+                    <button
+                      type="button"
+                      onClick={() => void toggleAi()}
+                      disabled={aiChecking || busy}
+                      aria-pressed={aiMode}
+                      className={
+                        'rounded-full border px-3 py-1.5 text-xs disabled:opacity-50 ' +
+                        (aiMode ? 'bg-[#171717] text-white border-[#171717]' : 'text-[#525252] border-[#E5E5E5]')
+                      }
+                      title="AI ON: 질문과 관련 공개 발언을 OpenAI API로 분석합니다."
+                    >
+                      {aiChecking ? 'AI 서버 연결 중…' : aiMode ? 'AI ON' : 'AI OFF'}
+                    </button>
+                  </div>
                   <PromptComposer value={input} onChange={setInput} onSubmit={(q) => ask(q)} onStop={stop} busy={busy} placeholder="이어서 질문하기" />
-                  <p className="mt-1.5 text-center text-[11.5px] text-[#9A9A9A]">공개 발언 원문을 검색해 정리한 답변입니다. 대통령실 공식 서비스가 아닙니다.</p>
+                  <p className="mt-1.5 text-center text-[11.5px] text-[#9A9A9A]">
+                    공개 발언 원문을 검색해 정리한 답변입니다. 대통령실 공식 서비스가 아닙니다.
+                  </p>
                 </div>
               </div>
             </main>
@@ -513,7 +880,12 @@ export const App: React.FC = () => {
         ) : (
           <main className="flex-1 overflow-y-auto">
             {view === 'SIGNAL' && (
-              <SignalView signalData={signalData} documents={documents} onOpenDocument={openDoc} onAskCategoryQuestion={(k) => ask(`${k}에 대해 어떤 발언을 했나요?`, { fresh: true })} />
+              <SignalView
+                signalData={signalData}
+                documents={documents}
+                onOpenDocument={openDoc}
+                onAskCategoryQuestion={(k) => void openTopic(k)}
+              />
             )}
             {view === 'TIMELINE' && (
               <TimelineView
@@ -539,7 +911,15 @@ export const App: React.FC = () => {
                 onOpenDocument={openDoc}
               />
             )}
-            {view === 'ARCHIVE' && <ArchiveView documents={documents} taxonomy={taxonomy} statsData={statsData} initialFilterMode={archiveFilter} onOpenDocument={openDoc} />}
+            {view === 'ARCHIVE' && (
+              <ArchiveView
+                documents={documents}
+                taxonomy={taxonomy}
+                statsData={statsData}
+                initialFilterMode={archiveFilter}
+                onOpenDocument={openDoc}
+              />
+            )}
             {view === 'DATA' && <DataTransparencyView data={transparencyData} />}
           </main>
         )}
