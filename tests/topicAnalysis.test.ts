@@ -25,6 +25,10 @@ const engine = createEngine({
 
 const validCorpusDocs = new Set(corpus.paragraphs.map((p) => p.doc_id));
 
+function daysApart(a: string, b: string) {
+  return Math.abs((Date.parse(a) - Date.parse(b)) / 86400000);
+}
+
 describe('이재명GPT 3.0 주제 탐색 및 입력 분류', () => {
   it('단일 주제어 입력 시 해당 주제 분석 페이지로 라우팅된다', () => {
     const r1 = classifyMainInput('부동산');
@@ -63,7 +67,53 @@ describe('이재명GPT 3.0 주제 탐색 및 입력 분류', () => {
   });
 });
 
-describe('이재명GPT 3.0 사전 생성 12대 핵심 주제 검증 (AI OFF 완결성)', () => {
+describe('이재명GPT 3.0 부동산 분석 품질 회귀 테스트', () => {
+  const re = prebuilt.topics['real-estate'];
+
+  it('기존 검색(부동산 월별 발언 빈도)과 주제 분석의 집계 건수(304건)가 일치한다', () => {
+    expect(re.stats.remarkCount).toBe(304);
+    expect(re.monthly.reduce((acc, m) => acc + m.count, 0)).toBe(304);
+  });
+
+  it('부동산 PF 유동성 공급 발언(DOC-20250626-2811)을 주택 공급·공적주택으로 분류하지 않는다', () => {
+    const pf = re.timeline.find((t) => t.docId === 'DOC-20250626-2811');
+    if (pf) {
+      expect(pf.subtopic).not.toBe('주택 공급·공적주택');
+      expect(pf.subtopic).toBe('부동산 PF·건설경기 관리');
+    }
+  });
+
+  it('반론 없는 타인의 주장("일각에서 다주택이 임대물건을 공급하는데")을 대표 발언이나 5대 근거에 쓰지 않는다', () => {
+    const featuredTexts = re.timeline.filter((t) => t.isFeatured).map((t) => t.text);
+    const quoteTexts = [
+      ...re.analyses.policyShift.earlyQuotes,
+      ...re.analyses.policyShift.recentQuotes,
+      ...re.analyses.consistency.principles.flatMap((p) => p.quotes),
+      ...re.analyses.messageContext.contexts.map((c) => c.quote),
+    ].map((q) => q.text);
+    for (const t of [...featuredTexts, ...quoteTexts]) {
+      expect(t).not.toMatch(/일각에서 다주택이 임대물건을 공급하는데/);
+    }
+  });
+
+  it('베트남 신도시 협력 발언(한·베트남 공동언론발표문)을 국내 공적주택 이행 근거로 연결하지 않는다', () => {
+    expect(re.timeline.some((t) => /베트남/.test(t.title))).toBe(false);
+    for (const item of re.analyses.wordsAndActions.items) {
+      if (item.sourceQuote) {
+        expect(item.sourceQuote.title).not.toMatch(/베트남/);
+      }
+    }
+  });
+
+  it('대표 발언 타임라인(4~5건)에 가장 최근 주요 발언(2026-11-29)이 포함된다', () => {
+    const featured = re.timeline.filter((t) => t.isFeatured);
+    expect(featured.length).toBeGreaterThanOrEqual(4);
+    expect(featured.length).toBeLessThanOrEqual(5);
+    expect(featured.some((t) => t.date === '2026-11-29')).toBe(true);
+  });
+});
+
+describe('이재명GPT 3.0 사전 생성 12대 핵심 주제 검증 (간결성·정확성·AI OFF 완결성)', () => {
   it('12대 핵심 주제가 모두 사전 생성 JSON에 수록되어 있다', () => {
     expect(Object.keys(prebuilt.topics).length).toBe(12);
     for (const def of CORE_TOPICS) {
@@ -72,18 +122,16 @@ describe('이재명GPT 3.0 사전 생성 12대 핵심 주제 검증 (AI OFF 완�
   });
 
   for (const def of CORE_TOPICS) {
-    it(`${def.title} (${def.slug}): 월별 합계 일치 · 시간순 정렬 · 원문 검증 · 5대 분석 완결`, () => {
+    it(`${def.title} (${def.slug}): 월별 합계 일치 · 시간순 · 최신 대표 발언 · 155자 이하 요약`, () => {
       const report = prebuilt.topics[def.slug];
       expect(report).toBeTruthy();
       expect(report.contentHash.length).toBeGreaterThanOrEqual(8);
 
-      // 1) 월별 발언 빈도 합계 === 전체 관련 발언 수
       const monthlySum = report.monthly.reduce((acc, m) => acc + m.count, 0);
       expect(monthlySum).toBe(report.stats.remarkCount);
       expect(report.stats.remarkCount).toBe(report.timeline.length);
       expect(report.stats.remarkCount).toBeGreaterThan(0);
 
-      // 2) 타임라인 시간순 정렬 (초기 -> 최근) 및 취임일 이후 제한
       for (let i = 1; i < report.timeline.length; i++) {
         expect(report.timeline[i].date >= report.timeline[i - 1].date).toBe(true);
       }
@@ -91,24 +139,26 @@ describe('이재명GPT 3.0 사전 생성 12대 핵심 주제 검증 (AI OFF 완�
         expect(item.date >= '2025-06-04').toBe(true);
         expect(item.url).toMatch(/^https:\/\//);
         expect(validCorpusDocs.has(item.docId)).toBe(true);
-        // 정책과 무관한 신발 농담·토니상 노이즈 배제
-        expect(item.text).not.toMatch(/등산화를 바라보며|신발\(밑창\)|어쩌면 해피엔딩/);
       }
 
-      // 3) 대표 발언 6~12건 균형 선정 확인
-      const featuredCount = report.timeline.filter((t) => t.isFeatured).length;
-      expect(featuredCount).toBeGreaterThanOrEqual(Math.min(6, report.timeline.length));
-      expect(featuredCount).toBeLessThanOrEqual(12);
+      const featured = report.timeline.filter((t) => t.isFeatured);
+      expect(featured.length).toBeGreaterThanOrEqual(Math.min(4, report.timeline.length));
+      expect(featured.length).toBeLessThanOrEqual(5);
+      for (const f of featured) {
+        expect(f.text).not.toMatch(/등산화를 바라보며|신발\(밑창\)|어쩌면 해피엔딩/);
+      }
+      // 대표 발언 중 최소 1건은 해당 주제의 최신 발언과 30일 이내
+      const latestItem = featured[featured.length - 1];
+      expect(daysApart(latestItem.date, report.stats.latestDate)).toBeLessThanOrEqual(30);
 
-      // 4) 5대 핵심 분석 헤드라인·본문·근거 검증 및 임의 점수 금지
       const { policyShift, consistency, messageContext, fadeOut, wordsAndActions } = report.analyses;
       for (const sec of [policyShift, consistency, messageContext, fadeOut, wordsAndActions]) {
         expect(sec.headline.length).toBeGreaterThan(5);
         expect(sec.summary.length).toBeGreaterThan(20);
+        expect(sec.summary.length).toBeLessThanOrEqual(155);
         expect(`${sec.headline} ${sec.summary}`).not.toMatch(/일관성\s*점수|일관성\s*\d+점|등급\s*[A-F]/);
       }
 
-      // 5) 모든 인용 근거가 실제 코퍼스 문서 ID를 가리킨다
       const allQuotes = [
         ...policyShift.earlyQuotes,
         ...policyShift.recentQuotes,

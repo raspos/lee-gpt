@@ -34,7 +34,7 @@ import {
   TrackerDataset,
 } from './types';
 
-const DATA_VERSION = '20261201_v17';
+const DATA_VERSION = '20261201_v18';
 const ANSWER_TIMEOUT_MS = 10000;
 const HOME_TITLE = '이재명GPT — 대통령의 말, 일관성을 추적합니다';
 type AnswerReply = { answer?: ComposedAnswer; error?: string };
@@ -65,7 +65,6 @@ export const App: React.FC = () => {
   const rangeRef = useRef<{ min: string; max: string }>({ min: '2025-06-04', max: new Date().toISOString().slice(0, 10) });
 
   // 3.0 주제별 분석 페이지 상태
-  const [topicIndex, setTopicIndex] = useState<TopicReportIndex | null>(null);
   const [activeTopicSlug, setActiveTopicSlug] = useState('');
   const [topicReport, setTopicReport] = useState<TopicAnalysisReport | null>(null);
   const [topicLoading, setTopicLoading] = useState(false);
@@ -132,7 +131,6 @@ export const App: React.FC = () => {
         })
         .then((data) => {
           if (data && data.topics && typeof data.topics === 'object') {
-            setTopicIndex(data);
             return data;
           }
           return null;
@@ -758,7 +756,20 @@ export const App: React.FC = () => {
               이재명GPT
             </button>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => void toggleAi()}
+              disabled={aiChecking || busy || topicBusy}
+              aria-pressed={aiMode}
+              className={
+                'rounded-full border px-2.5 py-1 text-[11.5px] disabled:opacity-50 transition-colors ' +
+                (aiMode ? 'bg-[#171717] text-white border-[#171717]' : 'text-[#525252] border-[#E5E5E5] hover:bg-[#F4F4F4]')
+              }
+              title="AI ON: 추가 질문과 새 주제 심층 분석에 OpenAI API를 연결합니다. 사전 생성된 주요 주제는 AI OFF에서도 볼 수 있습니다."
+            >
+              {aiChecking ? 'AI 연결 중…' : aiMode ? 'AI ON' : 'AI OFF'}
+            </button>
             {(!empty || view !== 'ASK') && (
               <button
                 type="button"
@@ -788,8 +799,6 @@ export const App: React.FC = () => {
               loading={topicLoading}
               error={topicError}
               aiMode={aiMode}
-              aiChecking={aiChecking}
-              onToggleAi={() => void toggleAi()}
               engineReady={engineReady}
               turns={topicTurns}
               streamStatus={streamStatus}
@@ -803,7 +812,6 @@ export const App: React.FC = () => {
               onOpenDocument={openDoc}
               onNavigate={(v, p) => navigate(v, p)}
               onBackHome={startNew}
-              onSwitchTopic={(s) => void openTopic(s)}
             />
           </main>
         ) : view === 'ASK' ? (
@@ -814,10 +822,6 @@ export const App: React.FC = () => {
               onSubmitInput={handleMainSubmit}
               onOpenTopic={(slug) => void openTopic(slug)}
               onNavigateData={() => navigate('DATA')}
-              topicIndex={topicIndex}
-              aiMode={aiMode}
-              aiChecking={aiChecking}
-              onToggleAi={() => void toggleAi()}
             />
           ) : (
             <main className="flex-1 min-h-0 flex flex-col relative">
@@ -853,21 +857,8 @@ export const App: React.FC = () => {
               )}
               <div className="shrink-0 bg-white px-3 sm:px-4 pt-1" style={{ paddingBottom: 'max(10px, env(safe-area-inset-bottom))' }}>
                 <div className="max-w-[800px] mx-auto">
-                  <div className="mb-2 flex justify-center items-center gap-2">
+                  <div className="mb-2 flex justify-center items-center">
                     <QuestionHelper onPick={setInput} hasConversation disabled={busy} />
-                    <button
-                      type="button"
-                      onClick={() => void toggleAi()}
-                      disabled={aiChecking || busy}
-                      aria-pressed={aiMode}
-                      className={
-                        'rounded-full border px-3 py-1.5 text-xs disabled:opacity-50 ' +
-                        (aiMode ? 'bg-[#171717] text-white border-[#171717]' : 'text-[#525252] border-[#E5E5E5]')
-                      }
-                      title="AI ON: 질문과 관련 공개 발언을 OpenAI API로 분석합니다."
-                    >
-                      {aiChecking ? 'AI 서버 연결 중…' : aiMode ? 'AI ON' : 'AI OFF'}
-                    </button>
                   </div>
                   <PromptComposer value={input} onChange={setInput} onSubmit={(q) => ask(q)} onStop={stop} busy={busy} placeholder="이어서 질문하기" />
                   <p className="mt-1.5 text-center text-[11.5px] text-[#9A9A9A]">

@@ -131,8 +131,8 @@ export function createEngine(data: EngineData): Engine {
   const advancedAnswer = createAdvanced(index, (q, prev) => run(q, prev, false, false));
 
   const tools = createTools(index);
-  let cachedSegments: SegmentRecord[] | undefined;
-  const getSegments = () => (cachedSegments ??= buildSegments(index.evidence).segments);
+  let cachedSegments: { segments: SegmentRecord[]; segmentOf: Map<string, string> } | undefined;
+  const getSegments = () => (cachedSegments ??= buildSegments(index.evidence));
   return {
     index,
     validationStats: stats,
@@ -146,7 +146,7 @@ export function createEngine(data: EngineData): Engine {
     analyze:(question,query,prev)=>{const s=analysisScope(question,query,prev);return collectAnalysis(index,question,s.query,s.context,run(s.query,s.context,false));},
     topicReport: (slugOrQuery) => {
       const def = resolveTopicDefinition(slugOrQuery);
-      return buildTopicAnalysisReport(def, index.evidence, getSegments(), data.trackers, index.maxDate);
+      return buildTopicAnalysisReport(def, index, getSegments(), data.trackers, index.maxDate);
     },
   };
 }

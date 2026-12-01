@@ -1,21 +1,19 @@
 /**
  * 이재명GPT 3.0 주제별 5대 분석 정적 JSON 사전 생성기
  *
- * 흐름:
- * 검증된 코퍼스(search_corpus.json) + 정책 이행 추적(tracker.json)
- * → 발언자 검증 & 중복 병합(validateCorpus, buildSegments)
- * → 12대 핵심 주제별 집계·월별 빈도·대표 발언 타임라인·5대 분석 산출
- * → contentHash 비교 (데이터가 바뀌지 않은 주제는 기존 AI 분석을 재사용해 API 비용 0)
- * → 변경된 주제에 한해(ENRICH_TOPIC_AI=1 또는 --enrich-ai 지정 시) 기존 AI 게이트웨이로 5대 분석 헤드라인·해석 보강
- * → 근거 검증 후 public/data/topic_analyses.json 저장
+ * - 기존 검색 엔진(`buildIndex`, `scoreEvidence`, `buildSegments`)과 동일한 기준으로 집계
+ * - contentHash 비교로 변경되지 않은 주제는 기존 AI 분석을 재사용해 API 비용 0 유지
+ * - --enrich-ai 시 기사형 헤드라인(<= 32자)과 핵심 분석(100~148자)만 간결하게 생성·검증
  */
 import fs from 'node:fs';
 import path from 'node:path';
 import { validateCorpus } from '../src/engine/speakerValidator';
 import { buildSegments } from '../src/engine/eventBuilder';
+import { buildIndex } from '../src/engine/resultReranker';
 import { CORE_TOPICS } from '../src/engine/topicCatalog';
 import {
   buildTopicAnalysisReport,
+  trimConciseSummary,
   type TopicAnalysisReport,
   type TopicEvidenceQuote,
   type TopicReportIndex,
@@ -72,7 +70,7 @@ function collectEvidenceForAi(report: TopicAnalysisReport): { n: number; date: s
     kind: q.venue || q.sourceOrg,
     attribution: q.attributionLabel,
     title: q.title.slice(0, 140),
-    excerpt: q.text.slice(0, 550),
+    excerpt: q.text.slice(0, 500),
   }));
 }
 
@@ -87,22 +85,24 @@ async function enrichWithAi(report: TopicAnalysisReport): Promise<TopicAnalysisR
       directiveCount: report.stats.directiveCount,
       period: report.stats.periodLabel,
       shiftChangeType: report.analyses.policyShift.changeType,
+      consistencyStatus: report.analyses.consistency.status,
       consistencyPrinciples: report.analyses.consistency.principles.map((p) => `${p.principle}(${p.spanLabel})`),
       contexts: report.analyses.messageContext.contexts.map((c) => `${c.contextName}:${c.count}건(${c.focusLabel})`),
-      fadeOutItems: report.analyses.fadeOut.items.map((f) => `${f.subtopic}(이전 ${f.earlyPer30d}/30일 → 최근 ${f.recentPer30d}/30일)`),
+      fadeOutItems: report.analyses.fadeOut.items.map((f) => `${f.subtopic}(이전 ${f.earlyPer30d}/30일→최근 ${f.recentPer30d}/30일)`),
       trackerStages: report.analyses.wordsAndActions.items.map((w) => `${w.title}:${w.statusStage}`),
     },
   ];
 
   const question =
-    `주제 ‘${report.title}’에 대해 제공된 실제 발언과 계산 수치만 근거로 5개 섹션의 데이터저널리즘 기사 분석을 작성하라. ` +
-    `각 섹션의 heading은 반드시 다음 접두사로 시작하는 구체적 기사 헤드라인(35자 이내)으로 쓴다: ` +
-    `1) "[01] ..." (말의 변화: 초기와 최근 비교, 입장 전환·보완·강조점 이동·환경 대응 구분), ` +
-    `2) "[02] ..." (말의 일관성: 여러 시기에 유지된 핵심 원칙), ` +
-    `3) "[03] ..." (말의 온도차: 회의·연설·SNS 등 자리에 따른 강조점 차이), ` +
-    `4) "[04] ..." (사라진 말: 기간 보정 후 최근 감소한 의제, 없으면 없음을 명시), ` +
-    `5) "[05] ..." (말과 행동: 발언·지시와 확인된 부처 후속 조치 연결 및 미확인 구분). ` +
-    `각 text는 2~3문장(180~320자)의 중립적 취재 문체로 쓰며 정치적 평가·점수·추측·새 수치 생성 금지.`;
+    `주제 ‘${report.title}’에 대해 제공된 실제 발언과 검증된 명제 지표만 근거로 5개 기사형 핵심 발견을 작성하라. ` +
+    `원칙: 타인의 반론 없는 주장("일각에서는 ~라고 주장")이나 부동산 PF·외교 의제를 국내 주택공급·이행으로 오인하지 말고, 단순 단어 반복이 아니라 정책 목표·수단·대상이 일치할 때만 일관성을 인정한다. ` +
+    `각 섹션 heading은 반드시 28자 이내의 선명한 기사 헤드라인으로 작성하고 다음 접두사를 붙인다: ` +
+    `"[01] ..." (말의 변화: 초기와 최근의 목표·수단·강조점 변화 또는 미확인), ` +
+    `"[02] ..." (말의 일관성: 여러 시기 유지된 대상+수단+방향), ` +
+    `"[03] ..." (말의 온도차: 반드시 SNS·연설·국무회의·기자회견 등 자리별 강조 차이 설명), ` +
+    `"[04] ..." (사라진 말: 기간 보정 후 감소 의제 유무), ` +
+    `"[05] ..." (말과 행동: 발언·지시와 부처 이행·미확인 구분). ` +
+    `각 text는 핵심 발견만 담은 **공백 포함 100~140자** (2문장 이내)로 극도로 간결하게 쓰고, 반복적 면책 문구나 일반론·점수·추측은 쓰지 마라.`;
 
   try {
     const res = await fetch(API_URL, {
@@ -133,8 +133,8 @@ async function enrichWithAi(report: TopicAnalysisReport): Promise<TopicAnalysisR
 
     const findSec = (code: string, idx: number) =>
       sections.find((s) => s.heading.includes(`[${code}]`) || s.heading.startsWith(code)) || sections[idx];
-    const cleanHead = (h: string) => cleanAiText(h.replace(/^\[?\d{2}\]?\s*[:\-·]?\s*/, '')).slice(0, 60);
-    const cleanBody = (t: string) => cleanAiText(t).slice(0, 600);
+    const cleanHead = (h: string) => cleanAiText(h.replace(/^\[?\d{2}\]?\s*[:\-·]?\s*/, '')).slice(0, 36);
+    const cleanBody = (t: string) => trimConciseSummary(cleanAiText(t), 148);
 
     const s01 = findSec('01', 0);
     const s02 = findSec('02', 1);
@@ -188,18 +188,18 @@ async function main() {
   const previous: TopicReportIndex | null = fs.existsSync(OUT) ? readJson<TopicReportIndex>(OUT) : null;
 
   const { evidence } = validateCorpus(corpus.paragraphs || []);
-  const { segments } = buildSegments(evidence);
-  const updatedAt = corpus.updated_at || evidence.reduce((m, e) => (e.date > m ? e.date : m), '2025-06-04');
+  const index = buildIndex(evidence);
+  const segmentsData = buildSegments(evidence);
+  const updatedAt = corpus.updated_at || index.maxDate;
 
   const topics: Record<string, TopicAnalysisReport> = {};
   let reusedCount = 0;
   let aiEnrichedCount = 0;
 
   for (const def of CORE_TOPICS) {
-    const fresh = buildTopicAnalysisReport(def, evidence, segments, tracker.policies || [], updatedAt);
+    const fresh = buildTopicAnalysisReport(def, index, segmentsData, tracker.policies || [], updatedAt);
     const prev = previous?.topics?.[def.slug];
 
-    // 데이터 해시가 동일하고 기존 분석이 있으면 그대로 재사용(AI 재호출 없음)
     if (!FORCE_REFRESH && prev && prev.contentHash === fresh.contentHash && (prev.aiEnriched || !ENRICH_AI)) {
       topics[def.slug] = prev;
       reusedCount++;
@@ -211,12 +211,12 @@ async function main() {
     if (ENRICH_AI) {
       report = await enrichWithAi(fresh);
       if (report.aiEnriched) aiEnrichedCount++;
-    } else if (prev && prev.contentHash === fresh.contentHash && prev.aiEnriched) {
-      report = prev;
     }
 
     topics[def.slug] = report;
-    console.log(`[topic-build] ${def.slug}: remarks=${report.stats.remarkCount}, docs=${report.stats.documentCount}, directives=${report.stats.directiveCount}, featured=${report.timeline.filter((t) => t.isFeatured).length}`);
+    console.log(
+      `[topic-build] ${def.slug}: remarks=${report.stats.remarkCount}, docs=${report.stats.documentCount}, directives=${report.stats.directiveCount}, featured=${report.timeline.filter((t) => t.isFeatured).length}`
+    );
   }
 
   const output: TopicReportIndex = {
@@ -229,7 +229,9 @@ async function main() {
   const tmp = `${OUT}.tmp`;
   fs.writeFileSync(tmp, JSON.stringify(output));
   fs.renameSync(tmp, OUT);
-  console.log(`[topic-analyses] wrote ${Object.keys(topics).length} core topics (${fs.statSync(OUT).size} bytes, reused=${reusedCount}, aiEnriched=${aiEnrichedCount})`);
+  console.log(
+    `[topic-analyses] wrote ${Object.keys(topics).length} core topics (${fs.statSync(OUT).size} bytes, reused=${reusedCount}, aiEnriched=${aiEnrichedCount})`
+  );
 }
 
 main().catch((err) => {
