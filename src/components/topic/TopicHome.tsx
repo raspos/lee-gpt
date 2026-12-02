@@ -113,7 +113,7 @@ export const TopicHome: React.FC<TopicHomeProps> = ({
         style={{ paddingBottom: 'max(16px, env(safe-area-inset-bottom))' }}
       >
         <a
-          href="https://raspos.github.io/databrew/"
+          href="https://databrew.co.kr/"
           target="_blank"
           rel="noopener noreferrer"
           className="underline underline-offset-2 hover:text-[#171717]"

@@ -124,7 +124,7 @@ export const ChatSidebar: React.FC<Props> = ({
             데이터 및 방법론
           </button>
           <a
-            href="https://raspos.github.io/databrew/"
+            href="https://databrew.co.kr/"
             target="_blank"
             rel="noopener noreferrer"
             className="w-full flex items-center justify-between px-3 py-2 rounded-xl text-[14px] text-[#737373] hover:bg-[#ECECEC] hover:text-[#171717]"
