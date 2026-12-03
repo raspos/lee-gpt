@@ -5,7 +5,7 @@ import {fileURLToPath} from 'node:url';
 import crypto from 'node:crypto';
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..','docs');
-const origin='https://raspos.github.io';
+const allowedOrigins=new Set(['https://leegpt.databrew.co.kr','https://raspos.github.io']);
 const VALID_EFFORTS=new Set(['none','minimal','low','medium','high','xhigh']);
 const safeModel=(raw,fallback='gpt-6-luna')=>{const m=String(raw||fallback).trim();if(!m||/astra/i.test(m))throw Error('Astra model disallowed: '+m);return m;};
 const safeEffort=(model,raw,fallback='none')=>{const e=String(raw||fallback).trim().toLowerCase();const n=VALID_EFFORTS.has(e)?e:fallback;return /sol/i.test(model)&&n==='none'?'low':n;};
@@ -116,7 +116,7 @@ async function generate(body){
 async function api(req,res){
   const o=req.headers.origin;
   const sameOrigin=typeof o==='string'&&!!process.env.RENDER_EXTERNAL_HOSTNAME&&o==='https://'+process.env.RENDER_EXTERNAL_HOSTNAME;
-  if(o&&o!==origin&&!sameOrigin&&!(process.env.NODE_ENV!=='production'&&/^http:\/\/localhost:\d+$/.test(o)))return send(res,403,{error:'origin'});
+  if(o&&!allowedOrigins.has(o)&&!sameOrigin&&!(process.env.NODE_ENV!=='production'&&/^http:\/\/localhost:\d+$/.test(o)))return send(res,403,{error:'origin'});
   if(o){res.setHeader('Access-Control-Allow-Origin',o);res.setHeader('Vary','Origin');}
   res.setHeader('Access-Control-Allow-Methods','GET, POST, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers','Content-Type');

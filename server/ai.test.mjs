@@ -14,6 +14,11 @@ test('AI disabled without key; rejects foreign origins; static site remains acce
     });
     const h=await fetch(url+'/api/ai/health');
     assert.equal(h.status,200);assert.equal((await h.json()).enabled,false);
+    for(const allowed of ['https://leegpt.databrew.co.kr','https://raspos.github.io']){
+      const ok=await fetch(url+'/api/ai/health',{headers:{Origin:allowed}});
+      assert.equal(ok.status,200);
+      assert.equal(ok.headers.get('access-control-allow-origin'),allowed);
+    }
     const bad=await fetch(url+'/api/ai/health',{headers:{Origin:'https://untrusted.example'}});
     assert.equal(bad.status,403);
     const off=await fetch(url+'/api/ai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({task:'plan',question:'부동산'})});

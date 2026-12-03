@@ -134,12 +134,12 @@ def make_databrew_manifest():
         "project_hub": "databrew",
         "category": "정치·정책 데이터저널리즘",
         "type": "INTELLIGENCE / DATA",
-        "deployment_url": "https://raspos.github.io/lee-gpt/",
+        "deployment_url": "https://leegpt.databrew.co.kr/",
         "repository_url": "https://github.com/raspos/lee-gpt",
         "assets": {
-            "thumbnail": "https://raspos.github.io/lee-gpt/thumbnail.png?v=3",
-            "og_image": "https://raspos.github.io/lee-gpt/og-image.png?v=3",
-            "logo": "https://raspos.github.io/lee-gpt/logo.svg",
+            "thumbnail": "https://leegpt.databrew.co.kr/thumbnail.png?v=3",
+            "og_image": "https://leegpt.databrew.co.kr/og-image.png?v=3",
+            "logo": "https://leegpt.databrew.co.kr/logo.svg",
         },
         "key_data_and_features": [
             "2025.06.04 취임 이후 공개 발언 원문 전수 수집·발언자 검증·교차 출처 중복 병합",

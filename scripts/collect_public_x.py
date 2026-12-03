@@ -16,7 +16,7 @@ from bs4 import BeautifulSoup
 from raw_store import RAW_DIR, record_run, safe_write_raw
 
 HANDLE = "jaemyung_lee"
-UA = "DataBrew-LeeGPT/1.0 (+https://raspos.github.io/lee-gpt/)"
+UA = "DataBrew-LeeGPT/1.0 (+https://leegpt.databrew.co.kr/)"
 SOURCES = (
     "https://www.instalker.org/Jaemyung_Lee",
     "https://www.twstalker.com/Jaemyung_Lee",
