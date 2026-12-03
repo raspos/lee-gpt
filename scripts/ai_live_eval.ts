@@ -12,7 +12,7 @@ const realFetch = globalThis.fetch;
 (globalThis as any).location = { hostname: 'localhost' };
 globalThis.fetch = ((url: any, init?: any) => {
   const u = String(url).startsWith('/api/ai') ? API + String(url).slice('/api/ai'.length) : url;
-  return realFetch(u, { ...init, headers: { ...(init?.headers || {}), Origin: 'https://raspos.github.io' } });
+  return realFetch(u, { ...init, headers: { ...(init?.headers || {}), Origin: 'https://leegpt.databrew.co.kr' } });
 }) as typeof fetch;
 
 const { aiToolAnswer } = await import('../src/aiClient');
