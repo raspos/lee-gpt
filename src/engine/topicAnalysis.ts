@@ -216,6 +216,8 @@ export interface TopicAnalysisMeta {
   analyzedRemarkCount: number;
   chunkCount: number;
   generatedAt: string;
+  /** Latest complete deterministic scan; generatedAt retains the AI generation date. */
+  refreshedAt?: string;
   totalCostUsd?: number;
   totalCostKrw?: number;
 }

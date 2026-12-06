@@ -94,12 +94,23 @@ export function assessDeltaSignificance(
   };
 }
 
-function preserveAnalysesWithFreshStats(prev: TopicAnalysisReport, fresh: TopicAnalysisReport): TopicAnalysisReport {
+export function canReuseTopicAnalyses(report: TopicAnalysisReport, validDocIds: Set<string>): boolean {
+  return report.timeline.every((item) => validDocIds.has(item.docId)) &&
+    auditTopicReport32(report, validDocIds, { requireStrictLengths: report.pipelineVersion === '3.2' }).ok;
+}
+
+export function preserveAnalysesWithFreshStats(prev: TopicAnalysisReport, fresh: TopicAnalysisReport): TopicAnalysisReport {
   return {
     ...fresh,
     aiEnriched: prev.aiEnriched,
     pipelineVersion: prev.pipelineVersion,
-    analysisMeta: prev.analysisMeta,
+    analysisMeta: prev.analysisMeta ? {
+      ...prev.analysisMeta,
+      // The deterministic delta assessment scans the complete refreshed timeline.
+      // Keep generatedAt as the date of the AI prose, and record this scan separately.
+      analyzedRemarkCount: fresh.timeline.length,
+      refreshedAt: fresh.generatedAt,
+    } : undefined,
     cardHeadline: prev.cardHeadline,
     analyses: {
       ...prev.analyses,
@@ -168,13 +179,11 @@ async function main() {
     freshBySlug.set(def.slug, fresh);
     const prev = previous?.topics?.[def.slug];
     const expReport = experiment?.topics?.[def.slug]?.reports?.[chosenMode];
+    const prevOk = !!prev && canReuseTopicAnalyses(prev, validDocIds);
 
     // 1. 기존 3.2 캐시 적중 확인 (강제 새로고침 아닐 때)
     if (!FORCE_REFRESH && (!ONLY_SLUGS || !ONLY_SLUGS.has(def.slug)) && prev && prev.contentHash === fresh.contentHash) {
-      const prevOk = prev.pipelineVersion === '3.2'
-        ? auditTopicReport32(prev, validDocIds, { requireStrictLengths: true }).ok
-        : !ENRICH_AI && prev.aiEnriched;
-      if (prevOk || (!ENRICH_AI && prev.aiEnriched)) {
+      if (prevOk) {
         topics[def.slug] = prev;
         reusedCount++;
         console.log(`[topic-cache] reused ${def.slug} (${fresh.stats.remarkCount}건, hash=${fresh.contentHash}, ai=${prev.aiEnriched}, v=${prev.pipelineVersion || '3.0'})`);
@@ -200,8 +209,7 @@ async function main() {
     // 3. 증분 변경 시 경미한 변동인지 판별
     if (prev && prev.pipelineVersion === '3.2' && prev.aiEnriched && !FORCE_REFRESH) {
       const delta = assessDeltaSignificance(prev, fresh);
-      const prevAudit = auditTopicReport32(prev, validDocIds, { requireStrictLengths: true });
-      if (prevAudit.ok && (!delta.significant || !ENRICH_AI || !apiKey)) {
+      if (prevOk && (!delta.significant || !ENRICH_AI || !apiKey)) {
         topics[def.slug] = preserveAnalysesWithFreshStats(prev, fresh);
         preservedCount++;
         console.log(
@@ -213,22 +221,22 @@ async function main() {
 
     // 4. CI 등 AI 미활성화 상태에서는 기존 호환 처리 또는 심층 분석 큐 등록
     if (!ENRICH_AI || !apiKey) {
-      if (prev && prev.contentHash === fresh.contentHash && prev.aiEnriched) {
+      if (prev && prevOk && prev.contentHash === fresh.contentHash && prev.aiEnriched) {
         topics[def.slug] = prev;
         reusedCount++;
       } else {
-        topics[def.slug] = prev?.aiEnriched ? preserveAnalysesWithFreshStats(prev, fresh) : fresh;
+        topics[def.slug] = prev?.aiEnriched && prevOk ? preserveAnalysesWithFreshStats(prev, fresh) : fresh;
       }
       console.log(`[topic-build] ${def.slug}: remarks=${fresh.stats.remarkCount}, docs=${fresh.stats.documentCount}, directives=${fresh.stats.directiveCount}`);
       continue;
     }
 
     if (ONLY_SLUGS && !ONLY_SLUGS.has(def.slug)) {
-      topics[def.slug] = prev || fresh;
+      topics[def.slug] = prev && prevOk ? prev : fresh;
       continue;
     }
 
-    topics[def.slug] = prev || fresh;
+    topics[def.slug] = prev && prevOk ? prev : fresh;
     pendingAiSlugs.push(def.slug);
   }
 

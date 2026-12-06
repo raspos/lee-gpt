@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createEngine } from '../src/engine';
 import { classifyMainInput, CORE_TOPICS, resolveTopicDefinition } from '../src/engine/topicCatalog';
-import type { TopicReportIndex } from '../src/engine/topicAnalysis';
+import { isPolicySubstantive, isThirdPartyClaimOnly, type TopicReportIndex } from '../src/engine/topicAnalysis';
 import type { SearchParagraph, TrackedPolicy } from '../src/types';
 
 const PUB = path.resolve(__dirname, '../public/data');
@@ -70,9 +70,16 @@ describe('이재명GPT 3.0 주제 탐색 및 입력 분류', () => {
 describe('이재명GPT 3.0 부동산 분석 품질 회귀 테스트', () => {
   const re = prebuilt.topics['real-estate'];
 
-  it('기존 검색(부동산 월별 발언 빈도)과 주제 분석의 집계 건수(304건)가 일치한다', () => {
-    expect(re.stats.remarkCount).toBe(304);
-    expect(re.monthly.reduce((acc, m) => acc + m.count, 0)).toBe(304);
+  it('최신 코퍼스의 검색 월별 집계와 주제 분석의 전체·월별 건수가 일치한다', () => {
+    const answer = engine.execute('부동산 월별 발언 빈도', {
+      operation: 'trend', topic: '부동산', focus: '', entities: [], granularity: 'monthly',
+      from: '', to: '', periods: [], sources: 'all', goal: 'show', analysis: false,
+    }, null)!;
+    const facts = answer.context.analysisState!.facts as { total: number; months: { m: string; n: number }[] };
+    expect(facts.total).toBeGreaterThan(0);
+    expect(re.stats.remarkCount).toBe(facts.total);
+    expect(re.monthly.reduce((acc, m) => acc + m.count, 0)).toBe(facts.total);
+    expect(re.monthly.map((m) => ({ m: m.month, n: m.count }))).toEqual(facts.months);
   });
 
   it('부동산 PF 유동성 공급 발언(DOC-20250626-2811)을 주택 공급·공적주택으로 분류하지 않는다', () => {
@@ -105,11 +112,15 @@ describe('이재명GPT 3.0 부동산 분석 품질 회귀 테스트', () => {
     }
   });
 
-  it('대표 발언 타임라인(4~5건)에 가장 최근 주요 발언(2026-11-29)이 포함된다', () => {
+  it('대표 발언 타임라인(4~5건)에 최신 주요 발언의 2일 이내 발언이 포함된다', () => {
     const featured = re.timeline.filter((t) => t.isFeatured);
     expect(featured.length).toBeGreaterThanOrEqual(4);
     expect(featured.length).toBeLessThanOrEqual(5);
-    expect(featured.some((t) => t.date === '2026-11-29')).toBe(true);
+    const topic = resolveTopicDefinition('부동산');
+    const eligible = re.timeline.filter((t) => isPolicySubstantive(t.text, t.quotable) &&
+      !isThirdPartyClaimOnly(t.text) && !topic.exclude?.some((ex) => t.title.includes(ex) || t.text.includes(ex)));
+    expect(eligible.length).toBeGreaterThan(0);
+    expect(daysApart(featured[featured.length - 1].date, eligible[eligible.length - 1].date)).toBeLessThanOrEqual(2);
   });
 });
 

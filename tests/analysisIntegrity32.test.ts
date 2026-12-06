@@ -19,7 +19,7 @@ import {
 import type { TopicAnalysisReport, TopicReportIndex } from '../src/engine/topicAnalysis';
 import { CORE_TOPICS } from '../src/engine/topicCatalog';
 import type { SearchParagraph } from '../src/types';
-import { assessDeltaSignificance } from '../scripts/build_topic_analyses';
+import { assessDeltaSignificance, canReuseTopicAnalyses, preserveAnalysesWithFreshStats } from '../scripts/build_topic_analyses';
 import { CostLedgerManager } from '../scripts/lib/costLedger';
 import { chunkDossierIfNeeded } from '../scripts/lib/deepPolicyAnalyzer';
 
@@ -74,6 +74,22 @@ describe('이재명GPT 3.2 모델 설정 · 가드 · 비용 계산', () => {
 });
 
 describe('이재명GPT 3.2 편집 검증 · 인용 복원 · 청크 분할 · 증분 재분석 · 예산 가드', () => {
+  it('AI OFF에서도 원본이 사라진 캐시를 거부하고 갱신 통계와 분석 시각을 구분한다', () => {
+    const report: TopicAnalysisReport = JSON.parse(fs.readFileSync(path.join(PUB, 'topic_analyses.json'), 'utf-8')).topics['real-estate'];
+    const valid = new Set<string>(JSON.parse(fs.readFileSync(path.join(PUB, 'search_corpus.json'), 'utf-8')).paragraphs.map((p: SearchParagraph) => p.doc_id));
+    expect(canReuseTopicAnalyses(report, valid)).toBe(true);
+    const stale = structuredClone(report);
+    stale.analyses.policyShift.earlyQuotes[0].docId = 'DOC-REMOVED';
+    expect(canReuseTopicAnalyses(stale, valid)).toBe(false);
+    const staleTimeline = structuredClone(report);
+    staleTimeline.timeline[0].docId = 'DOC-REMOVED';
+    expect(canReuseTopicAnalyses(staleTimeline, valid)).toBe(false);
+    const fresh = { ...report, generatedAt: '2026-12-07T00:00:00Z', timeline: [...report.timeline, { ...report.timeline[0], id: 'NEW' }] };
+    const merged = preserveAnalysesWithFreshStats(report, fresh);
+    expect(merged.analysisMeta!.analyzedRemarkCount).toBe(fresh.timeline.length);
+    expect(merged.analysisMeta!.generatedAt).toBe(report.analysisMeta!.generatedAt);
+    expect(merged.analysisMeta!.refreshedAt).toBe(fresh.generatedAt);
+  });
   it('날짜·수량 문두 숫자를 훼손하지 않고 [01] 태그와 금지 상투어만 제거한다', () => {
     expect(stripBannedCliches('11월 25일 공적주택 24만 호 목표를 제시했다.')).toBe('11월 25일 공적주택 24만 호 목표를 제시했다.');
     expect(stripBannedCliches('35개 군 확대 계획이 예산안에 반영됐다.')).toBe('35개 군 확대 계획이 예산안에 반영됐다.');

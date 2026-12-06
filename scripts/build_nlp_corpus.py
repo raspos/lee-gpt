@@ -389,6 +389,29 @@ def normalize_title_for_dedup(title: str) -> str:
     return t.lower()
 
 
+def assign_document_ids(documents, previous_documents):
+    """Keep published references stable when new or backfilled sources arrive."""
+    previous_by_url = {
+        (url, doc["speech_date"]): doc["doc_id"]
+        for doc in previous_documents
+        for url in [doc["url"], *doc.get("secondary_urls", [])]
+    }
+    used = {doc["doc_id"] for doc in previous_documents}
+    next_number = max((int(doc_id.rsplit("-", 1)[1]) for doc_id in used), default=0) + 1
+    assigned = set()
+    result = []
+    for doc in documents:
+        doc_id = next((previous_by_url[(url, doc["speech_date"])]
+                       for url in [doc["url"], *doc.get("secondary_urls", [])]
+                       if (url, doc["speech_date"]) in previous_by_url), None)
+        if doc_id is None or doc_id in assigned:
+            doc_id = f"DOC-{doc['speech_date'].replace('-', '')}-{next_number:04d}"
+            next_number += 1
+        assigned.add(doc_id)
+        result.append(doc_id)
+    return result
+
+
 def main():
     t0 = time.time()
     print("=== LEE GPT NLP Analysis & Index Builder ===")
@@ -466,8 +489,10 @@ def main():
 
     documents.sort(key=lambda x: (x["speech_date"], x["source_id"]), reverse=True)
 
-    for idx, doc in enumerate(documents, 1):
-        doc_id = f"DOC-{doc['speech_date'].replace('-', '')}-{idx:04d}"
+    previous_path = PROC_DIR / "documents.json"
+    previous_documents = json.loads(previous_path.read_text(encoding="utf-8")) if previous_path.exists() else []
+    document_ids = assign_document_ids(documents, previous_documents)
+    for doc, doc_id in zip(documents, document_ids):
         raw_title = doc["title"]
         raw_paras = doc["paragraphs"]
         if doc["source_type"] in ("official_x", "president_sns_board"):
