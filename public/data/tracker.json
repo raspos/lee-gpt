@@ -1,16 +1,16 @@
 {
-  "updated_at": "2026-11-30",
+  "updated_at": "2026-12-07",
   "methodology_note": "대통령의 공개 지시 문장이 포함된 발언과 관계 부처의 공식 보도자료·법령·예산 자료를 키워드·소관 부처·날짜 선후 관계·공식 문서 내 대통령 지시 인용 여부로 연결합니다. 명시적인 공식 문서 근거가 확보된 경우에만 확정 연결로 분류하며, 후속 자료가 아직 확인되지 않았다고 해서 정책 실패나 미이행으로 단정하지 않습니다. 대통령의 국정 운영 성과를 단일 점수로 환산하지 않으며 진행 상태별 집계 기준과 분모(전체 추적 대상 20대 핵심 정책 지시 과제 및 전체 지시성 발언 문단)를 투명하게 공개합니다.",
   "summary": {
     "total_tracked_policies": 20,
-    "total_directive_paragraphs_in_corpus": 1590,
+    "total_directive_paragraphs_in_corpus": 1644,
     "followup_confirmed_count": 18,
     "followup_unconfirmed_count": 2,
     "avg_days_to_followup_announcement": 304.8,
     "repeat_directive_policies_count": 20,
     "deadline_specified_policies_count": 19,
-    "verified_official_links_count": 93,
-    "candidate_links_count": 19,
+    "verified_official_links_count": 96,
+    "candidate_links_count": 18,
     "stage_distribution": [
       {
         "stage": "공개 지시 확인",
@@ -249,7 +249,7 @@
           "detail": "국무회의에서 택지 조성부터 인허가·착공 기간을 단축하는 ‘공급 전격전’ 및 공적주택 확대 지시"
         }
       ],
-      "elapsed_days_since_first_directive": 503,
+      "elapsed_days_since_first_directive": 510,
       "days_to_policy_announcement": 414,
       "repeat_directive_count": 5,
       "has_explicit_deadline": true,
@@ -439,11 +439,28 @@
           "detail": "저출생 위기 극복을 위해 주거·돌봄·일가정양립 3대 영역에 국가 역량을 집중할 것을 지시"
         }
       ],
-      "elapsed_days_since_first_directive": 507,
+      "elapsed_days_since_first_directive": 514,
       "days_to_policy_announcement": 222,
       "repeat_directive_count": 5,
       "has_explicit_deadline": true,
       "related_speeches": [
+        {
+          "doc_id": "DOC-20261204-2918",
+          "paragraph_id": "DOC-20261204-2918-P02",
+          "speech_date": "2026-12-04",
+          "title": "농어촌 기본소득, 더 많은 지역으로 넓혀갑니다.",
+          "event_name": "농어촌 기본소득, 더 많은 지역으로 넓혀갑니다.",
+          "speech_type": "공식 SNS 메시지",
+          "quote": "기존 17개 군을 더하면 내년에는 모두 36개 군에서 농어촌 기본소득을 시행하게 됩니다. 전국 인구감소지역 군의 절반을 넘는 규모입니다.",
+          "url": "https://www.president.go.kr/social-media/SesI8dhP",
+          "source_org": "대통령 공식 SNS (청와대 아카이브)",
+          "mentioned_orgs": [],
+          "mentioned_numbers": [
+            "17개",
+            "36개"
+          ],
+          "deadlines": []
+        },
         {
           "doc_id": "DOC-20261125-0032",
           "paragraph_id": "DOC-20261125-0032-P06",
@@ -454,20 +471,6 @@
           "quote": "향후 공적주택을 설계할 때 실제 수요자인 신혼부부의 의견을 수렴하는 방안을 검토하라",
           "url": "https://www.yna.co.kr/view/AKR20261125168600001",
           "source_org": "연합뉴스 (대통령 발언 보도)",
-          "mentioned_orgs": [],
-          "mentioned_numbers": [],
-          "deadlines": []
-        },
-        {
-          "doc_id": "DOC-20261125-0043",
-          "paragraph_id": "DOC-20261125-0043-P04",
-          "speech_date": "2026-11-25",
-          "title": "이재명 대통령, 공적주택 제대로 알리기 현장 방문 및 소통 간담회 관련 안귀령 부대변인 서면 브리핑",
-          "event_name": "이재명 대통령, 공적주택 제대로 알리기 현장 방문 및 소통 간담회",
-          "speech_type": "현장 방문 및 간담회",
-          "quote": "재원 문제로 공급을 안 하면 안 된다",
-          "url": "https://www.president.go.kr/briefings/SexC8dhP",
-          "source_org": "대통령실 홈페이지 (브리핑)",
           "mentioned_orgs": [],
           "mentioned_numbers": [],
           "deadlines": []
@@ -619,36 +622,34 @@
           "detail": "비상경제점검 및 국무회의에서 민생회복 소비쿠폰 사각지대 해소와 숨어있는 민간·공공 포인트의 지역화폐 전환 지시"
         }
       ],
-      "elapsed_days_since_first_directive": 536,
+      "elapsed_days_since_first_directive": 543,
       "days_to_policy_announcement": 524,
       "repeat_directive_count": 5,
       "has_explicit_deadline": true,
       "related_speeches": [
         {
-          "doc_id": "DOC-20261102-0244",
-          "paragraph_id": "DOC-20261102-0244-P35",
-          "speech_date": "2026-11-02",
-          "title": "11/2(월) 2027년 예산안 시정연설",
-          "event_name": "2027년 예산안 시정연설",
+          "doc_id": "DOC-20261203-2926",
+          "paragraph_id": "DOC-20261203-2926-P06",
+          "speech_date": "2026-12-03",
+          "title": "李대통령 \"해킹 공격에 철통같은 사이버 보안장성 구축할 때\"",
+          "event_name": "李대통령 \"해킹 공격에 철통같은 사이버 보안장성 구축할 때\"",
           "speech_type": "취임사 및 주요 연설",
-          "quote": "고용보험에 가입하지 못한 자영업자·프리랜서들에게는 육아수당 150만 원을 새로 지급하게 됩니다. 지역사랑상품권 25조 6천억 원, 온누리상품권 4조 5천억 원을 발행해서 소상공인·자영업자들과 골목상권의 매출 기반을 더욱 확고하게 넓혀 나갈 것입니다.",
-          "url": "https://www.president.go.kr/speeches/TBnRP9k3",
-          "source_org": "대통령실 홈페이지 (연설문)",
+          "quote": "반도체 등 일부 분야에서 선도 대기업들과 상황이 다른 상당수의 중소기업 및 소상공인들이 여전히 많은 어려움을 겪고 있다",
+          "url": "https://www.yna.co.kr/view/AKR20261203132300001",
+          "source_org": "연합뉴스 (대통령 발언 보도)",
           "mentioned_orgs": [],
-          "mentioned_numbers": [
-            "150만 원"
-          ],
+          "mentioned_numbers": [],
           "deadlines": []
         },
         {
-          "doc_id": "DOC-20261027-0312",
-          "paragraph_id": "DOC-20261027-0312-P06",
-          "speech_date": "2026-10-27",
-          "title": "제46회 국무회의 결과 관련 강유정 수석대변인 서면 브리핑",
-          "event_name": "제46회 국무회의 결과",
-          "speech_type": "국무회의 토론 및 지시",
-          "quote": "지역경제와 골목상권 활성화에 올해 남은 기간 동안 대책을 집중 시행해 달라",
-          "url": "https://www.president.go.kr/briefings/mg4nvBz8",
+          "doc_id": "DOC-20261203-2932",
+          "paragraph_id": "DOC-20261203-2932-P05",
+          "speech_date": "2026-12-03",
+          "title": "이재명 대통령 주재 제55차 대수보회의 관련 김성완 대변인 서면 브리핑",
+          "event_name": "이재명 대통령 주재 제55차 대수보회의",
+          "speech_type": "취임사 및 주요 연설",
+          "quote": "납품 대금 지급 개선, 상생협력기금 내 신규사업 신설 등의 대책을 세심하게 추진하고, 경제 약자들이 실질적 협상력을 확보할 수 있게 관련 제도 개선도 함께 이뤄야 한다",
+          "url": "https://www.president.go.kr/briefings/qGNBgnQ8",
           "source_org": "대통령실 홈페이지 (브리핑)",
           "mentioned_orgs": [],
           "mentioned_numbers": [],
@@ -788,7 +789,7 @@
           "detail": "제50회 국무회의에서 종교 활동을 빙자해 불법 행위를 자행하는 사이비 종교단체 해산 필요성을 환기하며 문체부에 별도 보고 지시"
         }
       ],
-      "elapsed_days_since_first_directive": 6,
+      "elapsed_days_since_first_directive": 13,
       "days_to_policy_announcement": null,
       "repeat_directive_count": 5,
       "has_explicit_deadline": true,
@@ -870,6 +871,26 @@
       ],
       "related_followup_docs": [
         {
+          "doc_id": "koreakr_press_release_156792468",
+          "title": "북부지방산림청, 막바지 산불 예방 계도·단속 및 화목보일러 점검 추진",
+          "ministry": "정부 합동·관계부처",
+          "published_date": "2026-12-06",
+          "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156792468",
+          "summary": "북부지방산림청, 막바지 산불 예방 계도·단속 및 화목보일러 점검 추진\n- 가을철 산불조심기간 종료 앞두고 관내 취약지 집중 점검과 즉각 초동대응 병행 -\n북부지방산림청(청장 송준호)은 가을철 산불조심기간(11월 1일~12월 15일)의 막바지 산불 위험 요인을 차단하기 위해 산불재난특수진화대(신속대응반)를 활용해 관내 산불 취약지를 대상으로 산불 예방 계도·단속 및 화목보일러 사용 가구 안전 점검을 실시한다고 밝혔다.\n이번 일제 계도·단속 및 점검은 가을철 산불조심기간 마무리 시점에 건조한 날씨와 …",
+          "explicit_citation": false,
+          "match_status": "자동 연결 후보 (주제·부처·시기 일치)"
+        },
+        {
+          "doc_id": "koreakr_policy_news_148977136",
+          "title": "'디지털관광주민증' 개선…인구감소지역 체류 실적 → 환급 추진",
+          "ministry": "문화체육관광부",
+          "published_date": "2026-12-03",
+          "url": "https://www.korea.kr/news/policyNewsView.do?newsId=148977136",
+          "summary": "인구감소지역을 찾는 관광객에게 숙박·음식·체험 등의 할인 혜택을 제공하는 '디지털관광주민증'이 단순 할인 혜택을 넘어 체류와 재방문을 유도하는 관광 서비스로 확대된다.\n내년부터 지역별 특화 프로그램과 다양한 콘텐츠를 제공하고, 지역 체류 실적에 따라 포인트를 적립해 다시 인구감소지역을 방문할 때 혜택을 돌려받는 시범사업도 추진된다.\n문화체육관광부는 디지털관광주민증 발급 대상과 혜택 기준 등을 명시한 관광진흥법 및 같은 법 시행령 개정안이 3일부터 시행된다며 이같이 전했다.\n이에 문체부는 한국관광공…",
+          "explicit_citation": false,
+          "match_status": "자동 연결 후보 (주제·부처·시기 일치)"
+        },
+        {
           "doc_id": "koreakr_press_release_156791282",
           "title": "고(故) 명진 대종사에게 국민훈장 무궁화장 추서",
           "ministry": "문화체육관광부",
@@ -935,11 +956,25 @@
           "detail": "여성폭력 추방주간 기념식 메시지 및 국무회의에서 가정폭력·교제폭력 피해자 보호 사각지대 해소 강조"
         }
       ],
-      "elapsed_days_since_first_directive": 6,
+      "elapsed_days_since_first_directive": 13,
       "days_to_policy_announcement": 0,
       "repeat_directive_count": 5,
       "has_explicit_deadline": true,
       "related_speeches": [
+        {
+          "doc_id": "DOC-20261201-2955",
+          "paragraph_id": "DOC-20261201-2955-P07",
+          "speech_date": "2026-12-01",
+          "title": "李대통령 \"흉악범 영구격리 '가석방 없는 무기형' 신속 추진\"(종합)",
+          "event_name": "李대통령 \"흉악범 영구격리 '가석방 없는 무기형' 신속 추진\"(종합)",
+          "speech_type": "취임사 및 주요 연설",
+          "quote": "가해자와 피해자의 실질적 분리, 피해자 법률 지원과 보호 조치의 강화 역시 좌고우면하며 미룰 일이 아니다. 가용수단을 총동원해 달라",
+          "url": "https://www.yna.co.kr/view/AKR20261201066851001",
+          "source_org": "연합뉴스 (대통령 발언 보도)",
+          "mentioned_orgs": [],
+          "mentioned_numbers": [],
+          "deadlines": []
+        },
         {
           "doc_id": "DOC-20261125-0037",
           "paragraph_id": "DOC-20261125-0037-P05",
@@ -948,20 +983,6 @@
           "event_name": "李대통령 \"가정폭력, 피해자가 처벌 불원해도 책임묻게 법 개정\"",
           "speech_type": "취임사 및 주요 연설",
           "quote": "위험 신호를 놓치지 않고 피해자의 생명을 지키는 일은 국가의 기본적인 책무",
-          "url": "https://www.yna.co.kr/view/AKR20261125084500001",
-          "source_org": "연합뉴스 (대통령 발언 보도)",
-          "mentioned_orgs": [],
-          "mentioned_numbers": [],
-          "deadlines": []
-        },
-        {
-          "doc_id": "DOC-20261125-0037",
-          "paragraph_id": "DOC-20261125-0037-P02",
-          "speech_date": "2026-11-25",
-          "title": "李대통령 \"가정폭력, 피해자가 처벌 불원해도 책임묻게 법 개정\"",
-          "event_name": "李대통령 \"가정폭력, 피해자가 처벌 불원해도 책임묻게 법 개정\"",
-          "speech_type": "취임사 및 주요 연설",
-          "quote": "이 대통령은 세계 여성폭력 추방의 날인 이날 엑스(X·옛 트위터)에 올린 '여성이 두려움 없이 살아갈 수 있는 사회, 나라의 책무입니다'라는 제목의 글에서 이같이 말했다.",
           "url": "https://www.yna.co.kr/view/AKR20261125084500001",
           "source_org": "연합뉴스 (대통령 발언 보도)",
           "mentioned_orgs": [],
@@ -1019,42 +1040,42 @@
       ],
       "related_followup_docs": [
         {
-          "doc_id": "koreakr_press_release_156791470",
-          "title": "초등돌봄 신청, '정부24'에서 한 번에!",
+          "doc_id": "koreakr_policy_news_148977196",
+          "title": "청소년복지시설 퇴소 청소년에 자립정착금 지원…5년 간 월 50만 원",
           "ministry": "성평등가족부",
-          "published_date": "2026-11-30",
-          "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156791470",
-          "summary": "“이 자료는 성평등가족부의 보도자료를 전재하여 제공함을 알려드립니다.”",
-          "explicit_citation": false,
-          "match_status": "자동 연결 후보 (주제·부처·시기 일치)"
+          "published_date": "2026-12-04",
+          "url": "https://www.korea.kr/news/policyNewsView.do?newsId=148977196",
+          "summary": "가정 밖 청소년의 시설 퇴소 이후 자립을 위해 자립정착금 전국 확대와 국가장학금 지원 요건 개선을 추진하고 시설 간 보호기간 합산으로 지원 사각지대를 해소한다.\n성평등가족부는 가정 밖 청소년이 시설 퇴소 이후 안정적으로 사회에 정착하고 자립할 수 있게 관계부처와 협력해 자립지원 제도를 개선해 내년 1월 1일부터 시행한다고 4일 밝혔다.\n이번 제도개선은 지난 4월 제2차 청년정책 관계장관회의에서 관계부처 합동으로 발표한 '보호시설 퇴소 청년 지원격차 해소방안'의 후속조치다.\n원민경 성평등가족부 장관…",
+          "explicit_citation": true,
+          "match_status": "확정 연결 (공식 문서 근거 확인)"
         },
         {
-          "doc_id": "koreakr_press_release_156790984",
-          "title": "인신매매등 피해자 보호·지원을 위한 관계부처 협력 강화",
-          "ministry": "성평등가족부",
-          "published_date": "2026-11-26",
-          "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156790984",
-          "summary": "“이 자료는 성평등가족부의 보도자료를 전재하여 제공함을 알려드립니다.”",
-          "explicit_citation": false,
-          "match_status": "자동 연결 후보 (주제·부처·시기 일치)"
+          "doc_id": "koreakr_policy_news_148976932",
+          "title": "강력범죄 사전 예방·피해자 보호 강화…정부 '모두의 안심 365' 추진",
+          "ministry": "정부 합동·관계부처",
+          "published_date": "2026-12-01",
+          "url": "https://www.korea.kr/news/policyNewsView.do?newsId=148976932",
+          "summary": "정부가 흉악범에 대한 가석방 없는 무기형 도입과 가정폭력 범죄의 반의사불벌죄 적용 배제를 추진하고, 상시 순찰인력인 '안심순찰대'를 신설하는 등 강력범죄 대응체계를 사후 대응에서 예방·피해자 보호 중심으로 강화한다.\n정신건강 위기 대응도 확대해 2027년부터 경찰·소방·정신건강전문요원이 함께하는 공공이송단을 도입하고, 행정입원 진단기관 확대와 퇴원환자 지역사회 연계 등 조기 발견부터 응급대응·지속치료까지 관리체계를 강화한다.\n정부는 1일 대통령 주재 국무회의에서 이 같은 내용을 담은 관계부처 합동…",
+          "explicit_citation": true,
+          "match_status": "확정 연결 (공식 문서 근거 확인)"
         },
         {
-          "doc_id": "koreakr_press_release_156790727",
-          "title": "성평등가족부, 2026년 아이돌봄서비스 소통의 날 행사 개최",
-          "ministry": "성평등가족부",
-          "published_date": "2026-11-25",
-          "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156790727",
-          "summary": "“이 자료는 성평등가족부의 보도자료를 전재하여 제공함을 알려드립니다.”",
-          "explicit_citation": false,
-          "match_status": "자동 연결 후보 (주제·부처·시기 일치)"
+          "doc_id": "koreakr_policy_news_148976921",
+          "title": "이 대통령 \"국가는 언제 어디서든 국민 생명·안전 지켜야\"",
+          "ministry": "정부 합동·관계부처",
+          "published_date": "2026-12-01",
+          "url": "https://www.korea.kr/news/policyNewsView.do?newsId=148976921",
+          "summary": "이재명 대통령은 1일 \"국가는 언제, 어디서든 한시도 빈틈없이 국민의 생명과 안전을 지켜야 할 막중한 책무를 가지고 있다\"며 위험징후를 조기에 포착하고 피해자를 두텁게 보호할 수 있는 체계를 신속히 마련하라고 주문했다.\n이 대통령은 특히 마약범죄에 대해 \"국내 밀반입부터 제조, 유통, 판매에 이르기까지 모든 경로를 철저하게 차단하고, 불법 수익은 끝까지 추적해 환수해야 한다\"며 무관용 원칙을 강조했다.\n또 가정폭력 범죄에 대한 반의사불벌 적용 배제와 흉악범의 영구 격리를 위한 가석방 없는 무기형 …",
+          "explicit_citation": true,
+          "match_status": "확정 연결 (공식 문서 근거 확인)"
         },
         {
-          "doc_id": "koreakr_policy_news_148976408",
-          "title": "경찰청, 5·18 진압·삼청교육 관련 정부포상 104점 취소",
-          "ministry": "경찰청",
-          "published_date": "2026-11-24",
-          "url": "https://www.korea.kr/news/policyNewsView.do?newsId=148976408",
-          "summary": "5·18민주화운동 진압과 삼청교육, 5·17 비상계엄 확대 조치 등 과거 헌법질서와 인권을 침해한 사건과 관련해 수여된 정부포상 104점이 취소된다. 관련 장관 표창 69점도 함께 취소된다.\n취소 대상은 모두 102명으로, 삼청교육 관련 72명, 5·18민주화운동 진압 관련 18명, 5·17 비상계엄 확대 조치 관련 8명, 재심에서 무죄가 확정된 간첩 사건 관련 4명이다.\n경찰청은 24일 제50회 국무회의에서 이 같은 내용의 서훈 취소안이 심의·의결됐다고 밝혔다.\n취소 대상은 102명에게 수여된 …",
+          "doc_id": "koreakr_policy_news_148976879",
+          "title": "12월 3일부터 안전사고 피해자, 국가·기업에 사고정보 요청 가능",
+          "ministry": "행정안전부",
+          "published_date": "2026-12-01",
+          "url": "https://www.korea.kr/news/policyNewsView.do?newsId=148976879",
+          "summary": "이달 3일부터 안전사고 피해자는 국가·지방자치단체나 관련 기업에 사고 관련 정보를 요청할 수 있고, 정보를 제공받기 어려운 경우에는 그 사유도 안내받을 수 있게 된다.\n안전사고와 피해자의 범위도 구체화돼 재난뿐 아니라 사망·실종이 발생한 산업재해와 교통사고, 어린이 안전사고 등이 포함되고, 피해자에는 당사자뿐 아니라 배우자·직계존비속·형제자매 등도 포함된다.\n행정안전부는 국민의 안전권을 보장하고, 안전사고 피해자의 권리를 보호하는 '생명안전기본법 시행령' 제정안이 국무회의에서 의결됐다고 1일 밝혔…",
           "explicit_citation": true,
           "match_status": "확정 연결 (공식 문서 근거 확인)"
         }
@@ -1106,7 +1127,7 @@
           "detail": "제50회 국무회의에서 각 부처별 국가시험 관리 현황 점검 후 통합 관리 전문 기구 필요성 제안"
         }
       ],
-      "elapsed_days_since_first_directive": 6,
+      "elapsed_days_since_first_directive": 13,
       "days_to_policy_announcement": null,
       "repeat_directive_count": 5,
       "has_explicit_deadline": false,
@@ -1291,7 +1312,7 @@
           "detail": "대통령 주재 ‘대학수학능력시험 비상 점검회의’에서 부정행위 철저 추적 및 국가시험 개편 지시"
         }
       ],
-      "elapsed_days_since_first_directive": 13,
+      "elapsed_days_since_first_directive": 20,
       "days_to_policy_announcement": 7,
       "repeat_directive_count": 5,
       "has_explicit_deadline": true,
@@ -1469,11 +1490,71 @@
           "detail": "비상계엄을 저지한 국민의 용기와 헌법 수호 정신을 국가적으로 기념하고 노동의 가치를 존중하는 제도 정비 당부"
         }
       ],
-      "elapsed_days_since_first_directive": 362,
+      "elapsed_days_since_first_directive": 369,
       "days_to_policy_announcement": 313,
       "repeat_directive_count": 5,
       "has_explicit_deadline": true,
       "related_speeches": [
+        {
+          "doc_id": "DOC-20261203-2932",
+          "paragraph_id": "DOC-20261203-2932-P06",
+          "speech_date": "2026-12-03",
+          "title": "이재명 대통령 주재 제55차 대수보회의 관련 김성완 대변인 서면 브리핑",
+          "event_name": "이재명 대통령 주재 제55차 대수보회의",
+          "speech_type": "취임사 및 주요 연설",
+          "quote": "오늘은 국가기념일로 제정된 이후에 처음 맞는 12.3 빛의 혁명 ‘국민주권의 날’",
+          "url": "https://www.president.go.kr/briefings/qGNBgnQ8",
+          "source_org": "대통령실 홈페이지 (브리핑)",
+          "mentioned_orgs": [],
+          "mentioned_numbers": [],
+          "deadlines": []
+        },
+        {
+          "doc_id": "DOC-20261203-2923",
+          "paragraph_id": "DOC-20261203-2923-P01",
+          "speech_date": "2026-12-03",
+          "title": "이기인 \"曺탄핵 반대해달라\"…李대통령 \"이런데서 그런 얘기 안돼\"",
+          "event_name": "이기인 \"曺탄핵 반대해달라\"…李대통령 \"이런데서 그런 얘기 안돼\"",
+          "speech_type": "취임사 및 주요 연설",
+          "quote": "조희대 대법원장 탄핵에 반대해달라",
+          "url": "https://www.yna.co.kr/view/AKR20261203194800001",
+          "source_org": "연합뉴스 (대통령 발언 보도)",
+          "mentioned_orgs": [],
+          "mentioned_numbers": [
+            "2년"
+          ],
+          "deadlines": []
+        },
+        {
+          "doc_id": "DOC-20261203-2924",
+          "paragraph_id": "DOC-20261203-2924-P08",
+          "speech_date": "2026-12-03",
+          "title": "李대통령 \"내란가담 철저 단죄…개헌 비롯한 제도적 장치 확고히 \"",
+          "event_name": "李대통령 \"내란가담 철저 단죄…개헌 비롯한 제도적 장치 확고히 \"",
+          "speech_type": "취임사 및 주요 연설",
+          "quote": "빛의 혁명은 세계 민주주의 역사에 큰 획을 그은 대한국민의 위대한 승리였다",
+          "url": "https://www.yna.co.kr/view/AKR20261203183700001",
+          "source_org": "연합뉴스 (대통령 발언 보도)",
+          "mentioned_orgs": [],
+          "mentioned_numbers": [],
+          "deadlines": []
+        },
+        {
+          "doc_id": "DOC-20261203-2928",
+          "paragraph_id": "DOC-20261203-2928-P01",
+          "speech_date": "2026-12-03",
+          "title": "李대통령 \"국민주권 원리와 동떨어진 일련의 상황, 우려 키워\"(종합)",
+          "event_name": "李대통령 \"국민주권 원리와 동떨어진 일련의 상황, 우려 키워\"(종합)",
+          "speech_type": "취임사 및 주요 연설",
+          "quote": "국민이 다시 일으켜 세운 민주주의와 헌법 정신을 항상 되새기며 국민이 진정한 주인인 나라를 향해 쉼 없이 전진해 가야 한다",
+          "url": "https://www.yna.co.kr/view/AKR20261203042551001",
+          "source_org": "연합뉴스 (대통령 발언 보도)",
+          "mentioned_orgs": [],
+          "mentioned_numbers": [
+            "2년"
+          ],
+          "deadlines": []
+        },
         {
           "doc_id": "DOC-20261124-0051",
           "paragraph_id": "DOC-20261124-0051-P07",
@@ -1487,83 +1568,27 @@
           "mentioned_orgs": [],
           "mentioned_numbers": [],
           "deadlines": []
-        },
-        {
-          "doc_id": "DOC-20261016-0392",
-          "paragraph_id": "DOC-20261016-0392-P05",
-          "speech_date": "2026-10-16",
-          "title": "李대통령 \"부마항쟁과 5·18, 헌법에 담아야\"…개헌 논의 요청(종합)",
-          "event_name": "李대통령 \"부마항쟁과 5·18, 헌법에 담아야\"…개헌 논의 요청(종합)",
-          "speech_type": "취임사 및 주요 연설",
-          "quote": "오늘날 우리가 너무나 당연하게 누리고 있는 민주주의는 결코 저절로 얻어진 것이 아니다",
-          "url": "https://www.yna.co.kr/view/AKR20261016101951001",
-          "source_org": "연합뉴스 (대통령 발언 보도)",
-          "mentioned_orgs": [],
-          "mentioned_numbers": [],
-          "deadlines": []
-        },
-        {
-          "doc_id": "DOC-20251204-2160",
-          "paragraph_id": "DOC-20251204-2160-P04",
-          "speech_date": "2025-12-04",
-          "title": "대통령 주재 제17차 수석보좌관 회의 관련 강유정 대변인 브리핑",
-          "event_name": "대통령 주재 제17차 수석보좌관 회의",
-          "speech_type": "국무회의 토론 및 지시",
-          "quote": "특히 12월 3일을 ‘국민주권의 날’로 기념하고 법정공휴일로 만드는 것과 관련해 이 대통령은 국경일과 법정기념일, 법정공휴일이 다 다른 만큼 입법 과정을 꼼꼼히 챙겨봐 달라 당부했습니다.",
-          "url": "https://www.president.go.kr/briefings/gG7vrSI9",
-          "source_org": "대통령실 홈페이지 (브리핑)",
-          "mentioned_orgs": [],
-          "mentioned_numbers": [],
-          "deadlines": []
-        },
-        {
-          "doc_id": "DOC-20251203-2169",
-          "paragraph_id": "DOC-20251203-2169-P11",
-          "speech_date": "2025-12-03",
-          "title": "빛의 혁명 1주년을 맞아 국민께 드리는 말씀",
-          "event_name": "빛의 혁명 1주년을 맞아 국민께 드리는 말씀",
-          "speech_type": "취임사 및 주요 연설",
-          "quote": "그런 면에서 우리 국민들께서 평화적인 수단으로 헌법과 법률이 정한 절차에 따라 불법 계엄을 물리치고 불의한 권력을 몰아낸 점은 세계 민주주의 역사에 길이 남을 일대 사건입니다.",
-          "url": "https://www.president.go.kr/speeches/U6KTbcah",
-          "source_org": "대통령실 홈페이지 (연설문)",
-          "mentioned_orgs": [],
-          "mentioned_numbers": [],
-          "deadlines": []
-        },
-        {
-          "doc_id": "DOC-20251203-2170",
-          "paragraph_id": "DOC-20251203-2170-P08",
-          "speech_date": "2025-12-03",
-          "title": "5부 요인 초청 오찬 관련 이규연 홍보소통수석 브리핑",
-          "event_name": "5부 요인 초청 오찬 관련 이규연 홍보소통수석 브리핑",
-          "speech_type": "현장 방문 및 간담회",
-          "quote": "이에 이재명 대통령은 “민주주의 기본이 헌법과 선거라면서 구체적인 교육 프로그램을 만들어서 건의해 달라고 답했습니다.",
-          "url": "https://www.president.go.kr/briefings/MlxET9SG",
-          "source_org": "대통령실 홈페이지 (브리핑)",
-          "mentioned_orgs": [],
-          "mentioned_numbers": [],
-          "deadlines": []
         }
       ],
       "related_followup_docs": [
         {
-          "doc_id": "koreakr_policy_news_148976680",
-          "title": "이 대통령 \"광장의 요구, 국민이 체감하는 변화로 만들어야\"",
-          "ministry": "정부 합동·관계부처",
-          "published_date": "2026-11-27",
-          "url": "https://www.korea.kr/news/policyNewsView.do?newsId=148976680",
-          "summary": "이재명 대통령은 27일 \"광장에서 확인된 것처럼 민주주의 회복을 위해 우리 사회의 뿌리 깊은 불공정과 불평등을 해소하고, 사회 전반의 구조적인 변화를 만들어 내는 것이야말로 진정한 빛의 혁명의 완성\"이라고 강조했다.\n이 대통령은 이날 오후 청와대에서 열린 사회대개혁위원회 출범 1주년 간담회에서 \"중요한 것은 광장의 요구를 국민이 체감하는 변화로 만들어 가는 것\"이라며 이 같이 말했다.\n이재명 대통령이 27일 청와대에서 열린 사회대개혁위원회 출범 1주년 간담회에서 발언을 하고 있다. 2026.11.…",
+          "doc_id": "pres_actually_QZJX91Ez",
+          "title": "12/3(목) 이 대통령, 제1회 국민주권의 날 기념식 참석",
+          "ministry": "대통령비서실·국가안보실",
+          "published_date": "2026-12-03",
+          "url": "https://www.president.go.kr/actually/QZJX91Ez",
+          "summary": "이재명 대통령은 12월 3일(목) 오후, 국회에서 열리는 ‘제1회 국민주권의날 기념식’에 참석해 12·3 비상계엄 당시 빛의 혁명을 통해 헌정질서를 수호한 국민의 헌신과 용기에 경의를 표하고 빛의 혁명을 기념한다. 12·3 국민주권의 날은 불법적 비상계엄에 맞서 응원봉을 들고 거리에 나선 자발적 시민들이 이뤄낸 ‘빛의 혁명’을 기념하고 국민주권의 원칙을 계승하기 위해 지난 11월 국가기념일로 지정됐다. 기념일 지정 후 처음으로 열리는 이번 기념식은 ‘빛으로 지킨 국민주권, 우리가 주인인 나라로’라…",
           "explicit_citation": true,
           "match_status": "확정 연결 (공식 문서 근거 확인)"
         },
         {
-          "doc_id": "koreakr_policy_news_148976591",
-          "title": "이 대통령 \"7대 SEED 프로젝트 더 속도…맞춤형 추진전략 마련\"",
-          "ministry": "정부 합동·관계부처",
-          "published_date": "2026-11-26",
-          "url": "https://www.korea.kr/news/policyNewsView.do?newsId=148976591",
-          "summary": "이재명 대통령은 26일 미래 산업 경쟁력 확보를 위한 '7대 SEED 프로젝트'와 관련해 \"좀 더 속도를 내야 될 것 같다\"며 사업별 맞춤형 추진 전략을 마련하고 민간 협력체계를 강화할 것을 주문했다.\n이 대통령은 특히 기획과 투자, 연구개발, 실증에 걸친 민간 협력을 강화하는 한편 규제 혁신과 금융·조세 지원, 핵심 인재 육성도 차질 없이 추진하라고 지시했다.\n아울러 연말을 앞두고 국정과제와 정책 추진 현황을 점검해 이행이 미진한 과제는 원인을 정확히 진단하고 필요한 수단을 적극적으로 동원해 사…",
-          "explicit_citation": true,
+          "doc_id": "koreakr_press_release_156791981",
+          "title": "국방부, '12·3 국민주권의 날' 앞두고 군 장성단 대상 민주주의와 헌법수호 교육 실시",
+          "ministry": "국방부",
+          "published_date": "2026-12-02",
+          "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156791981",
+          "summary": "“이 자료는 국방부의 보도자료를 전재하여 제공함을 알려드립니다.”",
+          "explicit_citation": false,
           "match_status": "확정 연결 (공식 문서 근거 확인)"
         },
         {
@@ -1648,25 +1673,40 @@
           "detail": "경주 APEC 의장국 정상회의 주재 및 보호무역주의 파고 속 수출 다변화·공급망 연대 지시"
         }
       ],
-      "elapsed_days_since_first_directive": 394,
+      "elapsed_days_since_first_directive": 401,
       "days_to_policy_announcement": 388,
       "repeat_directive_count": 5,
       "has_explicit_deadline": true,
       "related_speeches": [
         {
-          "doc_id": "DOC-20261124-0051",
-          "paragraph_id": "DOC-20261124-0051-P05",
-          "speech_date": "2026-11-24",
-          "title": "제50회 국무회의 결과 관련 김성완 대변인 서면 브리핑",
-          "event_name": "제50회 국무회의 결과",
-          "speech_type": "국무회의 토론 및 지시",
-          "quote": "성장의 불씨를 더욱 키우고, 민생 회복의 온기가 국민 일상에 퍼져나갈 수 있게 해야 한다",
-          "url": "https://www.president.go.kr/briefings/cmzYXOZ1",
-          "source_org": "대통령실 홈페이지 (브리핑)",
+          "doc_id": "DOC-20261204-2914",
+          "paragraph_id": "DOC-20261204-2914-P02",
+          "speech_date": "2026-12-04",
+          "title": "12/4(금) 제63회 무역의 날 기념식",
+          "event_name": "제63회 무역의 날 기념식",
+          "speech_type": "취임사 및 주요 연설",
+          "quote": "지도 위 대한민국의 크기는 그대로지만, 여러분이 개척한 대한민국의 경제 영토는 전 세계를 아우르고 있습니다. 우리가 일궈낸 ‘수출 1조 달러’라는 빛나는 성취에는 길이 없으면 길을 만들며, 도전을 멈추지 않았던 우리 국민의 위대한 헌신이 오롯이 녹아 있습니다.",
+          "url": "https://www.president.go.kr/speeches/YnWL3lTe",
+          "source_org": "대통령실 홈페이지 (연설문)",
           "mentioned_orgs": [],
           "mentioned_numbers": [
-            "1조 달러",
-            "4%"
+            "1조 달러"
+          ],
+          "deadlines": []
+        },
+        {
+          "doc_id": "DOC-20261204-2915",
+          "paragraph_id": "DOC-20261204-2915-P01",
+          "speech_date": "2026-12-04",
+          "title": "수출 1조 달러, 국민께서 일궈내 주셨습니다",
+          "event_name": "수출 1조 달러, 국민께서 일궈내 주셨습니다",
+          "speech_type": "공식 SNS 메시지",
+          "quote": "수출 1조 달러 시대를 처음 맞는 무역의 날, 그 길을 열어온 무역인들과 함께했습니다.",
+          "url": "https://www.president.go.kr/social-media/wdAzcXDE",
+          "source_org": "대통령 공식 SNS (청와대 아카이브)",
+          "mentioned_orgs": [],
+          "mentioned_numbers": [
+            "1조 달러"
           ],
           "deadlines": []
         },
@@ -1683,22 +1723,6 @@
           "mentioned_orgs": [],
           "mentioned_numbers": [
             "1조 달러"
-          ],
-          "deadlines": []
-        },
-        {
-          "doc_id": "DOC-20261121-0060",
-          "paragraph_id": "DOC-20261121-0060-P06",
-          "speech_date": "2026-11-21",
-          "title": "李대통령 \"수능 부정행위 신고포상금 건당 최소 1억…행위자수만큼 가산\"",
-          "event_name": "李대통령 \"수능 부정행위 신고포상금 건당 최소 1억…행위자수만큼 가산\"",
-          "speech_type": "취임사 및 주요 연설",
-          "quote": "첨단장비 이용 입시부정을 신고하면 부정 한 건당 1억원 이상(입시부정 인원수만큼 가산)을 포상하고 공동의 부정행위를 신고한 경우 신고자는 처벌·제재를 감면하는 제도를 도입해 시험 부정 신고를 독려하는 방안도 추가할 것을 지시했다",
-          "url": "https://www.yna.co.kr/view/AKR20261121039400001",
-          "source_org": "연합뉴스 (대통령 발언 보도)",
-          "mentioned_orgs": [],
-          "mentioned_numbers": [
-            "1억원"
           ],
           "deadlines": []
         },
@@ -1735,22 +1759,22 @@
       ],
       "related_followup_docs": [
         {
-          "doc_id": "koreakr_press_release_156790681",
-          "title": "수출 1조 달러의 빛나는 조연, K-소비재",
+          "doc_id": "koreakr_policy_news_148977195",
+          "title": "수출 1조 달러 시대…정부, '지속·상생·체감' 신무역·통상비전 제시",
           "ministry": "정부 합동·관계부처",
-          "published_date": "2026-11-25",
-          "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156790681",
-          "summary": "“이 자료는 관세청의 보도자료를 전재하여 제공함을 알려드립니다.”",
-          "explicit_citation": false,
+          "published_date": "2026-12-04",
+          "url": "https://www.korea.kr/news/policyNewsView.do?newsId=148977195",
+          "summary": "정부가 수출 1조 달러 시대를 맞아 제품 수출을 넘어 함께 성장하는 무역으로의 비전을 제시했다.\n정부는 4일 서울 코엑스에서 열린 제63회 '무역의 날' 기념식에서 수출 1조 달러를 이끈 무역인을 포상하고, '세계가 찾는 대한민국, 온 나라가 누리는 성장'을 목표로 한 신무역·통상비전을 발표했다.\n산업통상부와 한국무역협회가 개최한 이날 기념식에는 무역 유공자와 정부·유관기관장 등 1200여 명이 참석했다.\n올해로 63회를 맞은 무역의 날은 1964년 11월 30일 수출 1억 달러 달성을 기념해 제…",
+          "explicit_citation": true,
           "match_status": "확정 연결 (공식 문서 근거 확인)"
         },
         {
-          "doc_id": "koreakr_policy_news_148976074",
-          "title": "이 대통령, APEC에 '혁신·회복력·포용' 3대 비전 제시",
+          "doc_id": "koreakr_policy_news_148977208",
+          "title": "이 대통령 \"수출의 온기가 국민 삶 구석구석에 스며들 수 있게 하겠다\"",
           "ministry": "정부 합동·관계부처",
-          "published_date": "2026-11-19",
-          "url": "https://www.korea.kr/news/policyNewsView.do?newsId=148976074",
-          "summary": "이재명 대통령은 19일 2026 아시아태평양경제협력체(APEC) 정상회의에서 '함께 번영하는 아태 공동체'를 위한 비전으로 혁신, 회복력, 포용적 미래를 제시했다.\n이 대통령은 인공지능(AI) 혁명의 혜택을 회원 모두가 누릴 수 있도록 역내 협력을 강화하고, 에너지·공급망 안정을 위한 정보공유와 공동비축·공동대응 체계를 제도화하는 한편, 인구구조 변화와 창업 생태계 연결에도 공동 대응하자고 제안했다.\n이 대통령은 이날 중국 선전에서 열린 2026 APEC 정상회의 세션 발언에서 \"우리가 그동안 이…",
+          "published_date": "2026-12-04",
+          "url": "https://www.korea.kr/news/policyNewsView.do?newsId=148977208",
+          "summary": "이재명 대통령은 4일 수출 1조 달러 달성을 기념하며 \"세계시장에서 우리가 이룬 성공이 우리 경제의 새로운 도약으로 이어지고, 이 과정에서 모든 지역과 모든 국민이 성장의 주역으로 거듭나는 '모두의 성장'으로 대전환해야 한다\"고 강조했다.\n이를 위해 \"수출의 길을 더 든든하게 지키겠다\", \"수출의 기회를 더 넓게 확장하겠다\", \"수출의 온기가 국민 삶 구석구석에 스며들 수 있게 하겠다\"는 세 가지 방향을 제시했다.\n이 대통령은 특히 실용적 국익 외교를 통해 무역 장벽을 낮추고 기업의 정당한 이익을…",
           "explicit_citation": true,
           "match_status": "확정 연결 (공식 문서 근거 확인)"
         },
@@ -1835,7 +1859,7 @@
           "detail": "국무회의에서 민생 물가를 왜곡하는 담합·독과점 가격 조작 행위 엄단 지시"
         }
       ],
-      "elapsed_days_since_first_directive": 510,
+      "elapsed_days_since_first_directive": 517,
       "days_to_policy_announcement": 500,
       "repeat_directive_count": 5,
       "has_explicit_deadline": true,
@@ -2028,7 +2052,7 @@
           "detail": "취임 직후 주식시장을 주주 중심으로 재편하고 주가조작·불공정거래 원스트라이크 아웃제 도입 지시"
         }
       ],
-      "elapsed_days_since_first_directive": 530,
+      "elapsed_days_since_first_directive": 537,
       "days_to_policy_announcement": 84,
       "repeat_directive_count": 5,
       "has_explicit_deadline": true,
@@ -2203,7 +2227,7 @@
           "detail": "국무회의에서 국민 생명과 직결된 응급의료·필수의료 공백 해소 및 의료현장 안전 시스템 정비 지시"
         }
       ],
-      "elapsed_days_since_first_directive": 496,
+      "elapsed_days_since_first_directive": 503,
       "days_to_policy_announcement": 491,
       "repeat_directive_count": 5,
       "has_explicit_deadline": true,
@@ -2287,6 +2311,16 @@
       ],
       "related_followup_docs": [
         {
+          "doc_id": "koreakr_policy_news_148976928",
+          "title": "정신응급 대응부터 퇴원 후 관리까지…공공 정신건강체계 강화",
+          "ministry": "보건복지부",
+          "published_date": "2026-12-01",
+          "url": "https://www.korea.kr/news/policyNewsView.do?newsId=148976928",
+          "summary": "정부가 정신응급 상황부터 퇴원 이후까지 공공의 역할을 강화하는 '정신건강 관리체계'를 구축한다.\n2027년 하반기부터 경찰·소방·정신건강전문요원이 함께하는 공공이송단을 시범 운영하고, 행정입원 진단기관을 지방의료원 등 공공보건의료기관까지 확대한다. 응급·행정입원 환자가 퇴원하면 정신건강복지센터에 우선 연계하는 '퇴원통보제'도 신설한다.\n보건복지부는 1일 열린 국무회의에서 관계부처 합동으로 이 같은 내용을 담은 '이상동기 범죄예방을 위한 정신건강 관리체계 강화방안'을 보고했다. 이번에 보고된 내용은…",
+          "explicit_citation": true,
+          "match_status": "확정 연결 (공식 문서 근거 확인)"
+        },
+        {
           "doc_id": "koreakr_press_release_156791005",
           "title": "지역·필수·공공의료 강화 위한 공공보건의료기관 협력 방안 논의",
           "ministry": "보건복지부",
@@ -2314,16 +2348,6 @@
           "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156787811",
           "summary": "“이 자료는 보건복지부의 보도자료를 전재하여 제공함을 알려드립니다.”",
           "explicit_citation": false,
-          "match_status": "확정 연결 (공식 문서 근거 확인)"
-        },
-        {
-          "doc_id": "pres_actually_96mCUYVL",
-          "title": "10/21(수) 이재명 대통령, 테드로스 아드하놈 게브레예수스 세계보건기구 사무총장 접견",
-          "ministry": "대통령비서실·국가안보실",
-          "published_date": "2026-10-21",
-          "url": "https://www.president.go.kr/actually/96mCUYVL",
-          "summary": "이재명 대통령은 10월 21일(수) 오후 청와대에서 세계보건기구(WHO) 테드로스 아드하놈 게브레예수스(Tedros Adhanom Ghebreyesus) 사무총장을 접견하고, 한국과 WHO 간 보건의료 협력 강화 방안 등에 대해 논의한다. 이번 방한은 한국과 WHO가 공동 개최하는 ‘2026 세계 바이오 서밋(10월 21일~10월 22일)’을 계기로 이루어졌으며, 테드로스 사무총장 취임 이후 첫 방한이다. 테드로스 사무총장은 2017년 아프리카 출신 최초로 WHO 사무총장으로 취임했다. 또한 20…",
-          "explicit_citation": true,
           "match_status": "확정 연결 (공식 문서 근거 확인)"
         }
       ],
@@ -2381,7 +2405,7 @@
           "detail": "AI·반도체 등 첨단산업과 재생에너지 연결을 위한 국가 전력망 신속 확충 및 주민 소통 지시"
         }
       ],
-      "elapsed_days_since_first_directive": 438,
+      "elapsed_days_since_first_directive": 445,
       "days_to_policy_announcement": 433,
       "repeat_directive_count": 5,
       "has_explicit_deadline": true,
@@ -2570,7 +2594,7 @@
           "detail": "AI·반도체 등 국가 전략산업 메가프로젝트를 대통령이 직접 챙기는 민관합동 점검회의 신설 지시"
         }
       ],
-      "elapsed_days_since_first_directive": 475,
+      "elapsed_days_since_first_directive": 482,
       "days_to_policy_announcement": 281,
       "repeat_directive_count": 5,
       "has_explicit_deadline": true,
@@ -2648,6 +2672,16 @@
       ],
       "related_followup_docs": [
         {
+          "doc_id": "koreakr_policy_news_148977105",
+          "title": "제조업 AI 전환·지방기업 투자·반도체 지원에 내년 재정 집중",
+          "ministry": "정부 합동·관계부처",
+          "published_date": "2026-12-03",
+          "url": "https://www.korea.kr/news/policyNewsView.do?newsId=148977105",
+          "summary": "2027년 산업통상부 예산 및 기금운용계획이 역대 최대 13조 4281억 원으로 확정됐다.\n국회 심의과정에서 당초 정부안보다 1708억 원 증액되면서 올해 본예산 대비 3조 9939억 원 증가해, 2013년 산업부 출범 이후 역대 최대 증가율인 42.3%를 기록했다.\n미래대응기금에 편성된 산업부 소관사업을 포함할 경우 총 14조 2585억 원 규모다.\n이재명 대통령과 이재용 삼성전자 회장을 비롯한 참석 내빈들이 12일 충청남도 아산시 삼성전자 온양캠퍼스 건설현장에서 열린 충청권 메가프로젝트 착공식…",
+          "explicit_citation": true,
+          "match_status": "확정 연결 (공식 문서 근거 확인)"
+        },
+        {
           "doc_id": "koreakr_policy_news_148976705",
           "title": "동해에 1.2GW AI 데이터센터 첫 삽…2029년 가동 목표",
           "ministry": "과학기술정보통신부",
@@ -2674,16 +2708,6 @@
           "published_date": "2026-11-13",
           "url": "https://www.korea.kr/news/policyNewsView.do?newsId=148975667",
           "summary": "정부가 반도체·인공지능(AI) 데이터센터 등 대규모 메가프로젝트에 중소기업의 참여를 확대하기 위해 2030년까지 2조 원 규모의 상생 재원을 조성한다.\n이달부터 5대 권역별 중소기업 협의회를 가동해 공급망 신규 진입을 지원하고, 5년간 2조 원 규모의 지역성장펀드를 조성해 지역 창업·벤처기업의 성장을 뒷받침한다.\n중소벤처기업부는 12일 삼성전자 아산사업장 온양캠퍼스에서 열린 '메가프로젝트 제4차 민관합동 점검회의'에서 이 같은 내용의 '메가프로젝트 성과확산을 위한 중소기업 역할 강화방안'을 보고하…",
-          "explicit_citation": true,
-          "match_status": "확정 연결 (공식 문서 근거 확인)"
-        },
-        {
-          "doc_id": "koreakr_policy_news_148975578",
-          "title": "이 대통령 \"메가프로젝트, '모두의 성장'으로 완성되도록 역량 집중\"",
-          "ministry": "정부 합동·관계부처",
-          "published_date": "2026-11-12",
-          "url": "https://www.korea.kr/news/policyNewsView.do?newsId=148975578",
-          "summary": "이재명 대통령은 12일 충청권 메가프로젝트와 관련해 \"기업들의 생산시설을 지방으로 확장하는 데 그치지 않고, 지역과 국민의 삶을 실질적으로 바꾸는 '모두의 성장', '진정한 국가균형발전'으로 완성될 수 있도록 모든 정책 역량을 집중하겠다\"고 밝혔다.\n이 대통령은 이날 오전 삼성전자 온양캠퍼스 건설현장에서 열린 충청권 메가프로젝트 착공식에서 \"무엇보다 중요한 것은 이러한 거대한 투자의 결실을 지역 주민 여러분께서도 함께 누릴 수 있어야 한다는 것\"이라며 이같이 말했다.\n이재명 대통령이 12일 충남 …",
           "explicit_citation": true,
           "match_status": "확정 연결 (공식 문서 근거 확인)"
         }
@@ -2743,7 +2767,7 @@
           "detail": "수도권 일극 체제 극복을 위한 ‘5극 3특’ 균형성장 및 지역 전략산업·전력 인프라 연계 지시"
         }
       ],
-      "elapsed_days_since_first_directive": 517,
+      "elapsed_days_since_first_directive": 524,
       "days_to_policy_announcement": 512,
       "repeat_directive_count": 5,
       "has_explicit_deadline": true,
@@ -2828,12 +2852,12 @@
       ],
       "related_followup_docs": [
         {
-          "doc_id": "koreakr_policy_news_148975578",
-          "title": "이 대통령 \"메가프로젝트, '모두의 성장'으로 완성되도록 역량 집중\"",
-          "ministry": "정부 합동·관계부처",
-          "published_date": "2026-11-12",
-          "url": "https://www.korea.kr/news/policyNewsView.do?newsId=148975578",
-          "summary": "이재명 대통령은 12일 충청권 메가프로젝트와 관련해 \"기업들의 생산시설을 지방으로 확장하는 데 그치지 않고, 지역과 국민의 삶을 실질적으로 바꾸는 '모두의 성장', '진정한 국가균형발전'으로 완성될 수 있도록 모든 정책 역량을 집중하겠다\"고 밝혔다.\n이 대통령은 이날 오전 삼성전자 온양캠퍼스 건설현장에서 열린 충청권 메가프로젝트 착공식에서 \"무엇보다 중요한 것은 이러한 거대한 투자의 결실을 지역 주민 여러분께서도 함께 누릴 수 있어야 한다는 것\"이라며 이같이 말했다.\n이재명 대통령이 12일 충남 …",
+          "doc_id": "koreakr_policy_news_148976931",
+          "title": "이 대통령 \"5극3특 중심 지방 주도 성장…초광역권 단위 국토 재설계\"",
+          "ministry": "국토교통부",
+          "published_date": "2026-12-01",
+          "url": "https://www.korea.kr/news/policyNewsView.do?newsId=148976931",
+          "summary": "이재명 대통령은 1일 \"5극3특 중심의 지방 주도 성장을 핵심 전략으로 삼아서 이제는 초광역권 단위로 국토 공간을 재설계해야 된다\"며 \"그 지역에서 기업과 인재가 모여서 스스로 성장 토대를 구축해 가도록 하자\"라고 밝혔다.\n이 대통령은 특히 \"지역 발전에 중요한 역할을 하는 게, 대동맥 역할을 하는 게 바로 교통 SOC\"라며 \"지역의 고른 성장이 국가 경쟁력을 좌우하는 만큼 산업 거점 간, 생활 경제권 간의 연결을 강화하는 게 중요하다\"고 강조했다.\n이어 국토교통부가 마련 중인 지방 중심의 중장기…",
           "explicit_citation": true,
           "match_status": "확정 연결 (공식 문서 근거 확인)"
         },
@@ -2929,7 +2953,7 @@
           "detail": "제48회 국무회의에서 겨울철 대설·도로살얼음 등 계절성 재난 취약구간을 현장 중심으로 철저히 사전 점검할 것을 지시"
         }
       ],
-      "elapsed_days_since_first_directive": 20,
+      "elapsed_days_since_first_directive": 27,
       "days_to_policy_announcement": 8,
       "repeat_directive_count": 5,
       "has_explicit_deadline": true,
@@ -3115,7 +3139,7 @@
           "detail": "국무회의에서 산업재해 사망사고 예방 실효성 대책 및 악성 임금체불·인권침해 사업장 철저 단속 지시"
         }
       ],
-      "elapsed_days_since_first_directive": 524,
+      "elapsed_days_since_first_directive": 531,
       "days_to_policy_announcement": 448,
       "repeat_directive_count": 5,
       "has_explicit_deadline": true,
@@ -3195,23 +3219,23 @@
       ],
       "related_followup_docs": [
         {
+          "doc_id": "koreakr_policy_news_148976879",
+          "title": "12월 3일부터 안전사고 피해자, 국가·기업에 사고정보 요청 가능",
+          "ministry": "행정안전부",
+          "published_date": "2026-12-01",
+          "url": "https://www.korea.kr/news/policyNewsView.do?newsId=148976879",
+          "summary": "이달 3일부터 안전사고 피해자는 국가·지방자치단체나 관련 기업에 사고 관련 정보를 요청할 수 있고, 정보를 제공받기 어려운 경우에는 그 사유도 안내받을 수 있게 된다.\n안전사고와 피해자의 범위도 구체화돼 재난뿐 아니라 사망·실종이 발생한 산업재해와 교통사고, 어린이 안전사고 등이 포함되고, 피해자에는 당사자뿐 아니라 배우자·직계존비속·형제자매 등도 포함된다.\n행정안전부는 국민의 안전권을 보장하고, 안전사고 피해자의 권리를 보호하는 '생명안전기본법 시행령' 제정안이 국무회의에서 의결됐다고 1일 밝혔…",
+          "explicit_citation": true,
+          "match_status": "확정 연결 (공식 문서 근거 확인)"
+        },
+        {
           "doc_id": "koreakr_policy_news_148976465",
           "title": "전국 염전 765곳 전수 조사…23곳서 임금체불 등 법 위반 확인",
           "ministry": "고용노동부",
           "published_date": "2026-11-25",
           "url": "https://www.korea.kr/news/policyNewsView.do?newsId=148976465",
-          "summary": "정부가 전국 염전 765곳의 노동자 고용 실태를 전수조사한 결과, 23개 사업장에서 임금 체불과 최저임금 위반, 근로계약서 미작성 등 노동관계법 위반이 확인됐다.\n이 가운데 5개 사업장에서 적발된 체불임금 5000만 원은 전액 청산됐으며, 시정에 불응한 사업주 1명은 형사 입건됐다.\n해양수산부와 고용노동부는 염전 노동자의 인권과 노동권 보호를 위해 관계기관 합동으로 전수조사와 근로감독을 실시했다고 25일 밝혔다.\n무더위가 이어지고 있는 24일 경기도 안산시 단원구 동주염전에서 관계자가 소금을 수확…",
+          "summary": "정부가 전국 염전 765곳의 노동자 고용 실태를 전수조사한 결과, 23개 사업장에서 임금 체불과 최저임금 위반, 근로계약서 미작성 등 노동관계법 위반이 확인됐다.\n이 가운데 5개 사업장에서 적발된 체불임금 5000만 원은 전액 청산됐으며, 시정에 불응한 사업주 1명은 형사 입건됐다.\n해양수산부와 고용노동부는 염전 노동자의 인권과 노동권 보호를 위해 관계기관 합동으로 전수조사와 근로감독을 실시했다고 25일 밝혔다.\n23일 개청한 부산 동구 해양수산부 청사의 모습. (대통령실통신사진기자단) 2025.…",
           "explicit_citation": false,
-          "match_status": "확정 연결 (공식 문서 근거 확인)"
-        },
-        {
-          "doc_id": "koreakr_policy_news_148976503",
-          "title": "이 대통령 \"공적주택, 주거사다리·주거안전매트…공급 최대한 확대\"",
-          "ministry": "정부 합동·관계부처",
-          "published_date": "2026-11-25",
-          "url": "https://www.korea.kr/news/policyNewsView.do?newsId=148976503",
-          "summary": "이재명 대통령은 25일 \"공적주택이 '주거사다리'이자 '주거안전매트'가 되어야 한다\"며 정부가 역할을 확대해 주택시장을 안정시켜야 한다고 말했다.\n특히 계획 물량의 차질 없는 공급이 중요함을 거듭 강조하면서 \"공적주택의 입지와 품질을 개선해 국민들의 실질적인 주거 선택지가 되도록 만들어야 한다\"고 밝혔다.\n이 대통령은 이날 오후 서울 은평구 응암동 공적주택 현장을 방문해 주택의 품질과 주거 여건을 살펴보고, 공적주택 입주자 및 입주 희망자, 주거 정책 전문가 등과 간담회를 가졌다고 안귀령 청와대 …",
-          "explicit_citation": true,
           "match_status": "확정 연결 (공식 문서 근거 확인)"
         },
         {
@@ -3293,49 +3317,49 @@
           "detail": "국민 생활비·교통비 부담 완화를 위한 대중교통 환급 지원 대상의 청소년·다자녀·어르신 확대 지시"
         }
       ],
-      "elapsed_days_since_first_directive": 451,
+      "elapsed_days_since_first_directive": 458,
       "days_to_policy_announcement": 446,
       "repeat_directive_count": 5,
       "has_explicit_deadline": true,
       "related_speeches": [
         {
-          "doc_id": "DOC-20261124-0048",
-          "paragraph_id": "DOC-20261124-0048-P03",
-          "speech_date": "2026-11-24",
-          "title": "李대통령 \"소모적 다툼보다 내년 예산·민생경제과제 처리 먼저\"(종합)",
-          "event_name": "李대통령 \"소모적 다툼보다 내년 예산·민생경제과제 처리 먼저\"(종합)",
-          "speech_type": "경제 관련 회의",
-          "quote": "아무리 그럴듯한 주장과 거창한 명분도 국민의 삶과 동떨어져 있다면 공허한 말 잔치에 지나지 않는다",
-          "url": "https://www.yna.co.kr/view/AKR20261124071151001",
+          "doc_id": "DOC-20261201-2954",
+          "paragraph_id": "DOC-20261201-2954-P02",
+          "speech_date": "2026-12-01",
+          "title": "李대통령 \"금리조정 불가피…고금리 파장 최소화할 대책 강구\"",
+          "event_name": "李대통령 \"금리조정 불가피…고금리 파장 최소화할 대책 강구\"",
+          "speech_type": "취임사 및 주요 연설",
+          "quote": "고금리가 민생과 직결되는 내수에 미칠 부정적 파장이 최소화되도록 과감하고 실효성 있는 대책을 적극 강구해야 한다",
+          "url": "https://www.yna.co.kr/view/AKR20261201068100001",
           "source_org": "연합뉴스 (대통령 발언 보도)",
           "mentioned_orgs": [],
           "mentioned_numbers": [],
           "deadlines": []
         },
         {
-          "doc_id": "DOC-20261124-0051",
-          "paragraph_id": "DOC-20261124-0051-P06",
-          "speech_date": "2026-11-24",
-          "title": "제50회 국무회의 결과 관련 김성완 대변인 서면 브리핑",
-          "event_name": "제50회 국무회의 결과",
+          "doc_id": "DOC-20261201-2961",
+          "paragraph_id": "DOC-20261201-2961-P10",
+          "speech_date": "2026-12-01",
+          "title": "제51회 국무회의 결과 관련 김성완 대변인 서면 브리핑",
+          "event_name": "제51회 국무회의 결과",
           "speech_type": "국무회의 토론 및 지시",
-          "quote": "내년도 예산안과 시급한 민생경제 과제 처리에 먼저 손잡아 주시길 바란다",
-          "url": "https://www.president.go.kr/briefings/cmzYXOZ1",
+          "quote": "내년도 나라살림을 차질없이 준비하고, 시급한 민생경제 사업들을 연초부터 속도감 있게 집행하려면 정치권의 초당적 협조가 절실하다",
+          "url": "https://www.president.go.kr/briefings/tNcDidHE",
           "source_org": "대통령실 홈페이지 (브리핑)",
           "mentioned_orgs": [],
           "mentioned_numbers": [],
           "deadlines": []
         },
         {
-          "doc_id": "DOC-20261111-0156",
-          "paragraph_id": "DOC-20261111-0156-P06",
-          "speech_date": "2026-11-11",
-          "title": "李대통령 \"농지개혁·CPTPP, 농업인에 도움이 되도록 추진\"(종합)",
-          "event_name": "李대통령 \"농지개혁·CPTPP, 농업인에 도움이 되도록 추진\"(종합)",
-          "speech_type": "취임사 및 주요 연설",
-          "quote": "국민주권정부는 농업에 대한 국가의 책임을 강화하고 있다",
-          "url": "https://www.yna.co.kr/view/AKR20261111079151001",
-          "source_org": "연합뉴스 (대통령 발언 보도)",
+          "doc_id": "DOC-20261201-2963",
+          "paragraph_id": "DOC-20261201-2963-P06",
+          "speech_date": "2026-12-01",
+          "title": "이재명 대통령, 대구 월배시장·월배신시장 방문 관련 안귀령 부대변인 서면브리핑",
+          "event_name": "이재명 대통령, 대구 월배시장·월배신시장 방문",
+          "speech_type": "현장 방문 및 간담회",
+          "quote": "대구 경제 활성화를 위해 계속 애써주세요",
+          "url": "https://www.president.go.kr/briefings/0JvsqCKn",
+          "source_org": "대통령실 홈페이지 (브리핑)",
           "mentioned_orgs": [],
           "mentioned_numbers": [],
           "deadlines": []
@@ -3371,6 +3395,16 @@
       ],
       "related_followup_docs": [
         {
+          "doc_id": "koreakr_policy_news_148977196",
+          "title": "청소년복지시설 퇴소 청소년에 자립정착금 지원…5년 간 월 50만 원",
+          "ministry": "성평등가족부",
+          "published_date": "2026-12-04",
+          "url": "https://www.korea.kr/news/policyNewsView.do?newsId=148977196",
+          "summary": "가정 밖 청소년의 시설 퇴소 이후 자립을 위해 자립정착금 전국 확대와 국가장학금 지원 요건 개선을 추진하고 시설 간 보호기간 합산으로 지원 사각지대를 해소한다.\n성평등가족부는 가정 밖 청소년이 시설 퇴소 이후 안정적으로 사회에 정착하고 자립할 수 있게 관계부처와 협력해 자립지원 제도를 개선해 내년 1월 1일부터 시행한다고 4일 밝혔다.\n이번 제도개선은 지난 4월 제2차 청년정책 관계장관회의에서 관계부처 합동으로 발표한 '보호시설 퇴소 청년 지원격차 해소방안'의 후속조치다.\n원민경 성평등가족부 장관…",
+          "explicit_citation": true,
+          "match_status": "확정 연결 (공식 문서 근거 확인)"
+        },
+        {
           "doc_id": "koreakr_policy_news_148976499",
           "title": "'모두의카드' 12월부터 13세~18세 청소년도 이용 가능",
           "ministry": "국토교통부",
@@ -3397,16 +3431,6 @@
           "published_date": "2026-10-28",
           "url": "https://www.president.go.kr/actually/qGw7gnQ8",
           "summary": "이재명 대통령은 10월 28일(수) 오후, 청와대에서 국민생명안전위원회(이하 ‘위원회’) 제2차 전체회의를 주재한다. 오늘 회의에서는 오늘 12월 3일부터 시행되는「생명안전기본법」을 통해 처음으로 명문화된 국민 안전권 및 피해자 권리를 실질적으로 보장하기 위한 분야별 대책 등을 논의한다. 회의에는 위원회 민간·정부위원과 재난참사 피해자·유가족 등 총 70여 명이 참석한다. 안건은 총 4건으로, 먼저 위원회 백종우 부위원장이 「생명존중, 안전사회 추진방향」을 보고한다. 이후 보건복지부 장관을 비롯한…",
-          "explicit_citation": true,
-          "match_status": "확정 연결 (공식 문서 근거 확인)"
-        },
-        {
-          "doc_id": "koreakr_press_release_156786281",
-          "title": "\"성장에 날개를, 민생에 활력을, 지역에 미래를\" 대통령 주재 규제합리화위원회 제2차 전체회의 개최",
-          "ministry": "보건복지부",
-          "published_date": "2026-10-23",
-          "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156786281",
-          "summary": "“이 자료는 보건복지부의 보도자료를 전재하여 제공함을 알려드립니다.”",
           "explicit_citation": true,
           "match_status": "확정 연결 (공식 문서 근거 확인)"
         }
@@ -3462,11 +3486,25 @@
           "detail": "공식 접수 창구(openchoice@korea.kr) 및 국민추천제 심사·검증 절차 안내"
         }
       ],
-      "elapsed_days_since_first_directive": 538,
+      "elapsed_days_since_first_directive": 545,
       "days_to_policy_announcement": 0,
       "repeat_directive_count": 5,
       "has_explicit_deadline": true,
       "related_speeches": [
+        {
+          "doc_id": "DOC-20261201-2957",
+          "paragraph_id": "DOC-20261201-2957-P08",
+          "speech_date": "2026-12-01",
+          "title": "정점식,'曺탄핵 추진 비판' 법원에 \"李대통령 재판 진행해야\"",
+          "event_name": "정점식,'曺탄핵 추진 비판' 법원에 \"李대통령 재판 진행해야\"",
+          "speech_type": "취임사 및 주요 연설",
+          "quote": "이 대통령도 다르지 않다. 여전히 북핵을 최후의 방어용이라 우기고, 전작권 전환을 외치고, 친중 인사를 국정원장 후보자로 지명하고, 북한 3대 세습을 옹호하는 인사를 통일부 장관 후보로 지명했다",
+          "url": "https://www.yna.co.kr/view/AKR20261201052000001",
+          "source_org": "연합뉴스 (대통령 발언 보도)",
+          "mentioned_orgs": [],
+          "mentioned_numbers": [],
+          "deadlines": []
+        },
         {
           "doc_id": "DOC-20261118-0099",
           "paragraph_id": "DOC-20261118-0099-P03",
@@ -3510,20 +3548,6 @@
             "1978년",
             "2001년"
           ],
-          "deadlines": []
-        },
-        {
-          "doc_id": "DOC-20261105-0199",
-          "paragraph_id": "DOC-20261105-0199-P01",
-          "speech_date": "2026-11-05",
-          "title": "자랑스러운 청년 기술인재 여러분이 대한민국의 미래입니다",
-          "event_name": "자랑스러운 청년 기술인재 여러분이 대한민국의 미래입니다",
-          "speech_type": "공식 SNS 메시지",
-          "quote": "지난 9월 중국 상하이에서 열린 국제기능올림픽대회에서 종합 2위라는 값진 결실을 거둔 대한민국 국가대표 선수단을 청와대로 초청해 축하 인사를 전하고 점심을 함께했습니다.",
-          "url": "https://www.president.go.kr/social-media/IfRVnUog",
-          "source_org": "대통령 공식 SNS (청와대 아카이브)",
-          "mentioned_orgs": [],
-          "mentioned_numbers": [],
           "deadlines": []
         },
         {
@@ -3651,7 +3675,7 @@
           "detail": "국무회의에서 “빚 때문에 생명을 포기하는 일이 없도록 자살예방과 채무조정 지원를 즉각 연계하라” 지시"
         }
       ],
-      "elapsed_days_since_first_directive": 523,
+      "elapsed_days_since_first_directive": 530,
       "days_to_policy_announcement": 415,
       "repeat_directive_count": 5,
       "has_explicit_deadline": true,
