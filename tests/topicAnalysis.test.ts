@@ -188,6 +188,16 @@ describe('이재명GPT 3.0 사전 생성 12대 핵심 주제 검증 (간결성·
 });
 
 describe('이재명GPT 3.0 자유 입력 주제 동적 분석 및 자료 부족 처리', () => {
+  it('현재 코퍼스에 없는 트래커 연결은 대통령 발언으로 인용하지 않는다', () => {
+    const staleTrackers = structuredClone(tracker.policies);
+    for (const policy of staleTrackers) {
+      for (const quote of policy.related_speeches || []) quote.doc_id = 'DOC-REMOVED';
+    }
+    const report = createEngine({ paragraphs: corpus.paragraphs, trackers: staleTrackers, stats: [] }).topicReport('부동산');
+    const quotes = report.analyses.wordsAndActions.items.flatMap((item) => item.sourceQuote ? [item.sourceQuote] : []);
+    expect(quotes.length).toBeGreaterThan(0);
+    for (const quote of quotes) expect(validCorpusDocs.has(quote.docId)).toBe(true);
+  });
   it('사전 등록 외 주제(저출생, 골프)도 실시간 5대 분석을 생성한다', () => {
     const lowBirth = engine.topicReport('저출생');
     expect(lowBirth.stats.remarkCount).toBeGreaterThan(0);

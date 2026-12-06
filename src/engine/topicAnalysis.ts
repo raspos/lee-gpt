@@ -1334,14 +1334,16 @@ function buildWordsAndActions(
         if (t.policy_major !== '외교·통상' && /정상회담|공동언론발표문|베트남|국빈/.test(rs.title)) continue;
         if (topic.exclude?.some((ex) => rs.title.includes(ex) || rs.quote.includes(ex))) continue;
         const ev = (evByDoc.get(rs.doc_id) || []).find((x) => x.quoteSentences.length > 0) || evByDoc.get(rs.doc_id)?.[0];
+        // A tracker link alone is not evidence: the current validated corpus must resolve it.
+        if (!ev || ev.p.url !== rs.url || ev.date !== rs.speech_date) continue;
         sourceQuote = {
           id: rs.paragraph_id || rs.doc_id,
           docId: rs.doc_id,
           date: rs.speech_date,
           text: rs.quote,
-          quotable: ev ? ev.attribution === 'direct' || ev.attribution === 'sns_own' || ev.quoteSentences.some((q) => q.includes(rs.quote.slice(0, 20))) : true,
-          attributionLabel: ev ? ATTRIBUTION_LABEL[ev.attribution] : '대통령 직접 발언',
-          venue: ev?.venue || rs.event_name || rs.speech_type,
+          quotable: ev.attribution === 'direct' || ev.attribution === 'sns_own' || ev.quoteSentences.some((q) => q.includes(rs.quote.slice(0, 20))),
+          attributionLabel: ATTRIBUTION_LABEL[ev.attribution],
+          venue: ev.venue || rs.event_name || rs.speech_type,
           sourceOrg: rs.source_org,
           title: rs.title,
           url: rs.url,
