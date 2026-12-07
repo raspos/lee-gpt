@@ -30,6 +30,7 @@ CHUNKS_DIR.mkdir(parents=True, exist_ok=True)
 
 INAUGURATION_DATE = "2025-06-04"
 from raw_store import today_kst  # noqa: E402
+from collection_metadata import collection_metadata  # noqa: E402
 
 # 실행일(KST) 기준. 정책 이행 추적의 수기 검증일은 별도 상수로 둔다
 REFERENCE_TODAY = today_kst()
@@ -1155,10 +1156,10 @@ def build_data_transparency(docs: List[Dict[str, Any]], paras: List[Dict[str, An
     merged_dups = sum(1 for d in docs if d.get("is_duplicate_merged"))
 
     return {
-        "updated_at": f"{REFERENCE_TODAY}T22:30:00+09:00",
+        **collection_metadata(docs),
         "collection_period": {
             "start_date": INAUGURATION_DATE,
-            "end_date": REFERENCE_TODAY,
+            "end_date": max((d["speech_date"] for d in docs), default=INAUGURATION_DATE),
             "inauguration_filter_strict": True,
             "pre_inauguration_included_count": 0,
         },
@@ -1181,16 +1182,6 @@ def build_data_transparency(docs: List[Dict[str, Any]], paras: List[Dict[str, An
         "by_month": [{"month": k, "count": by_month[k]} for k in sorted(by_month.keys())],
         "by_speech_type": [{"speech_type": k, "count": v} for k, v in by_type.most_common()],
         "by_category": [{"category": k, "count": v} for k, v in by_cat.most_common()],
-        "collection_logs": [
-            {"source": "대통령실 공식 홈페이지 (연설문 /speeches)", "status": "정상 수집 완료", "protocol": "AJAX JSON + HTML 원문 검증", "license": "공공누리 제4유형 (출처표시·비상업적 이용·변형 금지 준수)"},
-            {"source": "대통령실 공식 홈페이지 (브리핑 /briefings)", "status": "정상 수집 완료", "protocol": "AJAX JSON + 대통령 직접 발언·지시 화자 분리", "license": "공공누리 제4유형"},
-            {"source": "대한민국 정책브리핑 (korea.kr 대통령 연설문)", "status": "정상 수집 완료", "protocol": "연설문 아카이브 전수 수집 및 청와대 원문과 교차 중복 병합", "license": "공공누리 (출처표시)"},
-            {"source": "대통령 공식 SNS (@Jaemyung_Lee & 청와대 SNS 아카이브)", "status": "정상 수집 완료", "protocol": "X API v2 검증 원문 및 청와대 SNS 게시판 교차 연동", "license": "공식 공개 계정 원문 인용 및 링크 연결"},
-            {"source": "연합뉴스 (yna.co.kr 대통령 발언 보도)", "status": "정상 수집 완료", "protocol": "국가기간뉴스통신사 연합뉴스 아카이브(2025.06.04~) 속보·종합 중복 제거 및 대통령 직접 인용·지시 화자 분리", "license": "출처 명시 및 연합뉴스 원문 URL 직접 연결"},
-            {"source": "대한민국 정책브리핑 부처 보도자료·정책뉴스", "status": "정상 수집 완료", "protocol": "대통령 지시 관련 부처 후속 대책·법령 의결 자료 수집", "license": "공공누리"},
-            {"source": "한국은행 ECOS / 통계청 KOSIS", "status": "정상 수집 완료", "protocol": "공식 Open API 시계열 연동 (기준 시점·단위·계절조정 명시)", "license": "공공데이터 이용약관 준수"},
-            {"source": "KTV 국민방송 (ktv.go.kr)", "status": "보조 연동 완료", "protocol": "국무회의·업무보고 영상 검색 URL 연결 (일부 스트리밍 전용 영상은 텍스트 전문 미제공으로 공식 브리핑 원문 우선 사용)", "license": "한국정책방송원 저작권 정책 준수"}
-        ],
         "limitations_and_exclusions": [
             "2025년 6월 4일 제21대 대통령 취임 이전(성남시장, 경기도지사, 국회의원, 당대표, 대선 후보 시절)의 모든 발언과 자료는 수집 및 검색 대상에서 100% 제외했습니다.",
             "비공개 참모 회의나 비보도 전제 간담회 등 공식 발표되지 않은 비공개 발언은 포함하지 않으며, 대통령실·정책브리핑에 공개된 공식 문서만 포함합니다.",

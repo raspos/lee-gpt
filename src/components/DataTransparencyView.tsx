@@ -1,6 +1,7 @@
 import React from 'react';
 import { DataTransparencyDataset } from '../types';
 import { EventTransparency } from './EventTransparency';
+import { collectionTime } from '../utils/collectionTime';
 
 interface DataTransparencyViewProps {
   data: DataTransparencyDataset | null;
@@ -29,6 +30,23 @@ export const DataTransparencyView: React.FC<DataTransparencyViewProps> = ({
         </p>
       </header>
 
+      <section className="space-y-2 text-sm" aria-label="갱신 시각과 수집 상태">
+        <p>공개 데이터 생성: {collectionTime(data.generated_at)}</p>
+        <p>수집 절차 종료: {collectionTime(data.collection_completed_at)} · {data.collection_status === 'ok' ? '수집 기록 정상' : data.collection_status === 'partial' ? '일부 출처 갱신 제한' : '전체 수집 완료 여부 확인 필요'}</p>
+        <p>출처별 마지막 수집 기록: {collectionTime(data.collection_last_attempt_at)}</p>
+        <p>원자료 최신 기준일: {data.source_reference_date || '기록 없음'} · 검증된 발언 최신일: {data.event_based?.updated_at || '기록 없음'}</p>
+        <p className="text-xs text-[#737373]">생성 시각은 새 원자료 수집 성공을 뜻하지 않습니다. 예약은 매일 09:00·21:00 KST이며 GitHub Actions 전달 지연이나 누락이 발생할 수 있습니다.</p>
+        {data.collection_run?.url && <a className="underline" href={data.collection_run.url} target="_blank" rel="noreferrer">마지막 수집 실행 기록</a>}
+        {data.collection_run?.note && <p className="text-xs text-[#737373]">{data.collection_run.note}</p>}
+        <div className="divide-y divide-[#E5E5E5]">
+          {data.collection_logs.map(log => <div key={log.source} className="py-2">
+            <p>{log.source} · {log.status}</p>
+            <p className="text-xs text-[#737373]">시도: {collectionTime(log.last_run)} · 마지막 성공: {collectionTime(log.last_success)}</p>
+            {log.note && <p className="text-xs text-[#737373]">{log.note}</p>}
+          </div>)}
+        </div>
+      </section>
+
       {data.event_based && <EventTransparency s={data.event_based} />}
 
       {/* 1. 핵심 수치 요약 */}
@@ -36,7 +54,7 @@ export const DataTransparencyView: React.FC<DataTransparencyViewProps> = ({
         <h2 className="text-base font-semibold">문서 기준 수집 현황 (이전 집계 방식)</h2>
         <div className="divide-y divide-[#E5E5E5] border-t border-b border-[#E5E5E5] text-sm">
           <div className="py-2.5 flex items-center justify-between">
-            <span className="text-[#737373]">수집 대상 기간</span>
+            <span className="text-[#737373]">보존 원자료 기간</span>
             <strong className="text-[#171717]">
               {collection_period.start_date} ~ {collection_period.end_date} (취임 이전 자료 포함:{' '}
               {collection_period.pre_inauguration_included_count}건)

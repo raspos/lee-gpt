@@ -254,7 +254,7 @@ export const App: React.FC = () => {
 
   // 탐색 화면용 자료 (백그라운드 로드)
   useEffect(() => {
-    const get = (f: string) => fetch(`./data/${f}?v=${DATA_VERSION}`).then((r) => r.json());
+    const get = (f: string) => fetch(`./data/${f}?v=${DATA_VERSION}`, { cache: 'no-cache' }).then((r) => r.json());
     Promise.all([
       get('taxonomy.json'),
       get('docs_meta.json'),

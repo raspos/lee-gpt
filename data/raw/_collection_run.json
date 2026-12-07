@@ -1,0 +1,11 @@
+{
+  "started_at": "2026-12-07T04:58:59+09:00",
+  "completed_at": "2026-12-07T05:26:15+09:00",
+  "status": "partial",
+  "event": "schedule",
+  "schedule": null,
+  "commit": "c540a84fcc0424da4a15cc7b7086ec07b9deb97d",
+  "url": "https://github.com/raspos/lee-gpt/actions/runs/47694687236",
+  "evidence": "GitHub Actions jobs API collection step started_at/completed_at and execution log, inspected 2026-12-07",
+  "note": "수집 단계는 종료됐지만 ECOS 키와 X 원본 CSV 부재, SNS 원문 추가 확보 제한이 확인됐습니다. 예약 전달 시각은 실행 시작 시각과 다를 수 있으며 이 실행의 원래 예약 슬롯은 확인되지 않았습니다."
+}

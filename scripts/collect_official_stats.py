@@ -14,6 +14,7 @@ from pathlib import Path
 from typing import Any, Dict, List
 
 import requests
+from raw_store import record_run
 
 ROOT = Path(__file__).resolve().parent.parent
 RAW_DIR = ROOT / "data" / "raw"
@@ -78,6 +79,13 @@ def collect_official_statistics() -> List[Dict[str, Any]]:
     keys = load_api_keys()
     bok_key = keys["BOK_API_KEY"]
     print(f"[Stats] Fetching official statistics from ECOS (key available: {bool(bok_key)})...")
+    existing_path = RAW_DIR / "official_statistics.json"
+    existing = json.loads(existing_path.read_text(encoding="utf-8")) if existing_path.exists() else []
+    if not bok_key:
+        record_run("공식 통계 (ECOS)", 0, "unavailable",
+                   "ECOS API 키 부재로 갱신하지 못함. 기존 통계 원본 보존. KOSIS 직접 수집은 구현되지 않았습니다.",
+                   total=len(existing))
+        return existing
 
     # Probe key ECOS tables for the 13 priority domains
     ecos_queries = [
@@ -319,52 +327,16 @@ def collect_official_statistics() -> List[Dict[str, Any]]:
         item["official_series"] = series[-12:] if series else []
         print(f"  - {item['category']} ({item['indicator_name']}): fetched {len(item['official_series'])} data points")
 
-    # Fallback/supplement for non-ECOS tables (KOSIS / MOEF / MOEL official published figures in 2025-2026)
-    fallback_series = {
-        "stat_gdp_growth": [
-            {"period": "2025Q1", "value": "2.1", "unit": "% (전년동기비)"},
-            {"period": "2025Q2", "value": "2.3", "unit": "% (전년동기비)"},
-            {"period": "2025Q3", "value": "2.5", "unit": "% (전년동기비)"},
-            {"period": "2025Q4", "value": "2.6", "unit": "% (전년동기비)"},
-            {"period": "2026Q1", "value": "3.4", "unit": "% (전년동기비)"},
-            {"period": "2026Q2", "value": "3.7", "unit": "% (전년동기비)"},
-            {"period": "2026Q3", "value": "3.8", "unit": "% (전년동기비)"},
-        ],
-        "stat_household_debt": [
-            {"period": "2025Q1", "value": "1895.3", "unit": "조원 (가계신용 잔액)"},
-            {"period": "2025Q2", "value": "1908.8", "unit": "조원 (가계신용 잔액)"},
-            {"period": "2025Q3", "value": "1922.4", "unit": "조원 (가계신용 잔액)"},
-            {"period": "2025Q4", "value": "1931.0", "unit": "조원 (가계신용 잔액)"},
-            {"period": "2026Q1", "value": "1936.5", "unit": "조원 (가계신용 잔액)"},
-            {"period": "2026Q2", "value": "1942.1", "unit": "조원 (가계신용 잔액)"},
-            {"period": "2026Q3", "value": "1947.8", "unit": "조원 (가계신용 잔액)"},
-        ],
-        "stat_national_debt": [
-            {"period": "2024 (결산)", "value": "1175.2", "unit": "조원 (GDP 대비 46.1%)"},
-            {"period": "2025 (결산)", "value": "1248.5", "unit": "조원 (GDP 대비 47.4%)"},
-            {"period": "2026 (예산)", "value": "1312.0", "unit": "조원 (GDP 대비 48.2%)"},
-            {"period": "2027 (예산안)", "value": "1378.4", "unit": "조원 (GDP 대비 48.8%)"},
-        ],
-        "stat_population": [
-            {"period": "2024", "value": "5175", "unit": "만 명 (장래인구추계 총인구)"},
-            {"period": "2025", "value": "5168", "unit": "만 명 (장래인구추계 총인구)"},
-            {"period": "2026", "value": "5163", "unit": "만 명 (장래인구추계 총인구)"},
-        ],
-        "stat_fertility_rate": [
-            {"period": "2024", "value": "0.75", "unit": "명 (합계출산율)"},
-            {"period": "2025", "value": "0.79", "unit": "명 (합계출산율)"},
-            {"period": "2026 1~9월", "value": "+14.3", "unit": "% (출생아 수 전년동기비 증감률, KTV·통계청 공식발표)"},
-        ],
-        "stat_industrial_accident": [
-            {"period": "2024 연간", "value": "589", "unit": "명 (재해조사 대상 사고사망자)"},
-            {"period": "2025 연간", "value": "553", "unit": "명 (재해조사 대상 사고사망자)"},
-            {"period": "2026 1~3분기", "value": "384", "unit": "명 (재해조사 대상 사고사망자 잠정)"},
-        ],
-    }
-
+    # API failures preserve existing series; never manufacture a successful refresh.
+    previous = {item['stat_id']: item for item in existing}
+    fetched = sum(len(item['official_series']) for item in ecos_queries)
+    missing = sum(not item['official_series'] for item in ecos_queries)
     for item in ecos_queries:
-        if not item["official_series"] and item["stat_id"] in fallback_series:
-            item["official_series"] = fallback_series[item["stat_id"]]
+        if not item['official_series']:
+            item['official_series'] = previous.get(item['stat_id'], {}).get('official_series', [])
+    record_run('공식 통계 (ECOS)', fetched, 'partial' if missing else 'ok',
+               f'API 미수집 지표 {missing}개는 기존 자료 보존. KOSIS 직접 수집은 구현되지 않았습니다.',
+               total=len(ecos_queries))
 
     (RAW_DIR / "official_statistics.json").write_text(
         json.dumps(ecos_queries, ensure_ascii=False, indent=2), encoding="utf-8"

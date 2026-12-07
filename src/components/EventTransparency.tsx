@@ -1,5 +1,6 @@
 import React from 'react';
 import type { EventBasedSummary } from '../types';
+import { collectionTime } from '../utils/collectionTime';
 
 /** 데이터 및 방법론: 발언 기준 현황, 공식/보도 구성, 월별 비교, 출처별 수집 상태 */
 export const EventTransparency: React.FC<{ s: EventBasedSummary }> = ({ s }) => {
@@ -82,14 +83,14 @@ export const EventTransparency: React.FC<{ s: EventBasedSummary }> = ({ s }) => 
             </thead>
             <tbody>
               {s.raw_by_source.map((r) => {
-                const log = s.collection_log[r.source] || Object.values(s.collection_log).find(() => false);
+                const log = s.collection_log[r.source];
                 return (
                   <tr key={r.source} className="align-top">
                     <td className="py-2 pr-3 border-b border-[#F0F0F0]">{r.source}</td>
                     <td className="py-2 pr-3 border-b border-[#F0F0F0] tabular-nums">{r.documents.toLocaleString()}</td>
                     <td className="py-2 pr-3 border-b border-[#F0F0F0]">{r.latest}</td>
                     <td className="py-2 border-b border-[#F0F0F0] text-[#525252]">
-                      {log ? `${log.last_run.slice(0, 16).replace('T', ' ')} · ${log.status === 'ok' ? '정상' : log.status === 'unavailable' ? '수집 불가' : '가져온 자료 없음'}` : '기록 없음'}
+                      {log ? `${collectionTime(log.last_run)} · ${log.status === 'ok' ? '수집 기록 있음' : log.status === 'unavailable' ? '수집 불가' : log.status === 'empty' ? '가져온 자료 없음' : '수집 상태 확인 필요'}` : '기록 없음'}
                       {log?.note ? <div className="text-[12px] text-[#9A9A9A]">{log.note}</div> : null}
                     </td>
                   </tr>

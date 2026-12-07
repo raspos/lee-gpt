@@ -361,6 +361,12 @@ export interface EventBasedSummary {
 export interface DataTransparencyDataset {
   event_based?: EventBasedSummary;
   updated_at: string;
+  generated_at?: string;
+  source_reference_date?: string | null;
+  collection_last_attempt_at?: string | null;
+  collection_completed_at?: string | null;
+  collection_status?: string;
+  collection_run?: { url?: string | null; event?: string; schedule?: string | null; note?: string } | null;
   collection_period: {
     start_date: string;
     end_date: string;
@@ -389,8 +395,12 @@ export interface DataTransparencyDataset {
   collection_logs: {
     source: string;
     status: string;
-    protocol: string;
-    license: string;
+    protocol?: string;
+    license?: string;
+    last_run?: string | null;
+    last_success?: string | null;
+    note?: string;
+    fetched?: number;
   }[];
   limitations_and_exclusions: string[];
   algorithms_and_formulas: {
