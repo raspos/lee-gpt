@@ -1,9 +1,9 @@
 {
-  "updated_at": "2026-12-08",
+  "updated_at": "2026-12-09",
   "methodology_note": "대통령의 공개 지시 문장이 포함된 발언과 관계 부처의 공식 보도자료·법령·예산 자료를 키워드·소관 부처·날짜 선후 관계·공식 문서 내 대통령 지시 인용 여부로 연결합니다. 명시적인 공식 문서 근거가 확보된 경우에만 확정 연결로 분류하며, 후속 자료가 아직 확인되지 않았다고 해서 정책 실패나 미이행으로 단정하지 않습니다. 대통령의 국정 운영 성과를 단일 점수로 환산하지 않으며 진행 상태별 집계 기준과 분모(전체 추적 대상 20대 핵심 정책 지시 과제 및 전체 지시성 발언 문단)를 투명하게 공개합니다.",
   "summary": {
     "total_tracked_policies": 20,
-    "total_directive_paragraphs_in_corpus": 1655,
+    "total_directive_paragraphs_in_corpus": 1676,
     "followup_confirmed_count": 18,
     "followup_unconfirmed_count": 2,
     "avg_days_to_followup_announcement": 304.8,
@@ -249,7 +249,7 @@
           "detail": "국무회의에서 택지 조성부터 인허가·착공 기간을 단축하는 ‘공급 전격전’ 및 공적주택 확대 지시"
         }
       ],
-      "elapsed_days_since_first_directive": 511,
+      "elapsed_days_since_first_directive": 512,
       "days_to_policy_announcement": 414,
       "repeat_directive_count": 5,
       "has_explicit_deadline": true,
@@ -439,7 +439,7 @@
           "detail": "저출생 위기 극복을 위해 주거·돌봄·일가정양립 3대 영역에 국가 역량을 집중할 것을 지시"
         }
       ],
-      "elapsed_days_since_first_directive": 515,
+      "elapsed_days_since_first_directive": 516,
       "days_to_policy_announcement": 222,
       "repeat_directive_count": 5,
       "has_explicit_deadline": true,
@@ -622,7 +622,7 @@
           "detail": "비상경제점검 및 국무회의에서 민생회복 소비쿠폰 사각지대 해소와 숨어있는 민간·공공 포인트의 지역화폐 전환 지시"
         }
       ],
-      "elapsed_days_since_first_directive": 544,
+      "elapsed_days_since_first_directive": 545,
       "days_to_policy_announcement": 524,
       "repeat_directive_count": 5,
       "has_explicit_deadline": true,
@@ -789,7 +789,7 @@
           "detail": "제50회 국무회의에서 종교 활동을 빙자해 불법 행위를 자행하는 사이비 종교단체 해산 필요성을 환기하며 문체부에 별도 보고 지시"
         }
       ],
-      "elapsed_days_since_first_directive": 14,
+      "elapsed_days_since_first_directive": 15,
       "days_to_policy_announcement": null,
       "repeat_directive_count": 5,
       "has_explicit_deadline": true,
@@ -956,7 +956,7 @@
           "detail": "여성폭력 추방주간 기념식 메시지 및 국무회의에서 가정폭력·교제폭력 피해자 보호 사각지대 해소 강조"
         }
       ],
-      "elapsed_days_since_first_directive": 14,
+      "elapsed_days_since_first_directive": 15,
       "days_to_policy_announcement": 0,
       "repeat_directive_count": 5,
       "has_explicit_deadline": true,
@@ -1127,7 +1127,7 @@
           "detail": "제50회 국무회의에서 각 부처별 국가시험 관리 현황 점검 후 통합 관리 전문 기구 필요성 제안"
         }
       ],
-      "elapsed_days_since_first_directive": 14,
+      "elapsed_days_since_first_directive": 15,
       "days_to_policy_announcement": null,
       "repeat_directive_count": 5,
       "has_explicit_deadline": false,
@@ -1312,7 +1312,7 @@
           "detail": "대통령 주재 ‘대학수학능력시험 비상 점검회의’에서 부정행위 철저 추적 및 국가시험 개편 지시"
         }
       ],
-      "elapsed_days_since_first_directive": 21,
+      "elapsed_days_since_first_directive": 22,
       "days_to_policy_announcement": 7,
       "repeat_directive_count": 5,
       "has_explicit_deadline": true,
@@ -1490,7 +1490,7 @@
           "detail": "비상계엄을 저지한 국민의 용기와 헌법 수호 정신을 국가적으로 기념하고 노동의 가치를 존중하는 제도 정비 당부"
         }
       ],
-      "elapsed_days_since_first_directive": 370,
+      "elapsed_days_since_first_directive": 371,
       "days_to_policy_announcement": 313,
       "repeat_directive_count": 5,
       "has_explicit_deadline": true,
@@ -1673,7 +1673,7 @@
           "detail": "경주 APEC 의장국 정상회의 주재 및 보호무역주의 파고 속 수출 다변화·공급망 연대 지시"
         }
       ],
-      "elapsed_days_since_first_directive": 402,
+      "elapsed_days_since_first_directive": 403,
       "days_to_policy_announcement": 388,
       "repeat_directive_count": 5,
       "has_explicit_deadline": true,
@@ -1859,7 +1859,7 @@
           "detail": "국무회의에서 민생 물가를 왜곡하는 담합·독과점 가격 조작 행위 엄단 지시"
         }
       ],
-      "elapsed_days_since_first_directive": 518,
+      "elapsed_days_since_first_directive": 519,
       "days_to_policy_announcement": 500,
       "repeat_directive_count": 5,
       "has_explicit_deadline": true,
@@ -2052,7 +2052,7 @@
           "detail": "취임 직후 주식시장을 주주 중심으로 재편하고 주가조작·불공정거래 원스트라이크 아웃제 도입 지시"
         }
       ],
-      "elapsed_days_since_first_directive": 538,
+      "elapsed_days_since_first_directive": 539,
       "days_to_policy_announcement": 84,
       "repeat_directive_count": 5,
       "has_explicit_deadline": true,
@@ -2227,7 +2227,7 @@
           "detail": "국무회의에서 국민 생명과 직결된 응급의료·필수의료 공백 해소 및 의료현장 안전 시스템 정비 지시"
         }
       ],
-      "elapsed_days_since_first_directive": 504,
+      "elapsed_days_since_first_directive": 505,
       "days_to_policy_announcement": 491,
       "repeat_directive_count": 5,
       "has_explicit_deadline": true,
@@ -2405,7 +2405,7 @@
           "detail": "AI·반도체 등 첨단산업과 재생에너지 연결을 위한 국가 전력망 신속 확충 및 주민 소통 지시"
         }
       ],
-      "elapsed_days_since_first_directive": 446,
+      "elapsed_days_since_first_directive": 447,
       "days_to_policy_announcement": 433,
       "repeat_directive_count": 5,
       "has_explicit_deadline": true,
@@ -2487,6 +2487,16 @@
       ],
       "related_followup_docs": [
         {
+          "doc_id": "koreakr_policy_news_148977493",
+          "title": "햇빛소득마을, 전력망 우선 접속 가능…12월 16일부터 시행",
+          "ministry": "환경부",
+          "published_date": "2026-12-08",
+          "url": "https://www.korea.kr/news/policyNewsView.do?newsId=148977493",
+          "summary": "햇빛소득마을처럼 주민 공동체가 발전사업에 참여하고 수익을 공유하는 사업에 우선적으로 전력계통 접속을 허용하는 제도가 도입된다.\n기후에너지환경부는 8일 국무회의에서 '전기사업법 시행령 개정령안과' 및 '분산에너지 활성화 특별법 시행령 개정령안'이 의결돼 오는 16일부터 시행된다고 전했다.\n김성환 기후에너지환경부 장관이 지난달 23일 서울 중구 한국전력 경인건설본부에서 1차로 선정된 햇빛소득마을 주민들과 간담회를 하고 있다.(ⓒ뉴스1, 무단 전재-재배포 금지)\n그동안 발전사업은 차별 없는 이용 원칙에…",
+          "explicit_citation": true,
+          "match_status": "확정 연결 (공식 문서 근거 확인)"
+        },
+        {
           "doc_id": "koreakr_policy_news_148974055",
           "title": "송전망 주변마을 '햇빛소득' 지원…입지 선정 때 주민참여 확대",
           "ministry": "환경부",
@@ -2504,16 +2514,6 @@
           "url": "https://www.korea.kr/news/policyNewsView.do?newsId=148973139",
           "summary": "정부는 앞으로 10년 간 재정과 기후금융 등을 포함해 1000조 원 규모의 재원을 투입해 한국형 녹색대전환(K-GX)을 본격 추진한다.\n철강·석유화학 등 온실가스 다배출 5대 업종의 탈탄소 전환을 지원하고, 2030년 재생에너지 100GW 보급과 2035년 신차의 70% 이상을 전기·수소차로 전환하는 목표를 추진한다. 전기차·배터리·태양광·풍력·SMR 등 10대 녹색산업도 집중 육성해 녹색전환을 새로운 성장동력으로 키운다는 계획이다.\n정부는 7일 서울 중구 대한상공회의소 국제회의실에서 K-GX 전…",
           "explicit_citation": true,
-          "match_status": "확정 연결 (공식 문서 근거 확인)"
-        },
-        {
-          "doc_id": "koreakr_press_release_156783737",
-          "title": "차세대 전력망 확충 및 기술 국산화에 속도… 제2차 초고압 직류송전 토론회",
-          "ministry": "환경부",
-          "published_date": "2026-09-30",
-          "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156783737",
-          "summary": "“이 자료는 기후에너지환경부의 보도자료를 전재하여 제공함을 알려드립니다.”",
-          "explicit_citation": false,
           "match_status": "확정 연결 (공식 문서 근거 확인)"
         },
         {
@@ -2594,7 +2594,7 @@
           "detail": "AI·반도체 등 국가 전략산업 메가프로젝트를 대통령이 직접 챙기는 민관합동 점검회의 신설 지시"
         }
       ],
-      "elapsed_days_since_first_directive": 483,
+      "elapsed_days_since_first_directive": 484,
       "days_to_policy_announcement": 281,
       "repeat_directive_count": 5,
       "has_explicit_deadline": true,
@@ -2767,7 +2767,7 @@
           "detail": "수도권 일극 체제 극복을 위한 ‘5극 3특’ 균형성장 및 지역 전략산업·전력 인프라 연계 지시"
         }
       ],
-      "elapsed_days_since_first_directive": 525,
+      "elapsed_days_since_first_directive": 526,
       "days_to_policy_announcement": 512,
       "repeat_directive_count": 5,
       "has_explicit_deadline": true,
@@ -2953,7 +2953,7 @@
           "detail": "제48회 국무회의에서 겨울철 대설·도로살얼음 등 계절성 재난 취약구간을 현장 중심으로 철저히 사전 점검할 것을 지시"
         }
       ],
-      "elapsed_days_since_first_directive": 28,
+      "elapsed_days_since_first_directive": 29,
       "days_to_policy_announcement": 8,
       "repeat_directive_count": 5,
       "has_explicit_deadline": true,
@@ -3139,7 +3139,7 @@
           "detail": "국무회의에서 산업재해 사망사고 예방 실효성 대책 및 악성 임금체불·인권침해 사업장 철저 단속 지시"
         }
       ],
-      "elapsed_days_since_first_directive": 532,
+      "elapsed_days_since_first_directive": 533,
       "days_to_policy_announcement": 448,
       "repeat_directive_count": 5,
       "has_explicit_deadline": true,
@@ -3317,11 +3317,25 @@
           "detail": "국민 생활비·교통비 부담 완화를 위한 대중교통 환급 지원 대상의 청소년·다자녀·어르신 확대 지시"
         }
       ],
-      "elapsed_days_since_first_directive": 459,
+      "elapsed_days_since_first_directive": 460,
       "days_to_policy_announcement": 446,
       "repeat_directive_count": 5,
       "has_explicit_deadline": true,
       "related_speeches": [
+        {
+          "doc_id": "DOC-20261208-3036",
+          "paragraph_id": "DOC-20261208-3036-P04",
+          "speech_date": "2026-12-08",
+          "title": "李대통령 \"정파적 선동이나 극단적 주장에 시간 허비 말아야\"",
+          "event_name": "李대통령 \"정파적 선동이나 극단적 주장에 시간 허비 말아야\"",
+          "speech_type": "취임사 및 주요 연설",
+          "quote": "민생경제 개선과 초격차 성장의 가속이라는 내년의 양대 핵심 국정목표를 달성하려면 정치인의 역할과 책무도 막중하다",
+          "url": "https://www.yna.co.kr/view/AKR20261208069200001",
+          "source_org": "연합뉴스 (대통령 발언 보도)",
+          "mentioned_orgs": [],
+          "mentioned_numbers": [],
+          "deadlines": []
+        },
         {
           "doc_id": "DOC-20261208-3023",
           "paragraph_id": "DOC-20261208-3023-P15",
@@ -3337,29 +3351,15 @@
           "deadlines": []
         },
         {
-          "doc_id": "DOC-20261208-3024",
-          "paragraph_id": "DOC-20261208-3024-P09",
+          "doc_id": "DOC-20261208-3038",
+          "paragraph_id": "DOC-20261208-3038-P05",
           "speech_date": "2026-12-08",
-          "title": "더불어민주당 4선 국회의원 만찬(12.7) 관련 최인호 정무수석 서면브리핑",
-          "event_name": "더불어민주당 4선 국회의원 만찬(12.7) 관련 최인호 정무수석 서면브리핑",
-          "speech_type": "취임사 및 주요 연설",
-          "quote": "작은 차이를 넘어 역사적 소명의식을 가질 필요가 있다",
-          "url": "https://www.president.go.kr/briefings/3yY9CRPk",
+          "title": "제52회 국무회의 결과 관련 김성완 대변인 서면 브리핑",
+          "event_name": "제52회 국무회의 결과",
+          "speech_type": "국무회의 토론 및 지시",
+          "quote": "새해 시작과 동시에 핵심 민생경제 예산을 신속하게 집행할 수 있게 사전 준비에 만전을 기해 달라",
+          "url": "https://www.president.go.kr/briefings/mgdTvBz8",
           "source_org": "대통령실 홈페이지 (브리핑)",
-          "mentioned_orgs": [],
-          "mentioned_numbers": [],
-          "deadlines": []
-        },
-        {
-          "doc_id": "DOC-20261201-2954",
-          "paragraph_id": "DOC-20261201-2954-P02",
-          "speech_date": "2026-12-01",
-          "title": "李대통령 \"금리조정 불가피…고금리 파장 최소화할 대책 강구\"",
-          "event_name": "李대통령 \"금리조정 불가피…고금리 파장 최소화할 대책 강구\"",
-          "speech_type": "취임사 및 주요 연설",
-          "quote": "고금리가 민생과 직결되는 내수에 미칠 부정적 파장이 최소화되도록 과감하고 실효성 있는 대책을 적극 강구해야 한다",
-          "url": "https://www.yna.co.kr/view/AKR20261201068100001",
-          "source_org": "연합뉴스 (대통령 발언 보도)",
           "mentioned_orgs": [],
           "mentioned_numbers": [],
           "deadlines": []
@@ -3395,6 +3395,16 @@
       ],
       "related_followup_docs": [
         {
+          "doc_id": "koreakr_policy_news_148977484",
+          "title": "이 대통령 \"체감 민생경제 개선·초격차 성장 가속, 내년 양대 핵심 국정 목표\"",
+          "ministry": "정부 합동·관계부처",
+          "published_date": "2026-12-08",
+          "url": "https://www.korea.kr/news/policyNewsView.do?newsId=148977484",
+          "summary": "이재명 대통령은 8일 '체감되는 민생경제 개선과 초격차 성장의 가속'을 내년도 양대 핵심 국정 목표로 제시하고, 물가와 부동산·자본시장 안정, 내수 경기 활성화와 격차 완화에 정책 역량을 집중해 달라고 주문했다.\n아울러 실질적인 격차 완화 방안 마련과 사회 안전매트 확충에 정책 역량을 집중해 줄 것을  당부했다.\n이 대통령은 이날 청와대에서 열린 제52회 국무회의 모두발언에서 \"2027년에는 국가적 성장을 국민들이 일상에서 체감할 수 있는 국민 모두의 성장 시대를 만들어 가야겠다\"며 이 같이 말했…",
+          "explicit_citation": true,
+          "match_status": "확정 연결 (공식 문서 근거 확인)"
+        },
+        {
           "doc_id": "koreakr_policy_news_148977196",
           "title": "청소년복지시설 퇴소 청소년에 자립정착금 지원…5년 간 월 50만 원",
           "ministry": "성평등가족부",
@@ -3421,16 +3431,6 @@
           "published_date": "2026-11-13",
           "url": "https://www.korea.kr/news/policyNewsView.do?newsId=148975680",
           "summary": "정부가 직장인의 생활비 부담을 줄이고 실질적인 가처분소득을 늘리기 위해 범부처 '월급방위대 TF'를 가동한다.\n생계비 부담 경감과 자녀·부모 돌봄, 자산형성, 일자리 안정, 건강관리 등 5대 분야를 중심으로 세제·재정·금융 전반에서 체감도 높은 신규 지원과제를 발굴하고, 내년부터 달라지는 월세 세액공제와 근로장려세제, 교통비·등록금 지원 등 기존 대책의 이행도 점검한다.\n재정경제부는 권대영 제1차관이 13일 관계부처와 함께 '월급방위대 TF' 킥오프 회의를 개최하고 직장인 생활비 절감과 실질 가처…",
-          "explicit_citation": true,
-          "match_status": "확정 연결 (공식 문서 근거 확인)"
-        },
-        {
-          "doc_id": "pres_actually_qGw7gnQ8",
-          "title": "10/28(수) 이재명 대통령, 국민생명안전위원회 제2차 전체회의 주재",
-          "ministry": "대통령비서실·국가안보실",
-          "published_date": "2026-10-28",
-          "url": "https://www.president.go.kr/actually/qGw7gnQ8",
-          "summary": "이재명 대통령은 10월 28일(수) 오후, 청와대에서 국민생명안전위원회(이하 ‘위원회’) 제2차 전체회의를 주재한다. 오늘 회의에서는 오늘 12월 3일부터 시행되는「생명안전기본법」을 통해 처음으로 명문화된 국민 안전권 및 피해자 권리를 실질적으로 보장하기 위한 분야별 대책 등을 논의한다. 회의에는 위원회 민간·정부위원과 재난참사 피해자·유가족 등 총 70여 명이 참석한다. 안건은 총 4건으로, 먼저 위원회 백종우 부위원장이 「생명존중, 안전사회 추진방향」을 보고한다. 이후 보건복지부 장관을 비롯한…",
           "explicit_citation": true,
           "match_status": "확정 연결 (공식 문서 근거 확인)"
         }
@@ -3486,7 +3486,7 @@
           "detail": "공식 접수 창구(openchoice@korea.kr) 및 국민추천제 심사·검증 절차 안내"
         }
       ],
-      "elapsed_days_since_first_directive": 546,
+      "elapsed_days_since_first_directive": 547,
       "days_to_policy_announcement": 0,
       "repeat_directive_count": 5,
       "has_explicit_deadline": true,
@@ -3674,7 +3674,7 @@
           "detail": "국무회의에서 “빚 때문에 생명을 포기하는 일이 없도록 자살예방과 채무조정 지원를 즉각 연계하라” 지시"
         }
       ],
-      "elapsed_days_since_first_directive": 531,
+      "elapsed_days_since_first_directive": 532,
       "days_to_policy_announcement": 415,
       "repeat_directive_count": 5,
       "has_explicit_deadline": true,
