@@ -1,16 +1,16 @@
 {
-  "updated_at": "2026-12-09",
+  "updated_at": "2026-12-10",
   "methodology_note": "대통령의 공개 지시 문장이 포함된 발언과 관계 부처의 공식 보도자료·법령·예산 자료를 키워드·소관 부처·날짜 선후 관계·공식 문서 내 대통령 지시 인용 여부로 연결합니다. 명시적인 공식 문서 근거가 확보된 경우에만 확정 연결로 분류하며, 후속 자료가 아직 확인되지 않았다고 해서 정책 실패나 미이행으로 단정하지 않습니다. 대통령의 국정 운영 성과를 단일 점수로 환산하지 않으며 진행 상태별 집계 기준과 분모(전체 추적 대상 20대 핵심 정책 지시 과제 및 전체 지시성 발언 문단)를 투명하게 공개합니다.",
   "summary": {
     "total_tracked_policies": 20,
-    "total_directive_paragraphs_in_corpus": 1676,
+    "total_directive_paragraphs_in_corpus": 1696,
     "followup_confirmed_count": 18,
     "followup_unconfirmed_count": 2,
     "avg_days_to_followup_announcement": 304.8,
     "repeat_directive_policies_count": 20,
     "deadline_specified_policies_count": 19,
-    "verified_official_links_count": 99,
-    "candidate_links_count": 15,
+    "verified_official_links_count": 100,
+    "candidate_links_count": 14,
     "stage_distribution": [
       {
         "stage": "공개 지시 확인",
@@ -249,7 +249,7 @@
           "detail": "국무회의에서 택지 조성부터 인허가·착공 기간을 단축하는 ‘공급 전격전’ 및 공적주택 확대 지시"
         }
       ],
-      "elapsed_days_since_first_directive": 512,
+      "elapsed_days_since_first_directive": 513,
       "days_to_policy_announcement": 414,
       "repeat_directive_count": 5,
       "has_explicit_deadline": true,
@@ -439,11 +439,25 @@
           "detail": "저출생 위기 극복을 위해 주거·돌봄·일가정양립 3대 영역에 국가 역량을 집중할 것을 지시"
         }
       ],
-      "elapsed_days_since_first_directive": 516,
+      "elapsed_days_since_first_directive": 517,
       "days_to_policy_announcement": 222,
       "repeat_directive_count": 5,
       "has_explicit_deadline": true,
       "related_speeches": [
+        {
+          "doc_id": "DOC-20261210-3042",
+          "paragraph_id": "DOC-20261210-3042-P10",
+          "speech_date": "2026-12-10",
+          "title": "李대통령 \"강남 등 집값하락 확산…급격한 변동 가능성 유의\"",
+          "event_name": "李대통령 \"강남 등 집값하락 확산…급격한 변동 가능성 유의\"",
+          "speech_type": "취임사 및 주요 연설",
+          "quote": "모든 정책이 그런 것처럼 부동산 정책도 통계상의 숫자가 아니라 국민 삶의 실제 현장에서 체감되는 변화를 만들어야 한다",
+          "url": "https://www.yna.co.kr/view/AKR20261210077600001",
+          "source_org": "연합뉴스 (대통령 발언 보도)",
+          "mentioned_orgs": [],
+          "mentioned_numbers": [],
+          "deadlines": []
+        },
         {
           "doc_id": "DOC-20261204-2918",
           "paragraph_id": "DOC-20261204-2918-P02",
@@ -459,20 +473,6 @@
             "17개",
             "36개"
           ],
-          "deadlines": []
-        },
-        {
-          "doc_id": "DOC-20261125-0032",
-          "paragraph_id": "DOC-20261125-0032-P06",
-          "speech_date": "2026-11-25",
-          "title": "LH \"5년간 공적주택 50만호 착공\"…李대통령 \"초과 달성하라\"",
-          "event_name": "LH \"5년간 공적주택 50만호 착공\"…李대통령 \"초과 달성하라\"",
-          "speech_type": "취임사 및 주요 연설",
-          "quote": "향후 공적주택을 설계할 때 실제 수요자인 신혼부부의 의견을 수렴하는 방안을 검토하라",
-          "url": "https://www.yna.co.kr/view/AKR20261125168600001",
-          "source_org": "연합뉴스 (대통령 발언 보도)",
-          "mentioned_orgs": [],
-          "mentioned_numbers": [],
           "deadlines": []
         },
         {
@@ -622,7 +622,7 @@
           "detail": "비상경제점검 및 국무회의에서 민생회복 소비쿠폰 사각지대 해소와 숨어있는 민간·공공 포인트의 지역화폐 전환 지시"
         }
       ],
-      "elapsed_days_since_first_directive": 545,
+      "elapsed_days_since_first_directive": 546,
       "days_to_policy_announcement": 524,
       "repeat_directive_count": 5,
       "has_explicit_deadline": true,
@@ -789,7 +789,7 @@
           "detail": "제50회 국무회의에서 종교 활동을 빙자해 불법 행위를 자행하는 사이비 종교단체 해산 필요성을 환기하며 문체부에 별도 보고 지시"
         }
       ],
-      "elapsed_days_since_first_directive": 15,
+      "elapsed_days_since_first_directive": 16,
       "days_to_policy_announcement": null,
       "repeat_directive_count": 5,
       "has_explicit_deadline": true,
@@ -871,6 +871,16 @@
       ],
       "related_followup_docs": [
         {
+          "doc_id": "koreakr_policy_news_148977490",
+          "title": "국내 유니콘 88% 투자 모태펀드…연기금 벤처투자 참여 늘린다",
+          "ministry": "중소벤처기업부",
+          "published_date": "2026-12-08",
+          "url": "https://www.korea.kr/news/policyNewsView.do?newsId=148977490",
+          "summary": "모태펀드가 2005년 출범 이후 1만 2000여 개 혁신 벤처·스타트업에 37조 2000여억 원을 투자하고, 국내 유니콘 기업의 88%를 지원한 것으로 나타났다.\n정부는 이 같은 성과를 바탕으로 연기금 등 민간자본의 벤처투자 참여를 늘리기 위해 모태펀드와 공동 출자할 경우 손실은 모태펀드가 먼저 부담하고 초과수익은 민간 출자자에게 더 배분하는 제도를 운영한다.\n또 2030년까지 지역기업 전용펀드 2조 원과 창업초기기업 전용펀드 3조 원 등 총 5조 원 규모의 전용펀드를 조성해 민간투자가 부족한 분…",
+          "explicit_citation": true,
+          "match_status": "확정 연결 (공식 문서 근거 확인)"
+        },
+        {
           "doc_id": "pres_actually_kPfJ7oeu",
           "title": "12/7(월) 이재명 대통령, 제12차 국가관광전략회의 주재",
           "ministry": "대통령비서실·국가안보실",
@@ -899,16 +909,6 @@
           "summary": "정부가 방한 외국인 관광객 3000만 명 달성 목표 시점을 당초 2030년에서 2028년으로 2년 앞당기고, 방한객 3명 중 1명인 1000만 명이 지방공항과 항만을 통해 지역으로 직접 입국하도록 지역관광 기반을 확충한다.\n이를 위해 지방공항 국제노선과 지역 교통망을 늘리고 비수도권 5성급 호텔 건립을 지원하는 한편, K-컬처·미식·걷기여행 등 지역 특화 관광콘텐츠를 확대한다.\n정부는 7일 인천국제공항 제1여객터미널에서 이재명 대통령 주재로 '제12차 국가관광전략회의'를 열고 이 같은 내용을 담은…",
           "explicit_citation": true,
           "match_status": "확정 연결 (공식 문서 근거 확인)"
-        },
-        {
-          "doc_id": "koreakr_press_release_156792468",
-          "title": "북부지방산림청, 막바지 산불 예방 계도·단속 및 화목보일러 점검 추진",
-          "ministry": "정부 합동·관계부처",
-          "published_date": "2026-12-06",
-          "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156792468",
-          "summary": "북부지방산림청, 막바지 산불 예방 계도·단속 및 화목보일러 점검 추진\n- 가을철 산불조심기간 종료 앞두고 관내 취약지 집중 점검과 즉각 초동대응 병행 -\n북부지방산림청(청장 송준호)은 가을철 산불조심기간(11월 1일~12월 15일)의 막바지 산불 위험 요인을 차단하기 위해 산불재난특수진화대(신속대응반)를 활용해 관내 산불 취약지를 대상으로 산불 예방 계도·단속 및 화목보일러 사용 가구 안전 점검을 실시한다고 밝혔다.\n이번 일제 계도·단속 및 점검은 가을철 산불조심기간 마무리 시점에 건조한 날씨와 …",
-          "explicit_citation": false,
-          "match_status": "자동 연결 후보 (주제·부처·시기 일치)"
         }
       ],
       "last_verified_date": "2026-11-29"
@@ -956,7 +956,7 @@
           "detail": "여성폭력 추방주간 기념식 메시지 및 국무회의에서 가정폭력·교제폭력 피해자 보호 사각지대 해소 강조"
         }
       ],
-      "elapsed_days_since_first_directive": 15,
+      "elapsed_days_since_first_directive": 16,
       "days_to_policy_announcement": 0,
       "repeat_directive_count": 5,
       "has_explicit_deadline": true,
@@ -1040,13 +1040,13 @@
       ],
       "related_followup_docs": [
         {
-          "doc_id": "koreakr_policy_news_148977196",
-          "title": "청소년복지시설 퇴소 청소년에 자립정착금 지원…5년 간 월 50만 원",
+          "doc_id": "koreakr_press_release_156792926",
+          "title": "성평등가족부, 제17차 여성폭력방지위원회 개최",
           "ministry": "성평등가족부",
-          "published_date": "2026-12-04",
-          "url": "https://www.korea.kr/news/policyNewsView.do?newsId=148977196",
-          "summary": "가정 밖 청소년의 시설 퇴소 이후 자립을 위해 자립정착금 전국 확대와 국가장학금 지원 요건 개선을 추진하고 시설 간 보호기간 합산으로 지원 사각지대를 해소한다.\n성평등가족부는 가정 밖 청소년이 시설 퇴소 이후 안정적으로 사회에 정착하고 자립할 수 있게 관계부처와 협력해 자립지원 제도를 개선해 내년 1월 1일부터 시행한다고 4일 밝혔다.\n이번 제도개선은 지난 4월 제2차 청년정책 관계장관회의에서 관계부처 합동으로 발표한 '보호시설 퇴소 청년 지원격차 해소방안'의 후속조치다.\n원민경 성평등가족부 장관…",
-          "explicit_citation": true,
+          "published_date": "2026-12-09",
+          "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156792926",
+          "summary": "“이 자료는 성평등가족부의 보도자료를 전재하여 제공함을 알려드립니다.”",
+          "explicit_citation": false,
           "match_status": "확정 연결 (공식 문서 근거 확인)"
         },
         {
@@ -1127,7 +1127,7 @@
           "detail": "제50회 국무회의에서 각 부처별 국가시험 관리 현황 점검 후 통합 관리 전문 기구 필요성 제안"
         }
       ],
-      "elapsed_days_since_first_directive": 15,
+      "elapsed_days_since_first_directive": 16,
       "days_to_policy_announcement": null,
       "repeat_directive_count": 5,
       "has_explicit_deadline": false,
@@ -1312,7 +1312,7 @@
           "detail": "대통령 주재 ‘대학수학능력시험 비상 점검회의’에서 부정행위 철저 추적 및 국가시험 개편 지시"
         }
       ],
-      "elapsed_days_since_first_directive": 22,
+      "elapsed_days_since_first_directive": 23,
       "days_to_policy_announcement": 7,
       "repeat_directive_count": 5,
       "has_explicit_deadline": true,
@@ -1490,7 +1490,7 @@
           "detail": "비상계엄을 저지한 국민의 용기와 헌법 수호 정신을 국가적으로 기념하고 노동의 가치를 존중하는 제도 정비 당부"
         }
       ],
-      "elapsed_days_since_first_directive": 371,
+      "elapsed_days_since_first_directive": 372,
       "days_to_policy_announcement": 313,
       "repeat_directive_count": 5,
       "has_explicit_deadline": true,
@@ -1673,7 +1673,7 @@
           "detail": "경주 APEC 의장국 정상회의 주재 및 보호무역주의 파고 속 수출 다변화·공급망 연대 지시"
         }
       ],
-      "elapsed_days_since_first_directive": 403,
+      "elapsed_days_since_first_directive": 404,
       "days_to_policy_announcement": 388,
       "repeat_directive_count": 5,
       "has_explicit_deadline": true,
@@ -1859,7 +1859,7 @@
           "detail": "국무회의에서 민생 물가를 왜곡하는 담합·독과점 가격 조작 행위 엄단 지시"
         }
       ],
-      "elapsed_days_since_first_directive": 519,
+      "elapsed_days_since_first_directive": 520,
       "days_to_policy_announcement": 500,
       "repeat_directive_count": 5,
       "has_explicit_deadline": true,
@@ -2052,7 +2052,7 @@
           "detail": "취임 직후 주식시장을 주주 중심으로 재편하고 주가조작·불공정거래 원스트라이크 아웃제 도입 지시"
         }
       ],
-      "elapsed_days_since_first_directive": 539,
+      "elapsed_days_since_first_directive": 540,
       "days_to_policy_announcement": 84,
       "repeat_directive_count": 5,
       "has_explicit_deadline": true,
@@ -2227,7 +2227,7 @@
           "detail": "국무회의에서 국민 생명과 직결된 응급의료·필수의료 공백 해소 및 의료현장 안전 시스템 정비 지시"
         }
       ],
-      "elapsed_days_since_first_directive": 505,
+      "elapsed_days_since_first_directive": 506,
       "days_to_policy_announcement": 491,
       "repeat_directive_count": 5,
       "has_explicit_deadline": true,
@@ -2405,11 +2405,25 @@
           "detail": "AI·반도체 등 첨단산업과 재생에너지 연결을 위한 국가 전력망 신속 확충 및 주민 소통 지시"
         }
       ],
-      "elapsed_days_since_first_directive": 447,
+      "elapsed_days_since_first_directive": 448,
       "days_to_policy_announcement": 433,
       "repeat_directive_count": 5,
       "has_explicit_deadline": true,
       "related_speeches": [
+        {
+          "doc_id": "DOC-20261210-3040",
+          "paragraph_id": "DOC-20261210-3040-P01",
+          "speech_date": "2026-12-10",
+          "title": "李대통령 \"10대 전략기술시설 보안점검…사이버공격 철통방어\"(종합)",
+          "event_name": "李대통령 \"10대 전략기술시설 보안점검…사이버공격 철통방어\"(종합)",
+          "speech_type": "현장 방문 및 간담회",
+          "quote": "10대 국가전략기술 관련 시설 전반에 대한 보안 실태 점검을 신속하게 실시해달라",
+          "url": "https://www.yna.co.kr/view/AKR20261210087300001",
+          "source_org": "연합뉴스 (대통령 발언 보도)",
+          "mentioned_orgs": [],
+          "mentioned_numbers": [],
+          "deadlines": []
+        },
         {
           "doc_id": "DOC-20261128-0010",
           "paragraph_id": "DOC-20261128-0010-P10",
@@ -2434,20 +2448,6 @@
           "quote": "이번 투자가 지역경제에도 새로운 활력을 불어넣기를 기대합니다. 데이터센터 건설과 운영에 필요한 전력·에너지·냉각 등 연관 산업은 물론 지역 중소기업과 협력업체에도 기회가 열릴 것입니다. 지역 인재들이 좋은 일자리를 얻고 골목상권에도 온기가 퍼질 수 있도록 꼼꼼히 챙기겠습니다.",
           "url": "https://www.president.go.kr/social-media/cmAlXOZ1",
           "source_org": "대통령 공식 SNS (청와대 아카이브)",
-          "mentioned_orgs": [],
-          "mentioned_numbers": [],
-          "deadlines": []
-        },
-        {
-          "doc_id": "DOC-20261121-0061",
-          "paragraph_id": "DOC-20261121-0061-P16",
-          "speech_date": "2026-11-21",
-          "title": "李대통령 \"AI데이터센터·메모리 수요 더 늘 것…속도가 생명\"(종합)",
-          "event_name": "李대통령 \"AI데이터센터·메모리 수요 더 늘 것…속도가 생명\"(종합)",
-          "speech_type": "취임사 및 주요 연설",
-          "quote": "장기적으로는 친환경 재생에너지를 통한 안정적이고 저렴한 전력 공급이 전체 산업 경쟁력에 주요한 요인",
-          "url": "https://www.yna.co.kr/view/AKR20261121033751001",
-          "source_org": "연합뉴스 (대통령 발언 보도)",
           "mentioned_orgs": [],
           "mentioned_numbers": [],
           "deadlines": []
@@ -2594,7 +2594,7 @@
           "detail": "AI·반도체 등 국가 전략산업 메가프로젝트를 대통령이 직접 챙기는 민관합동 점검회의 신설 지시"
         }
       ],
-      "elapsed_days_since_first_directive": 484,
+      "elapsed_days_since_first_directive": 485,
       "days_to_policy_announcement": 281,
       "repeat_directive_count": 5,
       "has_explicit_deadline": true,
@@ -2767,7 +2767,7 @@
           "detail": "수도권 일극 체제 극복을 위한 ‘5극 3특’ 균형성장 및 지역 전략산업·전력 인프라 연계 지시"
         }
       ],
-      "elapsed_days_since_first_directive": 526,
+      "elapsed_days_since_first_directive": 527,
       "days_to_policy_announcement": 512,
       "repeat_directive_count": 5,
       "has_explicit_deadline": true,
@@ -2953,7 +2953,7 @@
           "detail": "제48회 국무회의에서 겨울철 대설·도로살얼음 등 계절성 재난 취약구간을 현장 중심으로 철저히 사전 점검할 것을 지시"
         }
       ],
-      "elapsed_days_since_first_directive": 29,
+      "elapsed_days_since_first_directive": 30,
       "days_to_policy_announcement": 8,
       "repeat_directive_count": 5,
       "has_explicit_deadline": true,
@@ -3139,7 +3139,7 @@
           "detail": "국무회의에서 산업재해 사망사고 예방 실효성 대책 및 악성 임금체불·인권침해 사업장 철저 단속 지시"
         }
       ],
-      "elapsed_days_since_first_directive": 533,
+      "elapsed_days_since_first_directive": 534,
       "days_to_policy_announcement": 448,
       "repeat_directive_count": 5,
       "has_explicit_deadline": true,
@@ -3317,11 +3317,25 @@
           "detail": "국민 생활비·교통비 부담 완화를 위한 대중교통 환급 지원 대상의 청소년·다자녀·어르신 확대 지시"
         }
       ],
-      "elapsed_days_since_first_directive": 460,
+      "elapsed_days_since_first_directive": 461,
       "days_to_policy_announcement": 446,
       "repeat_directive_count": 5,
       "has_explicit_deadline": true,
       "related_speeches": [
+        {
+          "doc_id": "DOC-20261210-3042",
+          "paragraph_id": "DOC-20261210-3042-P06",
+          "speech_date": "2026-12-10",
+          "title": "李대통령 \"강남 등 집값하락 확산…급격한 변동 가능성 유의\"",
+          "event_name": "李대통령 \"강남 등 집값하락 확산…급격한 변동 가능성 유의\"",
+          "speech_type": "취임사 및 주요 연설",
+          "quote": "민생경제의 회복과 안정을 위해 주택시장이 질서 있게 안정될 수 있도록 시나리오별 대응책을 면밀하게 점검해달라",
+          "url": "https://www.yna.co.kr/view/AKR20261210077600001",
+          "source_org": "연합뉴스 (대통령 발언 보도)",
+          "mentioned_orgs": [],
+          "mentioned_numbers": [],
+          "deadlines": []
+        },
         {
           "doc_id": "DOC-20261208-3036",
           "paragraph_id": "DOC-20261208-3036-P04",
@@ -3346,20 +3360,6 @@
           "quote": "국정과제를 신속하고 책임감 있게 추진하고, 4기 민주정부 성공을 위해 협력해달라",
           "url": "https://www.yna.co.kr/view/AKR20261208000951001",
           "source_org": "연합뉴스 (대통령 발언 보도)",
-          "mentioned_orgs": [],
-          "mentioned_numbers": [],
-          "deadlines": []
-        },
-        {
-          "doc_id": "DOC-20261208-3038",
-          "paragraph_id": "DOC-20261208-3038-P05",
-          "speech_date": "2026-12-08",
-          "title": "제52회 국무회의 결과 관련 김성완 대변인 서면 브리핑",
-          "event_name": "제52회 국무회의 결과",
-          "speech_type": "국무회의 토론 및 지시",
-          "quote": "새해 시작과 동시에 핵심 민생경제 예산을 신속하게 집행할 수 있게 사전 준비에 만전을 기해 달라",
-          "url": "https://www.president.go.kr/briefings/mgdTvBz8",
-          "source_org": "대통령실 홈페이지 (브리핑)",
           "mentioned_orgs": [],
           "mentioned_numbers": [],
           "deadlines": []
@@ -3486,7 +3486,7 @@
           "detail": "공식 접수 창구(openchoice@korea.kr) 및 국민추천제 심사·검증 절차 안내"
         }
       ],
-      "elapsed_days_since_first_directive": 547,
+      "elapsed_days_since_first_directive": 548,
       "days_to_policy_announcement": 0,
       "repeat_directive_count": 5,
       "has_explicit_deadline": true,
@@ -3674,7 +3674,7 @@
           "detail": "국무회의에서 “빚 때문에 생명을 포기하는 일이 없도록 자살예방과 채무조정 지원를 즉각 연계하라” 지시"
         }
       ],
-      "elapsed_days_since_first_directive": 532,
+      "elapsed_days_since_first_directive": 533,
       "days_to_policy_announcement": 415,
       "repeat_directive_count": 5,
       "has_explicit_deadline": true,
