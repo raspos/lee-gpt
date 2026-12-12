@@ -1,9 +1,9 @@
 {
-  "updated_at": "2026-12-11",
+  "updated_at": "2026-12-12",
   "methodology_note": "대통령의 공개 지시 문장이 포함된 발언과 관계 부처의 공식 보도자료·법령·예산 자료를 키워드·소관 부처·날짜 선후 관계·공식 문서 내 대통령 지시 인용 여부로 연결합니다. 명시적인 공식 문서 근거가 확보된 경우에만 확정 연결로 분류하며, 후속 자료가 아직 확인되지 않았다고 해서 정책 실패나 미이행으로 단정하지 않습니다. 대통령의 국정 운영 성과를 단일 점수로 환산하지 않으며 진행 상태별 집계 기준과 분모(전체 추적 대상 20대 핵심 정책 지시 과제 및 전체 지시성 발언 문단)를 투명하게 공개합니다.",
   "summary": {
     "total_tracked_policies": 20,
-    "total_directive_paragraphs_in_corpus": 1705,
+    "total_directive_paragraphs_in_corpus": 1706,
     "followup_confirmed_count": 18,
     "followup_unconfirmed_count": 2,
     "avg_days_to_followup_announcement": 304.8,
@@ -249,7 +249,7 @@
           "detail": "국무회의에서 택지 조성부터 인허가·착공 기간을 단축하는 ‘공급 전격전’ 및 공적주택 확대 지시"
         }
       ],
-      "elapsed_days_since_first_directive": 514,
+      "elapsed_days_since_first_directive": 515,
       "days_to_policy_announcement": 414,
       "repeat_directive_count": 5,
       "has_explicit_deadline": true,
@@ -439,7 +439,7 @@
           "detail": "저출생 위기 극복을 위해 주거·돌봄·일가정양립 3대 영역에 국가 역량을 집중할 것을 지시"
         }
       ],
-      "elapsed_days_since_first_directive": 518,
+      "elapsed_days_since_first_directive": 519,
       "days_to_policy_announcement": 222,
       "repeat_directive_count": 5,
       "has_explicit_deadline": true,
@@ -621,7 +621,7 @@
           "detail": "비상경제점검 및 국무회의에서 민생회복 소비쿠폰 사각지대 해소와 숨어있는 민간·공공 포인트의 지역화폐 전환 지시"
         }
       ],
-      "elapsed_days_since_first_directive": 547,
+      "elapsed_days_since_first_directive": 548,
       "days_to_policy_announcement": 524,
       "repeat_directive_count": 5,
       "has_explicit_deadline": true,
@@ -788,7 +788,7 @@
           "detail": "제50회 국무회의에서 종교 활동을 빙자해 불법 행위를 자행하는 사이비 종교단체 해산 필요성을 환기하며 문체부에 별도 보고 지시"
         }
       ],
-      "elapsed_days_since_first_directive": 17,
+      "elapsed_days_since_first_directive": 18,
       "days_to_policy_announcement": null,
       "repeat_directive_count": 5,
       "has_explicit_deadline": true,
@@ -955,7 +955,7 @@
           "detail": "여성폭력 추방주간 기념식 메시지 및 국무회의에서 가정폭력·교제폭력 피해자 보호 사각지대 해소 강조"
         }
       ],
-      "elapsed_days_since_first_directive": 17,
+      "elapsed_days_since_first_directive": 18,
       "days_to_policy_announcement": 0,
       "repeat_directive_count": 5,
       "has_explicit_deadline": true,
@@ -1126,7 +1126,7 @@
           "detail": "제50회 국무회의에서 각 부처별 국가시험 관리 현황 점검 후 통합 관리 전문 기구 필요성 제안"
         }
       ],
-      "elapsed_days_since_first_directive": 17,
+      "elapsed_days_since_first_directive": 18,
       "days_to_policy_announcement": null,
       "repeat_directive_count": 5,
       "has_explicit_deadline": false,
@@ -1311,7 +1311,7 @@
           "detail": "대통령 주재 ‘대학수학능력시험 비상 점검회의’에서 부정행위 철저 추적 및 국가시험 개편 지시"
         }
       ],
-      "elapsed_days_since_first_directive": 24,
+      "elapsed_days_since_first_directive": 25,
       "days_to_policy_announcement": 7,
       "repeat_directive_count": 5,
       "has_explicit_deadline": true,
@@ -1489,7 +1489,7 @@
           "detail": "비상계엄을 저지한 국민의 용기와 헌법 수호 정신을 국가적으로 기념하고 노동의 가치를 존중하는 제도 정비 당부"
         }
       ],
-      "elapsed_days_since_first_directive": 373,
+      "elapsed_days_since_first_directive": 374,
       "days_to_policy_announcement": 313,
       "repeat_directive_count": 5,
       "has_explicit_deadline": true,
@@ -1672,7 +1672,7 @@
           "detail": "경주 APEC 의장국 정상회의 주재 및 보호무역주의 파고 속 수출 다변화·공급망 연대 지시"
         }
       ],
-      "elapsed_days_since_first_directive": 405,
+      "elapsed_days_since_first_directive": 406,
       "days_to_policy_announcement": 388,
       "repeat_directive_count": 5,
       "has_explicit_deadline": true,
@@ -1858,7 +1858,7 @@
           "detail": "국무회의에서 민생 물가를 왜곡하는 담합·독과점 가격 조작 행위 엄단 지시"
         }
       ],
-      "elapsed_days_since_first_directive": 521,
+      "elapsed_days_since_first_directive": 522,
       "days_to_policy_announcement": 500,
       "repeat_directive_count": 5,
       "has_explicit_deadline": true,
@@ -2051,7 +2051,7 @@
           "detail": "취임 직후 주식시장을 주주 중심으로 재편하고 주가조작·불공정거래 원스트라이크 아웃제 도입 지시"
         }
       ],
-      "elapsed_days_since_first_directive": 541,
+      "elapsed_days_since_first_directive": 542,
       "days_to_policy_announcement": 84,
       "repeat_directive_count": 5,
       "has_explicit_deadline": true,
@@ -2226,7 +2226,7 @@
           "detail": "국무회의에서 국민 생명과 직결된 응급의료·필수의료 공백 해소 및 의료현장 안전 시스템 정비 지시"
         }
       ],
-      "elapsed_days_since_first_directive": 507,
+      "elapsed_days_since_first_directive": 508,
       "days_to_policy_announcement": 491,
       "repeat_directive_count": 5,
       "has_explicit_deadline": true,
@@ -2404,7 +2404,7 @@
           "detail": "AI·반도체 등 첨단산업과 재생에너지 연결을 위한 국가 전력망 신속 확충 및 주민 소통 지시"
         }
       ],
-      "elapsed_days_since_first_directive": 449,
+      "elapsed_days_since_first_directive": 450,
       "days_to_policy_announcement": 433,
       "repeat_directive_count": 5,
       "has_explicit_deadline": true,
@@ -2593,7 +2593,7 @@
           "detail": "AI·반도체 등 국가 전략산업 메가프로젝트를 대통령이 직접 챙기는 민관합동 점검회의 신설 지시"
         }
       ],
-      "elapsed_days_since_first_directive": 486,
+      "elapsed_days_since_first_directive": 487,
       "days_to_policy_announcement": 281,
       "repeat_directive_count": 5,
       "has_explicit_deadline": true,
@@ -2766,7 +2766,7 @@
           "detail": "수도권 일극 체제 극복을 위한 ‘5극 3특’ 균형성장 및 지역 전략산업·전력 인프라 연계 지시"
         }
       ],
-      "elapsed_days_since_first_directive": 528,
+      "elapsed_days_since_first_directive": 529,
       "days_to_policy_announcement": 512,
       "repeat_directive_count": 5,
       "has_explicit_deadline": true,
@@ -2851,6 +2851,16 @@
       ],
       "related_followup_docs": [
         {
+          "doc_id": "koreakr_policy_news_148977713",
+          "title": "이 대통령 \"올해, 균형발전의 획기적 분기점…지방정부 자율성 강화\"",
+          "ministry": "정부 합동·관계부처",
+          "published_date": "2026-12-10",
+          "url": "https://www.korea.kr/news/policyNewsView.do?newsId=148977713",
+          "summary": "이재명 대통령은 10일 \"올해는 대한민국 균형 발전의 획기적인 분기점으로 역사에 기록될 것\"이라며 지방정부의 자율성을 한층 강화하고 지방의회의 역할과 책임을 내실화해야 한다고 강조했다.\n이 대통령은 이날 충북 청주 오스코에서 제11회 중앙지방협력회의를 주재하고 \"지금까지 뿌린 국토 균형 발전의 씨앗들이 더욱 알찬 열매를 맺기 위해서는 지역을 잘 알고 있는 지방정부의 역할이 매우 중요하다\"며 이같이 밝혔다.\n이재명 대통령이 10일 충북 청주에서 열린 제11회 중앙지방협력회의에서 발언하고 있다. 20…",
+          "explicit_citation": true,
+          "match_status": "확정 연결 (공식 문서 근거 확인)"
+        },
+        {
           "doc_id": "koreakr_policy_news_148976931",
           "title": "이 대통령 \"5극3특 중심 지방 주도 성장…초광역권 단위 국토 재설계\"",
           "ministry": "국토교통부",
@@ -2877,16 +2887,6 @@
           "published_date": "2026-10-20",
           "url": "https://www.korea.kr/news/policyNewsView.do?newsId=148973945",
           "summary": "이재명 대통령이 \"국가는 모든 위협으로부터 국민의 일상을 안전하게 지켜야 할 책무가 있다\"면서 \"국민의 목숨을 살리는 정부, 국민의 일상을 지키는 나라를 만드는 데 국정 역량을 집중해야 한다\"고 강조했다.\n이 대통령은 20일 청와대에서 열린 국무회의 모두발언에서 \"국민의 생명과 안전을 위해 목숨 바쳐 헌신한 고(故) 김진석 소방위를 우리 국민들은 영원히 기억할 것\"이라며 이 같이 밝혔다.\n이재명 대통령이 20일 청와대에서 열린 국무회의에서 발언하고 있다. 2026.10.20 (ⓒ뉴스1, 청와대통신…",
-          "explicit_citation": true,
-          "match_status": "확정 연결 (공식 문서 근거 확인)"
-        },
-        {
-          "doc_id": "koreakr_policy_news_148970677",
-          "title": "'지방 주도 성장 국토대전환' 본격 시동…권역별 성장엔진 육성",
-          "ministry": "국무조정실",
-          "published_date": "2026-08-26",
-          "url": "https://www.korea.kr/news/policyNewsView.do?newsId=148970677",
-          "summary": "정부는 26일 이재명 대통령 주재로 열린 제10회 중앙지방협력회의에서 '지방 주도 성장 추진방안'과 '권역별 성장엔진'을 발표하고 지방 주도의 새로운 균형성장 전략을 추진하기로 했다.\n국토대전환 추진전략\n먼저, 임기근 국무조정실장은 '지방주도 성장 추진방안'을 발표하고, 지방정부 주도로 지역산업과 각종 제도를 재설계하는 '국토대전환 추진전략'을 제시했다.\n'국토대전환 추진전략'은 국토공간 재설계, 권역별 전략산업 육성, 지방 활력 기반 조성 등 3대 전략과 이를 뒷받침하기 위한 8대 과제를 주내용…",
           "explicit_citation": true,
           "match_status": "확정 연결 (공식 문서 근거 확인)"
         }
@@ -2952,7 +2952,7 @@
           "detail": "제48회 국무회의에서 겨울철 대설·도로살얼음 등 계절성 재난 취약구간을 현장 중심으로 철저히 사전 점검할 것을 지시"
         }
       ],
-      "elapsed_days_since_first_directive": 31,
+      "elapsed_days_since_first_directive": 32,
       "days_to_policy_announcement": 8,
       "repeat_directive_count": 5,
       "has_explicit_deadline": true,
@@ -3032,6 +3032,16 @@
       ],
       "related_followup_docs": [
         {
+          "doc_id": "pres_actually_4c4hz7GJ",
+          "title": "12/11(금) 국가안보실, 10대 국가전략기술 보안 강화·차세대 암호체계 전환 점검",
+          "ministry": "대통령비서실·국가안보실",
+          "published_date": "2026-12-11",
+          "url": "https://www.president.go.kr/actually/4c4hz7GJ",
+          "summary": "국가안보실은 12.11.(금) 김휘강 사이버안보비서관 주재로 제11차 「민·관·군 사이버안보 공동대응 회의」를 개최했다. 오늘 회의는 10대 국가전략기술 관련 시설에 대한 보안을 강화하고, 차세대 암호체계 전환을 앞당기는 방안을 점검하기 위해 마련됐다. 이재명 대통령은 어제 열린 수석보좌관회의에서 경제와 안보에 막대한 영향을 미치는 10대 국가전략기술 관련 시설 전반에 대한 보안실태를 신속히 점검하고, 발전소 등 국가기간시설에 대한 사이버 방어망을 철통같이 구축할 것을 주문했다. 이에 오늘 회의를…",
+          "explicit_citation": true,
+          "match_status": "확정 연결 (공식 문서 근거 확인)"
+        },
+        {
           "doc_id": "koreakr_press_release_156792487",
           "title": "재난안전관리본부장, 방재전문인력 인증시험 부정행위 방지대책 현장점검",
           "ministry": "행정안전부",
@@ -3058,16 +3068,6 @@
           "published_date": "2026-11-18",
           "url": "https://www.korea.kr/news/policyNewsView.do?newsId=148975994",
           "summary": "총자산 2조 원 이상, 상시 종업원 300명 이상인 대형 금융회사의 전산 취약점 분석·평가가 연 1회에서 2회로 늘어난다.\n또 금융회사와 전자금융업자는 전자금융기반시설에 직·간접으로 연결된 모든 시스템을 빠짐없이 점검하고, 보유한 IT자산을 식별·분류해 최신 상태로 관리해야 한다.\n금융위원회는 이 같은 내용을 담은 '전자금융감독규정' 일부개정안을 오는 30일까지 규정변경예고한다고 18일 밝혔다. 취약점 분석·평가 주기 단축과 연결 시스템 점검 의무화는 시급성을 고려해 규정 개정에 앞서 이달부터 행…",
-          "explicit_citation": true,
-          "match_status": "확정 연결 (공식 문서 근거 확인)"
-        },
-        {
-          "doc_id": "koreakr_policy_news_148975944",
-          "title": "이 대통령 \"수능 문제지 AI 업로드 전수조사…부정행위 철저히 엄단\"",
-          "ministry": "교육부",
-          "published_date": "2026-11-18",
-          "url": "https://www.korea.kr/news/policyNewsView.do?newsId=148975944",
-          "summary": "이재명 대통령은 17일 대학수학능력시험을 앞두고 인공지능(AI)과 초소형 첨단기기를 악용한 부정행위에 대해 \"철저한 대비와 엄정한 대응이 중요한 시점\"이라며, 수능시험 시간 동안 문제지를 촬영해 AI에 업로드한 사례를 전수조사해 부정행위를 반드시 적발하라고 지시했다.\n또 수능뿐 아니라 향후 국가자격시험에서도 글로벌 빅테크 기업의 자료 제출 의무를 법제화하는 방안을 추진하고, 첨단 전자장비를 이용한 수능 부정행위를 신고할 경우 최소 1억 원 이상의 포상금을 지급하는 방안도 검토하도록 했다.\n동남아시…",
           "explicit_citation": true,
           "match_status": "확정 연결 (공식 문서 근거 확인)"
         }
@@ -3138,7 +3138,7 @@
           "detail": "국무회의에서 산업재해 사망사고 예방 실효성 대책 및 악성 임금체불·인권침해 사업장 철저 단속 지시"
         }
       ],
-      "elapsed_days_since_first_directive": 535,
+      "elapsed_days_since_first_directive": 536,
       "days_to_policy_announcement": 448,
       "repeat_directive_count": 5,
       "has_explicit_deadline": true,
@@ -3316,7 +3316,7 @@
           "detail": "국민 생활비·교통비 부담 완화를 위한 대중교통 환급 지원 대상의 청소년·다자녀·어르신 확대 지시"
         }
       ],
-      "elapsed_days_since_first_directive": 462,
+      "elapsed_days_since_first_directive": 463,
       "days_to_policy_announcement": 446,
       "repeat_directive_count": 5,
       "has_explicit_deadline": true,
@@ -3485,7 +3485,7 @@
           "detail": "공식 접수 창구(openchoice@korea.kr) 및 국민추천제 심사·검증 절차 안내"
         }
       ],
-      "elapsed_days_since_first_directive": 549,
+      "elapsed_days_since_first_directive": 550,
       "days_to_policy_announcement": 0,
       "repeat_directive_count": 5,
       "has_explicit_deadline": true,
@@ -3673,7 +3673,7 @@
           "detail": "국무회의에서 “빚 때문에 생명을 포기하는 일이 없도록 자살예방과 채무조정 지원를 즉각 연계하라” 지시"
         }
       ],
-      "elapsed_days_since_first_directive": 534,
+      "elapsed_days_since_first_directive": 535,
       "days_to_policy_announcement": 415,
       "repeat_directive_count": 5,
       "has_explicit_deadline": true,
