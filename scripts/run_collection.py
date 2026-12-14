@@ -5,13 +5,11 @@ import subprocess
 import sys
 from datetime import datetime
 
+from collection_metadata import source_summary
 from raw_store import KST, RAW_DIR, ROOT
 
 COLLECTORS = ("collect_speeches.py", "collect_public_x.py", "collect_yonhap_news.py",
               "collect_policy_and_stats.py", "collect_official_stats.py")
-EXPECTED_SOURCES = {"대통령실 연설문", "대통령실 브리핑", "대통령실 공식 SNS 게시판", "정책브리핑 연설문",
-                    "대통령 공식 X", "대통령 공식 X (공개 링크·원문 확인)", "연합뉴스 (2차 출처)",
-                    "관계 부처 후속 자료", "공식 통계 (ECOS)"}
 
 
 def main():
@@ -31,9 +29,12 @@ def main():
         run["collectors"].append({"script": script, "exit_code": result.returncode})
     logs = json.loads((RAW_DIR / "_collection_log.json").read_text(encoding="utf-8"))
     # A zero process exit does not mean all sources were collected successfully.
-    partial = not EXPECTED_SOURCES.issubset(logs) or any(c["exit_code"] != 0 for c in run["collectors"]) or any(
-        e.get("status") != "ok" or e.get("last_run", "") < run["started_at"] for e in logs.values())
-    run.update(completed_at=stamp(), status="partial" if partial else "ok")
+    run["completed_at"] = stamp()
+    coverage = source_summary(logs, run)
+    partial = (coverage["observed"] != coverage["expected"] or
+               any(c["exit_code"] != 0 for c in run["collectors"]))
+    run["status"] = "partial" if partial else "ok"
+    print(f"Source coverage {coverage['observed']}/{coverage['expected']} ({run['status']})")
     target.write_text(json.dumps(run, ensure_ascii=False, indent=2), encoding="utf-8")
 
 

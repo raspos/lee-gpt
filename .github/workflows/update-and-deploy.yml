@@ -55,14 +55,14 @@ jobs:
           # Preserve existing validated data if an upstream government endpoint has temporary maintenance
           python scripts/run_collection.py
 
-      - name: Publish collection provenance without re-running collectors
-        run: python scripts/refresh_collection_metadata.py
-
       - name: Rebuild NLP corpus, policy tracker, signal metrics & search index
         if: github.event_name != 'push' || contains(github.event.head_commit.message, '[refresh-data]')
         run: |
           python scripts/build_nlp_corpus.py
           python scripts/build_analytics_and_tracker.py
+
+      - name: Publish collection provenance without re-running collectors
+        run: python scripts/refresh_collection_metadata.py
 
       - name: Run data integrity & 100-question search verification suite
         if: github.event_name != 'push' || contains(github.event.head_commit.message, '[refresh-data]')
@@ -84,7 +84,7 @@ jobs:
 
       - name: Generate expanded timeline topics & 3.0 topic consistency analyses
         env:
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          ENRICH_TOPIC_AI: "0"
         run: |
           npx vite-node scripts/build_timeline_topics.ts
           npx vite-node scripts/build_topic_analyses.ts
@@ -96,9 +96,14 @@ jobs:
         run: npm run build
 
       - name: Commit updated datasets and production docs/ bundle if changed
+        env:
+          COLLECTED: ${{ github.event_name != 'push' || contains(github.event.head_commit.message, '[refresh-data]') }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/raw/ public/data/ data/processed/ docs/ || true
+          git add -- public/data/ docs/
+          if [ "$COLLECTED" = "true" ]; then
+            git add -u -- data/raw/ data/processed/
+          fi
           git diff --staged --quiet || git commit -m "chore(data): automated presidential speech & policy tracker update"
           git push

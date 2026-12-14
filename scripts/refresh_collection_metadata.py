@@ -1,7 +1,7 @@
 """Refresh only the audit metadata; preserve corpus, quotes and analysis caches."""
 import json
 
-from collection_metadata import collection_metadata
+from collection_metadata import check_documents, collection_metadata
 from raw_store import ROOT
 
 
@@ -10,7 +10,14 @@ def main():
     path = public / "data_transparency.json"
     data = json.loads(path.read_text(encoding="utf-8"))
     docs = json.loads((public / "docs_meta.json").read_text(encoding="utf-8"))["documents"]
-    data.update(collection_metadata(docs))
+    audit = check_documents(docs)
+    if data["counts"]["total_documents"] != audit["documents"]:
+        raise ValueError("published document count mismatch")
+    metadata = collection_metadata(docs)
+    # A metadata-only push cannot become a new corpus generation or collection.
+    for field in ("generated_at", "updated_at", "generation_commit"):
+        metadata.pop(field)
+    data.update(metadata, document_integrity=audit)
     data["collection_period"]["end_date"] = data["source_reference_date"]
     path.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 

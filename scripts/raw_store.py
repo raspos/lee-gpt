@@ -55,11 +55,13 @@ def record_run(source: str, fetched: int, status: str = "ok", note: str = "", ne
         "status": status,
         "note": note,
     })
+    # A skipped or unavailable source must not inherit the previous insertion count.
+    entry.pop("new", None)
     if new is not None:
         entry["new"] = new
     if total is not None:
         entry["total"] = total
-    if status == "ok":
+    if status == "ok" and type(fetched) is int and fetched > 0:
         entry["last_success"] = entry["last_run"]
     log[source] = entry
     LOG_PATH.write_text(json.dumps(log, ensure_ascii=False, indent=2), encoding="utf-8")

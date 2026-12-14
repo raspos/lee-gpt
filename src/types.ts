@@ -366,6 +366,7 @@ export interface DataTransparencyDataset {
   collection_last_attempt_at?: string | null;
   collection_completed_at?: string | null;
   collection_status?: string;
+  source_coverage?: { observed: number; expected: number };
   collection_run?: { url?: string | null; event?: string; schedule?: string | null; note?: string } | null;
   collection_period: {
     start_date: string;
@@ -400,7 +401,8 @@ export interface DataTransparencyDataset {
     last_run?: string | null;
     last_success?: string | null;
     note?: string;
-    fetched?: number;
+    fetched?: number | null;
+    added?: number | null;
   }[];
   limitations_and_exclusions: string[];
   algorithms_and_formulas: {

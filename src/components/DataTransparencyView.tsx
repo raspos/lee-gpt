@@ -33,6 +33,7 @@ export const DataTransparencyView: React.FC<DataTransparencyViewProps> = ({
       <section className="space-y-2 text-sm" aria-label="갱신 시각과 수집 상태">
         <p>공개 데이터 생성: {collectionTime(data.generated_at)}</p>
         <p>수집 절차 종료: {collectionTime(data.collection_completed_at)} · {data.collection_status === 'ok' ? '수집 기록 정상' : data.collection_status === 'partial' ? '일부 출처 갱신 제한' : '전체 수집 완료 여부 확인 필요'}</p>
+        {data.source_coverage && <p>이번 실행에서 수집을 확인한 출처 {data.source_coverage.observed}/{data.source_coverage.expected}개</p>}
         <p>출처별 마지막 수집 기록: {collectionTime(data.collection_last_attempt_at)}</p>
         <p>원자료 최신 기준일: {data.source_reference_date || '기록 없음'} · 검증된 발언 최신일: {data.event_based?.updated_at || '기록 없음'}</p>
         <p className="text-xs text-[#737373]">생성 시각은 새 원자료 수집 성공을 뜻하지 않습니다. 예약은 매일 09:00·21:00 KST이며 GitHub Actions 전달 지연이나 누락이 발생할 수 있습니다.</p>
@@ -40,7 +41,7 @@ export const DataTransparencyView: React.FC<DataTransparencyViewProps> = ({
         {data.collection_run?.note && <p className="text-xs text-[#737373]">{data.collection_run.note}</p>}
         <div className="divide-y divide-[#E5E5E5]">
           {data.collection_logs.map(log => <div key={log.source} className="py-2">
-            <p>{log.source} · {log.status}</p>
+            <p>{log.source} · {log.status}{log.fetched != null && <> · 수집 {log.fetched.toLocaleString()}건</>}{log.added != null && <> · 신규 {log.added.toLocaleString()}건</>}</p>
             <p className="text-xs text-[#737373]">시도: {collectionTime(log.last_run)} · 마지막 성공: {collectionTime(log.last_success)}</p>
             {log.note && <p className="text-xs text-[#737373]">{log.note}</p>}
           </div>)}
