@@ -48,7 +48,7 @@ jobs:
       - name: Collect latest official speeches & ministry follow-up policies (fault-tolerant)
         if: github.event_name != 'push' || contains(github.event.head_commit.message, '[refresh-data]')
         env:
-          BOK_API_KEY: ${{ secrets.BOK_API_KEY }}
+          BOK_API_KEY: ${{ secrets.BOK_API_KEY || secrets.ECOS_API_KEY }}
           KOSIS_API_KEY: ${{ secrets.KOSIS_API_KEY }}
           COLLECTION_SCHEDULE: ${{ github.event.schedule }}
         run: |

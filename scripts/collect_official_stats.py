@@ -8,13 +8,13 @@ with explicit reference period, unit, population, and seasonal adjustment metada
 
 import json
 import os
-import time
+import math
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict, List
 
 import requests
-from raw_store import record_run
+from raw_store import KST, record_run
 
 ROOT = Path(__file__).resolve().parent.parent
 RAW_DIR = ROOT / "data" / "raw"
@@ -22,29 +22,48 @@ RAW_DIR.mkdir(parents=True, exist_ok=True)
 
 
 def load_api_keys() -> Dict[str, str]:
-    keys = {
-        "BOK_API_KEY": os.environ.get("BOK_API_KEY") or os.environ.get("ECOS_API_KEY") or "",
-        "KOSIS_API_KEY": os.environ.get("KOSIS_API_KEY") or "",
-    }
-    # Load from workspace .env files if not in environment
-    env_candidates = [
-        ROOT.parent / "KEconomy_MCP_20261026_v2" / "k-economy-mcp" / ".env",
-        ROOT.parent / "gaemi-index" / ".env",
-        ROOT.parent / "K-GDPNow" / ".env",
-    ]
-    for env_path in env_candidates:
-        if env_path.exists():
-            for line in env_path.read_text(encoding="utf-8", errors="ignore").splitlines():
-                line = line.strip()
-                if not line or line.startswith("#") or "=" not in line:
-                    continue
-                k, v = line.split("=", 1)
-                k, v = k.strip(), v.strip()
-                if k in ("BOK_API_KEY", "ECOS_API_KEY") and not keys["BOK_API_KEY"]:
-                    keys["BOK_API_KEY"] = v
-                elif k == "KOSIS_API_KEY" and not keys["KOSIS_API_KEY"]:
-                    keys["KOSIS_API_KEY"] = v
-    return keys
+    # Never inspect other projects' development secrets or copy them into Actions.
+    return {"BOK_API_KEY": (os.environ.get("BOK_API_KEY") or os.environ.get("ECOS_API_KEY") or "").strip()}
+
+
+# Verified against ECOS metadata and complete monthly responses. Other indicators
+# include hand-curated benchmarks and must not be overwritten by a different series.
+MONTHLY = {
+    "stat_base_rate": ("722Y001", "0101000", "한국은행 기준금리", "연%"),
+    "stat_cpi": ("901Y009", "0", "총지수", "2020=100"),
+    "stat_exports": ("901Y092", "E100", "수출금액 합계", "천달러"),
+}
+
+
+def period(month_number):
+    year, index = divmod(month_number, 12)
+    return f"{year:04d}{index + 1:02d}"
+
+
+def validated_monthly(item, response, first, last):
+    stat, code, name, unit = MONTHLY[item["stat_id"]]
+    if (item["stat_code"], item["item1"], item["cycle"]) != (stat, code, "M"):
+        return []
+    ordered = sorted(response, key=lambda row: str(row.get("period")))
+    if len(ordered) < 12:
+        return []
+    previous = None
+    for row in ordered:
+        key = str(row.get("period"))
+        if not (len(key)==6 and key.isdigit() and first <= key <= last and 1 <= int(key[4:]) <= 12):
+            return []
+        position = int(key[:4])*12 + int(key[4:])
+        if previous is not None and position != previous+1:
+            return []
+        previous = position
+        if row.get("item_name") != name or row.get("unit") != unit:
+            return []
+        try:
+            if not math.isfinite(float(row["value"])):
+                return []
+        except (KeyError, ValueError, TypeError):
+            return []
+    return ordered[-12:]
 
 
 def fetch_ecos_series(api_key: str, stat_code: str, cycle: str, start: str, end: str, item1: str = "", item2: str = "") -> List[Dict[str, Any]]:
@@ -57,22 +76,27 @@ def fetch_ecos_series(api_key: str, stat_code: str, cycle: str, start: str, end:
         parts.append(item2)
     url = "https://ecos.bok.or.kr/api/" + "/".join(parts)
     try:
-        r = requests.get(url, timeout=15)
-        if r.status_code == 200:
-            data = r.json()
-            rows = data.get("StatisticSearch", {}).get("row", [])
-            return [
-                {
-                    "period": row.get("TIME"),
-                    "value": row.get("DATA_VALUE"),
-                    "unit": row.get("UNIT_NAME"),
-                    "item_name": row.get("ITEM_NAME1"),
-                }
-                for row in rows
-            ]
-    except Exception as e:
-        print(f"  ECOS fetch warning ({stat_code}/{item1}): {e}")
-    return []
+        r = requests.get(url, timeout=15, allow_redirects=False)
+        if r.status_code in (401, 403, 429):
+            raise PermissionError("ECOS stopped after authentication or quota response")
+        if r.status_code != 200:
+            return []
+        data = r.json()
+        if (data.get("RESULT") or {}).get("CODE") in {"INFO-100", "ERROR-100"}:
+            raise PermissionError("ECOS rejected request")
+        result = data.get("StatisticSearch") or {}
+        rows = result.get("row") or []
+        if int(result.get("list_total_count", -1)) != len(rows):
+            return []
+        if any(row.get("STAT_CODE") != stat_code or row.get("ITEM_CODE1") != item1 or
+               any(row.get(f"ITEM_CODE{k}") for k in (2, 3, 4)) for row in rows):
+            return []
+        return [{"period": row["TIME"], "value": row["DATA_VALUE"], "unit": row["UNIT_NAME"],
+                 "item_name": row["ITEM_NAME1"]} for row in rows]
+    except (requests.RequestException, ValueError, TypeError, KeyError, AttributeError):
+        # ECOS URLs include the key. No exception text or URL may reach the public log.
+        print(f"ECOS request failed ({stat_code}/{item1})")
+        return []
 
 
 def collect_official_statistics() -> List[Dict[str, Any]]:
@@ -312,37 +336,44 @@ def collect_official_statistics() -> List[Dict[str, Any]]:
         },
     ]
 
-    # Load local K-GDPNow / debt-watch verified ECOS data if available to enrich series
+    previous = {item["stat_id"]: item for item in existing}
+    if len(previous) != len(existing):
+        raise ValueError("duplicate statistic ID")
+    now = datetime.now(KST)
+    current = now.year * 12 + now.month - 1
+    first, last = period(current - 15), period(current - 1)
+    refreshed = []
     for item in ecos_queries:
-        series = []
-        if item["stat_code"] and bok_key:
-            series = fetch_ecos_series(
-                bok_key,
-                item["stat_code"],
-                item["cycle"],
-                item["start"],
-                item["end"],
-                item["item1"],
-            )
-        item["official_series"] = series[-12:] if series else []
-        print(f"  - {item['category']} ({item['indicator_name']}): fetched {len(item['official_series'])} data points")
-
-    # API failures preserve existing series; never manufacture a successful refresh.
-    previous = {item['stat_id']: item for item in existing}
-    fetched = sum(len(item['official_series']) for item in ecos_queries)
-    missing = sum(not item['official_series'] for item in ecos_queries)
-    for item in ecos_queries:
-        if not item['official_series']:
-            item['official_series'] = previous.get(item['stat_id'], {}).get('official_series', [])
-    record_run('공식 통계 (ECOS)', fetched, 'partial' if missing else 'ok',
-               f'API 미수집 지표 {missing}개는 기존 자료 보존. KOSIS 직접 수집은 구현되지 않았습니다.',
-               total=len(ecos_queries))
-
-    (RAW_DIR / "official_statistics.json").write_text(
-        json.dumps(ecos_queries, ensure_ascii=False, indent=2), encoding="utf-8"
-    )
-    print(f"[Stats] Saved {len(ecos_queries)} official statistical benchmark series")
-    return ecos_queries
+        item["official_series"] = []
+        if item["stat_id"] not in MONTHLY:
+            continue
+        try:
+            response = fetch_ecos_series(bok_key, item["stat_code"], "M", first, last, item["item1"])
+        except PermissionError:
+            print("ECOS authorization or usage limit reached. No further requests.")
+            break
+        values = validated_monthly(item, response, first, last)
+        prior = previous.get(item["stat_id"], item)
+        old = prior.get("official_series", [])
+        if not values or (old and values[-1]["period"] < max(str(r["period"]) for r in old)):
+            continue
+        if old and any(r.get("unit") != MONTHLY[item["stat_id"]][3] for r in old):
+            continue
+        prior.update(official_series=values, start=values[0]["period"], end=values[-1]["period"],
+                     unit=values[-1]["unit"], retrieved_at=now.isoformat(timespec="seconds"),
+                     collection_method="ECOS StatisticSearch", observation_status="upstream_response_only")
+        previous[item["stat_id"]] = prior
+        refreshed.append(item["stat_id"])
+    out = [previous.get(i["stat_id"], i) for i in ecos_queries]
+    out += [i for i in existing if i["stat_id"] not in {v["stat_id"] for v in out}]
+    if refreshed:
+        target = existing_path.with_suffix(".json.tmp")
+        target.write_text(json.dumps(out, ensure_ascii=False, indent=2, allow_nan=False), encoding="utf-8")
+        target.replace(existing_path)
+    record_run("공식 통계 (ECOS)", len(refreshed)*12, "partial",
+               f"월별 계열 {len(refreshed)}/{len(MONTHLY)} 검증. 전체 지표 {len(out)}개 중 나머지는 보존. "
+               + "KOSIS 별도 수집 미연결. " + ", ".join(refreshed), total=len(out))
+    return out
 
 
 if __name__ == "__main__":

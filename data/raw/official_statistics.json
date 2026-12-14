@@ -57,19 +57,95 @@
     "stat_id": "stat_cpi",
     "category": "물가상승률",
     "policy_major": "경제",
-    "indicator_name": "소비자물가지수(CPI) 및 등락률",
+    "indicator_name": "소비자물가지수(CPI) 총지수",
     "source_org": "통계청 KOSIS / 한국은행 ECOS (901Y009)",
     "source_url": "https://ecos.bok.or.kr/",
     "stat_code": "901Y009",
     "cycle": "M",
-    "start": "202501",
-    "end": "202610",
+    "start": "202512",
+    "end": "202611",
     "item1": "0",
-    "unit": "2020=100 (전년동월비 %)",
+    "unit": "2020=100",
     "population": "전국 가구 소비지출 대표 품목 (458개 품목)",
-    "seasonal_adjustment": "원계열 (전년동월대비 증감률 기준)",
+    "seasonal_adjustment": "원계열 지수 수준",
     "comparison_caution": "총지수 물가상승률과 체감 생활물가지수·신선식품지수는 대상 품목 모집단이 다르므로 발언 맥락(장바구니 물가 vs 소비자물가 총지수)을 구분해 비교해야 합니다.",
-    "official_series": []
+    "official_series": [
+      {
+        "period": "202512",
+        "value": "117.57",
+        "unit": "2020=100",
+        "item_name": "총지수"
+      },
+      {
+        "period": "202601",
+        "value": "118.03",
+        "unit": "2020=100",
+        "item_name": "총지수"
+      },
+      {
+        "period": "202602",
+        "value": "118.4",
+        "unit": "2020=100",
+        "item_name": "총지수"
+      },
+      {
+        "period": "202603",
+        "value": "118.8",
+        "unit": "2020=100",
+        "item_name": "총지수"
+      },
+      {
+        "period": "202604",
+        "value": "119.37",
+        "unit": "2020=100",
+        "item_name": "총지수"
+      },
+      {
+        "period": "202605",
+        "value": "119.92",
+        "unit": "2020=100",
+        "item_name": "총지수"
+      },
+      {
+        "period": "202606",
+        "value": "119.99",
+        "unit": "2020=100",
+        "item_name": "총지수"
+      },
+      {
+        "period": "202607",
+        "value": "119.77",
+        "unit": "2020=100",
+        "item_name": "총지수"
+      },
+      {
+        "period": "202608",
+        "value": "120.05",
+        "unit": "2020=100",
+        "item_name": "총지수"
+      },
+      {
+        "period": "202609",
+        "value": "120.43",
+        "unit": "2020=100",
+        "item_name": "총지수"
+      },
+      {
+        "period": "202610",
+        "value": "120.73",
+        "unit": "2020=100",
+        "item_name": "총지수"
+      },
+      {
+        "period": "202611",
+        "value": "120.4",
+        "unit": "2020=100",
+        "item_name": "총지수"
+      }
+    ],
+    "retrieved_at": "2026-12-14T08:09:46.172Z",
+    "collection_method": "korean_newsroom_https ECOS",
+    "observation_status": "upstream_response_only"
   },
   {
     "stat_id": "stat_base_rate",
@@ -80,14 +156,90 @@
     "source_url": "https://ecos.bok.or.kr/",
     "stat_code": "722Y001",
     "cycle": "M",
-    "start": "202501",
-    "end": "202610",
+    "start": "202512",
+    "end": "202611",
     "item1": "0101000",
-    "unit": "연 %",
+    "unit": "연%",
     "population": "한국은행 금융통화위원회 결정 정책금리",
     "seasonal_adjustment": "해당 없음 (정책 결정치)",
     "comparison_caution": "한국은행 기준금리와 시중은행 주택담보대출·중소기업 대출금리(예대금리차 포함)는 가산금리·조달비용이 포함되므로 동일 지표로 비교하지 않습니다.",
-    "official_series": []
+    "official_series": [
+      {
+        "period": "202512",
+        "value": "2.5",
+        "unit": "연%",
+        "item_name": "한국은행 기준금리"
+      },
+      {
+        "period": "202601",
+        "value": "2.5",
+        "unit": "연%",
+        "item_name": "한국은행 기준금리"
+      },
+      {
+        "period": "202602",
+        "value": "2.5",
+        "unit": "연%",
+        "item_name": "한국은행 기준금리"
+      },
+      {
+        "period": "202603",
+        "value": "2.5",
+        "unit": "연%",
+        "item_name": "한국은행 기준금리"
+      },
+      {
+        "period": "202604",
+        "value": "2.5",
+        "unit": "연%",
+        "item_name": "한국은행 기준금리"
+      },
+      {
+        "period": "202605",
+        "value": "2.5",
+        "unit": "연%",
+        "item_name": "한국은행 기준금리"
+      },
+      {
+        "period": "202606",
+        "value": "2.5",
+        "unit": "연%",
+        "item_name": "한국은행 기준금리"
+      },
+      {
+        "period": "202607",
+        "value": "2.75",
+        "unit": "연%",
+        "item_name": "한국은행 기준금리"
+      },
+      {
+        "period": "202608",
+        "value": "3",
+        "unit": "연%",
+        "item_name": "한국은행 기준금리"
+      },
+      {
+        "period": "202609",
+        "value": "3",
+        "unit": "연%",
+        "item_name": "한국은행 기준금리"
+      },
+      {
+        "period": "202610",
+        "value": "3",
+        "unit": "연%",
+        "item_name": "한국은행 기준금리"
+      },
+      {
+        "period": "202611",
+        "value": "3.25",
+        "unit": "연%",
+        "item_name": "한국은행 기준금리"
+      }
+    ],
+    "retrieved_at": "2026-12-14T08:06:47.328Z",
+    "collection_method": "korean_newsroom_https ECOS",
+    "observation_status": "upstream_response_only"
   },
   {
     "stat_id": "stat_household_debt",
@@ -165,19 +317,95 @@
     "stat_id": "stat_exports",
     "category": "수출입",
     "policy_major": "외교·통상",
-    "indicator_name": "통관 기준 수출입 총괄 (수출금액 및 무역수지)",
+    "indicator_name": "통관 기준 월별 수출금액 합계",
     "source_org": "관세청 / 산업통상자원부 / 한국은행 ECOS (901Y092)",
     "source_url": "https://ecos.bok.or.kr/",
     "stat_code": "901Y092",
     "cycle": "M",
-    "start": "202501",
+    "start": "202511",
     "end": "202610",
     "item1": "E100",
-    "unit": "천달러 (연간 누계 억 달러·조 달러 환산)",
+    "unit": "천달러",
     "population": "관세선 통과 통관 기준 수출 화물 전체",
-    "seasonal_adjustment": "원계열 (잠정치 추후 확정 보정 가능)",
+    "seasonal_adjustment": "원계열 월별 금액",
     "comparison_caution": "관세청 통관 기준 수출액과 한국은행 국제수지표(BOP) 상품수출은 소유권 이전 시점과 가공무역 포함 범위가 다릅니다.",
-    "official_series": []
+    "official_series": [
+      {
+        "period": "202511",
+        "value": "60752618",
+        "unit": "천달러",
+        "item_name": "수출금액 합계"
+      },
+      {
+        "period": "202512",
+        "value": "69513624",
+        "unit": "천달러",
+        "item_name": "수출금액 합계"
+      },
+      {
+        "period": "202601",
+        "value": "65844615",
+        "unit": "천달러",
+        "item_name": "수출금액 합계"
+      },
+      {
+        "period": "202602",
+        "value": "67644969",
+        "unit": "천달러",
+        "item_name": "수출금액 합계"
+      },
+      {
+        "period": "202603",
+        "value": "87363741",
+        "unit": "천달러",
+        "item_name": "수출금액 합계"
+      },
+      {
+        "period": "202604",
+        "value": "85715697",
+        "unit": "천달러",
+        "item_name": "수출금액 합계"
+      },
+      {
+        "period": "202605",
+        "value": "87523786",
+        "unit": "천달러",
+        "item_name": "수출금액 합계"
+      },
+      {
+        "period": "202606",
+        "value": "101928035",
+        "unit": "천달러",
+        "item_name": "수출금액 합계"
+      },
+      {
+        "period": "202607",
+        "value": "99218968",
+        "unit": "천달러",
+        "item_name": "수출금액 합계"
+      },
+      {
+        "period": "202608",
+        "value": "98250847",
+        "unit": "천달러",
+        "item_name": "수출금액 합계"
+      },
+      {
+        "period": "202609",
+        "value": "121272980",
+        "unit": "천달러",
+        "item_name": "수출금액 합계"
+      },
+      {
+        "period": "202610",
+        "value": "115375457",
+        "unit": "천달러",
+        "item_name": "수출금액 합계"
+      }
+    ],
+    "retrieved_at": "2026-12-14T08:09:49.873Z",
+    "collection_method": "korean_newsroom_https ECOS",
+    "observation_status": "upstream_response_only"
   },
   {
     "stat_id": "stat_employment_rate",
