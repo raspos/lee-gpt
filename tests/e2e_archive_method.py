@@ -63,6 +63,23 @@ def archive_page(page, url):
     page.get_by_role('tab', name='국무회의', exact=True).click()
     expect(staff).to_have_count(0)
     page.get_by_role('tab', name='전체', exact=True).click()
+    page.get_by_role('tab', name='공식 SNS', exact=True).click()
+    for term, pid in [
+        ('교육계도 예외가 아닙니다', '2126093833733828866'),
+        ('주요수출품목 20개중 18개', '2117080169869676851'),
+        ('불공정한 비정상이 또하나', '2114688615611810294'),
+    ]:
+        search.fill(term)
+        row = page.get_by_role('listitem').filter(has_text=term)
+        expect(row.locator(f'a[href="https://x.com/Jaemyung_Lee/status/{pid}"]')).to_have_count(1)
+    search.fill('엄빠의 마음으로')
+    post = page.get_by_role('listitem').filter(has_text='모두아이').first
+    expect(post).to_contain_text('2026년 12월 15일')
+    post.get_by_role('button', name=re.compile('공식 SNS 보기')).click()
+    expect(dialog).to_contain_text('대통령 직접 작성물')
+    expect(dialog.locator('a[href="https://x.com/Jaemyung_Lee/status/2132708666348634565"]').first).to_be_visible()
+    dialog.get_by_role('button', name='닫기', exact=True).click()
+    page.get_by_role('tab', name='전체', exact=True).click()
     search.fill('상생배달앱')
     expect(page.get_by_role('listitem').filter(has_text='2026년 12월 14일')).to_have_count(0)
     page.get_by_role('tab', name='언론 보도', exact=True).click()
@@ -98,6 +115,9 @@ def method_page(page, url, data):
         tr = table.get_by_role('row').filter(has=page.get_by_text(row['source'], exact=True))
         expect(tr).to_contain_text(f"{row['documents']:,}")
         expect(tr).to_contain_text(row['latest'])
+        if row['source'] == '대통령 공식 X':
+            expect(tr).to_contain_text("공개 링크 대조")
+            expect(tr).to_contain_text("CSV 가져오기")
     latest = next(r['latest'] for r in s['raw_by_source'] if r['source'] == '대통령 공식 X')
     expect(main).to_contain_text(f'공식 X 원본의 최신 자료일은 {latest}')
     expect(main).to_contain_text('AI 심층 분석')

@@ -246,8 +246,7 @@ def collect_president_go_kr() -> Dict[str, Any]:
     print(f"  Found {len(sns_list)} SNS items on president.go.kr")
     # Fetch details for recent posts (or use CONTENTS from list if complete, fetch detail when len >= 500 or SUBJECT present)
     sns_out = []
-    # To get complete text for SNS posts on president.go.kr, let's fetch details for posts from 2026-10-01 onwards
-    # (since X API v2 archive covers 2025-06-04 to 2026-10-12 with 1,051 full posts, and president.go.kr/social-media covers through 2026-11-25!)
+    # Treat the SNS board separately. It does not supply X post IDs.
     # 증분 수집: 이미 저장된 게시물(bbs_cd)은 다시 받지 않는다
     stored_ids = set()
     try:

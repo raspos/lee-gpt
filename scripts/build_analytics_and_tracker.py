@@ -30,9 +30,10 @@ CHUNKS_DIR.mkdir(parents=True, exist_ok=True)
 
 INAUGURATION_DATE = "2025-06-04"
 from raw_store import today_kst  # noqa: E402
+from x_text import excluded_x_reason
 from collection_metadata import collection_metadata  # noqa: E402
 
-# 실행일(KST) 기준. 정책 이행 추적의 수기 검증일은 별도 상수로 둔다
+# 기본값은 실행일(KST). 전체 재생성에서는 원자료 최신일을 집계 기준으로 사용한다.
 REFERENCE_TODAY = today_kst()
 TRACKER_VERIFIED_DATE = "2026-11-29"
 
@@ -751,7 +752,9 @@ def build_signal_analytics(docs: List[Dict[str, Any]], paras: List[Dict[str, Any
                 (ref_dt - timedelta(days=179)).strftime("%Y-%m-%d"), (ref_dt - timedelta(days=90)).strftime("%Y-%m-%d"), "최근 90일"),
         "180d": ((ref_dt - timedelta(days=179)).strftime("%Y-%m-%d"), REFERENCE_TODAY,
                  (ref_dt - timedelta(days=359)).strftime("%Y-%m-%d"), (ref_dt - timedelta(days=180)).strftime("%Y-%m-%d"), "최근 180일"),
-        "2026": ("2026-01-01", REFERENCE_TODAY, "2025-06-04", "2025-12-31", "올해 (2026년)"),
+        str(ref_dt.year): (f"{ref_dt.year}-01-01", REFERENCE_TODAY,
+                           max(INAUGURATION_DATE, f"{ref_dt.year - 1}-01-01"),
+                           f"{ref_dt.year - 1}-12-31", f"올해 ({ref_dt.year}년)"),
         "all": (INAUGURATION_DATE, REFERENCE_TODAY, INAUGURATION_DATE, REFERENCE_TODAY, "취임 이후 전체"),
     }
 
@@ -1200,6 +1203,9 @@ def build_data_transparency(docs: List[Dict[str, Any]], paras: List[Dict[str, An
     by_month = Counter(d["speech_date"][:7] for d in docs)
     by_type = Counter(d["speech_type"] for d in docs)
     by_cat = Counter(c for d in docs for c in d["policy_major"])
+    x_file = RAW_DIR / "official_x_posts.json"
+    x_rows = json.loads(x_file.read_text(encoding="utf-8")) if x_file.exists() else []
+    x_omitted = Counter(excluded_x_reason(row) for row in x_rows)
     merged_dups = sum(1 for d in docs if d.get("is_duplicate_merged"))
 
     return {
@@ -1230,6 +1236,10 @@ def build_data_transparency(docs: List[Dict[str, Any]], paras: List[Dict[str, An
         "by_speech_type": [{"speech_type": k, "count": v} for k, v in by_type.most_common()],
         "by_category": [{"category": k, "count": v} for k, v in by_cat.most_common()],
         "limitations_and_exclusions": [
+            "공식 X는 기존 보관 자료와 공개 목록에서 주소를 찾은 뒤 X 공식 임베드로 대조한 글을 포함합니다. "
+            "외부 목록의 해설이나 전재 본문은 발언으로 수집하지 않습니다. "
+            f"원자료 중 불완전한 임베드 {x_omitted['incomplete_embed']}건, 비서실 등 별도 작성 공지 "
+            f"{x_omitted['staff_notice']}건을 문서 중복 제거 전에 제외했습니다. 링크를 찾지 못했거나 긴 글이 잘린 경우 수집 공백이 남습니다.",
             "2025년 6월 4일 제21대 대통령 취임 이전(성남시장, 경기도지사, 국회의원, 당대표, 대선 후보 시절)의 모든 발언과 자료는 수집 및 검색 대상에서 100% 제외했습니다.",
             "비공개 참모 회의나 비보도 전제 간담회 등 공식 발표되지 않은 비공개 발언은 포함하지 않으며, 청와대·정책브리핑·공식 SNS와 연합뉴스가 보도한 발언을 구분해 포함합니다.",
             "대통령실 대변인의 배경 설명이나 국무위원·장관·참석자의 단독 발언이 대통령의 직접 발언으로 오인되지 않도록 문단 단위 화자 분리 규칙을 적용해 분리·제외했습니다.",
@@ -1358,6 +1368,7 @@ def build_frontend_search_and_chunks(docs: List[Dict[str, Any]], paras: List[Dic
 
 
 def main():
+    global REFERENCE_TODAY
     t0 = time.time()
     taxonomy = json.loads((ROOT / "data" / "policy_taxonomy.json").read_text(encoding="utf-8"))
     docs = json.loads((PROC_DIR / "documents.json").read_text(encoding="utf-8"))
@@ -1365,6 +1376,9 @@ def main():
     followup_docs = json.loads((RAW_DIR / "ministry_followup_docs.json").read_text(encoding="utf-8")) if (RAW_DIR / "ministry_followup_docs.json").exists() else []
     official_stats = json.loads((RAW_DIR / "official_statistics.json").read_text(encoding="utf-8")) if (RAW_DIR / "official_statistics.json").exists() else []
 
+    # A historical X backfill, including one that runs past midnight, must not
+    # shift the 7/30-day cutoffs when no newer statements were collected.
+    REFERENCE_TODAY = min(today_kst(), max(d["speech_date"] for d in docs))
     print("[1/5] Building Policy Implementation Tracker (TRACKER)...")
     tracker_data = build_policy_tracker(docs, paras, followup_docs)
     (PUBLIC_DATA_DIR / "tracker.json").write_text(json.dumps(tracker_data, ensure_ascii=False, indent=2), encoding="utf-8")

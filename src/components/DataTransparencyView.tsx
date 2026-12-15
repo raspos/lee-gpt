@@ -48,10 +48,10 @@ export const DataTransparencyView: React.FC<DataTransparencyViewProps> = ({
         </p>
         <div className="divide-y divide-[#E5E5E5]">
           {data.collection_logs.map(log => <div key={log.source} className="py-2">
-            <p>{log.source} · {log.status}{log.fetched != null && <> · 수집 {log.fetched.toLocaleString()}건</>}{log.added != null && <> · 신규 {log.added.toLocaleString()}건</>}</p>
+            <p>{log.source === '대통령 공식 X' ? '대통령 공식 X (기존 CSV 가져오기)' : log.source} · {log.status}{log.fetched != null && <> · 수집 {log.fetched.toLocaleString()}건</>}{log.added != null && <> · 신규 {log.added.toLocaleString()}건</>}</p>
             <p className="text-xs text-[#737373]">시도: {collectionTime(log.last_run)} · 마지막 성공: {collectionTime(log.last_success)}</p>
             {log.observation !== 'observed' && <p className="text-xs font-medium">이번 실행에서 새 자료 미확보 · {log.last_success ? '마지막 성공 이후 수집 공백 가능' : '성공 기록 없음'}</p>}
-            {log.note && <p className="text-xs text-[#737373]">{log.note}</p>}
+            {log.note && <p className="text-xs text-[#737373] [overflow-wrap:anywhere]">{log.note}</p>}
           </div>)}
         </div>
       </section>

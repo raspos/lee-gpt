@@ -104,15 +104,26 @@ export const EventTransparency: React.FC<{ s: EventBasedSummary }> = ({ s }) => 
             </thead>
             <tbody>
               {s.raw_by_source.map((r) => {
-                const log = s.collection_log[r.source];
+                const sources = r.source === '대통령 공식 X'
+                  ? [['공개 링크 대조', '대통령 공식 X (공개 링크·원문 확인)'], ['CSV 가져오기', r.source]]
+                  : [['', r.source]];
                 return (
                   <tr key={r.source} className="align-top">
                     <td className="py-2 pr-3 border-b border-[#F0F0F0]">{r.source}</td>
                     <td className="py-2 pr-3 border-b border-[#F0F0F0] tabular-nums">{r.documents.toLocaleString()}</td>
                     <td className="py-2 pr-3 border-b border-[#F0F0F0]">{r.latest}</td>
                     <td className="py-2 border-b border-[#F0F0F0] text-[#525252]">
-                      {log ? `${collectionTime(log.last_run)} · ${log.status === 'ok' ? '수집 기록 있음' : log.status === 'unavailable' ? '수집 불가' : log.status === 'empty' ? '가져온 자료 없음' : '수집 상태 확인 필요'}` : '기록 없음'}
-                      {log?.note ? <div className="text-[12px] text-[#9A9A9A]">{log.note}</div> : null}
+                      {sources.map(([label, name]) => {
+                        const log = s.collection_log[name];
+                        const status = log?.status === 'ok' ? '수집 ' + log.fetched + '건'
+                          : log?.status === 'unavailable' ? '수집 불가'
+                          : log?.status === 'empty' ? '가져온 자료 없음' : '수집 상태 확인 필요';
+                        return <div key={name} className="break-words">
+                          {label && <strong>{label} · </strong>}
+                          {log ? collectionTime(log.last_run) + ' · ' + status : '기록 없음'}
+                          {!label && log?.note && <p className="text-xs text-neutral-600">{log.note}</p>}
+                        </div>;
+                      })}
                     </td>
                   </tr>
                 );
