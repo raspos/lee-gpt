@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-14",
+  "updated_at": "2026-12-15",
   "verification_principle": "대통령이 언급한 수치와 한국은행 ECOS·통계청 KOSIS 등 공식 통계의 기준 시점, 단위, 모집단, 계절조정 여부를 나란히 비교합니다. 통계의 정의나 기준 시점이 다를 경우 직접적인 단순 수치 비교를 피하며, 자동 대조 결과를 곧바로 ‘사실’ 또는 ‘거짓’으로 판정하지 않고 사용자가 발언 원문과 공식 통계 원문을 직접 대조·검증할 수 있도록 제공합니다.",
   "indicators": [
     {
@@ -57,6 +57,32 @@
       ],
       "matched_presidential_statements": [
         {
+          "doc_id": "DOC-20261215-3203",
+          "paragraph_id": "DOC-20261215-3203-P09",
+          "speech_date": "2026-12-15",
+          "title": "李대통령 \"3대메가 과감히 투자…규제혁신으로 도전문턱 낮춰야\"",
+          "event_name": "李대통령 \"3대메가 과감히 투자…규제혁신으로 도전문턱 낮춰야\"",
+          "statement_text": "그러면서 \"도널드 트럼프 미국 대통령께서 추진하는 과감한 규제 개혁으로 미국은 올해 3분기 4%를 웃도는 높은 경제성장률을 보이고 있다\"고 평가했다.",
+          "extracted_numbers": [
+            "4%"
+          ],
+          "url": "https://www.yna.co.kr/view/AKR20261214177700001",
+          "source_org": "연합뉴스 (대통령 발언 보도)"
+        },
+        {
+          "doc_id": "DOC-20261215-3204",
+          "paragraph_id": "DOC-20261215-3204-P07",
+          "speech_date": "2026-12-15",
+          "title": "12/14(월) G20 정상회의 세션1 발언문",
+          "event_name": "G20 정상회의 세션1 발언문",
+          "statement_text": "트럼프 대통령께서 추진하신 과감한 규제 개혁으로 미국은 올해 3분기 4%를 웃도는 높은 경제성장률을 보이고 있습니다. 한국도 로봇, 자율주행 자동차, 바이오 등 신산업 분야의 불합리한 규제를 과감하게 개선하는 한편, 규제 샌드박스를 통해 신기술의 도입과 상용화를 추진하고 있습니다.",
+          "extracted_numbers": [
+            "4%"
+          ],
+          "url": "https://www.president.go.kr/speeches/8R8JLYMn",
+          "source_org": "대통령실 홈페이지 (연설문)"
+        },
+        {
           "doc_id": "DOC-20261201-2954",
           "paragraph_id": "DOC-20261201-2954-P03",
           "speech_date": "2026-12-01",
@@ -109,37 +135,6 @@
           ],
           "url": "https://www.yna.co.kr/view/AKR20261123019351001",
           "source_org": "연합뉴스 (대통령 발언 보도)"
-        },
-        {
-          "doc_id": "DOC-20261118-0091",
-          "paragraph_id": "DOC-20261118-0091-P05",
-          "speech_date": "2026-11-18",
-          "title": "11/18(수) APEC CEO SUMMIT 특별연설",
-          "event_name": "APEC CEO SUMMIT 특별연설",
-          "statement_text": "1989년 APEC 출범 당시와 비교하면, APEC의 경제 규모는 약 6배, 상품 교역 규모는 약 10배까지 커졌습니다. 2024년 기준으로, APEC은 세계 GDP의 약 61%, 세계 교역의 약 46%를 차지할 정도로 성장했습니다.",
-          "extracted_numbers": [
-            "1989년",
-            "6배",
-            "10배",
-            "61%",
-            "46%"
-          ],
-          "url": "https://www.president.go.kr/speeches/cm4HXOZ1",
-          "source_org": "대통령실 홈페이지 (연설문)"
-        },
-        {
-          "doc_id": "DOC-20261118-0094",
-          "paragraph_id": "DOC-20261118-0094-P02",
-          "speech_date": "2026-11-18",
-          "title": "경주에서 시작한 아태지역의 미래, 선전에서 이어가겠습니다",
-          "event_name": "경주에서 시작한 아태지역의 미래, 선전에서 이어가겠습니다",
-          "statement_text": "APEC은 세계 GDP의 약 61%, 세계 교역의 절반가량을 차지하는 아태지역 최대 경제협력체입니다. 우리나라 교역의 70% 이상이 APEC 회원들과 이루어지는 만큼, 아태지역의 안정과 번영은 곧 우리 경제의 미래와 직결됩니다.",
-          "extracted_numbers": [
-            "61%",
-            "70%"
-          ],
-          "url": "https://www.president.go.kr/social-media/p1WOIc0N",
-          "source_org": "대통령 공식 SNS (청와대 아카이브)"
         }
       ]
     },
@@ -233,6 +228,9 @@
           "item_name": "총지수"
         }
       ],
+      "retrieved_at": "2026-12-14T08:09:46.172Z",
+      "collection_method": "korean_newsroom_https ECOS",
+      "observation_status": "upstream_response_only",
       "matched_presidential_statements": [
         {
           "doc_id": "DOC-20260929-0602",
@@ -312,10 +310,7 @@
           "url": "https://www.president.go.kr/social-media/iN6hdjIg",
           "source_org": "대통령 공식 SNS (청와대 아카이브)"
         }
-      ],
-      "retrieved_at": "2026-12-14T08:09:46.172Z",
-      "collection_method": "korean_newsroom_https ECOS",
-      "observation_status": "upstream_response_only"
+      ]
     },
     {
       "stat_id": "stat_base_rate",
@@ -407,6 +402,9 @@
           "item_name": "한국은행 기준금리"
         }
       ],
+      "retrieved_at": "2026-12-14T08:06:47.328Z",
+      "collection_method": "korean_newsroom_https ECOS",
+      "observation_status": "upstream_response_only",
       "matched_presidential_statements": [
         {
           "doc_id": "DOC-20261208-3023",
@@ -487,10 +485,7 @@
           "url": "https://www.yna.co.kr/view/AKR20261130019351001",
           "source_org": "연합뉴스 (대통령 발언 보도)"
         }
-      ],
-      "retrieved_at": "2026-12-14T08:06:47.328Z",
-      "collection_method": "korean_newsroom_https ECOS",
-      "observation_status": "upstream_response_only"
+      ]
     },
     {
       "stat_id": "stat_household_debt",
@@ -826,6 +821,9 @@
           "item_name": "수출금액 합계"
         }
       ],
+      "retrieved_at": "2026-12-14T08:09:49.873Z",
+      "collection_method": "korean_newsroom_https ECOS",
+      "observation_status": "upstream_response_only",
       "matched_presidential_statements": [
         {
           "doc_id": "DOC-20261214-3199",
@@ -905,10 +903,7 @@
           "url": "https://www.president.go.kr/speeches/YnWL3lTe",
           "source_org": "대통령실 홈페이지 (연설문)"
         }
-      ],
-      "retrieved_at": "2026-12-14T08:09:49.873Z",
-      "collection_method": "korean_newsroom_https ECOS",
-      "observation_status": "upstream_response_only"
+      ]
     },
     {
       "stat_id": "stat_employment_rate",

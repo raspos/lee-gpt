@@ -1,11 +1,11 @@
 {
-  "started_at": "2026-12-14T12:26:27+09:00",
-  "completed_at": "2026-12-14T12:54:14+09:00",
+  "started_at": "2026-12-15T18:39:49+09:00",
+  "completed_at": "2026-12-15T19:08:36+09:00",
   "status": "partial",
   "event": "schedule",
   "schedule": "0 0,12 * * *",
-  "commit": "fc567df3211bbf43605d1ca74fee79a1e61a6e94",
-  "url": "https://github.com/raspos/lee-gpt/actions/runs/49205286590",
+  "commit": "907ab518ec0ded79b5caa790dcd4849340b5d626",
+  "url": "https://github.com/raspos/lee-gpt/actions/runs/49509982638",
   "collectors": [
     {
       "script": "collect_speeches.py",
