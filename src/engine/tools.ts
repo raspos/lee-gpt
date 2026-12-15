@@ -345,7 +345,7 @@ export function createTools(index: EngineIndex) {
         const cut=shift(to,-89);const older=hs.filter(h=>h.e.date<cut);const recent=hs.filter(h=>h.e.date>=cut);
         const ev = pickEvidence(
           change
-            ? [{ hits: chrono.slice(0, Math.ceil(chrono.length / 2)).sort(byScore), n: 9 }, { hits: chrono.slice(Math.ceil(chrono.length / 2)).sort(byScore), n: 9 }, { hits: [...hs].sort(byScore), n: 6 }]
+            ? [{ hits: [chrono[0], chrono[chrono.length - 1]], n: 2 }, { hits: chrono.slice(0, Math.ceil(chrono.length / 2)).sort(byScore), n: 8 }, { hits: chrono.slice(Math.ceil(chrono.length / 2)).sort(byScore), n: 8 }, { hits: [...hs].sort(byScore), n: 6 }]
             : plan.analysis ? [{hits:[...recent].sort(byPriority),n:6},{hits:[...older].sort(byPriority),n:5},{hits:[...hs].sort(byPriority),n:8},{hits:chrono,n:3}] : [{ hits: [...hs].sort(byDateDesc), n: 6 }, { hits: [...hs].sort(byScore), n: 10 }, { hits: chrono, n: 4 }],
         );
         const facts = { total: hs.length, first: chrono[0].e.date, latest: chrono[chrono.length - 1].e.date, from, to };

@@ -23,6 +23,7 @@ import { resolveTopicDefinition } from './topicCatalog';
 import { buildTopicAnalysisReport, type TopicAnalysisReport } from './topicAnalysis';
 
 export interface EngineData {
+  officialOnly?: boolean;
   paragraphs: SearchParagraph[];
   trackers: TrackedPolicy[];
   stats: OfficialStatIndicator[];
@@ -41,7 +42,8 @@ export interface Engine {
 }
 
 export function createEngine(data: EngineData): Engine {
-  const { evidence, stats } = validateCorpus(data.paragraphs);
+  const { evidence: validated, stats } = validateCorpus(data.paragraphs);
+  const evidence = data.officialOnly ? validated.filter(e => e.kind !== 'news') : validated;
   const index = buildIndex(evidence);
   const overviewCache = new Map<string, { label: string; count: number; latest: string; conceptId: string }[]>();
 
@@ -85,10 +87,10 @@ export function createEngine(data: EngineData): Engine {
       }
       scored = merged;
     }
-    const { selected, candidates } = selectEvidence(scored, plan);
+    const { selected, candidates, bounds } = selectEvidence(scored, plan);
     const trackers = trackersFor(plan.concepts, data.trackers);
     const stats = statsFor(plan, data.stats);
-    const composed = composeAnswer({ plan, selected, maxDate: index.maxDate, trackers, stats, overviewRows: rows });
+    const composed = composeAnswer({ plan, selected, bounds, maxDate: index.maxDate, trackers, stats, overviewRows: rows });
 
     const spanDays = selected.length
       ? (Math.max(...selected.map((s) => Date.parse(s.ev.date))) - Math.min(...selected.map((s) => Date.parse(s.ev.date)))) / 86400000
@@ -107,6 +109,11 @@ export function createEngine(data: EngineData): Engine {
     }
 
     const result: ComposedAnswer = {
+      scope: {
+        asOf: index.maxDate, from: plan.dateFrom || index.minDate, to: plan.dateTo || index.maxDate,
+        sources: data.officialOnly ? 'official' : 'all',
+        ...(plan.intent === 'change' ? bounds : {}),
+      },
       query,
       resolvedQuery: plan.resolved,
       intent: plan.intent,
@@ -133,17 +140,29 @@ export function createEngine(data: EngineData): Engine {
   const tools = createTools(index);
   let cachedSegments: { segments: SegmentRecord[]; segmentOf: Map<string, string> } | undefined;
   const getSegments = () => (cachedSegments ??= buildSegments(index.evidence));
+  const scoped = (a: ComposedAnswer): ComposedAnswer => {
+    if (a.scope) return a;
+    const ctx = a.context;
+    const plan = ctx.analysisState?.plan;
+    const sources = plan?.sources === 'direct' ? 'direct' : data.officialOnly ? 'official' : plan?.sources || 'all';
+    return { ...a, scope: {
+      asOf: index.maxDate, sources,
+      from: ctx.periodComparison?.earlyFrom || a.analysisPeriod?.from || ctx.dateFrom || index.minDate,
+      to: ctx.periodComparison?.recentTo || a.analysisPeriod?.to || ctx.dateTo || index.maxDate,
+    }};
+  };
   return {
     index,
     validationStats: stats,
     execute: (question, rawPlan, prev) => {
       const plan: AnalysisPlan | null = validatePlan(rawPlan, index.minDate, index.maxDate);
       if (!plan) return null;
-      return toolAnswer(question, plan, tools.execute(plan, prev?.analysisState), prev);
+      if (data.officialOnly && plan.sources === 'all') plan.sources = 'official';
+      return scoped(toolAnswer(question, plan, tools.execute(plan, prev?.analysisState), prev));
     },
-    answer: (q, prev) => run(q, prev, true),
+    answer: (q, prev) => scoped(run(q, prev, true)),
     hasEvidence: (q) => !run(q, null, false).noEvidence,
-    analyze:(question,query,prev)=>{const s=analysisScope(question,query,prev);return collectAnalysis(index,question,s.query,s.context,run(s.query,s.context,false));},
+    analyze:(question,query,prev)=>{const s=analysisScope(question,query,prev);return scoped(collectAnalysis(index,question,s.query,s.context,run(s.query,s.context,false)));},
     topicReport: (slugOrQuery) => {
       const def = resolveTopicDefinition(slugOrQuery);
       return buildTopicAnalysisReport(def, index, getSegments(), data.trackers, index.maxDate);

@@ -112,7 +112,7 @@ function EvidenceQuoteRow({
         {q.label && <span className="font-medium text-[#171717]">{q.label}</span>}
         <span className="font-mono">{q.date.replace(/-/g, '.')}</span>
         <span>·</span>
-        <span>{q.venue || q.sourceOrg}</span>
+        <span>{q.attributionLabel} · {q.venue || q.sourceOrg}</span>
       </div>
       <p className={`text-[14px] leading-[1.7] ${q.quotable ? 'text-[#171717]' : 'text-[#404040]'}`}>
         {q.quotable ? `“${q.text}”` : q.text}
@@ -164,6 +164,7 @@ export const TopicAnalysisPage: React.FC<TopicAnalysisPageProps> = ({
   const [showAllTimeline, setShowAllTimeline] = useState(false);
   const [directivesOnly, setDirectivesOnly] = useState(false);
   const [directOnly, setDirectOnly] = useState(false);
+  const [officialOnly, setOfficialOnly] = useState(false);
   const [chronoOrder, setChronoOrder] = useState<'asc' | 'desc'>('desc');
   const [openAxes, setOpenAxes] = useState<Record<string, boolean>>({});
   const [topicInput, setTopicInput] = useState('');
@@ -176,6 +177,7 @@ export const TopicAnalysisPage: React.FC<TopicAnalysisPageProps> = ({
     setShowAllTimeline(false);
     setDirectivesOnly(false);
     setDirectOnly(false);
+    setOfficialOnly(false);
     setChronoOrder('desc');
     setOpenAxes({});
     setTopicInput('');
@@ -211,22 +213,29 @@ export const TopicAnalysisPage: React.FC<TopicAnalysisPageProps> = ({
     setOpenAxes((prev) => ({ ...prev, [key]: !prev[key] }));
   };
 
+  // Chart, headline and drill-down all consume this same population.
+  const scopedTimeline = useMemo(() => (report?.timeline || []).filter(item =>
+    (!officialOnly || item.official) && (!directivesOnly || item.isDirective) && (!directOnly || item.quotable)
+  ), [report, directivesOnly, directOnly, officialOnly]);
+  const monthly = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const item of scopedTimeline) {
+      const month = item.date.slice(0, 7);
+      counts.set(month, (counts.get(month) || 0) + 1);
+    }
+    return (report?.monthly || []).map(m => ({ month: m.month, count: counts.get(m.month) || 0 }));
+  }, [report, scopedTimeline]);
   const visibleTimeline = useMemo<TopicTimelineItem[]>(() => {
     if (!report) return [];
-    let list = report.timeline.filter((item) => {
-      if (selectedMonth && !item.date.startsWith(selectedMonth)) return false;
-      if (directivesOnly && !item.isDirective) return false;
-      if (directOnly && !item.quotable) return false;
-      return true;
-    });
-    if (!showAllTimeline && !selectedMonth && !directivesOnly && !directOnly) {
+    let list = scopedTimeline.filter(item => !selectedMonth || item.date.startsWith(selectedMonth));
+    if (!showAllTimeline && !selectedMonth && !directivesOnly && !directOnly && !officialOnly) {
       const featured = list.filter((item) => item.isFeatured);
       if (featured.length > 0) list = featured;
     }
     return [...list].sort((a, b) =>
       chronoOrder === 'desc' ? b.date.localeCompare(a.date) : a.date.localeCompare(b.date)
     );
-  }, [report, selectedMonth, directivesOnly, directOnly, showAllTimeline, chronoOrder]);
+  }, [report, scopedTimeline, selectedMonth, directivesOnly, directOnly, officialOnly, showAllTimeline, chronoOrder]);
 
   if (loading && !report) {
     return (
@@ -250,9 +259,9 @@ export const TopicAnalysisPage: React.FC<TopicAnalysisPageProps> = ({
   }
 
   const { stats, analyses } = report;
-  const maxMonthCount = Math.max(...report.monthly.map((m) => m.count), 1);
+  const maxMonthCount = Math.max(...monthly.map((m) => m.count), 1);
   const useStreamSliceForTimeline =
-    pageStreaming && chronoOrder === 'desc' && !showAllTimeline && !selectedMonth && !directivesOnly && !directOnly;
+    pageStreaming && chronoOrder === 'desc' && !showAllTimeline && !selectedMonth && !directivesOnly && !directOnly && !officialOnly;
 
   const axisSlice = (axisIdx: number, headline: string, summary: string) => {
     const hBlock = streamPlan.featCount + axisIdx * 2;
@@ -304,7 +313,9 @@ export const TopicAnalysisPage: React.FC<TopicAnalysisPageProps> = ({
         </h1>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13.5px] text-[#525252]">
           <span>
-            발언 <strong className="font-mono text-[#171717]">{stats.remarkCount.toLocaleString()}건</strong> · {stats.periodLabel}
+            <button type="button" className="underline underline-offset-2" onClick={() => {
+              finishStream(); setShowAllTimeline(true); setSelectedMonth('');
+            }}>발언 <strong className="font-mono text-[#171717]">{scopedTimeline.length.toLocaleString()}건</strong></button> · 수록 기간 {stats.periodLabel}
           </span>
           <button
             type="button"
@@ -317,9 +328,16 @@ export const TopicAnalysisPage: React.FC<TopicAnalysisPageProps> = ({
             {scopeOpen ? '집계 기준 닫기' : '집계 기준'}
           </button>
         </div>
+        <label className="flex items-center gap-1.5 text-xs text-[#525252]">
+          <input type="checkbox" checked={officialOnly} className="accent-[#171717]" onChange={e => {
+            finishStream(); setOfficialOnly(e.target.checked); setShowAllTimeline(true);
+          }} />
+          공식 자료만 보기 · 발언 수, 월별 그래프와 목록에 적용
+        </label>
         {scopeOpen && (
           <div className="mt-2 pt-2.5 border-t border-[#F0F0F0] text-[12.5px] text-[#525252] space-y-1">
-            <p>{report.scopeNote}</p>
+            <p>{report.scopeNote} 날짜 차이 이틀 이내의 중복 인용은 한 발언으로 집계합니다. 정책 신호는 복수 분야 분류를, 발언 타임라인은 주제별 확장 검색어를 사용합니다.</p>
+            <p>{report.aiEnriched ? "AI 보강 분석" : "수록 자료 기반 자동 집계"} · 아래 통계와 분석 본문은 공식 자료와 언론 보도를 합친 전체 기간 기준입니다.</p>
             <p className="text-[#737373]">
               문서 {stats.documentCount}건 · 교차 출처 {stats.sourceCount}건 · 직접 인용 {stats.directCount}건 · 간접 인용 {stats.indirectCount}건 · 정책 지시 {stats.directiveCount}건 · 갱신 {stats.updatedAt.replace(/-/g, '.')}
             </p>
@@ -346,9 +364,9 @@ export const TopicAnalysisPage: React.FC<TopicAnalysisPageProps> = ({
         <div className="overflow-x-auto">
           <div
             className="grid items-end gap-1 h-24 min-w-[340px]"
-            style={{ gridTemplateColumns: `repeat(${Math.max(report.monthly.length, 1)}, minmax(0, 1fr))` }}
+            style={{ gridTemplateColumns: `repeat(${Math.max(monthly.length, 1)}, minmax(0, 1fr))` }}
           >
-            {report.monthly.map((m) => {
+            {monthly.map((m) => {
               const pct = m.count === 0 ? 0 : Math.max(10, Math.round((m.count / maxMonthCount) * 100));
               const active = selectedMonth === m.month;
               return (
@@ -358,6 +376,7 @@ export const TopicAnalysisPage: React.FC<TopicAnalysisPageProps> = ({
                   data-monthly-bar={m.month}
                   onClick={() => {
                     finishStream();
+                    setShowAllTimeline(true);
                     setSelectedMonth(active ? '' : m.month);
                   }}
                   title={`${m.month}: ${m.count}건`}
@@ -387,7 +406,9 @@ export const TopicAnalysisPage: React.FC<TopicAnalysisPageProps> = ({
       {/* 4. 실제 발언 타임라인 (기본 최신순, 과거순 선택 옵션 유지) */}
       <section className="py-7 border-b border-[#E5E5E5] space-y-5">
         <div className="flex items-center justify-between gap-2">
-          <h2 className="text-[15px] font-semibold text-[#171717]">실제 발언 타임라인</h2>
+          <h2 className="text-[15px] font-semibold text-[#171717]">실제 발언 타임라인
+            <span className="block text-xs text-[#626262]">{selectedMonth || '전체 기간'} · {showAllTimeline ? '목록' : '대표 발언'} {visibleTimeline.length}건</span>
+          </h2>
           {report.timeline.length > 0 && (
             <div className="flex flex-wrap items-center gap-3 text-[12px] text-[#737373]">
               {showAllTimeline && (
@@ -438,6 +459,7 @@ export const TopicAnalysisPage: React.FC<TopicAnalysisPageProps> = ({
                   <span className="absolute -left-[20.5px] top-2 w-2 h-2 rounded-full bg-[#171717]" />
                   <div className="flex flex-wrap items-center gap-x-2 text-[12px] text-[#737373]">
                     <span className="font-mono text-[#171717]">{item.date.replace(/-/g, '.')}</span>
+                    <span>{item.attributionLabel}</span>
                     {showAllTimeline && (
                       <>
                         <span>·</span>
@@ -484,13 +506,16 @@ export const TopicAnalysisPage: React.FC<TopicAnalysisPageProps> = ({
             data-timeline-expand
             onClick={() => {
               finishStream();
-              setShowAllTimeline((v) => !v);
+              setShowAllTimeline(v => !v);
+              if (showAllTimeline) {
+                setSelectedMonth(''); setDirectOnly(false); setDirectivesOnly(false); setOfficialOnly(false);
+              }
             }}
             className="inline-flex items-center gap-1 text-[13px] text-[#525252] hover:text-[#171717]"
           >
             {showAllTimeline ? (
               <>
-                대표 발언만 보기 <ChevronUp className="w-3.5 h-3.5" />
+                필터 초기화 · 대표 발언만 보기 <ChevronUp className="w-3.5 h-3.5" />
               </>
             ) : (
               <>
@@ -586,7 +611,7 @@ export const TopicAnalysisPage: React.FC<TopicAnalysisPageProps> = ({
         {/* 02 말의 일관성 */}
         {s02.visible && (
           <div className="py-6 space-y-2 lee-fade-in">
-            <div className="text-[12px] font-medium text-[#737373]">말의 일관성</div>
+            <div className="text-[12px] font-medium text-[#737373]">시기별 정책 입장 비교</div>
             <h3 className="text-[19px] sm:text-[21px] font-bold tracking-tight leading-snug">
               {s02.shownHeadline}
               {s02.cursorOnHead && <Cursor />}
@@ -646,7 +671,7 @@ export const TopicAnalysisPage: React.FC<TopicAnalysisPageProps> = ({
         {/* 03 말의 온도차 */}
         {s03.visible && (
           <div className="py-6 space-y-2 lee-fade-in">
-            <div className="text-[12px] font-medium text-[#737373]">말의 온도차</div>
+            <div className="text-[12px] font-medium text-[#737373]">발언 상황별 강조점</div>
             <h3 className="text-[19px] sm:text-[21px] font-bold tracking-tight leading-snug">
               {s03.shownHeadline}
               {s03.cursorOnHead && <Cursor />}
@@ -691,10 +716,11 @@ export const TopicAnalysisPage: React.FC<TopicAnalysisPageProps> = ({
           </div>
         )}
 
-        {/* 04 사라진 말 */}
+        {/* 04 언급 빈도 변화 */}
         {s04.visible && (
           <div className="py-6 space-y-2 lee-fade-in">
-            <div className="text-[12px] font-medium text-[#737373]">사라진 말</div>
+            <div className="text-[12px] font-medium text-[#737373]">언급 빈도 변화</div>
+            <p className="text-xs text-[#626262]">{analyses.fadeOut.periodNote}</p>
             <h3 className="text-[19px] sm:text-[21px] font-bold tracking-tight leading-snug">
               {s04.shownHeadline}
               {s04.cursorOnHead && <Cursor />}
@@ -756,7 +782,7 @@ export const TopicAnalysisPage: React.FC<TopicAnalysisPageProps> = ({
         {/* 05 말과 행동 */}
         {s05.visible && (
           <div className="py-6 space-y-2 lee-fade-in">
-            <div className="text-[12px] font-medium text-[#737373]">말과 행동</div>
+            <div className="text-[12px] font-medium text-[#737373]">정책 진행 기록</div>
             <h3 className="text-[19px] sm:text-[21px] font-bold tracking-tight leading-snug">
               {s05.shownHeadline}
               {s05.cursorOnHead && <Cursor />}

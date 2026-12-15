@@ -161,6 +161,8 @@ def collect_ministry_followup_docs() -> int:
 
     candidate_urls: Dict[str, Tuple[str, str]] = {}
 
+    if os.environ.get("LEEGPT_INCREMENTAL"):
+        queries = queries[:5]
     for q in queries:
         # 1. pressReleaseList.do
         try:
@@ -209,6 +211,11 @@ def collect_ministry_followup_docs() -> int:
             pass
 
     print(f"  Found {len(candidate_urls)} unique candidate ministry documents on korea.kr. Fetching details...")
+    if os.environ.get("LEEGPT_INCREMENTAL"):
+        known = RAW_DIR / "ministry_followup_docs.json"
+        if known.exists():
+            urls = {d["url"] for d in json.loads(known.read_text(encoding="utf-8"))}
+            candidate_urls = {k: v for k, v in candidate_urls.items() if v[0] not in urls}
     docs_out = []
     with ThreadPoolExecutor(max_workers=12) as ex:
         futures = [ex.submit(fetch_koreakr_article, url, dtype) for url, dtype in candidate_urls.values()]

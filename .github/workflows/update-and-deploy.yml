@@ -79,7 +79,6 @@ jobs:
         run: npm ci
 
       - name: Build speech events, dedupe remarks & recompute policy signal (speaker-validated)
-        if: github.event_name != 'push' || contains(github.event.head_commit.message, '[refresh-data]')
         run: npx vite-node scripts/build_events.ts
 
       - name: Generate expanded timeline topics & 3.0 topic consistency analyses

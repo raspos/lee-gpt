@@ -7,7 +7,9 @@ import { SpeechDetailModal } from './components/SpeechDetailModal';
 import { TimelineView } from './components/TimelineView';
 import { TrackerView } from './components/TrackerView';
 import { ChatSidebar, ViewId } from './components/chat/ChatSidebar';
-import { PromptComposer } from './components/chat/PromptComposer';
+import { PromptComposer, SearchScopeContext } from './components/chat/PromptComposer';
+import { queryHash, readSnapshot, type AnswerSnapshot } from './engine/shareAnswer';
+import { SharedAnswer } from './components/chat/SharedAnswer';
 import { QuestionHelper } from './components/chat/QuestionHelper';
 import { AnswerTurn, Turn } from './components/chat/AnswerTurn';
 import type { ViewTarget } from './components/chat/AnswerRenderer';
@@ -34,7 +36,7 @@ import {
   TrackerDataset,
 } from './types';
 
-const DATA_VERSION = '20261201_v32';
+const DATA_VERSION = 'evidence-v4';
 const ANSWER_TIMEOUT_MS = 10000;
 const HOME_TITLE = '이재명GPT — 대통령의 말, 일관성을 추적합니다';
 type AnswerReply = { answer?: ComposedAnswer; error?: string };
@@ -61,6 +63,8 @@ export const App: React.FC = () => {
   const [aiMode, setAiMode] = useState(false);
   const [aiChecking, setAiChecking] = useState(false);
   const [aiNotice, setAiNotice] = useState('');
+  const [officialOnly, setOfficialOnly] = useState(false);
+  const [snapshot, setSnapshot] = useState<AnswerSnapshot | 'loading' | 'invalid' | null>(null);
   const aiModeRef = useRef(false);
   const rangeRef = useRef<{ min: string; max: string }>({ min: '2025-06-04', max: new Date().toISOString().slice(0, 10) });
 
@@ -238,8 +242,6 @@ export const App: React.FC = () => {
   }, [resetWorker]);
 
   useEffect(() => {
-    void loadTopicIndex();
-    void loadAnswerCache();
     return () => {
       workerRef.current?.terminate();
       workerRef.current = null;
@@ -250,31 +252,37 @@ export const App: React.FC = () => {
       pendingTopic.current.clear();
       topicCallbacks.forEach((cb) => cb({ error: '분석이 중단되었습니다.' }));
     };
-  }, [loadAnswerCache, loadTopicIndex]);
-
-  // 탐색 화면용 자료 (백그라운드 로드)
-  useEffect(() => {
-    const get = (f: string) => fetch(`./data/${f}?v=${DATA_VERSION}`, { cache: 'no-cache' }).then((r) => r.json());
-    Promise.all([
-      get('taxonomy.json'),
-      get('docs_meta.json'),
-      get('signal.json'),
-      get('timelines.json'),
-      get('tracker.json'),
-      get('stats_verification.json'),
-      get('data_transparency.json'),
-    ])
-      .then(([tax, docs, sig, tl, trk, st, dt]) => {
-        setTaxonomy(tax);
-        setDocuments(docs.documents || []);
-        setSignalData(sig);
-        setTimelinesData(tl);
-        setTrackerData(trk);
-        setStatsData(st);
-        setTransparencyData(dt);
-      })
-      .catch((err) => console.error('자료를 불러오지 못했습니다', err));
   }, []);
+
+  // Keep the home page and saved answers independent of multi-MB view datasets.
+  const requests = useRef(new Set<string>());
+  useEffect(() => {
+    const load = <T,>(file: string, receive: (value: T) => void) => {
+      if (requests.current.has(file)) return;
+      requests.current.add(file);
+      fetch(`./data/${file}.json?v=${DATA_VERSION}`, { cache: 'no-cache' })
+        .then(r => {
+          if (!r.ok) throw new Error(`${file}: HTTP ${r.status}`);
+          return r.json() as Promise<T>;
+        })
+        .then(receive)
+        .catch(err => {
+          requests.current.delete(file);
+          console.error('자료를 불러오지 못했습니다', err);
+        });
+    };
+    if (modalDocId || ['ARCHIVE', 'SIGNAL', 'TIMELINE'].includes(view)) {
+      load<{documents: DocumentMeta[]}>('docs_meta', docs => setDocuments(docs.documents || []));
+    }
+    if (view === 'ARCHIVE') {
+      load<TaxonomyConfig>('taxonomy', setTaxonomy);
+      load<StatsVerificationDataset>('stats_verification', setStatsData);
+    }
+    if (view === 'DATA' || view === 'ASK') load<DataTransparencyDataset>('data_transparency', setTransparencyData);
+    if (view === 'SIGNAL') load<SignalDataset>('signal', setSignalData);
+    if (view === 'TIMELINE') load<TimelinesDataset>('timelines', setTimelinesData);
+    if (modalDocId || view === 'TRACKER') load<TrackerDataset>('tracker', setTrackerData);
+  }, [view, modalDocId]);
 
   const buildTopicInWorker = useCallback(
     (slugOrQuery: string): Promise<TopicReply> =>
@@ -335,19 +343,22 @@ export const App: React.FC = () => {
   );
 
   const askLocal = useCallback(
-    async (query: string, prev: ConversationContextState | null, analysisQuestion?: string): Promise<AnswerReply> => {
-      if (wantsCountryQuery(query, prev)) {
+    async (query: string, prev: ConversationContextState | null, official: boolean, analysisQuestion?: string): Promise<AnswerReply> => {
+      if (!official && wantsCountryQuery(query, prev)) {
         const data = await loadCountryData();
         if (data) {
           const answer = answerCountryQuery(query, prev, data);
-          if (answer) return { answer };
+          if (answer) return { answer: { ...answer, scope: {
+            asOf: data.maxDate, sources: 'all',
+            from: answer.context.dateFrom || data.minDate, to: answer.context.dateTo || data.maxDate,
+          }} };
         }
       }
-      if (!prev && analysisQuestion === undefined) {
+      if (!official && !prev && analysisQuestion === undefined) {
         const cache = await loadAnswerCache();
         const key = cacheKey(query);
         const hit = cache && Object.prototype.hasOwnProperty.call(cache.answers, key) ? cache.answers[key] : undefined;
-        if (hit) return { answer: { ...hit, query } };
+        if (hit?.scope) return { answer: { ...hit, query } };
       }
       return new Promise<AnswerReply>((resolve) => {
         const id = newId('q');
@@ -359,7 +370,7 @@ export const App: React.FC = () => {
           resolve(reply);
         });
         try {
-          startWorker().postMessage({ type: 'ASK', id, query, prev, analysisQuestion });
+          startWorker().postMessage({ type: 'ASK', id, query, prev, analysisQuestion, officialOnly: official });
         } catch {
           resetWorker('검색 엔진을 시작하지 못했습니다. 다시 시도해 주세요.');
         }
@@ -369,7 +380,7 @@ export const App: React.FC = () => {
   );
 
   const execPlan = useCallback(
-    (question: string, plan: unknown, prev: ConversationContextState | null) =>
+    (question: string, plan: unknown, prev: ConversationContextState | null, official: boolean) =>
       new Promise<ComposedAnswer | null>((resolve) => {
         const id = newId('x');
         const timer = window.setTimeout(() => {
@@ -381,7 +392,7 @@ export const App: React.FC = () => {
           resolve(reply.answer || null);
         });
         try {
-          startWorker().postMessage({ type: 'EXEC', id, question, plan, prev });
+          startWorker().postMessage({ type: 'EXEC', id, question, plan, prev, officialOnly: official });
         } catch {
           window.clearTimeout(timer);
           resolve(null);
@@ -391,25 +402,38 @@ export const App: React.FC = () => {
   );
 
   const askWorker = useCallback(
-    async (query: string, prev: ConversationContextState | null): Promise<AnswerReply> => {
-      if (aiModeRef.current) {
-        const answer = await aiToolAnswer(
-          query,
-          prev,
-          rangeRef.current,
-          (plan) => execPlan(query, plan, prev),
-          async () => (await askLocal(query, prev)).answer || null
-        );
-        return answer ? { answer } : askLocal(query, prev);
+    async (query: string, prev: ConversationContextState | null, official = officialOnly): Promise<AnswerReply> => {
+      // Do not reuse excerpts, counts or AI context from another source scope.
+      if (prev && prev.officialOnly !== undefined && prev.officialOnly !== official) {
+        prev = {
+          conceptIds: prev.conceptIds, terms: prev.terms, orgs: prev.orgs, topicLabel: prev.topicLabel,
+          intent: prev.intent, dateFrom: prev.dateFrom, dateTo: prev.dateTo, resolvedQuery: prev.resolvedQuery, evidenceIds: [],
+        };
       }
-      if (isPeriodComparison(query) || comparisonRefinement(query, prev) || isMetricFollowup(query, prev)) {
-        return askLocal(query, prev, query);
-      }
-      const ranking = isBreakdown(query) ? policyRankingOf(prev) : undefined;
-      if (ranking && prev) return askLocal(query, { ...prev, policyRanking: ranking });
-      return askLocal(query, prev);
+      const local = (context = prev, analysisQuestion?: string) => askLocal(query, context, official, analysisQuestion);
+      const run = async (): Promise<AnswerReply> => {
+        if (aiModeRef.current) {
+          const answer = await aiToolAnswer(
+            query,
+            prev,
+            rangeRef.current,
+            (plan) => execPlan(query, plan, prev, official),
+            async () => (await local()).answer || null
+          );
+          return answer ? { answer } : local();
+        }
+        if (isPeriodComparison(query) || comparisonRefinement(query, prev) || isMetricFollowup(query, prev)) {
+          return local(prev, query);
+        }
+        const ranking = isBreakdown(query) ? policyRankingOf(prev) : undefined;
+        if (ranking && prev) return local({ ...prev, policyRanking: ranking });
+        return local();
+      };
+      const reply = await run();
+      if (reply.answer) reply.answer = { ...reply.answer, context: { ...reply.answer.context, officialOnly: official } };
+      return reply;
     },
-    [askLocal, execPlan]
+    [askLocal, execPlan, officialOnly]
   );
 
   const lastContext = (): ConversationContextState | null => {
@@ -418,7 +442,7 @@ export const App: React.FC = () => {
   };
 
   const ask = useCallback(
-    (q: string, opts?: { fresh?: boolean }) => {
+    (q: string, opts?: { fresh?: boolean; official?: boolean }) => {
       const query = q.trim();
       if (!query) return;
       controls.current.forEach((c) => c.finish());
@@ -431,7 +455,7 @@ export const App: React.FC = () => {
       setView('ASK');
       setInput('');
       document.title = `${query} — 이재명GPT`;
-      askWorker(query, prev).then(({ answer, error }) => {
+      askWorker(query, prev, opts?.official).then(({ answer, error }) => {
         setTurns((ts) =>
           ts.map((t) => {
             if (t.id !== turn.id || t.status === 'cancelled') return t;
@@ -439,7 +463,7 @@ export const App: React.FC = () => {
           })
         );
         if (answer) {
-          setHashSilently(`ask?q=${encodeURIComponent(answer.resolvedQuery)}`);
+          setHashSilently(queryHash(answer.resolvedQuery, answer.context.officialOnly));
           const queries = [
             ...(fresh ? [] : turnsRef.current.filter((t) => t.id !== turn.id && t.status === 'answered').map((t) => t.query)),
             query,
@@ -455,13 +479,15 @@ export const App: React.FC = () => {
   const handleMainSubmit = useCallback(
     (raw: string) => {
       const decision = classifyMainInput(raw);
-      if (decision.mode === 'topic') {
+      if (officialOnly) {
+        ask(raw, { fresh: true });
+      } else if (decision.mode === 'topic') {
         void openTopic(decision.topic.isCustom ? decision.topic.title : decision.topic.slug);
       } else if (decision.query) {
         ask(decision.query, { fresh: true });
       }
     },
-    [ask, openTopic]
+    [ask, openTopic, officialOnly]
   );
 
   // 주제 분석 페이지 하단 추가 질문 (주제·기간·선택 분석 항목 맥락 자동 전달)
@@ -491,6 +517,7 @@ export const App: React.FC = () => {
       // 주제 페이지 기본 문맥 구성
       const topicSeedContext: ConversationContextState | null = rep
         ? {
+            officialOnly: false,
             conceptIds: rep.conceptIds,
             topicLabel: rep.title,
             terms: rep.isCustom ? [rep.title] : [],
@@ -585,13 +612,14 @@ export const App: React.FC = () => {
         const { answer, error } = await askWorker(r.query, prev);
         prev = answer?.context || prev;
         setTurns((ts) => ts.map((x) => (x.id === r.id ? (answer ? { ...x, prev, status: 'answered', answer } : { ...x, status: 'error', error }) : x)));
-        if (answer) setHashSilently(`ask?q=${encodeURIComponent(answer.resolvedQuery)}`);
+        if (answer) setHashSilently(queryHash(answer.resolvedQuery, answer.context.officialOnly));
       }
     },
     [askWorker, sidebarOpen]
   );
 
   const startNew = () => {
+    setSnapshot(null);
     controls.current.forEach((c) => c.finish());
     setTurns([]);
     setTopicTurns([]);
@@ -606,6 +634,17 @@ export const App: React.FC = () => {
   // 주소(#) 기반 이동과 공유 링크 (/#/topic/:slug 및 기존 해시 모두 지원)
   const routeFromHash = useCallback(() => {
     const raw = window.location.hash.replace(/^#\/?/, '');
+    if (raw.startsWith('answer/')) {
+      setTurns([]);
+      setSnapshot('loading');
+      setView('ASK');
+      document.title = '공유한 답변 — 이재명GPT';
+      void readSnapshot(raw).then(result => {
+        if (window.location.hash.replace(/^#\/?/, '') === raw) setSnapshot(result ?? 'invalid');
+      });
+      return;
+    }
+    setSnapshot(null);
     if (!raw) {
       setView('ASK');
       setTurns([]);
@@ -618,12 +657,11 @@ export const App: React.FC = () => {
       return;
     }
     if (raw.startsWith('ask')) {
-      const i = raw.indexOf('?q=');
-      if (i >= 0) {
-        const q = decodeURIComponent(raw.slice(i + 3));
-        const last = turnsRef.current[turnsRef.current.length - 1];
-        if (q && (!last || (last.query !== q && last.answer?.resolvedQuery !== q))) ask(q, { fresh: true });
-      }
+      const params = new URLSearchParams(raw.slice(raw.indexOf('?') + 1));
+      const q = params.get('q');
+      const official = params.get('source') === 'official';
+      setOfficialOnly(official);
+      if (q) ask(q, { fresh: true, official });
       setView('ASK');
       return;
     }
@@ -650,6 +688,7 @@ export const App: React.FC = () => {
   }, []);
 
   const navigate = (v: ViewId | ViewTarget, param?: string) => {
+    setSnapshot(null);
     controls.current.forEach((c) => c.finish());
     if (window.innerWidth < 1024) setSidebarOpen(false);
     if (v === 'TOPIC') {
@@ -669,7 +708,7 @@ export const App: React.FC = () => {
       setHashSilently('archive');
     } else if (v === 'ASK') {
       const last = turnsRef.current[turnsRef.current.length - 1];
-      setHashSilently(last?.answer ? `ask?q=${encodeURIComponent(last.answer.resolvedQuery)}` : '');
+      setHashSilently(last?.answer ? queryHash(last.answer.resolvedQuery, last.answer.context.officialOnly) : '');
     } else setHashSilently(v.toLowerCase());
     setView(v);
     const titles: Record<string, string> = {
@@ -719,6 +758,7 @@ export const App: React.FC = () => {
   const empty = turns.length === 0;
 
   return (
+    <SearchScopeContext.Provider value={{ officialOnly, setOfficialOnly }}>
     <div className="flex h-[100dvh] w-full overflow-hidden bg-white text-[#171717]">
       <ChatSidebar
         open={sidebarOpen}
@@ -728,7 +768,7 @@ export const App: React.FC = () => {
         onClose={() => setSidebarOpen(false)}
         onNew={startNew}
         onNavigate={(v) => navigate(v)}
-        onOpenThread={restoreThread}
+        onOpenThread={t => { setSnapshot(null); void restoreThread(t); }}
         onDeleteThread={remove}
         onClearThreads={clearAll}
       />
@@ -780,7 +820,9 @@ export const App: React.FC = () => {
           </div>
         )}
 
-        {view === 'TOPIC' ? (
+        {snapshot ? (
+          <SharedAnswer snapshot={snapshot} onClose={startNew} />
+        ) : view === 'TOPIC' ? (
           <main className="flex-1 overflow-y-auto bg-white">
             <TopicAnalysisPage
               report={topicReport}
@@ -807,10 +849,11 @@ export const App: React.FC = () => {
         ) : view === 'ASK' ? (
           empty ? (
             <TopicHome
+              referenceDate={transparencyData?.event_based?.updated_at}
               input={input}
               onChangeInput={setInput}
               onSubmitInput={handleMainSubmit}
-              onOpenTopic={(slug) => void openTopic(slug)}
+              onOpenTopic={(slug) => officialOnly ? ask(resolveTopicDefinition(slug).title, { fresh: true }) : void openTopic(slug)}
               onNavigateData={() => navigate('DATA')}
             />
           ) : (
@@ -929,6 +972,7 @@ export const App: React.FC = () => {
         }}
       />
     </div>
+    </SearchScopeContext.Provider>
   );
 };
 

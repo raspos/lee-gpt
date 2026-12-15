@@ -180,7 +180,7 @@ export function scoreEvidence(index: EngineIndex, plan: QueryPlan): ScoredEviden
     const compact = (s: string) => s.replace(/\s/g, '');
     const broadLabel = concept && compact(concept.label.replace(/\s*정책$/, '')) === compact(term)
       && !(concept.exact || []).some((e) => compact(e) === compact(term));
-    if (broadLabel && prefersLatest(plan)) continue;
+    if (broadLabel && (prefersLatest(plan) || plan.intent === 'change' || plan.intent === 'specific_time')) continue;
     if (idfDf(index, term) > 0 || idfDf(index, term.replace(/\s/g, '')) > 0) focusOk.set(cid, term);
     else plan.focusMissing.push(term);
   }

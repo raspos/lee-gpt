@@ -34,13 +34,13 @@ export interface EventRecord {
   id: string;
   date: string;
   title: string;
-  type: '국무회의' | '업무보고' | '기자회견' | '연설·간담회' | '공식 SNS' | '언론 보도';
+  type: '국무회의' | '수석보좌관회의' | '업무보고' | '기자회견' | '연설·간담회' | '공식 SNS' | '언론 보도';
   official: boolean;
   newsOnly: boolean;
   cats: string[];
   rep: EventSource;
   sources: EventSource[];
-  segments: { id: string; text: string; attribution: string; quotable: boolean; cats: string[]; dir: boolean }[];
+  segments: { id: string; text: string; kind: SourceKind; attribution: string; quotable: boolean; cats: string[]; dir: boolean }[];
 }
 
 const KIND_RANK: Record<SourceKind, number> = { speech: 4, sns: 3, briefing: 2, news: 1 };
@@ -72,9 +72,11 @@ function dayNum(d: string): number {
 
 /** 회의·행사 이름 정규화 (같은 날 공식 문서끼리 묶기 위한 키) */
 export function eventKey(e: ValidatedEvidence): string {
-  const t = (e.p.title || '').replace(/^\d{1,2}\/\d{1,2}\s*\([월화수목금토일]\)\s*/, '');
+  const t = (e.p.title || '').replace(/^\d{1,2}\/\d{1,2}\s*\([월화수목금토일]\)\s*/, '')
+    .replace(/수석[\s·ㆍ‧・-]*보좌관/g, '수석보좌관');
   const m = t.match(/제\s?\d+\s?(회|차)\s?(임시\s?)?(국무회의|수석보좌관\s?회의|비상경제점검회의|대통령\s?주재\s?수석보좌관\s?회의)/);
   if (m) return compact(m[0]).replace('대통령주재', '');
+  if (/수석보좌관\s*회의|수보회의|대수보/.test(t)) return '수석보좌관회의';
   if (/국무회의/.test(t)) return '국무회의';
   if (/업무보고/.test(t)) return compact(t.replace(/관련.*$/, '')).slice(0, 24);
   if (/시정연설/.test(t)) return '시정연설';
@@ -86,6 +88,7 @@ function eventType(es: ValidatedEvidence[], official: boolean, repKind: SourceKi
   const titles = es.filter((e) => e.kind !== 'news').map((e) => `${e.p.title} ${e.p.type}`).join(' ');
   if (!official) return '언론 보도';
   if (repKind === 'sns') return '공식 SNS';
+  if (/수석[\s·ㆍ‧・-]*보좌관\s*회의|수보회의|대수보/.test(titles)) return '수석보좌관회의';
   if (/국무회의/.test(titles)) return '국무회의';
   if (/업무보고/.test(titles)) return '업무보고';
   if (/기자회견|기자간담회|질의응답/.test(titles)) return '기자회견';
@@ -160,7 +163,7 @@ export function buildSegments(evidence: ValidatedEvidence[]): { segments: Segmen
     let best = byId.get(s.rec.rep)!;
     for (const m of s.rec.members) {
       const e = byId.get(m)!;
-      if (e.trust > best.trust || (e.trust === best.trust && KIND_RANK[e.kind] > KIND_RANK[best.kind])) best = e;
+      if (KIND_RANK[e.kind] > KIND_RANK[best.kind] || (e.kind === best.kind && e.trust > best.trust)) best = e;
     }
     s.rec.rep = best.id;
     s.rec.date = best.kind === 'news' ? s.rec.date : best.date;
@@ -237,6 +240,7 @@ export function buildEvents(evidence: ValidatedEvidence[], segments: SegmentReco
         id: s.id,
         text: text.length > 180 ? `${text.slice(0, 178)}…` : text,
         attribution: repEv.attribution,
+        kind: repEv.kind,
         quotable: repEv.quoteSentences.length > 0,
         cats: s.cats,
         dir: s.dir,

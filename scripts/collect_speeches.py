@@ -154,6 +154,8 @@ def collect_president_go_kr() -> Dict[str, Any]:
     # 1. Speeches (/speeches) - 120 items
     print("[1/5] Fetching president.go.kr /speeches list...")
     speech_list = fetch_president_board_list(session, "puvIc0NF", "12", "speeches", 300)
+    if os.environ.get("LEEGPT_INCREMENTAL"):
+        speech_list = speech_list[:10]
     print(f"  Found {len(speech_list)} speech records on president.go.kr")
 
     speeches_out = []
@@ -202,6 +204,8 @@ def collect_president_go_kr() -> Dict[str, Any]:
     ]
     print(f"  Found {len(briefing_list)} total briefings, {len(relevant_briefings)} relevant presidential briefings")
 
+    if os.environ.get("LEEGPT_INCREMENTAL"):
+        relevant_briefings = relevant_briefings[:15]
     briefings_out = []
     with ThreadPoolExecutor(max_workers=12) as ex:
         future_map = {}
@@ -350,7 +354,7 @@ def collect_koreakr_speeches() -> int:
     metas: List[Tuple[str, str, str]] = []
     seen_hrefs = set()
 
-    for page in range(1, 50):
+    for page in range(1, 3 if os.environ.get("LEEGPT_INCREMENTAL") else 50):
         try:
             r = session.get(
                 f"https://www.korea.kr/briefing/speechList.do?pageIndex={page}&startDate=2025-06-04&endDate={today_kst()}",

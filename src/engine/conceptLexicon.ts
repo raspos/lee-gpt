@@ -228,7 +228,7 @@ export const CONCEPTS: Concept[] = [
     label: '전월세·주거 안정',
     category: '부동산',
     group: 'society',
-    triggers: /전세|월세|임대차|세입자|전월세|전세\s*사기/,
+    triggers: /전세(?!계(?!약))|전셋값|월세|임대차|세입자|전월세|전세\s*사기/,
     core: ['전세', '월세', '임대차', '세입자', '전월세', '전세사기'],
     followUps: ['부동산 공급 확대에 대해 어떤 발언을 했나요?', '청년 주거 정책에 대해 뭐라고 했나요?'],
     timelineSlug: 'real-estate',

@@ -8,12 +8,14 @@
  */
 import type { TrackedPolicy } from '../types';
 import { CONCEPTS, type TermSpec } from './conceptLexicon';
+import { hasPolicyTerm } from './policyTerms';
 import type { SegmentRecord } from './eventBuilder';
 import { pickDisplaySentences } from './evidenceFilter';
 import { formatDateKo, hasTerm } from './normalize';
 import type { QueryPlan } from './queryIntent';
 import { scoreEvidence, type EngineIndex } from './resultReranker';
-import { ATTRIBUTION_LABEL, KIND_LABEL } from './speakerValidator';
+import { KIND_LABEL } from './speakerValidator';
+import { sourceLabel } from './sourceLabels';
 import type { ValidatedEvidence } from './types';
 import type { SubtopicFacet, TopicDefinition } from './topicCatalog';
 import type { FullTopicRemarkRecord } from './analysisValidator';
@@ -51,6 +53,7 @@ export interface TopicMonthlyPoint {
 }
 
 export interface TopicTimelineItem {
+  official?: boolean;
   id: string;
   docId: string;
   date: string;
@@ -157,8 +160,9 @@ export interface MessageContextAnalysis {
 export interface FadeOutAnalysis {
   axis: 'fade_out';
   code: '04';
-  title: '사라진 말';
-  subtitle: 'FADE OUT';
+  title: '언급 빈도 변화';
+  periodNote?: string;
+  subtitle: 'MENTION FREQUENCY';
   status: 'confirmed' | 'no_fadeout' | 'insufficient';
   headline: string;
   summary: string;
@@ -258,7 +262,6 @@ export interface TopicReportIndex {
   topics: Record<string, TopicAnalysisReport>;
 }
 
-const DIRECTIVE_RE = /지시|주문|당부|요구|요청|검토하|마련하|챙겨|점검하|속도를 내|추진하|확대하|강화하|엄단|차단|대비해야|준비해야/;
 const VACUOUS_RE = /(?:이같이|이렇게|이처럼)\s*(?:말|밝|언급|적|강조|설명|전|답)(?:했다|했습니다|하며|하고)?\.?$/;
 const OFF_TOPIC_ASIDE_RE = /(?:질문|답변|답하다|답하던|설명하다).{0,100}(?:바라보|웃음|농담|신발|등산화|밑창|박수)/;
 const CULTURAL_NOISE_RE = /토니상|어쩌면 해피엔딩|등산화|신발\(밑창\)/;
@@ -284,7 +287,7 @@ function termHit(text: string, term: string): boolean {
   if (hasTerm(text, term)) return true;
   if (term.length >= 4 && /^[가-힣\s]+$/.test(term)) {
     const compact = term.replace(/\s/g, '');
-    if (text.replace(/\s/g, '').includes(compact)) return true;
+    if (hasPolicyTerm(text.replace(/\s/g, ''), compact)) return true;
   }
   return false;
 }
@@ -425,7 +428,7 @@ function toQuote(m: MatchedRemark, label?: string): TopicEvidenceQuote {
     date: m.e.date,
     text: m.text,
     quotable: m.quotable,
-    attributionLabel: ATTRIBUTION_LABEL[m.e.attribution],
+    attributionLabel: sourceLabel(m.e.kind, m.e.attribution),
     venue: m.e.venue,
     sourceOrg: m.e.p.src,
     title: m.e.p.title,
@@ -625,7 +628,7 @@ function collectMatchedRemarks(
         isPolicySubstantive(chosenText, chosenQuotable) &&
         !isThirdPartyClaimOnly(chosenText);
 
-      const isDir = chosenEv.p.dir || DIRECTIVE_RE.test(chosenText);
+      const isDir = chosenEv.p.dir;
       const subs = matchSubtopics(chosenText, topic.subtopics, chosenQuotable);
       const sourceDocIds = [...new Set(members.map((m) => m.docId))];
       matched.push({
@@ -674,7 +677,7 @@ function collectMatchedRemarks(
         }
       }
       if (!best) continue;
-      const isDir = best.e.p.dir || DIRECTIVE_RE.test(best.text);
+      const isDir = best.e.p.dir;
       const sourceDocIds = [...new Set(members.map((m) => m.docId))];
       matched.push({
         segId: seg.id,
@@ -715,7 +718,7 @@ export function extractTopicFullRemarks(
     displayText: m.text,
     fullText: m.fullText,
     quotable: m.quotable,
-    attributionLabel: ATTRIBUTION_LABEL[m.e.attribution],
+    attributionLabel: sourceLabel(m.e.kind, m.e.attribution),
     venue: m.e.venue,
     contextCategory: m.contextCategory,
     sourceOrg: m.e.p.src,
@@ -793,7 +796,7 @@ export function buildTopicAnalysisReport(
     date: m.e.date,
     text: m.text,
     quotable: m.quotable,
-    attributionLabel: ATTRIBUTION_LABEL[m.e.attribution],
+    attributionLabel: sourceLabel(m.e.kind, m.e.attribution),
     subtopic: m.primarySubtopic,
     venue: m.e.venue,
     contextCategory: m.contextCategory,
@@ -802,6 +805,7 @@ export function buildTopicAnalysisReport(
     title: m.e.p.title,
     url: m.e.p.url,
     isDirective: m.isDirective,
+    official: m.e.kind !== 'news',
     isFeatured: featuredIds.has(m.segId),
     alsoInCount: m.alsoInCount,
   }));
@@ -834,6 +838,7 @@ export function buildTopicAnalysisReport(
   const consistency = buildConsistency(topic, quotePool, pickDistinct);
   const messageContext = buildMessageContext(topic, quotePool, pickDistinct);
   const fadeOut = buildFadeOut(topic, quotePool, segmentsData.segments, corpusMinDate, corpusMaxDate, trackers, pickDistinct);
+  fadeOut.periodNote = `공식 자료와 보도 · 이전 ${corpusMinDate} ~ ${shiftDate(corpusMaxDate, -90)} / 최근 ${shiftDate(corpusMaxDate, -89)} ~ ${corpusMaxDate} · 30일당 환산`;
   const wordsAndActions = buildWordsAndActions(topic, quotePool, trackers, index.evidence, pickDistinct);
 
   const cardHeadline =
@@ -847,11 +852,13 @@ export function buildTopicAnalysisReport(
 
   const linkedTrackers = trackers.filter((t) => topic.trackerIds.includes(t.policy_id));
   const hashSeed = JSON.stringify({
+    rulesVersion: 3,
+    coverage: [corpusMinDate, corpusMaxDate, segmentsData.segments.length],
     slug: topic.slug,
     count: matched.length,
-    ids: matched.map((m) => `${m.segId}:${m.e.date}:${m.primarySubtopic}`),
+    ids: matched.map(m => [m.segId, m.e.date, m.primarySubtopic, m.isDirective, m.e.kind, m.e.p.url, m.text]),
     stances: topic.stances?.map((s) => s.id) || [],
-    trackers: linkedTrackers.map((t) => `${t.policy_id}:${t.current_stage}:${t.stages.length}`),
+    trackers: linkedTrackers.map(t => [t.policy_id, t.current_stage, t.stages, t.confirmed_speech_ids]),
   });
 
   return {
@@ -1211,7 +1218,7 @@ function buildFadeOut(
   trackers: TrackedPolicy[],
   pickDistinct: (pool: MatchedRemark[], n: number) => MatchedRemark[]
 ): FadeOutAnalysis {
-  const base = { axis: 'fade_out' as const, code: '04' as const, title: '사라진 말' as const, subtitle: 'FADE OUT' as const };
+  const base = { axis: 'fade_out' as const, code: '04' as const, title: '언급 빈도 변화' as const, subtitle: 'MENTION FREQUENCY' as const };
   const defaultCaveat = '길이가 다른 기간은 30일당 발언 밀도와 전체 발언 비중으로 보정했습니다. 언급 감소는 정책 포기가 아닌 단계 전환일 수 있습니다.';
 
   if (matched.length < 4 || topic.subtopics.length < 2) {
@@ -1275,9 +1282,9 @@ function buildFadeOut(
     return {
       ...base,
       status: 'no_fadeout',
-      headline: `최근 90일간 뚜렷하게 사라진 의제는 미확인`,
+      headline: `최근 90일 뚜렷한 언급 감소 미확인`,
       summary: trimConciseSummary(
-        `기간 보정 비교(${earlyDays}일 vs 최근 ${recentDays}일) 결과, 초기에 비중 있던 세부 의제 대부분이 최근 90일에도 이어지고 있습니다.`
+        `이전 ${earlyDays}일과 최근 ${recentDays}일을 비교한 결과, 수록 발언에서 감소 기준을 충족한 세부 의제가 없습니다.`
       ),
       items: [],
       caveat: defaultCaveat,
@@ -1333,7 +1340,7 @@ function buildWordsAndActions(
       for (const rs of t.related_speeches || []) {
         if (t.policy_major !== '외교·통상' && /정상회담|공동언론발표문|베트남|국빈/.test(rs.title)) continue;
         if (topic.exclude?.some((ex) => rs.title.includes(ex) || rs.quote.includes(ex))) continue;
-        const ev = (evByDoc.get(rs.doc_id) || []).find((x) => x.quoteSentences.length > 0) || evByDoc.get(rs.doc_id)?.[0];
+        const ev = evByDoc.get(rs.doc_id)?.find(x => x.id === rs.paragraph_id);
         // A tracker link alone is not evidence: the current validated corpus must resolve it.
         if (!ev || ev.p.url !== rs.url || ev.date !== rs.speech_date) continue;
         sourceQuote = {
@@ -1342,12 +1349,12 @@ function buildWordsAndActions(
           date: rs.speech_date,
           text: rs.quote,
           quotable: ev.attribution === 'direct' || ev.attribution === 'sns_own' || ev.quoteSentences.some((q) => q.includes(rs.quote.slice(0, 20))),
-          attributionLabel: ATTRIBUTION_LABEL[ev.attribution],
+          attributionLabel: sourceLabel(ev.kind, ev.attribution),
           venue: ev.venue || rs.event_name || rs.speech_type,
           sourceOrg: rs.source_org,
           title: rs.title,
           url: rs.url,
-          label: '이행 추적 연결 발언',
+          label: t.related_followup_docs.some(f => f.explicit_citation && f.speech_paragraph_id === rs.paragraph_id) ? '후속 조치 근거 발언' : '같은 주제 발언',
         };
         break;
       }
@@ -1382,12 +1389,14 @@ function buildWordsAndActions(
     });
 
     const lead = items[0];
+    const housing = lead.policyId === 'TRK-2025-001';
     return {
       ...base,
       status: lead.statusStage === '시행 확인' || lead.statusStage === '제도화' ? 'confirmed' : 'partial',
-      headline: `‘${cleanSnippet(lead.title, 28)}’, 현재 ‘${lead.statusStage}’ 확인`,
+      headline: housing ? '공적주택 공급 목표와 발주 계획 발표' : `‘${cleanSnippet(lead.title, 28)}’, 현재 ‘${lead.statusStage}’ 확인`,
       summary: trimConciseSummary(
-        `${lead.ministries.slice(0, 2).join('·')} 소관 과제가 ${formatDateKo(lead.firstRemarkDate)} 지시 이후 ${lead.steps.length}단계를 거쳐 ‘${lead.statusStage}’으로 확인됩니다.`
+        housing ? '연평균 24만 호는 공급 목표이며 건설형 50만 호는 발주 계획입니다. 은평구 72세대는 방문한 단지의 사례로 전국 착공·입주 실적과 목표 달성률은 별도 집계가 필요합니다.'
+          : `${lead.ministries.slice(0, 2).join('·')} 소관 과제의 기록상 단계는 ‘${lead.statusStage}’입니다. 지시와 후속 조치의 직접 연결 여부는 과제별 근거를 확인하세요.`
       ),
       items,
       caveat: '정책 이행 추적 데이터에 수록된 공식 문서만 연결하며 미확인 단계를 미이행으로 단정하지 않습니다.',

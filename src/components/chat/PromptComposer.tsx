@@ -4,6 +4,11 @@ import { ArrowUp, Square, Mic } from 'lucide-react';
 type VoiceRecognition = {lang:string;interimResults:boolean;continuous:boolean;processLocally?:boolean;start:()=>void;stop:()=>void;abort:()=>void;onresult:((e:{results:ArrayLike<ArrayLike<{transcript:string}>>})=>void)|null;onerror:((e:{error:string})=>void)|null;onend:(()=>void)|null};
 type VoiceWindow = Window & {SpeechRecognition?:new()=>VoiceRecognition;webkitSpeechRecognition?:new()=>VoiceRecognition};
 
+export const SearchScopeContext = React.createContext<{
+  officialOnly: boolean;
+  setOfficialOnly: (on: boolean) => void;
+} | null>(null);
+
 interface Props {
   value: string;
   onChange: (v: string) => void;
@@ -32,6 +37,7 @@ export const PromptComposer: React.FC<Props> = ({
   onChangeSearchMode,
 }) => {
   const ref = useRef<HTMLTextAreaElement | null>(null);
+  const scope = React.useContext(SearchScopeContext);
   const voiceRef = useRef<VoiceRecognition|null>(null);
   const [listening,setListening]=useState(false);
   const [voiceNote,setVoiceNote]=useState('');
@@ -138,6 +144,24 @@ export const PromptComposer: React.FC<Props> = ({
               {searchModeLoading ? '연결 확인 중…' : 'AI 심층 분석'}
             </button>
           </div>
+        </div>
+      )}
+      {scope && (
+        <div className="mt-2 px-2 text-xs text-[#666] flex flex-wrap items-start gap-x-4 gap-y-2">
+          <label className="inline-flex gap-1.5 items-center cursor-pointer">
+            <input type="checkbox" checked={scope.officialOnly} disabled={busy} className="accent-black"
+              onChange={e => scope.setOfficialOnly(e.target.checked)} />
+            질문 검색에 공식 자료만 사용
+          </label>
+          {onChangeSearchMode && (
+            <details className="flex-1 min-w-[116px]">
+              <summary className="cursor-pointer">검색 방식 안내</summary>
+              <p className="mt-2 leading-relaxed">
+                기본 검색은 브라우저에서 공개 자료를 찾습니다. AI 심층 분석을 켜면 질문과 이전 대화 일부, 검색 조건, 발췌문과 집계가
+                분석 서버를 거쳐 OpenAI로 전송될 수 있습니다. 연결에 실패하면 기본 검색으로 돌아갑니다.
+              </p>
+            </details>
+          )}
         </div>
       )}
       {voiceNote && <div role="status" className="mt-1 px-2 text-xs text-[#737373]">{voiceNote} <button type="button" onClick={()=>setVoiceNote('')} className="underline">닫기</button></div>}

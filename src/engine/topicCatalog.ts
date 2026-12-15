@@ -38,7 +38,7 @@ export interface TopicDefinition {
   conceptIds: string[];
   /** 기존 검색/월별 빈도 엔진(tools/advancedAnswer)과 동일한 집계 기준 CONCEPT ID */
   countConceptIds?: string[];
-  /** 세부 정책 축 (변화·일관성·사라진 말·온도차 분석에 활용) */
+  /** 세부 정책 축 (변화·일관성·언급 빈도 변화·온도차 분석에 활용) */
   subtopics: SubtopicFacet[];
   /** 대상+수단+방향이 결합된 정책 입장 명제 (단순 키워드 반복과 구분) */
   stances?: StanceProposition[];
@@ -82,7 +82,7 @@ export const CORE_TOPICS: TopicDefinition[] = [
         label: '집값 하락·급락 대응',
         terms: [['집값', '하락'], ['집값', '폭락'], ['집값', '떨어'], ['주택', '폭락'], ['주택', '하락'], ['주택', '떨어'], ['부동산', '떨어'], ['부동산', '하락'], '경착륙', '받쳐줘야'],
       },
-      { id: 'rent_welfare', label: '전월세·주거 안정', terms: ['전세', '월세', '전월세', '임대차', '세입자', '주거사다리', '주거안전매트', '주거 안정', '주거안정'] },
+      { id: 'rent_welfare', label: '전월세·주거 안정', terms: ['전세', '전셋값', '전세대출', '전세사기', '월세', '전월세', '임대차', '세입자', '주거사다리', '주거안전매트', '주거 안정', '주거안정'] },
       { id: 'loan_mgmt', label: '주택 금융·대출 관리', terms: ['대출', '주담대', '주택담보', 'DSR', '가계대출', '생산적 금융'] },
     ],
     stances: [

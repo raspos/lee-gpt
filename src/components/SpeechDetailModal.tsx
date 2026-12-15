@@ -1,5 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { DocumentMeta, TrackedPolicy } from '../types';
+import { isYonhap, sameOutletCount, sourceKind, sourceLabel } from '../engine/sourceLabels';
+
+type Detail = DocumentMeta & {
+  paragraph_ids?: string[];
+  paragraphs?: { id: string; text: string; attribution: string; dir: boolean; speaker_name: string }[];
+};
 
 interface SpeechDetailModalProps {
   docMeta: DocumentMeta | null;
@@ -20,7 +26,7 @@ export const SpeechDetailModal: React.FC<SpeechDetailModalProps> = ({
   onSelectDocument,
   onNavigateTracker,
 }) => {
-  const [fullDoc, setFullDoc] = useState<DocumentMeta | null>(null);
+  const [fullDoc, setFullDoc] = useState<Detail | null>(null);
   const [loading, setLoading] = useState<boolean>(false);
   const [localFilter, setLocalFilter] = useState<string>(highlightKeyword || '');
   const [copiedState, setCopiedState] = useState<string>('');
@@ -35,8 +41,9 @@ export const SpeechDetailModal: React.FC<SpeechDetailModalProps> = ({
       return;
     }
     const monthKey = docMeta.speech_date.slice(0, 7);
+    const controller = new AbortController();
     setLoading(true);
-    fetch(`./data/chunks/docs_${monthKey}.json`)
+    fetch(`./data/chunks/docs_${monthKey}.json`, { signal: controller.signal })
       .then((res) => res.json())
       .then((chunkMap) => {
         if (chunkMap && chunkMap[docMeta.doc_id]) {
@@ -46,15 +53,20 @@ export const SpeechDetailModal: React.FC<SpeechDetailModalProps> = ({
         }
       })
       .catch(() => {
-        setFullDoc(docMeta);
+        if (!controller.signal.aborted) setFullDoc(docMeta);
       })
-      .finally(() => setLoading(false));
+      .finally(() => { if (!controller.signal.aborted) setLoading(false); });
+    return () => controller.abort();
   }, [docMeta]);
 
   if (!docMeta) return null;
 
-  const target = fullDoc || docMeta;
-  const paragraphs = (target.full_text || target.preview_quote || '')
+  const target: Detail = fullDoc?.doc_id === docMeta.doc_id ? fullDoc : docMeta;
+  const kind = sourceKind(target);
+  const label = sourceLabel(kind, target.attribution);
+  const news = kind === 'news';
+  const outletCount = sameOutletCount(target);
+  const paragraphs = target.paragraphs?.map(p => p.text) ?? (target.full_text || target.preview_quote || '')
     .split(/\n\n+/)
     .map((p) => p.trim())
     .filter(Boolean);
@@ -68,7 +80,7 @@ export const SpeechDetailModal: React.FC<SpeechDetailModalProps> = ({
     .slice(0, 4);
 
   const relatedTrackers = trackerPolicies
-    .filter((tp) => target.policy_major.includes(tp.policy_major))
+    .filter((tp) => tp.confirmed_speech_ids?.includes(target.doc_id))
     .slice(0, 3);
 
   const highlightText = (text: string, kw: string) => {
@@ -140,15 +152,22 @@ export const SpeechDetailModal: React.FC<SpeechDetailModalProps> = ({
           {/* Header Meta */}
           <div className="border-b-2 border-neutral-950 pb-5">
             <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-neutral-600 mb-2">
-              <span>행사: {target.event_name}</span>
-              <span>|</span>
-              <span>장소: {target.location}</span>
-              <span>|</span>
-              <span>출처: {target.source_org}</span>
+              <strong className="text-neutral-950">{label}</strong>
+              <span>{target.source_org}</span>
+              {target.meeting_type && <span>회의 유형 · {target.meeting_type}</span>}
+              {target.chair && <span>주재 · {target.chair}</span>}
+              {target.author && <span>브리핑 작성 · {target.author}</span>}
+              {!news && target.location && target.location !== '장소 미확인' && <span>장소 · {target.location}</span>}
             </div>
             <h2 className="text-xl sm:text-2xl font-bold text-neutral-950 mb-4">
               {target.title}
             </h2>
+            {news && (
+              <div className="mb-4 rounded-lg bg-amber-50 p-3 text-sm leading-relaxed text-amber-950">
+                <strong>공식 발언록 미확보</strong> · 이 문서에는 언론사가 전한 인용과 설명이 담겨 있습니다.
+                {outletCount > 1 && <p>연합뉴스 기사 {outletCount}건은 동일 매체의 관련 보도입니다. 독립적인 출처는 1곳입니다.</p>}
+              </div>
+            )}
 
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex flex-wrap items-center gap-1.5 text-xs">
@@ -183,7 +202,7 @@ export const SpeechDetailModal: React.FC<SpeechDetailModalProps> = ({
                   rel="noopener noreferrer"
                   className="px-3 py-1.5 border border-neutral-950 text-neutral-950 hover:bg-neutral-950 hover:text-white transition-colors"
                 >
-                  공식 원문 링크 ↗
+                  {news ? '언론 보도 인용 · 연합뉴스 기사 원문' : label + ' 원문'} ↗
                 </a>
                 {target.secondary_urls?.map((sUrl, idx) => (
                   <a
@@ -193,7 +212,7 @@ export const SpeechDetailModal: React.FC<SpeechDetailModalProps> = ({
                     rel="noopener noreferrer"
                     className="px-2.5 py-1.5 border border-neutral-300 text-neutral-700 hover:border-neutral-950"
                   >
-                    보조 공식 출처 {idx + 1} ↗
+                    {isYonhap(sUrl) ? '언론 보도 인용 · 연합뉴스 관련 기사' : '관련 자료'} {idx + 1} ↗
                   </a>
                 ))}
                 {target.video_url && (
@@ -214,12 +233,12 @@ export const SpeechDetailModal: React.FC<SpeechDetailModalProps> = ({
           {target.key_quotes && target.key_quotes.length > 0 && (
             <div className="bg-neutral-50 border-l-4 border-neutral-950 p-4 space-y-2">
               <div className="flex items-center justify-between text-xs font-mono text-neutral-500">
-                <span className="font-bold text-neutral-900">주요 인용문 (Core Quotes)</span>
+                <span className="font-bold text-neutral-900">{news ? '연합뉴스가 인용한 대통령 발언' : '주요 인용문'}</span>
                 <button
                   type="button"
                   onClick={() =>
                     handleCopyText(
-                      `“${target.key_quotes![0]}” — 이재명 대통령 (${target.speech_date}, ${target.title}, ${target.url})`,
+                      `“${target.key_quotes![0]}” — ${label} · ${target.source_org} (${target.speech_date}, ${target.title}, ${target.url})`,
                       'main-quote'
                     )
                   }
@@ -243,7 +262,7 @@ export const SpeechDetailModal: React.FC<SpeechDetailModalProps> = ({
           <div>
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-neutral-900 pb-2 mb-4">
               <h3 className="text-base font-bold text-neutral-950">
-                발언 전문 — 문단 단위 탐색 ({paragraphs.length}개 문단)
+                {news ? '보도 발췌' : kind === 'briefing' ? '브리핑 발췌' : '수록 문단'} ({paragraphs.length}개 문단)
               </h3>
               <div className="flex items-center gap-2">
                 <input
@@ -267,32 +286,39 @@ export const SpeechDetailModal: React.FC<SpeechDetailModalProps> = ({
 
             {loading ? (
               <div className="py-8 text-xs font-mono text-neutral-500">
-                발언 전문 데이터를 불러오는 중...
+                문단을 불러오는 중…
               </div>
             ) : (
               <div className="space-y-4">
                 {paragraphs.map((p, idx) => {
-                  const pId = `${target.doc_id}-P${String(idx + 1).padStart(2, '0')}`;
+                  const row = target.paragraphs?.[idx];
+                  const pId = row?.id || target.paragraph_ids?.[idx] || `발췌 ${idx + 1}`;
+                  const paragraphLabel = sourceLabel(kind, row?.attribution ?? target.attribution);
                   return (
                     <div
                       key={pId}
                       className="p-3.5 border border-neutral-200 hover:border-neutral-400 transition-colors group"
                     >
-                      <div className="flex items-center justify-between text-[11px] font-mono text-neutral-400 mb-1.5">
-                        <span>문단 #{idx + 1} ({pId})</span>
+                      <div className="flex flex-wrap gap-1 items-center justify-between text-xs text-neutral-600 mb-1.5">
+                        <span>{paragraphLabel} · {pId}</span>
                         <button
                           type="button"
                           onClick={() =>
                             handleCopyText(
-                              `“${p}” — 이재명 대통령 (${target.speech_date}, ${target.title}, ${target.url})`,
+                              `${p}\n— ${paragraphLabel} · ${target.source_org} (${target.speech_date}, ${target.title}, ${target.url})`,
                               pId
                             )
                           }
                           className="text-neutral-600 hover:text-neutral-950 underline"
                         >
-                          {copiedState === pId ? '이 문단 복사됨' : '이 문단 인용 복사'}
+                          {copiedState === pId ? '복사됨' : '문단과 출처 복사'}
                         </button>
                       </div>
+                      {row && <p className="mb-1.5 text-xs text-neutral-600">
+                        {news || kind === 'briefing' ? '인용 대상' : '발언·작성'} · {row.speaker_name || '미확인'}
+                        {news && (row.attribution === 'reported_indirect' ? ' · 간접 인용' : ' · 직접 인용')}
+                        {row.dir ? ' · 대통령 지시' : ' · 지시 분류 없음'}
+                      </p>}
                       <p className="text-sm sm:text-base text-neutral-900 leading-relaxed whitespace-pre-line">
                         {highlightText(p, localFilter)}
                       </p>
@@ -307,9 +333,10 @@ export const SpeechDetailModal: React.FC<SpeechDetailModalProps> = ({
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4 border-t border-neutral-300">
             <div>
               <h4 className="text-sm font-bold text-neutral-950 mb-2.5">
-                연결된 후속 정책 이행 과제 (TRACKER)
+                이 발언과 직접 연결된 후속 정책
               </h4>
               <div className="space-y-2">
+                {!relatedTrackers.length && <p className="text-sm text-neutral-600">직접 연결을 확인한 후속 정책이 없습니다.</p>}
                 {relatedTrackers.map((tp) => (
                   <button
                     key={tp.policy_id}

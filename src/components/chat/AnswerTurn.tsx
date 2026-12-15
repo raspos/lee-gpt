@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import type { ComposedAnswer, ConversationContextState } from '../../engine/types';
-import { buildStreamUnits, paragraphText, visibility } from '../../engine/streamPlan';
+import { buildStreamUnits, visibility } from '../../engine/streamPlan';
+import { answerText, queryHash, scopeLabel, snapshotHash } from '../../engine/shareAnswer';
 import { StreamStatus, useStreamingResponse } from '../../hooks/useStreamingResponse';
 import { AnswerRenderer, ViewTarget } from './AnswerRenderer';
 import { SourceDrawer } from './SourceDrawer';
@@ -32,14 +33,8 @@ interface Props {
 }
 
 export function answerToPlainText(a: ComposedAnswer): string {
-  const lines: string[] = [];
-  for (const b of a.blocks) {
-    if (b.type === 'paragraph') lines.push(paragraphText(b));
-    else if (b.type === 'heading') lines.push(`\n${b.text}`);
-    else if (b.type === 'quotation') lines.push(b.text.split('\n').map((l) => `“${l}”`).join(' ') + ` [${b.cite}]`);
-    else if (b.type === 'report') lines.push(`${b.text} [${b.cite}]`);
-    else if (b.type === 'table') lines.push([b.caption, ...b.rows.map((r) => r.join(' | '))].filter(Boolean).join('\n'));
-  }
+  const lines = a.scope ? [scopeLabel(a.topicLabel, a.scope), ''] : [];
+  lines.push(answerText(a));
   if (a.citations.length) {
     lines.push('\n출처');
     for (const c of a.citations) lines.push(`[${c.n}] ${c.date} ${c.kindLabel} ${c.url}`);
@@ -70,7 +65,9 @@ export const AnswerTurn: React.FC<Props> = ({
   const { shown, status, stop, finish } = useStreamingResponse(units, `${turn.id}-${turn.runKey}`, turn.instant);
   const [activeCite, setActiveCite] = useState<number | null>(null);
   const [sourcesOpen, setSourcesOpen] = useState(false);
-  const [copied, setCopied] = useState<'' | 'answer' | 'link'>('');
+  const [copied, setCopied] = useState<'' | 'answer' | 'link' | 'query'>('');
+  const [manualCopy, setManualCopy] = useState('');
+  const [shareError, setShareError] = useState('');
 
   useEffect(() => {
     onStatus(turn.id, turn.status === 'pending' ? 'streaming' : status);
@@ -89,21 +86,28 @@ export const AnswerTurn: React.FC<Props> = ({
   const done = status === 'done';
   const stopped = status === 'stopped';
 
-  const copy = async (text: string, kind: 'answer' | 'link') => {
+  const copy = async (text: string, kind: 'answer' | 'link' | 'query') => {
+    setManualCopy('');
+    setShareError('');
     try {
       await navigator.clipboard.writeText(text);
       setCopied(kind);
       window.setTimeout(() => setCopied(''), 1600);
     } catch {
-      // 복사 권한이 없으면 무시
+      setManualCopy(text);
     }
   };
 
-  const shareUrl = answer
-    ? `${window.location.origin}${window.location.pathname}#ask?q=${encodeURIComponent(answer.resolvedQuery)}`
-    : '';
-
-  const share = async () => {
+  const share = async (kind: 'link' | 'query') => {
+    if (!answer) return;
+    let hash;
+    try {
+      hash = kind === 'link' ? await snapshotHash(answer) : queryHash(answer.resolvedQuery, answer.context.officialOnly);
+    } catch {
+      setShareError('답변 링크를 만들 수 없습니다. 답변 복사를 이용해 주세요.');
+      return;
+    }
+    const shareUrl = `${window.location.origin}${window.location.pathname}#${hash}`;
     const nav = navigator as Navigator & { share?: (d: { title: string; url: string }) => Promise<void> };
     if (nav.share && /Android|iPhone|iPad/i.test(navigator.userAgent)) {
       try {
@@ -113,7 +117,7 @@ export const AnswerTurn: React.FC<Props> = ({
         // 취소 시 링크 복사로
       }
     }
-    copy(shareUrl, 'link');
+    await copy(shareUrl, kind);
   };
 
   return (
@@ -123,6 +127,7 @@ export const AnswerTurn: React.FC<Props> = ({
       </div>
 
       <div className="min-h-[28px]" aria-live="polite">
+        {answer?.scope && <p className="text-xs leading-5 text-[#666]">{scopeLabel(answer.topicLabel, answer.scope)}</p>}
         {turn.status === 'pending' && (
           <div className="flex items-center gap-2 text-[15px] text-[#737373] py-1">
             <span className="lee-dots" aria-hidden="true">
@@ -173,8 +178,11 @@ export const AnswerTurn: React.FC<Props> = ({
             <IconButton label="다시 검색" onClick={() => onRetry(turn.id)}>
               다시 검색
             </IconButton>
-            <IconButton label={copied === 'link' ? '링크 복사됨' : '공유 링크'} onClick={share}>
-              {copied === 'link' ? '링크 복사됨' : '공유'}
+            <IconButton label="검색어 공유" onClick={() => share('query')}>
+              {copied === 'query' ? '검색 링크 복사됨' : '검색어 공유'}
+            </IconButton>
+            <IconButton label="답변 공유" onClick={() => share('link')}>
+              {copied === 'link' ? '답변 링크 복사됨' : '답변 공유'}
             </IconButton>
             {answer.citations.length > 0 && (
               <IconButton label="출처 확인" onClick={() => setSourcesOpen((o) => !o)}>
@@ -183,6 +191,8 @@ export const AnswerTurn: React.FC<Props> = ({
             )}
             {copied && <span className="ml-1 text-[12px]">{copied === 'answer' ? '답변을 복사했습니다' : '링크를 복사했습니다'}</span>}
           </div>
+          {shareError && <p role="alert" className="text-xs">{shareError}</p>}
+          {manualCopy && <textarea readOnly aria-label="직접 복사할 내용" className="w-full text-xs" value={manualCopy} onFocus={e => e.target.select()} />}
           <SourceDrawer citations={answer.citations} open={sourcesOpen} onToggle={() => setSourcesOpen((o) => !o)} onOpenDocument={onOpenDocument} />
           {isLast && (answer.followUps.length > 0 || aiMode) && (
             <div className="mt-4 flex flex-col items-start gap-2">

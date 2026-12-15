@@ -85,9 +85,12 @@ describe('이재명GPT 3.2 편집 검증 · 인용 복원 · 청크 분할 · �
     staleTimeline.timeline[0].docId = 'DOC-REMOVED';
     expect(canReuseTopicAnalyses(staleTimeline, valid)).toBe(false);
     const fresh = { ...report, generatedAt: '2026-12-07T00:00:00Z', timeline: [...report.timeline, { ...report.timeline[0], id: 'NEW' }] };
-    const merged = preserveAnalysesWithFreshStats(report, fresh);
+    const archived: TopicAnalysisReport = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/experiments/model_comparison_v32.json'), 'utf-8')).topics['real-estate'].reports.luna_sol_pipeline;
+    const merged = preserveAnalysesWithFreshStats(archived, fresh);
+    expect(merged.analyses.fadeOut).toEqual(fresh.analyses.fadeOut);
+    expect(merged.analyses.wordsAndActions).toEqual(fresh.analyses.wordsAndActions);
     expect(merged.analysisMeta!.analyzedRemarkCount).toBe(fresh.timeline.length);
-    expect(merged.analysisMeta!.generatedAt).toBe(report.analysisMeta!.generatedAt);
+    expect(merged.analysisMeta!.generatedAt).toBe(archived.analysisMeta!.generatedAt);
     expect(merged.analysisMeta!.refreshedAt).toBe(fresh.generatedAt);
   });
   it('날짜·수량 문두 숫자를 훼손하지 않고 [01] 태그와 금지 상투어만 제거한다', () => {
@@ -200,15 +203,22 @@ describe('이재명GPT 3.2 생산 데이터(12대 주제) 및 비교 실험 무�
   const validDocIds = new Set(corpus.paragraphs.map((p) => p.doc_id));
   const prebuilt: TopicReportIndex = JSON.parse(fs.readFileSync(path.join(PUB, 'topic_analyses.json'), 'utf-8'));
 
-  it('12대 핵심 주제 모두 3.2 파이프라인으로 생성되었고 무결성·규격을 100% 충족한다', () => {
+  it('12대 주제의 근거·발언 수·월별 합계와 생성 방식별 편집 규격을 검증한다', () => {
     for (const def of CORE_TOPICS) {
       const rep = prebuilt.topics[def.slug];
       expect(rep, `${def.slug} missing`).toBeTruthy();
-      expect(rep.pipelineVersion).toBe('3.2');
-      expect(rep.aiEnriched).toBe(true);
-      expect(rep.analysisMeta?.analyzedRemarkCount).toBe(rep.timeline.length);
-
-      const audit = auditTopicReport32(rep, validDocIds, { requireStrictLengths: true });
+      expect(rep.stats.remarkCount).toBe(rep.timeline.length);
+      expect(new Set(rep.timeline.map(t => t.id)).size).toBe(rep.timeline.length);
+      expect(rep.monthly.reduce((n, m) => n + m.count, 0)).toBe(rep.timeline.length);
+      expect(rep.timeline.every(t => validDocIds.has(t.docId))).toBe(true);
+      if (rep.aiEnriched) {
+        expect(rep.pipelineVersion).toBe('3.2');
+        expect(rep.analysisMeta?.analyzedRemarkCount).toBe(rep.timeline.length);
+      } else {
+        expect(rep.analysisMeta).toBeUndefined();
+        expect(rep.analyses.fadeOut.periodNote).toContain('최근');
+      }
+      const audit = auditTopicReport32(rep, validDocIds, { requireStrictLengths: rep.aiEnriched });
       expect(audit.errors, `${def.slug}: ${audit.errors.join(' | ')}`).toEqual([]);
     }
 
@@ -225,6 +235,11 @@ describe('이재명GPT 3.2 생산 데이터(12대 주제) 및 비교 실험 무�
     const exp = JSON.parse(fs.readFileSync(expPath, 'utf-8'));
     for (const slug of ['real-estate', 'basic-income', 'nuclear-power']) {
       expect(exp.topics[slug]).toBeTruthy();
+      const ai = exp.topics[slug].reports.luna_sol_pipeline;
+      expect(ai.aiEnriched).toBe(true);
+      expect(ai.pipelineVersion).toBe('3.2');
+      expect(ai.analysisMeta.analyzedRemarkCount).toBe(ai.timeline.length);
+      expect(auditTopicReport32(ai, undefined, { requireStrictLengths: true }).errors).toEqual([]);
       for (const mode of ['legacy', 'luna_high_single', 'sol_high_single', 'luna_sol_pipeline']) {
         expect(exp.topics[slug].modes[mode]).toBeTruthy();
         expect(exp.topics[slug].modes[mode].costKrw).toBeGreaterThanOrEqual(0);

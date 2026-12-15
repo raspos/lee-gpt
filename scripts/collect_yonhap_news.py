@@ -15,6 +15,7 @@ Key Refinement Rules (Section 2 & Section 3-4):
 """
 
 import html
+import os
 import json
 import re
 import ssl
@@ -259,5 +260,5 @@ def collect_yonhap_news(max_pages: int = 85) -> int:
 
 if __name__ == "__main__":
     t0 = time.time()
-    cnt = collect_yonhap_news(max_pages=85)
+    cnt = collect_yonhap_news(max_pages=4 if os.environ.get("LEEGPT_INCREMENTAL") else 85)
     print(f"Completed in {round(time.time() - t0, 1)}s ({cnt} articles).")

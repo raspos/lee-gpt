@@ -7,7 +7,7 @@
  * - 질문 유형에 따라 필요한 요소만 고른다.
  */
 import { CONCEPTS, Concept } from './conceptLexicon';
-import type { SelectedEvidence } from './evidenceFilter';
+import type { MatchBounds, SelectedEvidence } from './evidenceFilter';
 import { formatDateKo, formatPeriodKo, formatStatValue, josa } from './normalize';
 import { displayNewestFirst, type QueryPlan } from './queryIntent';
 import { TemplateCtx, TemplatePicker } from './responseTemplates';
@@ -16,6 +16,7 @@ import type { AnswerBlock, CitationRef, InlineSegment } from './types';
 import type { OfficialStatIndicator, TrackedPolicy } from '../types';
 
 export interface ComposeInput {
+  bounds?: MatchBounds;
   plan: QueryPlan;
   selected: SelectedEvidence[];
   maxDate: string;
@@ -76,6 +77,7 @@ function stageGroup(stage: string): string {
   if (/공개 지시|지시/.test(stage)) return '대통령 지시';
   if (/검토/.test(stage)) return '부처 검토';
   if (/정책 발표/.test(stage)) return '정책 발표';
+  if (stage === '예산 반영') return stage;
   if (/입법|예산/.test(stage)) return '입법·예산';
   if (/시행/.test(stage)) return '시행';
   if (/후속 결과|성과/.test(stage)) return '성과 확인';
@@ -205,7 +207,11 @@ export function composeAnswer(input: ComposeInput): ComposeOutput {
     }
     case 'change': {
       const chrono = [...selected].sort((a, b) => a.ev.date.localeCompare(b.ev.date));
-      para(picker.pick('intro_change', { ...commonVars, first: formatDateKo(chrono[0].ev.date), last: formatDateKo(chrono[chrono.length - 1].ev.date) }));
+      const first = input.bounds?.first ?? chrono[0].ev.date;
+      const latest = input.bounds?.latest ?? chrono[chrono.length - 1].ev.date;
+      para(first === latest
+        ? `검색 범위에서 ${topic} 관련 발언은 ${formatDateKo(first)} 하루만 확인됩니다.`
+        : `검색 범위에서 ${topic} 관련 발언의 최초 기록은 ${formatDateKo(first)}, 최근 기록은 ${formatDateKo(latest)}입니다.`);
       let lastPeriod = '';
       chrono.forEach((s, i) => {
         const period = periodLabel(s.ev.date);
@@ -222,7 +228,7 @@ export function composeAnswer(input: ComposeInput): ComposeOutput {
     }
     case 'recent': {
       const byDate = [...selected].sort((a, b) => b.ev.date.localeCompare(a.ev.date));
-      para(picker.pick('intro_recent', { ...commonVars, date: formatDateKo(byDate[0].ev.date) }));
+      para(picker.pick('intro_recent', { ...commonVars, date: formatDateKo(input.bounds?.latest ?? byDate[0].ev.date) }));
       byDate.forEach((s, i) => {
         if (i > 0 && byDate[i - 1].ev.docId !== s.ev.docId) para(i === 1 ? picker.pick('trans_earlier', {}) : null);
         pushEvidence(s, byDate[i - 1]);
@@ -350,7 +356,7 @@ function periodLabel(date: string): string {
 }
 
 function pushTracker(blocks: AnswerBlock[], t: TrackedPolicy) {
-  const stages = [...t.stages].sort((a, b) => a.date.localeCompare(b.date));
+  const stages = [...t.stages].sort((a, b) => (a.date || '9999').localeCompare(b.date || '9999'));
   blocks.push({
     type: 'table',
     caption: t.title,

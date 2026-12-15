@@ -4,6 +4,7 @@ import { prefersReducedMotion } from '../../hooks/useStreamingResponse';
 import { PromptComposer } from '../chat/PromptComposer';
 
 interface TopicHomeProps {
+  referenceDate?: string;
   input: string;
   onChangeInput: (v: string) => void;
   onSubmitInput: (raw: string) => void;
@@ -12,6 +13,7 @@ interface TopicHomeProps {
 }
 
 export const TopicHome: React.FC<TopicHomeProps> = ({
+  referenceDate,
   input,
   onChangeInput,
   onSubmitInput,
@@ -57,9 +59,13 @@ export const TopicHome: React.FC<TopicHomeProps> = ({
     <main className="flex-1 overflow-y-auto flex flex-col bg-white text-[#171717]">
       <div className="flex-1 flex flex-col items-center justify-center px-4 pb-[10vh]">
         <div className="w-full max-w-[720px] flex flex-col items-center">
-          <h1 className="text-[26px] sm:text-[32px] font-semibold tracking-tight text-center leading-[1.3] mb-7">
+          <h1 className="text-[26px] sm:text-[32px] font-semibold tracking-tight text-center leading-[1.3] mb-3">
             대통령의 말, 일관성을 추적합니다.
           </h1>
+          <p className="text-center text-[13px] leading-6 text-[#626262] mb-6 text-balance">
+            {referenceDate ? '2025.06.04 ~ ' + referenceDate.replace(/-/g, '.') : '2025년 6월 4일 취임 이후'} · 공식 발언록, 브리핑, SNS와 연합뉴스 보도를 검색하고
+            {' '}<a className="underline underline-offset-2" href="#tracker">정책 이행 과정</a>을 확인하세요.
+          </p>
 
           <div className="w-full">
             <PromptComposer

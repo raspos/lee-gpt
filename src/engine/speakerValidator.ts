@@ -39,14 +39,22 @@ const OTHER_SUBJECT = new RegExp(`([가-힣A-Za-z·]{1,12}\\s?)(${OTHER_TITLE})(
 const FOREIGN_PRES = /([가-힣A-Za-z·]{2,10})\s?대통령(은|이|도|께서)\s/g;
 const REPORT_VERB =
   /(강조했|말했|지시했|주문했|당부했|밝혔|언급했|제안했|점검했|평가했|덧붙였|촉구했|설명했|답했|진단했|지적했|요청했|약속했|물었|주재했|보고받|보고를 받|당부|지시|주문|요구했|꼽았|제시했|소개했|전했|거론했|비판했|우려했|격려했|치하했|칭찬했|사과했|약속|발언했|말씀|피력했|표명했|역설했|호소했|다짐했|예고했|선언했|공언했|천명했)/;
-const CONTINUATION_START = /^(이어|이어서|그러면서|또|또한|아울러|특히|이와 함께|덧붙여|그러자|그는|이에|이날|끝으로|마지막으로|다만|한편 이|그러나|하지만)\b/;
+const CONTINUATION_START = /^(이어|이어서|그러면서|또|또한|아울러|특히|이와 함께|덧붙여|그러자|그는|이에|이날|끝으로|마지막으로|다만|한편 이|그러나|하지만)(?=[\s,])/;
 
 export function kindOf(p: SearchParagraph): SourceKind {
+  switch (p.source_type) {
+    case 'yonhap_news': return 'news';
+    case 'president_briefings': return 'briefing';
+    case 'president_speeches':
+    case 'koreakr_speeches': return 'speech';
+    case 'official_x':
+    case 'president_sns_board': return 'sns';
+  }
   const s = p.src || '';
+  if (/연합뉴스/.test(s)) return 'news';
   if (/X \(@|SNS/.test(s)) return 'sns';
   if (/연설문/.test(s)) return 'speech';
   if (/브리핑/.test(s)) return 'briefing';
-  if (/연합뉴스/.test(s)) return 'news';
   return /직접 발언/.test(p.speaker) ? 'speech' : 'news';
 }
 
@@ -131,7 +139,7 @@ function findSubjects(rawSentence: string): Subject[] {
   const subs: Subject[] = [];
   let m: RegExpExecArray | null;
   // 조사가 붙은 경우만 주어로 본다 ('이 대통령 국정 지지율'처럼 수식어로 쓰인 경우 제외)
-  const strict = /(이재명\s?대통령|이\s?대통령|李\s?대통령)(은|이|께서|도|이며)(?=[\s,])/g;
+  const strict = /(?<![가-힣])(이재명\s?대통령|이\s?대통령|[李李]\s?대통령)(은|이|께서|도|이며)(?=[\s,])/g;
   while ((m = strict.exec(sentence))) subs.push({ pos: m.index, who: 'pres', topic: m[2] !== '이' });
   BARE_PRES.lastIndex = 0;
   while ((m = BARE_PRES.exec(sentence))) {
@@ -155,6 +163,8 @@ function findSubjects(rawSentence: string): Subject[] {
   // 기관·단체 주어 (예: '한국갤럽은', '리얼미터는', '노조는')
   const ORG_SUBJECT = /([가-힣A-Za-z]{1,12}(갤럽|리얼미터|조사|연구원|연구소|협회|연합회|위원회|노조|노동조합|재단|공사|공단|기구|그룹|증권|당|회의소|단체|측|청와대|대통령실|언론|매체|외신|통신|방송|신문))(은|는|이|가)\s/g;
   while ((m = ORG_SUBJECT.exec(sentence))) subs.push({ pos: m.index, who: 'other', topic: !/^(이|가)$/.test(m[3]) });
+  const participant = /(?<![가-힣])(?:참석자|이용자|사용자|누리꾼|네티즌|기자|관계자|시민|주민|학생|참가자|당사자)들?(은|는|이|가|도)\s/g;
+  while ((m = participant.exec(sentence))) subs.push({ pos: m.index, who: 'other', topic: !/^(이|가)$/.test(m[1]) });
   OTHER_SUBJECT.lastIndex = 0;
   while ((m = OTHER_SUBJECT.exec(sentence))) {
     // '이 대통령은 장관들에게' 같은 목적어는 제외: 주격·보조사로 끝나는 경우만 수집됨
@@ -173,14 +183,14 @@ interface ReportedParse {
 }
 
 /** 브리핑·보도 문단 해석: 인용 귀속과 간접 보고 문장 추출 */
-export function parseReported(text: string, carry: 'pres' | 'other' | null): ReportedParse {
+export function parseReported(text: string, carry: 'pres' | 'other' | null, quotedContinuation = false): ReportedParse {
   const sentences = splitSentences(basicClean(text));
   const presQuotes: string[] = [];
   const reportSentences: string[] = [];
   let otherQuoteCount = 0;
   let speaker = carry;
 
-  sentences.forEach((sentence) => {
+  sentences.forEach((sentence, index) => {
     const subs = findSubjects(sentence);
     const quotes: { pos: number; text: string }[] = [];
     let m: RegExpExecArray | null;
@@ -188,7 +198,9 @@ export function parseReported(text: string, carry: 'pres' | 'other' | null): Rep
     while ((m = QUOTE_RE.exec(sentence))) quotes.push({ pos: m.index, text: m[1] });
 
     // 주어가 없는 문장은 직전 화자를 이어받는다 (문서 첫 문단·끊긴 문단은 null)
-    const sentenceSpeaker: 'pres' | 'other' | null = speaker;
+    const contiguousQuote = quotedContinuation && index === 0 && !subs.length && quotes.length > 0
+      && /(?:강조|당부|주문|설명|말|지시|언급)했습니다[.!]?$/.test(sentence);
+    const sentenceSpeaker: 'pres' | 'other' | null = CONTINUATION_START.test(sentence) || contiguousQuote ? speaker : null;
 
     let otherInSentence = false;
     for (const q of quotes) {
@@ -201,7 +213,7 @@ export function parseReported(text: string, carry: 'pres' | 'other' | null): Rep
         const after = subs.filter((s) => s.pos > q.pos);
         // "…"라고 이 대통령은 말했다 / "…"라고 강 대변인은 전했다(대통령 말 전달이 아닐 수 있음)
         if (after.length && after[0].who === 'pres') who = 'pres';
-        else if (after.length && after[0].who === 'other') who = /전했/.test(sentence) && sentenceSpeaker === 'pres' ? 'pres' : 'other';
+        else if (after.length && after[0].who === 'other') who = 'other';
         else who = sentenceSpeaker;
       }
       const qt = fixQuotes(q.text.trim());
@@ -217,14 +229,14 @@ export function parseReported(text: string, carry: 'pres' | 'other' | null): Rep
     const presSubs = subs.filter((s) => s.who === 'pres');
     const otherSubs = subs.filter((s) => s.who === 'other');
     const presLeads = presSubs.length > 0 && (otherSubs.length === 0 || presSubs[0].pos < otherSubs[0].pos);
-    if (presLeads && REPORT_VERB.test(sentence) && !otherInSentence) {
+    if (presLeads && REPORT_VERB.test(sentence) && !otherInSentence && !otherSubs.some((s) => s.topic)) {
       reportSentences.push(fixQuotes(sentence));
     } else if (!presSubs.length && !otherSubs.length && sentenceSpeaker === 'pres' && REPORT_VERB.test(sentence) && !otherInSentence && quotes.length === 0 && CONTINUATION_START.test(sentence)) {
       // "이어 ~라고 강조했다"처럼 주어 생략 문장 (직전 문장이 대통령 발언일 때만)
       reportSentences.push(fixQuotes(sentence));
     }
 
-    if (subs.length) speaker = subs[subs.length - 1].who;
+    speaker = subs.length ? subs[subs.length - 1].who : sentenceSpeaker;
   });
 
   return { presQuotes, reportSentences, otherQuoteCount, lastSpeaker: speaker };
@@ -259,6 +271,9 @@ export function validateParagraph(
 ): ValidationResult & { lastSpeaker: 'pres' | 'other' | null } {
   const kind = kindOf(p);
   const raw = p.text || '';
+  if (p.speaker_name && !/^(?:이재명\s*대통령|이재명|대통령)$/.test(p.speaker_name)) {
+    return { ok: false, reason: 'other_speaker', lastSpeaker: 'other' };
+  }
 
   if (kind === 'sns' || kind === 'speech') {
     const strict = kind === 'sns';
@@ -301,7 +316,8 @@ export function validateParagraph(
   if (kind === 'news' && /지지율|여론조사|갤럽|리얼미터|\[사설\]|\[기자수첩\]|\[시론\]|\[칼럼\]|野|국힘 "|민주 "/.test(p.title || '')) {
     return { ok: false, reason: 'not_presidential', lastSpeaker: null };
   }
-  return validateReported(p, kind, fixQuotes(basicClean(raw)), carry);
+  const clean = basicClean(raw).replace(/^[“"]([^“”"]{1,45}(?:에서는|해서는)\s*)[“"]/, '$1"');
+  return validateReported(p, kind, fixQuotes(clean), carry);
 }
 
 function validateReported(
@@ -310,7 +326,7 @@ function validateReported(
   text: string,
   carry: 'pres' | 'other' | null
 ): ValidationResult & { lastSpeaker: 'pres' | 'other' | null } {
-  const parsed = parseReported(text, carry);
+  const parsed = parseReported(text, carry, kind === 'briefing' && /^[“"]/.test(p.text.trim()));
   const quotes = dedupeStrings(parsed.presQuotes);
   if (quotes.length > 0) {
     const attribution: Attribution = 'reported_quote';

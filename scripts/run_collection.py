@@ -21,6 +21,7 @@ def main():
            "schedule": os.environ.get("COLLECTION_SCHEDULE") or None,
            "commit": os.environ.get("GITHUB_SHA"),
            "url": f"https://github.com/{repo}/actions/runs/{run_id}" if repo and run_id else None,
+           "mode": "incremental" if os.environ.get("LEEGPT_INCREMENTAL") else "scheduled",
            "collectors": []}
     target = RAW_DIR / "_collection_run.json"
     target.write_text(json.dumps(run, ensure_ascii=False, indent=2), encoding="utf-8")

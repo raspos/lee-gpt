@@ -2,9 +2,27 @@ import React from 'react';
 import type { EventBasedSummary } from '../types';
 import { collectionTime } from '../utils/collectionTime';
 
+const reasons: Record<string, string> = {
+  excluded: '짧은 문장·서명 등',
+  other_speaker: '다른 사람의 발언',
+  external_news_link: '공유 기사',
+  reporter_question: '기자·진행자 질문',
+  spokesperson_background: '배경 설명',
+  unverified_quote: '발언자 확인 불가',
+  excluded_other_speaker: '다른 사람의 발언',
+  excluded_shared_headline: '공유 기사 제목·발췌',
+  excluded_unverified_quote: '발언자 확인 불가',
+  excluded_not_presidential: '논평·여론조사 등 비발언 자료',
+  excluded_too_short: '정제 후 길이 부족',
+};
+
 /** 데이터 및 방법론: 발언 기준 현황, 공식/보도 구성, 월별 비교, 출처별 수집 상태 */
 export const EventTransparency: React.FC<{ s: EventBasedSummary }> = ({ s }) => {
   const c = s.counts;
+  const precheck = c.prevalidation_exclusions;
+  const excludedBefore = Object.values(precheck || {}).reduce((total, count) => total + count, 0);
+  const breakdown = (values: Record<string, number>) =>
+    Object.entries(values).map(([reason, count]) => `${reasons[reason] || '기타'} ${count.toLocaleString()}건`).join(' · ');
   const maxMonth = Math.max(...s.by_month.map((m) => m.segments_official + m.segments_news_only), 1);
   const row = (label: string, value: React.ReactNode) => (
     <div className="py-2.5 flex items-center justify-between gap-4">
@@ -20,18 +38,21 @@ export const EventTransparency: React.FC<{ s: EventBasedSummary }> = ({ s }) => 
         <p className="text-[13px] text-[#737373] leading-relaxed">{s.method}</p>
         <div className="divide-y divide-[#E5E5E5] border-t border-b border-[#E5E5E5] text-sm">
           {row('원본 수집 문서 (출처 전체)', `${c.raw_documents_total.toLocaleString()}건`)}
-          {row('검증을 통과한 대통령 발언 문단', `${c.validated_paragraphs.toLocaleString()}문단 (제외 ${c.excluded_paragraphs.toLocaleString()}문단)`)}
+          {precheck && row('정제 후 사전 분류한 문단', `${(c.corpus_paragraphs + excludedBefore).toLocaleString()}문단`)}
+          {row('사전 분류를 통과한 발언 후보', `${c.corpus_paragraphs.toLocaleString()}문단`)}
+          {row('화자 재검증을 통과한 유효 문단', `${c.validated_paragraphs.toLocaleString()}문단`)}
           {row('중복 제거 후 개별 발언', `${c.segments_total.toLocaleString()}건`)}
           {row('발언 사건 (회의·행사·게시물 단위)', `${c.events_total.toLocaleString()}건`)}
-          {row('공식 원문·브리핑·SNS로 확인된 발언', `${c.segments_official.toLocaleString()}건 (공식 원문 확보율 ${c.official_coverage_pct}%)`)}
+          {row('공식 발언록·브리핑·SNS로 확인된 발언', `${c.segments_official.toLocaleString()}건 (공식 자료 확인율 ${c.official_coverage_pct}%)`)}
           {row('언론 보도로만 확인된 발언', `${c.segments_news_only.toLocaleString()}건`)}
           {row('대통령 직접 발언·직접 쓴 SNS 본문', `${c.segments_direct.toLocaleString()}건`)}
           {row('영상 자막 확보', `${c.video_transcripts}건`)}
         </div>
-        <p className="text-[12px] text-[#9A9A9A]">
-          제외 사유: 다른 사람의 발언 {c.exclusion_breakdown.excluded_other_speaker ?? 0} · 공유 기사 제목·발췌 {c.exclusion_breakdown.excluded_shared_headline ?? 0} · 발언자 확인 불가{' '}
-          {c.exclusion_breakdown.excluded_unverified_quote ?? 0}
-        </p>
+        <div className="text-[13px] text-[#525252] leading-relaxed space-y-1.5">
+          {precheck && <p><strong>사전 분류에서 {excludedBefore.toLocaleString()}문단 제외</strong> · {breakdown(precheck)}</p>}
+          <p><strong>화자 재검증에서 {c.excluded_paragraphs.toLocaleString()}문단 추가 제외</strong> · {breakdown(c.exclusion_breakdown)}</p>
+          {precheck && <p>두 단계에서 제외된 문단은 총 {(excludedBefore + c.excluded_paragraphs).toLocaleString()}개입니다. 원문 줄을 문장으로 합치거나 공유 기사 미리보기를 정리한 뒤의 문단을 기준으로 합니다.</p>}
+        </div>
       </div>
 
       <div className="space-y-3">

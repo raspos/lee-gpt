@@ -4,6 +4,7 @@
 import { CONCEPTS, Concept, EVENT_PATTERNS, ORG_ALIASES, QUERY_STOPWORDS } from './conceptLexicon';
 import type { AnswerIntent, ConversationContextState } from './types';
 import { isInterpretationFollowup } from './metricFollowup';
+import { policyText } from './policyTerms';
 
 export interface QueryPlan {
   raw: string;
@@ -219,7 +220,7 @@ function rewriteFollowUp(q: string, intent: AnswerIntent, topic: string): string
 
 /** 질문에 그대로 들어 있는 개념 핵심 표현 중 가장 긴 것 */
 export function focusTermsOf(raw: string, concepts: Concept[]): Record<string, string> {
-  const q = raw.replace(/\s/g, '');
+  const q = policyText(raw).replace(/\s/g, '');
   const out: Record<string, string> = {};
   for (const c of concepts) {
     const cands = [...(c.exact || []), ...c.core.filter((x): x is string => typeof x === 'string')]

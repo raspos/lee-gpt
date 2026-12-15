@@ -67,7 +67,9 @@ function sameRemark(a: string, b: string): boolean {
   return containment(short, long) >= 0.6;
 }
 
-export function selectEvidence(scored: ScoredEvidence[], plan: QueryPlan): { selected: SelectedEvidence[]; candidates: number } {
+export interface MatchBounds { first: string; latest: string }
+
+export function selectEvidence(scored: ScoredEvidence[], plan: QueryPlan): { selected: SelectedEvidence[]; candidates: number; bounds?: MatchBounds } {
   if (scored.length === 0) return { selected: [], candidates: 0 };
   // Filter at sentence level before calculating the relevance floor or taking a top-N.
   const eligible = scored.filter((s) => {
@@ -75,6 +77,9 @@ export function selectEvidence(scored: ScoredEvidence[], plan: QueryPlan): { sel
     return pickDisplaySentences(s.ev, s.matchedTerms).sentences.length > 0;
   });
   if (!eligible.length) return { selected: [], candidates: scored.length };
+  // Use all matches before relevance pruning, document limits and the top 80.
+  const earliest = eligible.reduce((a, b) => b.ev.date < a.ev.date ? b : a);
+  const latest = eligible.reduce((a, b) => b.ev.date > a.ev.date ? b : a);
   const top = Math.max(...eligible.map((s) => s.relevance));
   const floorRatio = plan.concepts.length || plan.residualTerms.length ? 0.38 : 0.2;
   let pool = eligible.filter((s) => s.relevance >= top * floorRatio);
@@ -84,10 +89,13 @@ export function selectEvidence(scored: ScoredEvidence[], plan: QueryPlan): { sel
     const dirPool = pool.filter((s) => s.ev.p.dir || dirRe.test(s.ev.searchText));
     if (dirPool.length >= 2) pool = dirPool;
   }
-  if (prefersLatest(plan) || plan.wantsRecent) {
+  if (plan.intent === 'change') {
+    const endpoints = latest === earliest ? [earliest] : [earliest, latest];
+    pool = [...endpoints, ...pool.filter(s => !endpoints.includes(s))].slice(0, 80);
+  } else if (prefersLatest(plan) || plan.wantsRecent || plan.intent === 'recent') {
     // The recency lane uses ALL sentence-validated topical candidates, not the relative
     // BM25 floor. A short, directly relevant new remark must not lose to a long old one.
-    const newest = [...(prefersLatest(plan) ? eligible : pool)]
+    const newest = [...(prefersLatest(plan) || plan.intent === 'recent' ? eligible : pool)]
       .sort((a, b) => b.ev.date.localeCompare(a.ev.date) || b.final - a.final)[0];
     pool = newest ? [newest, ...pool.filter((s) => s.ev.id !== newest.ev.id).slice(0, 79)] : [];
   } else {
@@ -133,15 +141,6 @@ export function selectEvidence(scored: ScoredEvidence[], plan: QueryPlan): { sel
     selected.push({ ...s, display: sentences, quotable, alsoIn: [] });
   }
 
-  // 시기 비교 질문: 가장 이른 발언과 가장 최근 발언이 함께 들어가도록 보정
-  if (plan.intent === 'change' && selected.length >= 2) {
-    const strong = pool.filter((p) => p.relevance >= top * 0.5);
-    const earliest = strong.reduce((a, b) => (b.ev.date < a.ev.date ? b : a), strong[0]);
-    if (earliest && !selected.some((x) => x.ev.id === earliest.ev.id) && !selected.some((x) => x.ev.docId === earliest.ev.docId)) {
-      const { sentences, quotable } = pickDisplaySentences(earliest.ev, earliest.matchedTerms);
-      if (sentences.length) selected[selected.length - 1] = { ...earliest, display: sentences, quotable, alsoIn: [] };
-    }
-  }
   if (prefersLatest(plan)) selected.sort((a, b) => b.ev.date.localeCompare(a.ev.date) || b.final - a.final);
-  return { selected, candidates: scored.length };
+  return { selected, candidates: scored.length, bounds: { first: earliest.ev.date, latest: latest.ev.date } };
 }

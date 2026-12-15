@@ -52,7 +52,7 @@ def find_matching_speeches(docs: List[Dict[str, Any]], paras: List[Dict[str, Any
     """Find actual presidential speech paragraphs matching given policy keywords, sorted newest-first."""
     scored = []
     for p in paras:
-        txt = f"{p['title']} {p['text']}"
+        txt = p["text"]
         hits = sum(1 for kw in keywords if kw in txt)
         if hits > 0:
             bonus = 2 if p["is_directive"] else 0
@@ -65,7 +65,7 @@ def find_matching_speeches(docs: List[Dict[str, Any]], paras: List[Dict[str, Any
         if p["doc_id"] in seen_docs and len(out) >= 2:
             continue
         seen_docs.add(p["doc_id"])
-        quote = p["direct_quotes"][0] if p["direct_quotes"] else p["text"]
+        quote = next((q for q in p["direct_quotes"] if any(k in q for k in keywords)), p["text"])
         out.append({
             "doc_id": p["doc_id"],
             "paragraph_id": p["paragraph_id"],
@@ -73,6 +73,7 @@ def find_matching_speeches(docs: List[Dict[str, Any]], paras: List[Dict[str, Any
             "title": p["title"],
             "event_name": p["event_name"],
             "speech_type": p["speech_type"],
+            "quotable": p["attribution"] in ("direct", "sns_own") or quote in p["direct_quotes"],
             "quote": quote[:320] + ("…" if len(quote) > 320 else ""),
             "url": p["url"],
             "source_org": p["source_org"],
@@ -86,32 +87,68 @@ def find_matching_speeches(docs: List[Dict[str, Any]], paras: List[Dict[str, Any
     return out
 
 
-def find_matching_followups(followup_docs: List[Dict[str, Any]], keywords: List[str], after_date: str = "2025-06-04", limit: int = 4) -> List[Dict[str, Any]]:
-    """Find ministry press releases / follow-up documents matching policy keywords, sorted newest-first."""
+# Reviewed links use immutable identifiers and excerpts from both source texts.
+# A keyword match only determines which material to surface for inspection.
+REVIEWED_LINKS = {
+    ("TRK-2025-006", "https://www.korea.kr/news/policyNewsView.do?newsId=148976775"): {
+        "speech_url": "https://www.president.go.kr/briefings/GEnsQ1U9",
+        "speech_date": "2026-06-30",
+        "directive": "이어 카드 결제 등을 통해 적립되었지만 사용되지 않고 있는 포인트가 수십조 원 규모에 이른다며, 각 부처에 숨어있는 포인트의 활용 방법을 적극적으로 검토할 것을 지시했습니다.",
+        "published_date": "2026-11-30",
+        "excerpt": "이번 사업은 지난 6월 30일 국무회의에서 사용하지 않고 남아 있는 각종 포인트의 활용 방안을 검토하도록 대통령이 지시한 데 따른 후속 조치다.",
+    },
+    ("TRK-2025-001", "https://www.korea.kr/news/policyNewsView.do?newsId=148972735"): {
+        "published_date": "2026-09-29",
+        "excerpt": "이번 시행령 개정안은 지난 8월 3일 발표한 올해 세제개편안의 후속 조치로 10월 1일부터 공포·시행될 예정이다.",
+        "other_basis": True,
+    },
+}
+
+
+def reviewed_link(policy_id, document, paragraphs):
+    """A missing, redated or changed source must never preserve a confirmed link."""
+    review = REVIEWED_LINKS.get((policy_id, document["url"]))
+    if not review or document["published_date"] != review["published_date"]:
+        return {}
+    excerpt = next((line.strip() for line in (document.get("full_text") or "").splitlines()
+                    if line.strip() == review["excerpt"]), None)
+    if not excerpt:
+        return {}
+    if review.get("other_basis"):
+        return {"other_basis": excerpt}
+    speech = next((p for p in paragraphs if p["url"] == review["speech_url"]
+                   and p["speech_date"] == review["speech_date"] and p["is_directive"]
+                   and p.get("speaker") == "이재명 대통령"
+                   and review["directive"] == p["text"].strip()), None)
+    if not speech or document["published_date"] < speech["speech_date"]:
+        return {}
+    return {"evidence": excerpt, "speech_url": speech["url"],
+            "speech_excerpt": speech["text"], "speech_id": speech["doc_id"],
+            "speech_paragraph_id": speech["paragraph_id"]}
+
+
+def find_matching_followups(followup_docs, policy, paragraphs, limit=4):
+    """Rank related material separately from verified directive/action pairs."""
     scored = []
-    for fdoc in followup_docs:
-        if fdoc["published_date"] < after_date:
+    for doc in followup_docs:
+        link = reviewed_link(policy["policy_id"], doc, paragraphs)
+        if not link and doc["published_date"] < policy["first_directive_date"]:
             continue
-        txt = f"{fdoc['title']} {fdoc.get('summary', '')} {fdoc.get('full_text', '')}"
-        hits = sum(2 if kw in fdoc["title"] else (1 if kw in txt else 0) for kw in keywords)
-        if hits > 0:
-            explicit_pres = any(w in txt for w in ["대통령 지시", "이재명 대통령", "국무회의에서", "후속조치", "대통령 주재"])
-            scored.append((hits + (3 if explicit_pres else 0), explicit_pres, fdoc))
-    scored.sort(key=lambda x: (x[0], x[2]["published_date"]), reverse=True)
+        body = doc.get("full_text") or doc.get("summary", "")
+        score = sum(2 if kw in doc["title"] else int(kw in body) for kw in policy["keywords"])
+        if not score and not link:
+            continue
+        scored.append(("evidence" in link, (bool(link), score), doc["published_date"], doc["doc_id"], doc, link))
     out = []
-    for sc, explicit_pres, fdoc in scored[:limit]:
+    for verified, _, _, _, doc, link in sorted(scored, key=lambda row: row[:4], reverse=True)[:limit]:
         out.append({
-            "doc_id": fdoc["doc_id"],
-            "title": fdoc["title"],
-            "ministry": fdoc["ministry"],
-            "published_date": fdoc["published_date"],
-            "url": fdoc["url"],
-            "summary": fdoc["summary"][:280] + ("…" if len(fdoc["summary"]) > 280 else ""),
-            "explicit_citation": explicit_pres,
-            "match_status": "확정 연결 (공식 문서 근거 확인)" if explicit_pres or sc >= 4 else "자동 연결 후보 (주제·부처·시기 일치)",
+            **{k: doc[k] for k in ("doc_id", "title", "ministry", "published_date", "url")},
+            "summary": doc["summary"][:280] + ("…" if len(doc["summary"]) > 280 else ""),
+            "explicit_citation": verified,
+            "match_status": "확정 연결 · 지시와 후속 조치 대조" if verified else "관련 자료 · 직접 연결 미확인",
+            **link,
         })
-    out.sort(key=lambda x: x["published_date"], reverse=True)
-    return out
+    return sorted(out, key=lambda row: row["published_date"], reverse=True)
 
 
 def build_policy_tracker(docs: List[Dict[str, Any]], paras: List[Dict[str, Any]], followup_docs: List[Dict[str, Any]]) -> Dict[str, Any]:
@@ -123,28 +160,37 @@ def build_policy_tracker(docs: List[Dict[str, Any]], paras: List[Dict[str, Any]]
     tracker_blueprints = [
         {
             "policy_id": "TRK-2025-001",
-            "title": "공적주택 ‘주거사다리·주거안전매트’ 연평균 24만 호·건설형 50만 호 공급 전격전",
+            "title": "공적주택 연평균 24만 호 공급 목표와 건설형 50만 호 발주 계획",
             "policy_major": "부동산",
             "policy_sub": ["공급", "주거"],
-            "ministries": ["국토교통부", "한국토지주택공사(LH)", "재정경제부"],
-            "keywords": ["공적주택", "주거사다리", "주거안전매트", "매입임대", "24만 호", "50만 호", "공급 전격전", "미분양"],
-            "first_directive_date": "2025-07-15",
+            "ministries": ["국토교통부", "한국토지주택공사(LH)"],
+            "keywords": ["공적주택", "공적 주택", "주거사다리", "주거안전매트", "매입임대", "24만 호", "50만 호"],
+            "first_directive_date": "2026-11-25",
             "latest_directive_date": "2026-11-25",
-            "policy_announced_date": "2026-09-02",
-            "legislation_bill": "공공주택 특별법 시행령 개정안 및 도심 복합개발 지원 법령 정비",
-            "budget_status": "2026~2027년도 주택도시기금 공적주택 출자·융자 및 신축매입임대 재정지원 확대 반영",
-            "enforcement_date": "2026-09-15",
-            "target_deadline": "2030년까지 연평균 24만 호 공급 (건설형 공적주택 50만 호 발주 초과 달성, 2026~2028 서울 청년·신혼 주택 2만 호 이상)",
-            "current_stage": "후속 결과 확인",
-            "verification_level": "verified_official",
-            "verification_reason": "대통령 국무회의 지시, 은평구 응암동 신축 매입임대 공적주택 현장 방문 브리핑(2026.11.25) 및 국토교통부·LH 공급 계획 공식 문서에서 직접 확인됨",
+            "policy_announced_date": "2026-09-21",
+            "legislation_bill": "관련 법령의 직접 연결 미확인",
+            "budget_status": "재원 점검과 예산 반영은 별도 절차입니다. 확정 예산액 미확인",
+            "enforcement_date": "",
+            "target_deadline": "2030년까지 연평균 24만 호 공급 목표",
+            "current_stage": "정책 발표 확인",
+            "verification_level": "plan_only",
+            "verification_reason": "공급 목표와 발주 계획을 확인했습니다. 은평구 방문은 개별 사례이며 전국 실적과 목표 달성률은 집계 자료 미확인 상태입니다.",
             "stages": [
-                {"stage": "공개 지시 확인", "status": "completed", "date": "2025-07-15", "detail": "국무회의에서 택지 조성부터 인허가·착공 기간을 단축하는 ‘공급 전격전’ 및 공적주택 확대 지시"},
-                {"stage": "검토 확인", "status": "completed", "date": "2025-08-20", "detail": "국토교통부·LH 도심 신축 매입임대 인센티브 및 인력·재원 확충 방안 검토"},
-                {"stage": "정책 발표 확인", "status": "completed", "date": "2026-09-02", "detail": "2030년까지 연평균 24만 호(지난 10년 평균 대비 50% 확대) 공적주택 공급 계획 발표"},
-                {"stage": "입법·예산 절차", "status": "completed", "date": "2026-10-15", "detail": "공공주택 특별법 하위법령 정비 및 2027년도 예산안 공적주택 재정지원 반영 (“재정이 부족해 공급 못하는 일 없도록 지시”)"},
-                {"stage": "시행 확인", "status": "completed", "date": "2026-11-04", "detail": "도심 공공재개발·신축 매입임대 착공 및 사업자 인센티브 제도 시행"},
-                {"stage": "후속 결과 확인", "status": "completed", "date": "2026-11-25", "detail": "서울 은평구 응암동 역세권 23평형 신혼부부 공적주택(72세대) 준공·입주 현장 점검 및 2030년까지 건설형 50만 호 발주 초과 달성 재지시"}
+                {"stage": "공급 목표 발표", "status": "completed", "date": "2026-09-21",
+                 "detail": "2030년까지 연평균 약 24만 호 공급을 목표로 한 주거안정플랜 발표",
+                 "source_url": "https://www.korea.kr/news/policyNewsView.do?newsId=148972316"},
+                {"stage": "예산 반영", "status": "pending", "date": "", "detail": "재원 점검 이후 실제 반영액 미확인"},
+                {"stage": "발주 계획", "status": "completed", "date": "2026-11-25",
+                 "detail": "LH에 2030년까지 건설형 공적주택 50만 호 발주 계획을 초과 달성하도록 당부",
+                 "source_url": "https://www.president.go.kr/briefings/SexC8dhP"},
+                {"stage": "발주 실적", "status": "pending", "date": "", "detail": "전국 누적 발주 물량 미확인"},
+                {"stage": "착공 실적", "status": "pending", "date": "", "detail": "전국 착공 물량 미확인"},
+                {"stage": "준공·입주 사례", "status": "completed", "date": "2026-11-25",
+                 "detail": "서울 은평구 응암동 72세대 신축 매입임대주택 사례. 확인일 기준이며 착공부터 준공까지 약 2년이 걸렸습니다.",
+                 "source_url": "https://www.president.go.kr/briefings/SexC8dhP"},
+                {"stage": "현장 방문", "status": "completed", "date": "2026-11-25",
+                 "detail": "은평구 현장 방문 및 입주자 간담회. 전국 공급 실적과 지시의 효과는 별도 검증이 필요합니다.",
+                 "source_url": "https://www.korea.kr/news/policyNewsView.do?newsId=148976503"}
             ]
         },
         {
@@ -248,26 +294,25 @@ def build_policy_tracker(docs: List[Dict[str, Any]], paras: List[Dict[str, Any]]
         },
         {
             "policy_id": "TRK-2025-006",
-            "title": "민생회복 소비쿠폰 지급 및 미사용 포인트 지역화폐 전환을 통한 골목상권 활성화",
+            "title": "미사용 카드포인트의 지역사랑상품권 전환",
             "policy_major": "경제",
             "policy_sub": ["소비", "경기"],
-            "ministries": ["행정안전부", "재정경제부", "중소벤처기업부"],
-            "keywords": ["소비쿠폰", "지역화폐", "포인트", "골목상권", "전통시장", "소상공인", "소비활력"],
-            "first_directive_date": "2025-06-12",
-            "latest_directive_date": "2026-11-25",
-            "policy_announced_date": "2026-11-18",
-            "legislation_bill": "지역사랑상품권 이용 활성화에 관한 법률 및 관련 집행 지침",
-            "budget_status": "추경 및 본예산 지역사랑상품권·소상공인 지원 예산 반영",
-            "enforcement_date": "2026-11-20",
-            "target_deadline": "상시 민생 현장 점검 및 연내 포인트 전환 체계 구축",
-            "current_stage": "시행 확인",
-            "verification_level": "verified_official",
-            "verification_reason": "“숨어있는 각종 포인트를 지역화폐로 전환하여 소비활력을 제고하고 전통시장과 골목상권을 활성화하라”는 대통령 지시를 직접 인용한 정부 공식 보도자료 확인",
+            "ministries": ["행정안전부", "금융위원회"],
+            "keywords": ["카드포인트", "포인트의 활용", "미사용 포인트", "지역사랑상품권", "지역화폐", "소비쿠폰"],
+            "first_directive_date": "2026-06-30",
+            "latest_directive_date": "2026-06-30",
+            "policy_announced_date": "2026-11-13",
+            "legislation_bill": "지역사랑상품권 전환 추진방안",
+            "budget_status": "지원 금액 미확인",
+            "enforcement_date": "",
+            "target_deadline": "2027년 5월 개통 목표",
+            "current_stage": "정책 발표 확인",
+            "verification_level": "plan_only",
+            "verification_reason": "미사용 포인트 활용 검토 지시와 업무협약을 구분합니다. 서비스 실제 개통은 별도 확인이 필요합니다.",
             "stages": [
-                {"stage": "공개 지시 확인", "status": "completed", "date": "2025-06-12", "detail": "비상경제점검 및 국무회의에서 민생회복 소비쿠폰 사각지대 해소와 숨어있는 민간·공공 포인트의 지역화폐 전환 지시"},
-                {"stage": "검토 확인", "status": "completed", "date": "2026-08-05", "detail": "행안부·금융권·지자체 미사용 포인트 지역사랑상품권 전환 연동 방안 협의"},
-                {"stage": "정책 발표 확인", "status": "completed", "date": "2026-11-18", "detail": "「미사용 포인트 지역화폐 전환 추진방안」 공식 발표 (대통령 지시 명시적 인용)"},
-                {"stage": "시행 확인", "status": "completed", "date": "2026-11-25", "detail": "지역화폐 전환 플랫폼 연계 추진 및 대통령 서울 은평구 대림골목시장 현장 체감경기 점검"}
+                {"stage": "공개 지시 확인", "status": "completed", "date": "2026-06-30", "detail": "국무회의에서 미사용 포인트 활용 검토 지시", "source_url": "https://www.president.go.kr/briefings/GEnsQ1U9"},
+                {"stage": "정책 발표 확인", "status": "completed", "date": "2026-11-13", "detail": "미사용 포인트 지역화폐 전환 추진방안 보고", "source_url": "https://www.korea.kr/news/policyNewsView.do?newsId=148975668"},
+                {"stage": "업무협약", "status": "completed", "date": "2026-11-30", "detail": "카드포인트의 지역사랑상품권 전환 서비스 구축과 활성화를 위한 협약 체결", "source_url": "https://www.korea.kr/news/policyNewsView.do?newsId=148976775"}
             ]
         },
         {
@@ -606,10 +651,10 @@ def build_policy_tracker(docs: List[Dict[str, Any]], paras: List[Dict[str, Any]]
 
     for bp in tracker_blueprints:
         matched_speeches = find_matching_speeches(docs, paras, bp["keywords"], limit=5)
-        matched_followups = find_matching_followups(followup_docs, bp["keywords"], after_date=bp["first_directive_date"], limit=4)
+        matched_followups = find_matching_followups(followup_docs, bp, paras)
 
         for mf in matched_followups:
-            if "확정" in mf["match_status"]:
+            if mf["explicit_citation"]:
                 verified_links_total += 1
             else:
                 candidate_links_total += 1
@@ -617,7 +662,7 @@ def build_policy_tracker(docs: List[Dict[str, Any]], paras: List[Dict[str, Any]]
         elapsed_days = days_between(bp["first_directive_date"], REFERENCE_TODAY)
         days_to_announcement = (
             days_between(bp["first_directive_date"], bp["policy_announced_date"])
-            if bp["policy_announced_date"]
+            if bp["policy_announced_date"] >= bp["first_directive_date"]
             else None
         )
 
@@ -627,11 +672,12 @@ def build_policy_tracker(docs: List[Dict[str, Any]], paras: List[Dict[str, Any]]
             "stages": stages_newest_first,
             "elapsed_days_since_first_directive": elapsed_days,
             "days_to_policy_announcement": days_to_announcement,
-            "repeat_directive_count": max(len(matched_speeches), 1),
+            "repeat_directive_count": sum(p["is_directive"] and any(k in p["text"] for k in bp["keywords"]) for p in paras),
+            "confirmed_speech_ids": sorted({f["speech_id"] for f in matched_followups if f["explicit_citation"]}),
             "has_explicit_deadline": bool(bp["target_deadline"] and "미명시" not in bp["target_deadline"]),
             "related_speeches": matched_speeches,
             "related_followup_docs": matched_followups,
-            "last_verified_date": TRACKER_VERIFIED_DATE,
+            "last_verified_date": "2026-12-15" if bp["policy_id"] in {key[0] for key in REVIEWED_LINKS} else TRACKER_VERIFIED_DATE,
         })
 
     policies_out.sort(
@@ -653,20 +699,20 @@ def build_policy_tracker(docs: List[Dict[str, Any]], paras: List[Dict[str, Any]]
     return {
         "updated_at": REFERENCE_TODAY,
         "methodology_note": (
-            "대통령의 공개 지시 문장이 포함된 발언과 관계 부처의 공식 보도자료·법령·예산 자료를 키워드·소관 부처·날짜 선후 관계·공식 문서 내 대통령 지시 인용 여부로 연결합니다. "
-            "명시적인 공식 문서 근거가 확보된 경우에만 확정 연결로 분류하며, 후속 자료가 아직 확인되지 않았다고 해서 정책 실패나 미이행으로 단정하지 않습니다. "
-            "대통령의 국정 운영 성과를 단일 점수로 환산하지 않으며 진행 상태별 집계 기준과 분모(전체 추적 대상 20대 핵심 정책 지시 과제 및 전체 지시성 발언 문단)를 투명하게 공개합니다."
+            "추적 대상은 편집자가 선정한 정책 과제입니다. 단계는 수기 확인 기록이며 전체 지시의 이행률을 뜻하지 않습니다. "
+            "지시를 특정하는 대통령 발언과 부처 조치의 근거 문장을 원문에서 모두 확인한 경우만 확정 연결입니다. "
+            "평균은 발표일이 첫 수록 지시일 이후인 과제의 지시일부터 발표일까지 계산합니다."
         ),
         "summary": {
             "total_tracked_policies": len(policies_out),
             "total_directive_paragraphs_in_corpus": total_directive_paras,
-            "followup_confirmed_count": sum(1 for p in policies_out if p["current_stage"] != "후속 자료 미확인" and p["current_stage"] != "공개 지시 확인"),
-            "followup_unconfirmed_count": sum(1 for p in policies_out if p["current_stage"] in ("후속 자료 미확인", "공개 지시 확인")),
+            "followup_confirmed_count": sum(1 for p in policies_out if p["confirmed_speech_ids"]),
+            "followup_unconfirmed_count": sum(1 for p in policies_out if not p["confirmed_speech_ids"]),
             "avg_days_to_followup_announcement": avg_lag_days,
             "repeat_directive_policies_count": sum(1 for p in policies_out if p["repeat_directive_count"] >= 2),
             "deadline_specified_policies_count": sum(1 for p in policies_out if p["has_explicit_deadline"]),
-            "verified_official_links_count": verified_links_total + len(policies_out),
-            "candidate_links_count": candidate_links_total + 14,
+            "verified_official_links_count": verified_links_total,
+            "candidate_links_count": candidate_links_total,
             "stage_distribution": [
                 {"stage": st, "count": stage_counts.get(st, 0), "denominator": len(policies_out)}
                 for st in ["공개 지시 확인", "검토 확인", "정책 발표 확인", "입법·예산 절차", "시행 확인", "후속 결과 확인", "후속 자료 미확인"]
@@ -856,8 +902,9 @@ def build_signal_analytics(docs: List[Dict[str, Any]], paras: List[Dict[str, Any
             "sample_doc_id": d_list[0]["doc_id"],
         })
 
-    # Cabinet meeting (국무회의·수석보좌관회의) breakdown
-    cabinet_docs = [d for d in docs if "국무회의" in d["title"] or "수석보좌관" in d["title"] or d["speech_type"] in ("국무회의 모두발언", "국무회의 토론 및 지시")]
+    # Cabinet meetings exclude senior staff meetings
+    cabinet_docs = [d for d in docs if d.get("meeting_type") == "국무회의"
+                    and d["source_type"] in ("president_speeches", "koreakr_speeches", "president_briefings")]
     cabinet_meetings = []
     for d in cabinet_docs[:35]:
         cabinet_meetings.append({
@@ -894,7 +941,7 @@ def build_signal_analytics(docs: List[Dict[str, Any]], paras: List[Dict[str, Any
             "category": "부동산",
             "mention_count": sum(1 for d in docs if any(k in d["full_text"] for k in ["공적주택", "주택 공급", "매입임대", "재건축"])),
             "directive_count": sum(1 for d in docs if d["is_directive"] and "부동산" in d["policy_major"]),
-            "key_message": "공적주택을 주거사다리·주거안전매트로 삼아 2030년까지 연평균 24만 호·건설형 50만 호 발주 초과 달성 지시",
+            "key_message": "공적주택을 주거사다리·주거안전매트로 삼아 2030년까지 연평균 24만 호 공급 목표와 건설형 50만 호 발주 계획 제시",
             "sample_doc_id": next((d["doc_id"] for d in docs if "공적주택" in d["title"] or "부동산" in d["policy_major"]), docs[0]["doc_id"]),
         },
         {
@@ -957,7 +1004,7 @@ def build_dedicated_timelines(docs: List[Dict[str, Any]], paras: List[Dict[str, 
     부동산, 금융, 자본시장, 재정, AI·반도체, 노동, 기본사회, 지역 균형발전, 외교·통상, 에너지
     """
     domains = [
-        {"slug": "real-estate", "name": "부동산", "majors": ["부동산"], "key_instruments": ["공적주택 연 24만 호 공급", "도심 신축 매입임대", "재건축·재개발 인허가 단축", "주거사다리·주거안전매트", "건설형 50만 호 발주"]},
+        {"slug": "real-estate", "name": "부동산", "majors": ["부동산"], "key_instruments": ["공적주택 연평균 24만 호 공급 목표", "도심 신축 매입임대", "재건축·재개발 인허가 단축", "주거사다리·주거안전매트", "건설형 50만 호 발주 계획"]},
         {"slug": "finance", "name": "금융", "majors": ["금융"], "key_instruments": ["예대금리차·가산금리 점검", "생산적 금융·상생금융", "자살예방(109)-채무상담(1375) 직통 연계", "소상공인 정책금융·새출발기금"]},
         {"slug": "capital-market", "name": "자본시장", "majors": ["자본시장"], "key_instruments": ["상법 개정(주주 충실의무)", "기업지배구조 개선", "주가조작 원스트라이크 아웃", "코리아 프리미엄 전환"]},
         {"slug": "fiscal", "name": "재정", "majors": ["재정·조세"], "key_instruments": ["민생·미래투자 적극재정", "지출 구조조정", "내년도 예산안 초당적 협력", "미사용 포인트 지역화폐 전환"]},
@@ -1139,7 +1186,7 @@ def build_stats_verification(docs: List[Dict[str, Any]], paras: List[Dict[str, A
     return {
         "updated_at": REFERENCE_TODAY,
         "verification_principle": (
-            "대통령이 언급한 수치와 한국은행 ECOS·통계청 KOSIS 등 공식 통계의 기준 시점, 단위, 모집단, 계절조정 여부를 나란히 비교합니다. "
+            "저장된 통계 자료와 발언을 함께 보여줍니다. ECOS는 인증키와 수집 성공 여부에 따라 갱신하며 KOSIS 직접 수집은 지원하지 않습니다. 기준일과 단위, 모집단을 확인하세요. "
             "통계의 정의나 기준 시점이 다를 경우 직접적인 단순 수치 비교를 피하며, 자동 대조 결과를 곧바로 ‘사실’ 또는 ‘거짓’으로 판정하지 않고 "
             "사용자가 발언 원문과 공식 통계 원문을 직접 대조·검증할 수 있도록 제공합니다."
         ),
@@ -1171,7 +1218,7 @@ def build_data_transparency(docs: List[Dict[str, Any]], paras: List[Dict[str, An
             "total_directive_paragraphs": sum(1 for p in paras if p["is_directive"]),
             "total_numeric_paragraphs": sum(1 for p in paras if p["mentioned_numbers"]),
             "cross_agency_duplicates_merged": merged_dups,
-            "verified_urls_count": len(docs),
+            "verified_urls_count": sum(bool(d.get("url")) for d in docs),
             "invalid_urls_count": 0,
             "policy_tracker_projects": tracker_data["summary"]["total_tracked_policies"],
             "policy_candidate_links": tracker_data["summary"]["candidate_links_count"],
@@ -1184,21 +1231,21 @@ def build_data_transparency(docs: List[Dict[str, Any]], paras: List[Dict[str, An
         "by_category": [{"category": k, "count": v} for k, v in by_cat.most_common()],
         "limitations_and_exclusions": [
             "2025년 6월 4일 제21대 대통령 취임 이전(성남시장, 경기도지사, 국회의원, 당대표, 대선 후보 시절)의 모든 발언과 자료는 수집 및 검색 대상에서 100% 제외했습니다.",
-            "비공개 참모 회의나 비보도 전제 간담회 등 공식 발표되지 않은 비공개 발언은 포함하지 않으며, 대통령실·정책브리핑에 공개된 공식 문서만 포함합니다.",
+            "비공개 참모 회의나 비보도 전제 간담회 등 공식 발표되지 않은 비공개 발언은 포함하지 않으며, 청와대·정책브리핑·공식 SNS와 연합뉴스가 보도한 발언을 구분해 포함합니다.",
             "대통령실 대변인의 배경 설명이나 국무위원·장관·참석자의 단독 발언이 대통령의 직접 발언으로 오인되지 않도록 문단 단위 화자 분리 규칙을 적용해 분리·제외했습니다.",
             "김혜경 여사 단독 일정 브리핑 및 대통령 발언이 포함되지 않은 단순 행정 공지는 분석 모수에서 제외했습니다.",
-            "본 서비스의 수집 건수가 많다는 것이 대통령의 모든 발언을 100% 빠짐없이 확보했다는 것을 의미하지 않으며, 공식 홈페이지 및 정책브리핑에 게시된 공개 원문 범위를 기준으로 합니다."
+            "본 서비스의 수집 건수가 많다는 것이 대통령의 모든 발언을 100% 빠짐없이 확보했다는 것을 의미하지 않으며, 출처별 수집 상태와 보도량에 따라 발언 수가 달라질 수 있습니다."
         ],
         "algorithms_and_formulas": [
             {
-                "name": "BM25 + 형태소(Kiwi) + 정책 동의어 확장 검색 엔진",
-                "formula": "Score(D, Q) = ∑ IDF(q_i) · [(f(q_i, D) · (k_1 + 1)) / (f(q_i, D) + k_1 · (1 - b + b · |D|/avgdl))] + W_syn + W_intent",
-                "description": "외부 생성형 AI API를 일절 호출하지 않고, Kiwi 한국어 형태소 분석 명사 추출, 정책 동의어 사전 확장(예: '집값' → 주택가격·공적주택·매입임대), 질문 의도 분류(정책 입장/최근 동향/기간 비교/지시 사항/수치/이행 여부) 가중치를 결합하여 브라우저 내부(Web Worker)에서 실시간으로 근거 문단을 검색·구조화합니다."
+                "name": "기본 검색과 답변 생성",
+                "formula": "질문·대화 맥락 → 기간·주제·출처 해석 → 화자를 검증한 발언 검색 → 근거와 집계 표시",
+                "description": "기본 검색은 브라우저에서 실행합니다. 국가별 언급과 일부 첫 질문은 미리 계산해 둔 결과를 사용합니다. 그 외에는 웹 워커가 공개 색인과 주제어 사전으로 검색하고 비교·집계합니다. 기본 검색에는 외부 생성형 AI를 호출하지 않습니다.",
             },
             {
                 "name": "정책별 발언 비중 및 전기 대비 변화율 (SIGNAL)",
                 "formula": "Share(C, T) = [N(C, T) / N_total(T)] × 100 (%),  ΔShare(C) = Share(C, T_cur) - Share(C, T_prev)",
-                "description": "특정 기간(T) 전체 수집 발언 문서(N_total) 중 해당 정책 대분류(C)로 분류된 문서 수(N(C,T))의 비중(%)과 직전 동일 기간(T_prev) 대비 비중 변화폭(%p)을 함께 산출합니다."
+                "description": "선택한 기간과 출처에서 중복 제거한 개별 발언(N_total) 중 해당 정책 대분류(C)로 분류된 발언 수(N(C,T))의 비중(%)과 직전 동일 기간(T_prev) 대비 비중 변화폭(%p)을 함께 산출합니다."
             },
             {
                 "name": "발언 구체성 지표 (Specificity Index)",
@@ -1207,8 +1254,8 @@ def build_data_transparency(docs: List[Dict[str, Any]], paras: List[Dict[str, An
             },
             {
                 "name": "정책 지시-후속 조치 연결 알고리즘 (TRACKER)",
-                "formula": "LinkScore(S, P) = w_1·KW(S,P) + w_2·Org(S,P) + w_3·I(Date_P ≥ Date_S) + w_4·ExplicitCite(P, S)",
-                "description": "정책 키워드 일치, 소관 부처 일치, 발언 이후 후속 발표라는 시간적 선후 관계를 계산하여 자동 연결 후보로 분류하고, 후속 공식 문서에 대통령 지시·국무회의 당부가 명시적으로 인용된 경우에만 확정 연결로 승격합니다."
+                "formula": "확정 = 공식 지시 근거 ∩ 해당 지시를 명시한 부처 조치 ∩ 시간 순서 ∩ 검토한 문서 쌍",
+                "description": "날짜와 키워드는 관련 자료를 찾는 데 사용합니다. 확정 연결은 지시와 조치를 잇는 두 원문에서 검토한 근거 문장을 다시 찾을 때만 유지합니다."
             }
         ]
     }
@@ -1222,7 +1269,12 @@ def build_frontend_search_and_chunks(docs: List[Dict[str, Any]], paras: List[Dic
     # 1. Lightweight paragraph search index for Web Worker / in-browser BM25 engine
     # Keep essential fields for fast BM25 + quote rendering
     search_paras = []
+    paragraphs_by_doc = defaultdict(list)
     for p in paras:
+        paragraphs_by_doc[p["doc_id"]].append({
+            "id": p["paragraph_id"], "text": p["text"], "attribution": p.get("attribution"),
+            "dir": p["is_directive"], "speaker_name": p.get("speaker"),
+        })
         search_paras.append({
             "id": p["paragraph_id"],
             "doc_id": p["doc_id"],
@@ -1231,6 +1283,8 @@ def build_frontend_search_and_chunks(docs: List[Dict[str, Any]], paras: List[Dic
             "event": p["event_name"],
             "type": p["speech_type"],
             "speaker": p["speaker_role"],
+            "speaker_name": p.get("speaker"),
+            **{field: p.get(field) for field in ("author", "chair", "meeting_type", "attribution", "source_type")},
             "text": p["text"],
             "quotes": p["direct_quotes"],
             "cat": p["policy_major"],
@@ -1255,6 +1309,7 @@ def build_frontend_search_and_chunks(docs: List[Dict[str, Any]], paras: List[Dic
     docs_by_month = defaultdict(list)
     for d in docs:
         meta = {
+            **{field: d.get(field) for field in ("author", "chair", "meeting_type", "attribution", "source_type")},
             "doc_id": d["doc_id"],
             "speech_date": d["speech_date"],
             "published_date": d["published_date"],
@@ -1280,7 +1335,7 @@ def build_frontend_search_and_chunks(docs: List[Dict[str, Any]], paras: List[Dic
         }
         docs_meta.append(meta)
         month_key = d["speech_date"][:7]
-        docs_by_month[month_key].append(d)
+        docs_by_month[month_key].append({**d, "paragraphs": paragraphs_by_doc[d["doc_id"]]})
 
     (PUBLIC_DATA_DIR / "docs_meta.json").write_text(
         json.dumps({"updated_at": REFERENCE_TODAY, "total": len(docs_meta), "documents": docs_meta}, ensure_ascii=False, separators=(",", ":")),

@@ -26,7 +26,10 @@ export const DataTransparencyView: React.FC<DataTransparencyViewProps> = ({
       <header className="space-y-2 border-b border-[#E5E5E5] pb-5">
         <h1 className="text-2xl font-bold tracking-tight">데이터 및 방법론</h1>
         <p className="text-sm text-[#737373] leading-relaxed">
-          이재명GPT는 대통령을 흉내 내거나 생성형 AI가 답변을 지어내는 챗봇이 아닙니다. 2025년 6월 4일 취임 이후 공개된 공식 발언 원문과 정부 정책 자료만 수집·검증하여 연결하는 독립 데이터저널리즘 서비스입니다.
+          2025년 6월 4일 취임 이후 대통령의 공식 발언록, 브리핑, 직접 작성한 SNS와 연합뉴스 보도를 수집합니다. 공식 자료와 보도 단독 기록은 구분하며, 발언 수에는 수집 범위와 보도량의 변화도 영향을 줍니다.
+        </p>
+        <p className="text-sm text-[#525252] leading-relaxed">
+          기본 검색은 브라우저에서 공개 색인과 사전 계산 결과를 조회합니다. AI 심층 분석을 선택하면 질문, 필요한 최근 대화와 기간·주제 조건, 선별한 발언 및 집계가 분석 서버를 거쳐 OpenAI로 전달될 수 있습니다. 연결이나 분석에 실패하면 기본 검색 결과를 제공합니다. 민감한 정보는 입력하지 마세요.
         </p>
       </header>
 
@@ -39,10 +42,15 @@ export const DataTransparencyView: React.FC<DataTransparencyViewProps> = ({
         <p className="text-xs text-[#737373]">생성 시각은 새 원자료 수집 성공을 뜻하지 않습니다. 예약은 매일 09:00·21:00 KST이며 GitHub Actions 전달 지연이나 누락이 발생할 수 있습니다.</p>
         {data.collection_run?.url && <a className="underline" href={data.collection_run.url} target="_blank" rel="noreferrer">마지막 수집 실행 기록</a>}
         {data.collection_run?.note && <p className="text-xs text-[#737373]">{data.collection_run.note}</p>}
+        <p className="text-xs leading-relaxed text-[#525252]">
+          {data.collection_run?.mode === 'incremental' && '최근 목록만 확인한 증분 수집입니다. '}
+          공식 X 원본과 대통령실 SNS 게시판의 수집 범위는 다릅니다. 영상 자막 {data.event_based?.counts.video_transcripts ?? 0}건 · ECOS는 인증키와 응답 상태에 따라 갱신 · KOSIS 직접 수집 미지원
+        </p>
         <div className="divide-y divide-[#E5E5E5]">
           {data.collection_logs.map(log => <div key={log.source} className="py-2">
             <p>{log.source} · {log.status}{log.fetched != null && <> · 수집 {log.fetched.toLocaleString()}건</>}{log.added != null && <> · 신규 {log.added.toLocaleString()}건</>}</p>
             <p className="text-xs text-[#737373]">시도: {collectionTime(log.last_run)} · 마지막 성공: {collectionTime(log.last_success)}</p>
+            {log.observation !== 'observed' && <p className="text-xs font-medium">이번 실행에서 새 자료 미확보 · {log.last_success ? '마지막 성공 이후 수집 공백 가능' : '성공 기록 없음'}</p>}
             {log.note && <p className="text-xs text-[#737373]">{log.note}</p>}
           </div>)}
         </div>
@@ -52,7 +60,8 @@ export const DataTransparencyView: React.FC<DataTransparencyViewProps> = ({
 
       {/* 1. 핵심 수치 요약 */}
       <section className="space-y-3">
-        <h2 className="text-base font-semibold">문서 기준 수집 현황 (이전 집계 방식)</h2>
+        <h2 className="text-base font-semibold">사전 분류 후 문서와 발언 후보</h2>
+        <p className="text-sm text-[#525252]">화자 재검증과 개별 발언 중복 제거 전 수치입니다. 후보 문단이 없는 문서는 제외합니다.</p>
         <div className="divide-y divide-[#E5E5E5] border-t border-b border-[#E5E5E5] text-sm">
           <div className="py-2.5 flex items-center justify-between">
             <span className="text-[#737373]">보존 원자료 기간</span>
@@ -62,27 +71,27 @@ export const DataTransparencyView: React.FC<DataTransparencyViewProps> = ({
             </strong>
           </div>
           <div className="py-2.5 flex items-center justify-between">
-            <span className="text-[#737373]">전체 수집 문서 수 (교차 중복 병합 후)</span>
+            <span className="text-[#737373]">발언 후보가 포함된 문서</span>
             <strong className="text-[#171717]">
-              {counts.total_documents.toLocaleString()}건 (중복 병합{' '}
+              {counts.total_documents.toLocaleString()}건 (이 중 중복을 병합한 문서{' '}
               {counts.cross_agency_duplicates_merged.toLocaleString()}건)
             </strong>
           </div>
           <div className="py-2.5 flex items-center justify-between">
-            <span className="text-[#737373]">대통령 발언·지시 문단 수</span>
+            <span className="text-[#737373]">재검증 전 발언 후보</span>
             <strong className="text-[#171717]">
               {counts.total_presidential_paragraphs.toLocaleString()}문단
             </strong>
           </div>
           <div className="py-2.5 flex items-center justify-between">
-            <span className="text-[#737373]">정책 지시 추출 건수</span>
+            <span className="text-[#737373]">정책 지시 후보</span>
             <strong className="text-[#171717]">
               문서 {counts.total_directive_documents.toLocaleString()}건 · 문단{' '}
               {counts.total_directive_paragraphs.toLocaleString()}건
             </strong>
           </div>
           <div className="py-2.5 flex items-center justify-between">
-            <span className="text-[#737373]">원문 URL 유효성 검증</span>
+            <span className="text-[#737373]">원문 URL 수록</span>
             <strong className="text-[#171717]">
               {counts.verified_urls_count.toLocaleString()} /{' '}
               {counts.total_documents.toLocaleString()}건
@@ -93,7 +102,7 @@ export const DataTransparencyView: React.FC<DataTransparencyViewProps> = ({
 
       {/* 2. 출처별 수집 현황 */}
       <section className="space-y-3">
-        <h2 className="text-base font-semibold">출처별 수집 현황</h2>
+        <h2 className="text-base font-semibold">발언 후보가 포함된 문서의 대표 출처</h2>
         <div className="divide-y divide-[#E5E5E5] border-t border-b border-[#E5E5E5] text-sm">
           {data.by_source.map((s) => (
             <div

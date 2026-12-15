@@ -1,6 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { TaxonomyConfig } from '../searchEngine';
 import { DocumentMeta, StatsVerificationDataset } from '../types';
+import { hasPolicyTerm } from '../engine/policyTerms';
+import { sameOutletCount, sourceLabel } from '../engine/sourceLabels';
 
 /**
  * 발언 아카이브: 기사 목록이 아니라 '발언 사건' 단위의 대통령 발언 기록.
@@ -18,28 +20,29 @@ interface ArchiveEvent {
   id: string;
   date: string;
   title: string;
-  type: '국무회의' | '업무보고' | '기자회견' | '연설·간담회' | '공식 SNS' | '언론 보도';
+  type: '국무회의' | '수석보좌관회의' | '업무보고' | '기자회견' | '연설·간담회' | '공식 SNS' | '언론 보도';
   official: boolean;
   cats: string[];
   rep: { docId: string; kind: string; url: string; title: string };
   sources: { docId: string; kind: string; url: string; date: string; title: string }[];
-  segments: { text: string; q: boolean; a: string; cats: string[]; dir: boolean }[];
+  segments: { text: string; q: boolean; a: string; kind: string; cats: string[]; dir: boolean }[];
   segmentCount: number;
 }
 
 const FILTERS = [
-  { id: 'official', label: '공식 발언' },
+  { id: 'official', label: '공식 자료 확인' },
   { id: 'all', label: '전체' },
   { id: 'direct', label: '대통령 직접 발언' },
   { id: 'sns', label: '공식 SNS' },
   { id: '국무회의', label: '국무회의' },
+  { id: '수석보좌관회의', label: '수석·보좌관 회의' },
   { id: '업무보고', label: '업무보고' },
   { id: '기자회견', label: '기자회견' },
   { id: '연설·간담회', label: '연설·간담회' },
   { id: 'news', label: '언론 보도' },
 ] as const;
 
-const KIND_LABEL: Record<string, string> = { speech: '공식 발언 전문', sns: '공식 SNS', briefing: '대통령실 브리핑', news: '연합뉴스 보도' };
+const KIND_LABEL: Record<string, string> = { speech: '공식 발언록', sns: '대통령 직접 작성물 · 공식 SNS', briefing: '공식 브리핑', news: '언론 보도 인용 · 연합뉴스' };
 
 function quoteWrap(text: string) {
   return /^[“"].*[”"]$/.test(text) ? text : `“${text}”`;
@@ -50,7 +53,8 @@ function fmt(d: string) {
   return `${y}년 ${Number(m)}월 ${Number(dd)}일`;
 }
 
-export const ArchiveView: React.FC<ArchiveViewProps> = ({ taxonomy, initialFilterMode, onOpenDocument }) => {
+export const ArchiveView: React.FC<ArchiveViewProps> = ({ documents, taxonomy, initialFilterMode, onOpenDocument }) => {
+  const docs = useMemo(() => new Map(documents.map(d => [d.doc_id, d])), [documents]);
   const [events, setEvents] = useState<ArchiveEvent[] | null>(null);
   const [filter, setFilter] = useState<(typeof FILTERS)[number]['id']>('official');
   const [cat, setCat] = useState('');
@@ -60,7 +64,7 @@ export const ArchiveView: React.FC<ArchiveViewProps> = ({ taxonomy, initialFilte
   const pageSize = 20;
 
   useEffect(() => {
-    fetch('./data/events.json?v=20261130_v5')
+    fetch('./data/events.json', { cache: 'no-cache' })
       .then((r) => r.json())
       .then((d) => setEvents(d.events || []))
       .catch(() => setEvents([]));
@@ -79,7 +83,7 @@ export const ArchiveView: React.FC<ArchiveViewProps> = ({ taxonomy, initialFilte
           if (!e.official) return false;
           break;
         case 'direct':
-          if (!e.sources.some((s) => s.kind === 'speech')) return false;
+          if (!e.segments.some(s => s.a === 'direct')) return false;
           break;
         case 'sns':
           if (e.type !== '공식 SNS') return false;
@@ -95,7 +99,7 @@ export const ArchiveView: React.FC<ArchiveViewProps> = ({ taxonomy, initialFilte
       if (cat && !e.cats.includes(cat)) return false;
       if (terms.length) {
         const hay = `${e.title} ${e.segments.map((s) => s.text).join(' ')}`;
-        if (!terms.every((t) => hay.includes(t))) return false;
+        if (!terms.every((t) => hasPolicyTerm(hay, t))) return false;
       }
       return true;
     });
@@ -110,7 +114,7 @@ export const ArchiveView: React.FC<ArchiveViewProps> = ({ taxonomy, initialFilte
       <header className="pb-4 border-b border-[#E5E5E5]">
         <h1 className="text-2xl font-bold tracking-tight">발언 아카이브</h1>
         <p className="mt-1 text-[13px] text-[#737373]">
-          취임 이후 대통령 발언을 회의·행사 단위로 정리했습니다. 같은 발언을 전한 여러 자료는 하나로 묶고, 공식 원문을 대표 출처로 보여줍니다. 실제 발언일 기준 최신순입니다.
+          취임 이후 자료를 회의·행사별로 묶었습니다. 공식 자료를 우선 표시합니다. 보도로만 확인된 기록의 날짜는 보도일일 수 있습니다.
         </p>
       </header>
 
@@ -159,6 +163,8 @@ export const ArchiveView: React.FC<ArchiveViewProps> = ({ taxonomy, initialFilte
       <ul className="mt-2 divide-y divide-[#EFEFEF]">
         {slice.map((e) => {
           const news = e.sources.filter((s) => s.kind === 'news');
+          const primary = docs.get(e.rep.docId);
+          const outletCount = primary ? sameOutletCount(primary) : 0;
           const officialSources = e.sources.filter((s) => s.kind !== 'news');
           const lead = e.segments.find((s) => s.q) || e.segments[0];
           const open = openId === e.id;
@@ -167,7 +173,8 @@ export const ArchiveView: React.FC<ArchiveViewProps> = ({ taxonomy, initialFilte
               <div className="flex flex-wrap items-baseline gap-x-2 text-[12.5px] text-[#737373]">
                 <span>{fmt(e.date)}</span>
                 <span>·</span>
-                <span>{e.type}</span>
+                <span>{e.type === '수석보좌관회의' ? '수석·보좌관 회의' : e.type}</span>
+                {primary?.chair && <span>주재 · {primary.chair}</span>}
                 {e.cats.slice(0, 3).map((c) => (
                   <span key={c} className="px-1.5 rounded bg-[#F4F4F4] text-[#525252]">
                     {c}
@@ -178,7 +185,7 @@ export const ArchiveView: React.FC<ArchiveViewProps> = ({ taxonomy, initialFilte
               {lead && (
                 <p className="mt-1.5 text-[14.5px] leading-relaxed text-[#262626]">
                   {lead.q ? quoteWrap(lead.text) : lead.text}
-                  {!lead.q && <span className="ml-1 text-[12px] text-[#9A9A9A]">(브리핑·보도가 전한 요지)</span>}
+                  <span className="ml-1 text-[12px] text-[#525252]">({sourceLabel(lead.kind || e.rep.kind, lead.a)})</span>
                 </p>
               )}
               <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12.5px]">
@@ -189,7 +196,8 @@ export const ArchiveView: React.FC<ArchiveViewProps> = ({ taxonomy, initialFilte
                   출처 ↗
                 </a>
                 {officialSources.length > 1 && <span className="text-[#737373]">공식 자료 {officialSources.length}건</span>}
-                {news.length > 0 && (e.official ? <span className="text-[#737373]">관련 보도 {news.length}건</span> : <span className="text-[#737373]">언론 보도로만 확인</span>)}
+                {news.length > 0 && (e.official ? <span className="text-[#737373]">관련 보도 {news.length}건</span> : <span className="text-[#525252]">언론 보도로만 확인 · 공식 발언록 미확보</span>)}
+                {outletCount > 1 && <span className="text-[#525252]">연합뉴스 동일 매체 보도 {outletCount}건</span>}
                 {(e.segmentCount > 1 || e.sources.length > 1) && (
                   <button type="button" onClick={() => setOpenId(open ? '' : e.id)} className="text-[#737373] underline underline-offset-2 hover:text-[#171717]" aria-expanded={open}>
                     {open ? '접기' : `발언 ${e.segmentCount}건 · 자료 ${e.sources.length}건 펼치기`}
@@ -201,6 +209,7 @@ export const ArchiveView: React.FC<ArchiveViewProps> = ({ taxonomy, initialFilte
                   {e.segments.map((s, i) => (
                     <p key={i} className="text-[#404040]">
                       {s.q ? quoteWrap(s.text) : s.text}
+                      <span className="ml-1 text-xs text-neutral-600">({sourceLabel(s.kind || e.rep.kind, s.a)}{s.dir && ' · 대통령 지시'})</span>
                     </p>
                   ))}
                   {e.segmentCount > e.segments.length && <p className="text-[12px] text-[#9A9A9A]">외 {e.segmentCount - e.segments.length}건은 원문에서 확인할 수 있습니다.</p>}

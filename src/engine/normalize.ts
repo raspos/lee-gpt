@@ -2,6 +2,7 @@
  * 문자열 정제·문장 분리·경계 인식 검색·날짜/단위 한국어 변환 유틸리티
  */
 
+import { policyText } from './policyTerms';
 const HANGUL_OR_ALNUM = /[가-힣A-Za-z0-9]/;
 
 /** 공백·제로폭 문자·HTML 엔티티 정리 */
@@ -84,6 +85,8 @@ export function splitSentences(text: string): string[] {
  */
 export function countTerm(text: string, term: string): number {
   if (!term) return 0;
+  // Preserve searches for 세계 itself and never change the quoted sentence.
+  if (term === '전세') text = policyText(text);
   const needsBoundary = isShortTerm(term);
   let count = 0;
   let pos = text.indexOf(term);

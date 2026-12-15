@@ -178,12 +178,24 @@ describe('LEE GPT Data Integrity & 105 Natural Language Question Verification Su
     expect(transparencyData.collection_period.pre_inauguration_included_count).toBe(0);
   });
 
-  it('2. Ensures every document and paragraph has a valid official source URL and date', () => {
+  it('2. Checks source URLs, dates and evidence for each policy assignment', () => {
+    const fields = new Set(taxonomy.categories.map(c => c.major));
+    const docs = new Map(docsMeta.documents.map(doc => [doc.doc_id, doc]));
     for (const doc of docsMeta.documents) {
       expect(doc.speech_date).toMatch(/^202[5-9]-\d{2}-\d{2}$/);
       expect(doc.url).toMatch(/^https:\/\/(www\.president\.go\.kr|www\.korea\.kr|www\.yna\.co\.kr|x\.com)\//);
       expect(doc.title.length).toBeGreaterThan(1);
-      expect(doc.policy_major.length).toBeGreaterThanOrEqual(1);
+      // Unmatched texts remain searchable, without a fabricated 행정·사법 tag.
+      expect(doc.policy_major.every(field => fields.has(field))).toBe(true);
+      expect(doc.policy_major.length > 0).toBe(doc.keywords.length > 0);
+      if (!doc.policy_major.length) expect(doc.policy_sub).toEqual([]);
+    }
+    for (const paragraph of searchCorpus.paragraphs) {
+      const doc = docs.get(paragraph.doc_id);
+      expect(doc?.url).toBe(paragraph.url);
+      expect(doc?.speech_date).toBe(paragraph.date);
+      expect(paragraph.cat.every(field => fields.has(field))).toBe(true);
+      expect(paragraph.cat.length > 0).toBe(paragraph.kw.length > 0);
     }
   });
 

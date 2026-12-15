@@ -1,5 +1,7 @@
-import React, { useMemo, useState } from 'react';
-import { DocumentMeta, TimelineDomain, TimelinesDataset } from '../types';
+import React, { useMemo, useRef, useState } from 'react';
+import type { DocumentMeta, TimelineDomain, TimelinesDataset } from '../types';
+import { barPixels, HOUSING_TERMS, timelinePeriods, timelineSummary, type ComparisonMode, type Period } from '../engine/timelineMetrics';
+import { quoteText, RemarkList, SourceFilter, sourceScope } from './RemarkList';
 
 interface TimelineViewProps {
   timelinesData: TimelinesDataset | null;
@@ -10,335 +12,171 @@ interface TimelineViewProps {
   onNavigateTracker: (policyId: string) => void;
 }
 
-export const TimelineView: React.FC<TimelineViewProps> = ({
-  timelinesData,
-  documents,
-  activeSlug,
-  onSelectSlug,
-  onOpenDocument,
-  onNavigateTracker,
-}) => {
-  const [compareMode, setCompareMode] = useState<
-    'early_vs_recent' | 'h1_vs_h2_2026' | '30d_vs_prev'
-  >('early_vs_recent');
+const comparisons: [ComparisonMode, string][] = [
+  ['early_vs_recent', '취임 초기 vs 최근'],
+  ['h1_vs_h2_2026', '상반기 vs 하반기'],
+  ['30d_vs_prev', '직전 30일 vs 최근 30일'],
+];
+const pill = 'rounded-full px-3 py-2 text-xs bg-neutral-100 aria-pressed:bg-neutral-900 aria-pressed:text-white hover:underline';
+const countLink = 'py-1 text-sm font-medium underline underline-offset-4';
+
+export function TimelineView(props: TimelineViewProps) {
+  const { timelinesData: data, activeSlug } = props;
+  const [official, setOfficial] = useState(false);
+  const active = data?.domains.find(d => d.slug === activeSlug || d.name === activeSlug)
+    || data?.domains.find(d => d.majors.includes(activeSlug)) || data?.domains[0];
+  if (!data || !active) return <p className="p-8 text-sm">발언을 불러오고 있습니다…</p>;
+  return <Timeline key={active.slug} {...props} data={data} domain={active} official={official} setOfficial={setOfficial} />;
+}
+
+function Timeline({ domain, data, official, setOfficial, onSelectSlug, onOpenDocument, onNavigateTracker }:
+  TimelineViewProps & { domain: TimelineDomain; data: TimelinesDataset; official: boolean; setOfficial: (value: boolean) => void }) {
+  const [compareMode, setCompareMode] = useState<ComparisonMode>('early_vs_recent');
   const [directivesOnly, setDirectivesOnly] = useState(false);
-  const [jumpMonth, setJumpMonth] = useState('');
-  const [limit, setLimit] = useState(30);
-
-  const activeDomain: TimelineDomain | null = useMemo(() => {
-    if (!timelinesData || timelinesData.domains.length === 0) return null;
-    return (
-      timelinesData.domains.find(
-        (d) =>
-          d.slug === activeSlug ||
-          d.name === activeSlug ||
-          d.majors.includes(activeSlug)
-      ) || timelinesData.domains[0]
-    );
-  }, [timelinesData, activeSlug]);
-
-  const comparisonData = useMemo(() => {
-    if (!activeDomain) return null;
-    if (compareMode === 'early_vs_recent') {
-      return activeDomain.comparisons.early_vs_recent;
-    }
-    if (compareMode === 'h1_vs_h2_2026') {
-      return activeDomain.comparisons.h1_vs_h2_2026;
-    }
-    if (activeDomain.comparisons['30d_vs_prev']) return activeDomain.comparisons['30d_vs_prev'];
-    const domainDocs = documents.filter((d) =>
-      d.policy_major.some((m) => activeDomain.majors.includes(m))
-    );
-    const docsA = domainDocs.filter(
-      (d) => d.speech_date >= '2026-09-30' && d.speech_date <= '2026-10-29'
-    );
-    const docsB = domainDocs.filter(
-      (d) => d.speech_date >= '2026-10-30' && d.speech_date <= '2026-11-29'
-    );
-    const getTopKws = (arr: DocumentMeta[]) => {
-      const cnt: Record<string, number> = {};
-      arr.forEach((d) =>
-        d.keywords.forEach((k) => (cnt[k] = (cnt[k] || 0) + 1))
-      );
-      return Object.entries(cnt)
-        .sort((a, b) => b[1] - a[1])
-        .slice(0, 5)
-        .map(([k]) => k);
-    };
-    return {
-      label_a: '직전 30일',
-      label_b: '최근 30일',
-      count_a: docsA.length,
-      count_b: docsB.length,
-      directives_a: docsA.filter((d) => d.is_directive).length,
-      directives_b: docsB.filter((d) => d.is_directive).length,
-      top_keywords_a: getTopKws(docsA),
-      top_keywords_b: getTopKws(docsB),
-      sample_quote_a: docsA[0]?.preview_quote || '해당 기간 발언 없음',
-      sample_quote_b: docsB[0]?.preview_quote || '해당 기간 발언 없음',
-      sample_quotable_a: false,
-      sample_quotable_b: false,
-    };
-  }, [activeDomain, compareMode, documents]);
-
-  if (!timelinesData || !activeDomain) {
-    return (
-      <div className="max-w-4xl mx-auto px-4 py-12 text-sm text-[#737373]">
-        데이터를 불러오는 중입니다...
-      </div>
-    );
-  }
-
-  const filteredEvents = [...activeDomain.events]
-    .filter((ev) => {
-      if (directivesOnly && !ev.is_directive) return false;
-      if (jumpMonth && !ev.speech_date.startsWith(jumpMonth)) return false;
-      return true;
-    })
-    .sort((a, b) => b.speech_date.localeCompare(a.speech_date));
-
+  const [period, setPeriod] = useState<Period | undefined>();
+  const [showTopics, setShowTopics] = useState(false);
+  const list = useRef<HTMLElement>(null);
+  const all = useMemo(() => timelineSummary(domain.events.filter(ev => !official || ev.official)), [domain, official]);
+  const scope = directivesOnly ? all.directives : all.rows;
+  const selected = timelineSummary(scope, period);
+  const periods = timelinePeriods(data.updated_at.slice(0, 10))[compareMode];
+  const monthly = domain.monthly_frequency.map(({ month }) => ({
+    month, count: scope.filter(ev => ev.speech_date.startsWith(month)).length,
+  }));
+  const max = Math.max(1, ...monthly.map(item => item.count));
+  const drill = (range?: Period, only = directivesOnly) => {
+    setPeriod(range);
+    setDirectivesOnly(only);
+    requestAnimationFrame(() => {
+      list.current?.focus({ preventScroll: true });
+      list.current?.scrollIntoView({ block: 'start' });
+    });
+  };
   return (
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 py-8 space-y-10 text-[#171717]">
-      {/* Header & 10 Policy Domain Pills */}
-      <header className="space-y-4 border-b border-[#E5E5E5] pb-5">
-        <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2">
-          <h1 className="text-2xl font-bold tracking-tight">
-            발언 타임라인 — {activeDomain.name}
-          </h1>
-          <span className="text-xs text-[#737373]">
-            관련 발언 {activeDomain.total_speeches}건 · 정책 지시{' '}
-            {activeDomain.directive_speeches}건
-          </span>
+    <div className="max-w-4xl mx-auto px-4 sm:px-6 py-6 space-y-6 text-neutral-900">
+      <header className="space-y-2">
+        <div className="flex items-center justify-between gap-2 flex-wrap">
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight">발언 타임라인 — {domain.name}</h1>
+          <button type="button" onClick={() => setShowTopics(!showTopics)} aria-expanded={showTopics}
+            aria-controls="timeline-topics" className="text-sm py-2 underline underline-offset-4">
+            전체 주제 {data.domains.length}개 {showTopics ? '접기' : '보기'}
+          </button>
         </div>
-
-        <div className="space-y-3">
-          {[...new Set(timelinesData.domains.map(d => d.group || '정책 분야'))].map(group => (
-            <div key={group} className="flex flex-wrap items-center gap-1.5">
-              <span className="text-[11px] font-medium text-[#737373] w-full sm:w-28">{group}</span>
-              {timelinesData.domains.filter(d => (d.group || '정책 분야') === group).map(dom => (
-                <button key={dom.slug} type="button" aria-pressed={dom.slug === activeDomain.slug}
-                  onClick={() => { onSelectSlug(dom.slug); setJumpMonth(''); setLimit(30); }}
-                  className={`px-3 py-1.5 text-xs font-medium rounded-full transition-colors ${dom.slug === activeDomain.slug ? 'bg-[#171717] text-white' : 'bg-[#F4F4F4] text-[#737373] hover:text-[#171717]'}`}>
-                  {dom.name}
-                </button>
+        <nav hidden={!showTopics} id="timeline-topics" aria-label="타임라인 주제" className="space-y-4 pb-4">
+          {[...new Set(data.domains.map(d => d.group || '정책 분야'))].map(group => (
+            <div key={group} className="flex flex-wrap gap-1.5">
+              <strong className="w-full text-xs text-neutral-600">{group}</strong>
+              {data.domains.filter(d => (d.group || '정책 분야') === group).map(d => (
+                <button key={d.slug} type="button" aria-pressed={d.slug === domain.slug}
+                  className={pill} onClick={() => { setShowTopics(false); onSelectSlug(d.slug); }}>{d.name}</button>
               ))}
             </div>
           ))}
+        </nav>
+        <div className="flex flex-wrap items-center gap-x-4">
+          <button type="button" className={countLink} onClick={() => drill(undefined, false)}>관련 발언 {all.rows.length}건</button>
+          <button type="button" className={countLink} onClick={() => drill(undefined, true)}>정책 지시 {all.directives.length}건</button>
+          <SourceFilter checked={official} onChange={setOfficial} />
         </div>
+        <p className="text-xs text-neutral-600 leading-relaxed">
+          취임 이후 ~ {data.updated_at.slice(0, 10)} · {sourceScope(official)} · 발언 수, 그래프, 비교와 목록에 적용
+        </p>
+        <details className="text-xs leading-relaxed text-neutral-600">
+          <summary className="cursor-pointer py-1 underline underline-offset-2">집계 기준</summary>
+          <p>주제어를 포함한 문장이 있는 개별 발언을 셉니다. 서로 다른 자료에서 날짜가 이틀 이내이고 문장 유사도가 60% 이상인 발언은 하나로 묶습니다. 같은 문서 안의 서로 다른 발언은 각각 한 건입니다.</p>
+          <p>정책 신호는 정책 분야 분류를, 주제 분석은 별도 검색어를 사용합니다. 타임라인은 주제별 문장 검색을 사용하므로 건수가 다를 수 있습니다. 공식 자료만 선택하면 주제에 맞는 공식 근거가 있는 발언만 표시합니다.</p>
+          {domain.slug === 'real-estate'
+            ? <p>아래 단어 중 하나 이상이 등장하는 문장을 찾습니다. ‘전세계’는 전세로 세지 않습니다. 검색어는 {HOUSING_TERMS.join(', ')}입니다.</p>
+            : <p>자주 일치한 주제어 · {all.keywords.join(', ') || '없음'}</p>}
+        </details>
       </header>
 
-      {/* Monthly Frequency Sparkline & Period Comparison */}
-      <section className="space-y-6">
-        <div>
-          <div className="flex items-center justify-between text-xs text-[#737373] mb-2">
-            <span>월별 발언 추이 (막대 클릭 시 해당 월 필터)</span>
-            {jumpMonth && (
-              <button
-                type="button"
-                onClick={() => setJumpMonth('')}
-                className="underline text-[#171717]"
-              >
-                {jumpMonth} 필터 해제
-              </button>
-            )}
-          </div>
-          <div className="grid grid-cols-9 sm:grid-cols-18 gap-1.5 items-end h-20 pt-3 px-3 border border-[#E5E5E5] rounded-xl bg-[#FFFFFF]">
-            {activeDomain.monthly_frequency.map((mf) => {
-              const maxM = Math.max(
-                ...activeDomain.monthly_frequency.map((x) => x.count),
-                1
-              );
-              const hPct = mf.count === 0 ? 0 : Math.max(Math.round((mf.count / maxM) * 100), 8);
-              const isSelectedMonth = jumpMonth === mf.month;
-              return (
-                <button
-                  key={mf.month}
-                  type="button"
-                  onClick={() =>
-                    setJumpMonth(isSelectedMonth ? '' : mf.month)
-                  }
-                  className="flex flex-col items-center justify-end h-full group"
-                  title={`${mf.month}: ${mf.count}건`}
-                >
-                  <div
-                    className={`w-full rounded-t-sm transition-colors ${
-                      isSelectedMonth
-                        ? 'bg-[#171717]'
-                        : 'bg-[#D4D4D4] group-hover:bg-[#737373]'
-                    }`}
-                    style={{ height: `${hPct}%` }}
-                  />
-                  <span className="text-[9px] text-[#737373] mt-1">
-                    {mf.month.slice(5)}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
+      <section aria-label="월별 발언 추이">
+        <div className="flex flex-wrap gap-2 items-baseline justify-between">
+          <h2 className="text-sm font-semibold">월별 {directivesOnly ? '지시' : '발언'} 추이</h2>
+          <span className="text-xs text-neutral-600">막대를 누르면 해당 월 목록으로 이동</span>
         </div>
-
-        {/* Period Comparison */}
-        {comparisonData && (
-          <div className="space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-sm font-semibold">시기별 발언 비교</h2>
-              <div className="flex gap-1.5 text-xs">
-                {[
-                  { id: 'early_vs_recent', label: '취임 초기 vs 최근' },
-                  { id: 'h1_vs_h2_2026', label: '상반기 vs 하반기' },
-                  { id: '30d_vs_prev', label: '직전 30일 vs 최근 30일' },
-                ].map((t) => (
-                  <button
-                    key={t.id}
-                    type="button"
-                    onClick={() => setCompareMode(t.id as typeof compareMode)}
-                    className={`px-2.5 py-1 rounded-full ${
-                      compareMode === t.id
-                        ? 'bg-[#171717] text-[#FFFFFF]'
-                        : 'bg-[#F4F4F4] text-[#737373]'
-                    }`}
-                  >
-                    {t.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="p-4 rounded-xl bg-[#F9F9F9] border border-[#E5E5E5] space-y-2">
-                <div className="flex items-center justify-between text-xs">
-                  <strong className="text-[#171717]">
-                    {comparisonData.label_a}
-                  </strong>
-                  <span className="text-[#737373]">
-                    발언 {comparisonData.count_a}건 · 지시{' '}
-                    {comparisonData.directives_a}건
-                  </span>
-                </div>
-                <div className="text-xs text-[#737373]">
-                  핵심어: {comparisonData.top_keywords_a.join(', ') || '-'}
-                </div>
-                <p className="text-xs text-[#171717] leading-relaxed line-clamp-3">
-                  {comparisonData.sample_quote_a ? (comparisonData.sample_quotable_a === false ? comparisonData.sample_quote_a : '“' + comparisonData.sample_quote_a + '”') : '해당 기간 발언 없음'}
-                </p>
-              </div>
-
-              <div className="p-4 rounded-xl bg-[#F9F9F9] border border-[#171717] space-y-2">
-                <div className="flex items-center justify-between text-xs">
-                  <strong className="text-[#171717]">
-                    {comparisonData.label_b}
-                  </strong>
-                  <span className="text-[#737373]">
-                    발언 {comparisonData.count_b}건 · 지시{' '}
-                    {comparisonData.directives_b}건
-                  </span>
-                </div>
-                <div className="text-xs text-[#737373]">
-                  핵심어: {comparisonData.top_keywords_b.join(', ') || '-'}
-                </div>
-                <p className="text-xs text-[#171717] leading-relaxed line-clamp-3">
-                  {comparisonData.sample_quote_b ? (comparisonData.sample_quotable_b === false ? comparisonData.sample_quote_b : '“' + comparisonData.sample_quote_b + '”') : '해당 기간 발언 없음'}
-                </p>
-              </div>
-            </div>
-          </div>
-        )}
+        <div className="flex overflow-x-auto pb-2 mt-2" tabIndex={0} role="group" aria-label="월별 발언 건수">
+          {monthly.map(({ month, count }) => {
+            const focused = period?.label === month;
+            return (
+              <button key={month} type="button" aria-pressed={focused} title={month + ': ' + count + '건'}
+                aria-label={month + ' ' + count + '건'} onClick={() => drill(focused ? undefined : {
+                  label: month, start: month + '-01', end: month + '-31',
+                })}
+                className="group flex-1 min-w-[44px] py-1 rounded-md hover:bg-neutral-100 aria-pressed:bg-neutral-100">
+                <span className="flex h-28 items-end justify-center">
+                  <span data-month={month} data-count={count} style={{ height: barPixels(count, max) }}
+                    className={'block w-4/5 rounded-t-sm group-hover:bg-neutral-700 ' + (focused ? 'bg-neutral-900' : 'bg-neutral-400')} />
+                </span>
+                <span className="block border-t border-neutral-300 pt-1 text-[11px] text-neutral-600">{month.replace('-', '.')}</span>
+                <span className="block text-xs font-medium tabular-nums">{count}</span>
+              </button>
+            );
+          })}
+        </div>
       </section>
 
-      {/* Connected Policy Implementation Trackers */}
-      {activeDomain.related_policies.length > 0 && (
-        <section className="space-y-2">
-          <div className="text-xs font-medium text-[#737373]">
-            연결된 정책 이행 과제
-          </div>
-          <div className="divide-y divide-[#E5E5E5] border-t border-b border-[#E5E5E5]">
-            {activeDomain.related_policies.map((rp) => (
-              <div
-                key={rp.policy_id}
-                onClick={() => onNavigateTracker(rp.policy_id)}
-                className="py-2.5 flex items-center justify-between gap-3 text-sm cursor-pointer hover:bg-[#F9F9F9] px-1"
-              >
-                <span className="font-medium text-[#171717] truncate">
-                  {rp.title}
-                </span>
-                <span className="text-xs px-2.5 py-0.5 rounded-full bg-[#F4F4F4] text-[#171717] shrink-0">
-                  {rp.current_stage} →
-                </span>
-              </div>
+      <section className="space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-sm font-semibold">시기별 {directivesOnly ? '지시' : '발언'} 비교</h2>
+          <div className="flex flex-wrap gap-1.5">
+            {comparisons.map(([id, label]) => (
+              <button type="button" key={id} aria-pressed={compareMode === id} className={pill}
+                onClick={() => { setCompareMode(id); setPeriod(undefined); }}>{label}</button>
             ))}
           </div>
-        </section>
-      )}
+        </div>
+        <div className="grid sm:grid-cols-2 gap-3">
+          {periods.map(range => {
+            const { rows, directives, keywords } = timelineSummary(scope, range);
+            const first = rows[0];
+            return (
+              <div key={range.label} className="bg-neutral-50 border rounded-xl p-3 text-xs space-y-1.5">
+                <strong>{range.label}</strong>
+                <p className="text-neutral-600">{range.start} ~ {range.end}</p>
+                <div className="flex gap-3">
+                  {!directivesOnly && <button className={countLink} type="button" onClick={() => drill(range)}>발언 {rows.length}건</button>}
+                  <button className={countLink} type="button" onClick={() => drill(range, true)}>지시 {directives.length}건</button>
+                </div>
+                {first ? <>
+                  <p className="text-neutral-600">핵심어 · {keywords.slice(0, 5).join(', ')}</p>
+                  <button type="button" onClick={() => onOpenDocument(first.doc_id)}
+                    className="text-left leading-relaxed hover:underline">
+                    <span className="block text-neutral-600">{first.speech_date} · {first.source_org} · {first.quotable ? '직접 인용' : '간접 인용'}</span>
+                    <span className="line-clamp-3">{quoteText(first)}</span>
+                  </button>
+                </> : <p>해당 기간 기록 없음</p>}
+              </div>
+            );
+          })}
+        </div>
+      </section>
 
-      {/* Chronological Speech Stream */}
-      <section className="space-y-4">
-        <div className="flex items-center justify-between border-b border-[#E5E5E5] pb-2">
-          <h2 className="text-base font-semibold">
-            시간순 주요 발언 ({filteredEvents.length}건)
-          </h2>
-          <label className="inline-flex items-center gap-1.5 text-xs text-[#737373] cursor-pointer">
-            <input
-              type="checkbox"
-              checked={directivesOnly}
-              onChange={(e) => setDirectivesOnly(e.target.checked)}
-              className="accent-[#171717]"
-            />
-            <span>지시 포함 발언만</span>
+      <section ref={list} aria-label="타임라인 근거 목록" tabIndex={-1} className="space-y-3 scroll-mt-4 focus:outline-none">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-neutral-200 pb-2">
+          <h2 className="text-base font-semibold">시간순 발언 ({selected.rows.length}건)</h2>
+          <label className="inline-flex items-center gap-2 text-sm cursor-pointer">
+            <input type="checkbox" checked={directivesOnly} onChange={e => setDirectivesOnly(e.target.checked)}
+              className="w-4 h-4 accent-neutral-900" /> 지시 포함 발언만
           </label>
         </div>
-
-        <div className="relative pl-5 border-l border-[#E5E5E5] space-y-7">
-          {filteredEvents.slice(0, limit).map((ev) => (
-            <article key={ev.doc_id} className="relative space-y-1.5">
-              <span
-                className={`absolute -left-[25px] top-1.5 w-2.5 h-2.5 rounded-full border border-[#171717] ${
-                  ev.is_directive ? 'bg-[#171717]' : 'bg-[#FFFFFF]'
-                }`}
-              />
-              <div className="flex flex-wrap items-center gap-2 text-xs text-[#737373]">
-                <span className="font-semibold text-[#171717]">
-                  {ev.speech_date}
-                </span>
-                <span>·</span>
-                <span>{ev.speech_type}</span>
-                {ev.is_directive && (
-                  <span className="px-2 py-0.5 rounded-full bg-[#F4F4F4] text-[#171717] font-medium">
-                    지시
-                  </span>
-                )}
-              </div>
-              <button
-                type="button"
-                onClick={() => onOpenDocument(ev.doc_id)}
-                className="text-base font-semibold text-[#171717] hover:underline text-left block"
-              >
-                {ev.title}
-              </button>
-              <p className="text-sm text-[#737373] leading-relaxed">
-                {ev.quotable === false ? ev.quote : '“' + ev.quote + '”'}
-              </p>
-              <div className="flex items-center gap-3 text-xs text-[#737373] pt-0.5">
-                <button
-                  type="button"
-                  onClick={() => onOpenDocument(ev.doc_id)}
-                  className="underline hover:text-[#171717]"
-                >
-                  전문 확인
-                </button>
-                <a
-                  href={ev.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="underline hover:text-[#171717]"
-                >
-                  원문 출처({ev.source_org.split(' ')[0]}) ↗
-                </a>
-              </div>
-            </article>
-          ))}
-        </div>
-        {filteredEvents.length > limit && <button type="button" onClick={() => setLimit(n => n + 30)} className="w-full py-3 border border-[#E5E5E5] rounded-xl text-sm hover:bg-[#F9F9F9]">발언 더 보기 ({filteredEvents.length - limit}건)</button>}
+        <p className="flex flex-wrap items-center gap-2 text-xs text-neutral-600">
+          {domain.name} · {period ? period.label : '취임 이후 전체'} · {sourceScope(official)}
+          {period && <button type="button" onClick={() => setPeriod(undefined)} className="underline py-1">기간 해제</button>}
+        </p>
+        <RemarkList rows={selected.rows} key={[period?.start, period?.end, official, directivesOnly].join('/')} onOpenDocument={onOpenDocument} />
       </section>
+
+      {domain.related_policies.length > 0 && <section>
+        <h2 className="text-sm font-semibold">같은 분야 정책 이행 과제</h2>
+        {domain.related_policies.map(p => (
+          <button type="button" key={p.policy_id} onClick={() => onNavigateTracker(p.policy_id)}
+            className="w-full flex flex-wrap justify-between gap-2 py-3 text-sm text-left border-b hover:underline">
+            <span>{p.title}</span><span className="text-neutral-600">{p.current_stage} →</span>
+          </button>
+        ))}
+      </section>}
     </div>
   );
-};
+}

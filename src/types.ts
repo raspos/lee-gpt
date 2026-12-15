@@ -3,6 +3,12 @@
  */
 
 export interface SearchParagraph {
+  speaker_name?: string;
+  chair?: string;
+  author?: string;
+  meeting_type?: string;
+  attribution?: string;
+  source_type?: string;
   id: string;
   doc_id: string;
   date: string;
@@ -25,6 +31,11 @@ export interface SearchParagraph {
 }
 
 export interface DocumentMeta {
+  chair?: string;
+  author?: string;
+  meeting_type?: string;
+  attribution?: string;
+  source_type?: string;
   doc_id: string;
   speech_date: string;
   published_date: string;
@@ -47,11 +58,14 @@ export interface DocumentMeta {
   secondary_urls: string[];
   video_url: string;
   source_org: string;
+  paragraphs?: { id: string; text: string; attribution: string; dir: boolean; speaker_name: string }[];
   full_text?: string;
   key_quotes?: string[];
 }
 
 export interface TrackerStage {
+  source_url?: string;
+  evidence?: string;
   stage: string;
   status: 'completed' | 'in_progress' | 'pending';
   date: string;
@@ -59,6 +73,7 @@ export interface TrackerStage {
 }
 
 export interface RelatedSpeech {
+  quotable?: boolean;
   doc_id: string;
   paragraph_id: string;
   speech_date: string;
@@ -74,6 +89,12 @@ export interface RelatedSpeech {
 }
 
 export interface FollowupDoc {
+  other_basis?: string;
+  evidence?: string;
+  speech_url?: string;
+  speech_excerpt?: string;
+  speech_paragraph_id?: string;
+  speech_id?: string;
   doc_id: string;
   title: string;
   ministry: string;
@@ -85,6 +106,7 @@ export interface FollowupDoc {
 }
 
 export interface TrackedPolicy {
+  confirmed_speech_ids?: string[];
   policy_id: string;
   title: string;
   policy_major: string;
@@ -228,6 +250,9 @@ export interface SignalDataset {
 }
 
 export interface TimelineEvent {
+  segment_id: string;
+  paragraph_id: string;
+  official: boolean;
   quotable?: boolean;
   doc_id: string;
   speech_date: string;
@@ -341,6 +366,7 @@ export interface EventBasedSummary {
     validated_paragraphs: number;
     excluded_paragraphs: number;
     exclusion_breakdown: Record<string, number>;
+    prevalidation_exclusions?: Record<string, number>;
     segments_total: number;
     segments_official: number;
     segments_news_only: number;
@@ -367,7 +393,7 @@ export interface DataTransparencyDataset {
   collection_completed_at?: string | null;
   collection_status?: string;
   source_coverage?: { observed: number; expected: number };
-  collection_run?: { url?: string | null; event?: string; schedule?: string | null; note?: string } | null;
+  collection_run?: { mode?: string; url?: string | null; event?: string; schedule?: string | null; note?: string } | null;
   collection_period: {
     start_date: string;
     end_date: string;
@@ -396,6 +422,7 @@ export interface DataTransparencyDataset {
   collection_logs: {
     source: string;
     status: string;
+    observation?: string;
     protocol?: string;
     license?: string;
     last_run?: string | null;

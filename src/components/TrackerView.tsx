@@ -29,7 +29,7 @@ export const TrackerView: React.FC<TrackerViewProps> = ({
   const activePolicy: TrackedPolicy | null = useMemo(() => {
     if (!trackerData || trackerData.policies.length === 0) return null;
     if (selectedPolicyId) {
-      const found = trackerData.policies.find(
+      const found = filteredPolicies.find(
         (p) => p.policy_id === selectedPolicyId
       );
       if (found) return found;
@@ -54,13 +54,13 @@ export const TrackerView: React.FC<TrackerViewProps> = ({
         <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2">
           <h1 className="text-2xl font-bold tracking-tight">정책 이행 추적</h1>
           <span className="text-xs text-[#737373]">
-            추적 과제 {summary.total_tracked_policies}건 · 후속 확인{' '}
-            {summary.followup_confirmed_count}건 · 평균 소요{' '}
+            추적 과제 {summary.total_tracked_policies}건 · 직접 연결 근거 확인{' '}
+            {summary.followup_confirmed_count}건 · 지시부터 발표까지 평균{' '}
             {summary.avg_days_to_followup_announcement}일
           </span>
         </div>
 
-        {/* Stage Filter Pills */}
+        <p className="text-xs leading-relaxed text-[#525252]">{trackerData.methodology_note}</p>
         <div className="flex flex-wrap gap-1.5">
           <button
             type="button"
@@ -137,7 +137,7 @@ export const TrackerView: React.FC<TrackerViewProps> = ({
               <span>소관: {activePolicy.ministries.join(', ')}</span>
               <span>·</span>
               <span>
-                최초 지시 {activePolicy.first_directive_date} (
+                추적 기준 지시 {activePolicy.first_directive_date} (
                 {activePolicy.elapsed_days_since_first_directive}일 경과)
               </span>
             </div>
@@ -146,6 +146,7 @@ export const TrackerView: React.FC<TrackerViewProps> = ({
             </h2>
             <p className="text-sm text-[#737373] leading-relaxed">
               {activePolicy.verification_reason}
+              {!activePolicy.confirmed_speech_ids?.length && <span className="block mt-1">단계별 기록과 대통령 지시 사이의 직접 연결은 미확인입니다.</span>}
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1 text-xs text-[#737373]">
               <div className="p-3 rounded-xl bg-[#F9F9F9]">
@@ -183,7 +184,8 @@ export const TrackerView: React.FC<TrackerViewProps> = ({
                   />
                   <div className="flex items-center gap-2 text-xs">
                     <strong className="text-[#171717]">{st.stage}</strong>
-                    <span className="text-[#737373]">{st.date}</span>
+                    <span className="text-[#737373]">{st.date || '일자 미확인'} · {st.status === 'pending' ? '근거 미확인' : st.status === 'in_progress' ? '진행 중' : '기록 확인'}</span>
+                    {st.source_url && <a className="underline" href={st.source_url} target="_blank" rel="noreferrer">단계 근거 ↗</a>}
                   </div>
                   <p className="text-sm text-[#171717] leading-relaxed">
                     {st.detail}
@@ -216,7 +218,7 @@ export const TrackerView: React.FC<TrackerViewProps> = ({
                       </button>
                     </div>
                     <p className="text-sm text-[#171717] leading-relaxed">
-                      “{rs.quote}”
+                      {rs.quotable ? <>“{rs.quote}”</> : <>간접 전달 · {rs.quote}</>}
                     </p>
                   </div>
                 ))}
@@ -227,7 +229,7 @@ export const TrackerView: React.FC<TrackerViewProps> = ({
           {/* Related Ministry Follow-up Documents (Newest first) */}
           {activePolicy.related_followup_docs.length > 0 && (
             <div className="space-y-3">
-              <h3 className="text-sm font-semibold">관계 부처 후속 정책 자료 (최신순)</h3>
+              <h3 className="text-sm font-semibold">관계 부처 자료와 연결 근거 (최신순)</h3>
               <div className="divide-y divide-[#E5E5E5] border-t border-b border-[#E5E5E5]">
                 {[...activePolicy.related_followup_docs]
                   .sort((a, b) => b.published_date.localeCompare(a.published_date))
@@ -250,6 +252,15 @@ export const TrackerView: React.FC<TrackerViewProps> = ({
                     <div className="text-sm font-medium text-[#171717]">
                       {fdoc.title}
                     </div>
+                    {fdoc.other_basis && <blockquote className="text-sm">원문에 명시된 별도 근거 · {fdoc.other_basis}</blockquote>}
+                    {fdoc.explicit_citation && fdoc.evidence && fdoc.speech_url && (
+                      <div className="border-l-2 border-[#D4D4D4] pl-3 text-sm space-y-2">
+                        <a className="underline" href={fdoc.speech_url} target="_blank" rel="noreferrer">대통령 지시 근거 ↗</a>
+                        <blockquote>{fdoc.speech_excerpt}</blockquote>
+                        <a className="underline" href={fdoc.url} target="_blank" rel="noreferrer">후속 조치 근거 ↗</a>
+                        <blockquote>{fdoc.evidence}</blockquote>
+                      </div>
+                    )}
                     <p className="text-xs text-[#737373] leading-relaxed">
                       {fdoc.summary}
                     </p>

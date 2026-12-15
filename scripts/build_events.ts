@@ -5,7 +5,7 @@
  *
  * 1) 검색 코퍼스 문단을 발언자 검증(src/engine/speakerValidator)으로 다시 걸러낸다.
  * 2) 같은 말을 전한 여러 출처를 하나의 개별 발언으로, 같은 회의·행사를 하나의 발언 사건으로 묶는다.
- * 3) 정책 신호(SIGNAL)·타임라인(TIMELINE)의 정책별 건수를 '문서 수'가 아니라 '중복 제거된 대통령 발언 수'로 다시 계산한다.
+ * 3) 정책 신호(SIGNAL)의 정책별 건수를 '중복 제거된 대통령 발언 수'로 계산한다. 타임라인은 build_timeline_topics.ts가 별도 집계한다.
  *    이전 방식(문서 기준) 값은 legacy 항목으로 남겨 방법론 변경 전후를 비교할 수 있게 한다.
  * 4) 출처별 수집 현황·최신 갱신일·실패 기록을 공개용 파일로 정리한다.
  */
@@ -13,7 +13,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { validateCorpus } from '../src/engine/speakerValidator';
 import { buildEvents, buildSegments } from '../src/engine/eventBuilder';
-import type { SearchParagraph } from '../src/types';
+import { makeSignalRows, signalMetrics } from '../src/engine/signalMetrics';
+import type { SearchParagraph, TrackerDataset } from '../src/types';
 
 const ROOT = path.resolve(__dirname, '..');
 const PUB = path.join(ROOT, 'public', 'data');
@@ -22,7 +23,6 @@ const read = (p: string) => JSON.parse(fs.readFileSync(p, 'utf-8'));
 
 const corpus: { updated_at: string; paragraphs: SearchParagraph[] } = read(path.join(PUB, 'search_corpus.json'));
 const signal = read(path.join(PUB, 'signal.json'));
-const timelines = read(path.join(PUB, 'timelines.json'));
 const taxonomy = read(path.join(PUB, 'taxonomy.json'));
 const transparency = read(path.join(PUB, 'data_transparency.json'));
 
@@ -31,6 +31,34 @@ const { evidence, stats } = validateCorpus(corpus.paragraphs);
 const { segments } = buildSegments(evidence);
 const events = buildEvents(evidence, segments);
 const evById = new Map(evidence.map((e) => [e.id, e]));
+// The tracker starts with Python keyword candidates. Publish references only
+// after the same attribution checks as the search index, including on CI rebuilds.
+const trackerPath = path.join(PUB, 'tracker.json');
+const tracker: TrackerDataset = read(trackerPath);
+for (const policy of tracker.policies) {
+  policy.related_speeches = policy.related_speeches.filter(speech => {
+    const source = evById.get(speech.paragraph_id);
+    return source && source.docId === speech.doc_id && source.p.url === speech.url && source.date === speech.speech_date;
+  });
+  for (const link of policy.related_followup_docs) {
+    if (!link.explicit_citation) continue;
+    const source = evById.get(link.speech_paragraph_id || '');
+    if (!link.evidence || !source?.p.dir || source.kind === 'news' || source.docId !== link.speech_id ||
+        source.p.url !== link.speech_url || source.p.text.trim() !== link.speech_excerpt?.trim()) {
+      throw new Error('재검증이 필요한 정책 연결 ' + policy.policy_id + ' ' + link.doc_id);
+    }
+  }
+  policy.repeat_directive_count = segments.filter(s => s.dir && s.members.some(m => {
+    const p = evById.get(m)!.p;
+    return p.dir && policy.keywords.some(k => p.text.includes(k));
+  })).length;
+}
+tracker.summary.total_directive_paragraphs_in_corpus = evidence.filter(e => e.p.dir).length;
+tracker.summary.repeat_directive_policies_count = tracker.policies.filter(p => p.repeat_directive_count >= 2).length;
+fs.writeFileSync(trackerPath, JSON.stringify(tracker));
+
+const signalRows = makeSignalRows(segments, evById);
+fs.writeFileSync(path.join(PUB, 'signal_evidence.json'), JSON.stringify(signalRows));
 console.log(`validated ${evidence.length}/${corpus.paragraphs.length}, segments ${segments.length}, events ${events.length} (${Date.now() - t0}ms)`);
 
 const allCats: string[] = taxonomy.categories.map((c: { major: string }) => c.major);
@@ -87,18 +115,31 @@ for (const e of evidence) if (e.date >= recent30) recentDocs.set(e.docId, e.kind
 const recentSegs = segments.filter((s) => s.date >= recent30);
 const recentByKind: Record<string, number> = {};
 recentDocs.forEach((k) => (recentByKind[KIND_KO[k]] = (recentByKind[KIND_KO[k]] || 0) + 1));
+const exclusionBreakdown = Object.fromEntries(Object.entries(stats).filter(([k]) => k.startsWith('excluded_')));
+const precheckPath = path.join(ROOT, 'data', 'processed', 'speaker_exclusions.json');
+const precheck: { reason: string }[] | undefined = fs.existsSync(precheckPath) ? read(precheckPath) : undefined;
+const prevalidationExclusions = precheck?.reduce<Record<string, number>>((counts, item) => {
+  counts[item.reason] = (counts[item.reason] ?? 0) + 1;
+  return counts;
+}, {});
+const xLatest = rawCounts.find(r => r.source === '대통령 공식 X')?.latest;
+const boardLatest = rawCounts.find(r => r.source === '대통령실 공식 SNS 게시판')?.latest;
+if (Object.values(exclusionBreakdown).reduce((a, b) => a + b, 0) !== corpus.paragraphs.length - evidence.length) {
+  throw new Error('문단 검증 통계와 제외 사유별 합계가 일치하지 않습니다.');
+}
 
 const summary = {
   updated_at: maxDate,
   method:
-    '공식 원문·브리핑·SNS·보도에 실린 대통령 발언을 문단 단위로 발언자 검증한 뒤, 날짜 ±2일 안에서 인용 문장이 60% 이상 겹치는 자료를 같은 발언으로 묶었습니다. 같은 발언을 공유하거나 같은 날 같은 회의명을 가진 문서는 하나의 발언 사건으로 묶었습니다.',
+    '공식 발언록·SNS·브리핑·언론 보도에서 발언 후보를 추린 뒤 문단별로 화자를 재검증합니다. 날짜 차이가 이틀 이내인 서로 다른 문서에서 인용문 또는 간접 인용을 두 글자씩 겹쳐 나눈 고유 조합 중 작은 집합의 60% 이상이 일치하면 한 발언으로 묶습니다. 같은 발언을 전하거나 같은 날 같은 회의명으로 확인된 공식 문서는 한 사건으로 묶습니다.',
   counts: {
     raw_documents_total: rawCounts.reduce((a, r) => a + r.documents, 0),
     corpus_paragraphs: corpus.paragraphs.length,
     documents_with_validated_remarks: docSeen.size,
     validated_paragraphs: evidence.length,
     excluded_paragraphs: corpus.paragraphs.length - evidence.length,
-    exclusion_breakdown: Object.fromEntries(Object.entries(stats).filter(([k]) => k.startsWith('excluded_'))),
+    exclusion_breakdown: exclusionBreakdown,
+    prevalidation_exclusions: prevalidationExclusions,
     segments_total: segments.length,
     segments_official: officialSegs,
     segments_news_only: newsOnlySegs,
@@ -121,7 +162,7 @@ const summary = {
   collection_log: collectionLog,
   limitations: [
     'KTV·대통령실 유튜브 영상 자막은 아직 수집하지 않았습니다(영상 자막 확보 0건). 영상 시점 이동 기능은 자막을 확보한 뒤 제공합니다.',
-    '대통령 공식 X 게시물은 별도 아카이브 파일로만 갱신되어 2026년 10월 11일 이후 게시물은 대통령실 공식 SNS 게시판 자료로 보완합니다.',
+    `공식 X 원본의 최신 자료일은 ${xLatest || '미확인'}, 대통령실 공식 SNS 게시판은 ${boardLatest || '미확인'}입니다. 게시판으로 일부 보완할 수 있지만 두 출처의 수록 범위는 다릅니다.`,
     '같은 발언 판별은 문장 겹침 기준의 자동 판정이므로, 표현을 크게 바꿔 전한 보도는 별도 발언으로 남을 수 있습니다.',
   ],
 };
@@ -136,28 +177,29 @@ const eventsOut = events.map((e) => ({
   cats: e.cats,
   rep: { docId: e.rep.docId, kind: e.rep.kind, url: e.rep.url, title: e.rep.title },
   sources: e.sources.map((s) => ({ docId: s.docId, kind: s.kind, url: s.url, date: s.date, title: s.title })),
-  segments: e.segments.slice(0, 6).map((s) => ({ text: s.text, q: s.quotable, a: s.attribution, cats: s.cats, dir: s.dir })),
+  segments: e.segments.map((s) => ({ text: s.text, q: s.quotable, a: s.attribution, kind: s.kind, cats: s.cats, dir: s.dir })),
   segmentCount: e.segments.length,
 }));
 fs.writeFileSync(path.join(PUB, 'events.json'), JSON.stringify({ updated_at: maxDate, summary, events: eventsOut }));
 
 // ── 정책 신호 재계산 (중복 제거된 개별 발언 기준)
-// 같은 파일에 두 번 적용하지 않는다 (Python 파이프라인이 매번 문서 기준 원본을 새로 만든다)
-if (signal.methodology) {
-  console.log('signal.json은 이미 발언 기준으로 재계산돼 있어 지표 재계산을 건너뜁니다.');
-  fs.writeFileSync(path.join(PUB, 'data_transparency.json'), JSON.stringify({ ...transparency, event_based: summary }));
-  process.exit(0);
-}
+// A standalone rebuild must not retain earlier segment counts or overwrite the
+// original document-level series with counts produced on a previous run.
+const original = signal.methodology?.legacy_document_based;
 function segInRange(a: string, b: string) {
   return segRep.filter(({ s }) => s.date >= a && s.date <= b);
 }
 const legacy: Record<string, unknown> = {};
 for (const [key, period] of Object.entries<Record<string, any>>(signal.periods)) {
+  const metrics = signalMetrics(signalRows, { start: period.start_date, end: period.end_date }, false, allCats);
   const cur = segInRange(period.start_date, period.end_date);
-  const prev = key === 'all' ? [] : segInRange(period.prev_start_date, period.prev_end_date);
+  const prev = metrics.comparable ? segInRange(metrics.prior.start, metrics.prior.end) : [];
+  period.prev_start_date = metrics.prior.start;
+  period.prev_end_date = metrics.prior.end;
+  period.comparable = metrics.comparable;
   const curTotal = Math.max(cur.length, 1);
   const prevTotal = Math.max(prev.length, 1);
-  legacy[key] = {
+  legacy[key] = original?.periods?.[key] ?? {
     total_documents: period.total_documents,
     categories: period.categories.map((c: any) => ({ category: c.category, count: c.count, share_pct: c.share_pct })),
   };
@@ -167,9 +209,9 @@ for (const [key, period] of Object.entries<Record<string, any>>(signal.periods))
     const cnt = count(cur, cat);
     const pc = count(prev, cat);
     const share = Math.round((cnt / curTotal) * 1000) / 10;
-    const prevShare = prev.length ? Math.round((pc / prevTotal) * 1000) / 10 : share;
+    const prevShare = prev.length ? Math.round((pc / prevTotal) * 1000) / 10 : 0;
     const inCat = cur.filter(({ s }) => s.cats.includes(cat));
-    const sample = inCat[0]?.rep;
+    const sample = inCat[inCat.length - 1]?.rep;
     return {
       ...old,
       category: cat,
@@ -177,12 +219,12 @@ for (const [key, period] of Object.entries<Record<string, any>>(signal.periods))
       share_pct: share,
       prev_count: pc,
       prev_share_pct: prevShare,
-      delta_share_pct: prev.length ? Math.round((share - prevShare) * 10) / 10 : 0,
+      delta_share_pct: metrics.categories.find(item => item.label === cat)?.delta ?? null,
       directive_count: inCat.filter(({ s }) => s.dir).length,
       deadline_count: inCat.filter(({ rep }) => rep.p.dl.length > 0).length,
       org_mention_count: inCat.filter(({ rep }) => rep.p.orgs.length > 0).length,
       news_only_count: inCat.filter(({ s }) => !s.official).length,
-      sample_doc: sample ? { doc_id: sample.docId, title: sample.p.title, speech_date: sample.date } : old.sample_doc,
+      sample_doc: sample ? { doc_id: sample.docId, title: sample.p.title, speech_date: sample.date } : undefined,
     };
   });
   rows.sort((a, b) => b.count - a.count);
@@ -194,8 +236,27 @@ for (const [key, period] of Object.entries<Record<string, any>>(signal.periods))
   period.total_with_orgs = cur.filter(({ rep }) => rep.p.orgs.length > 0).length;
   period.total_with_numbers = cur.filter(({ rep }) => rep.p.nums.length > 0).length;
   period.total_news_only_segments = cur.filter(({ s }) => !s.official).length;
+  period.top_keywords = metrics.keywords.slice(0, 30).map(({label, items}) => ({ keyword: label, count: items.length }));
+  period.directive_distribution = metrics.types.map(({label, items}) => ({
+    type: label, count: items.length, sample_doc_id: items[0].docId,
+    sample_title: evById.get(items[0].paragraphId)!.p.title, sample_date: items[0].date,
+  }));
+  period.cabinet_meetings = metrics.meetings.map(({label, items}) => {
+    const first = items[0];
+    const p = evById.get(first.paragraphId)!.p;
+    return {
+      doc_id: label, date: first.date, title: p.title, speech_type: p.type,
+      categories: [...new Set(items.flatMap(row => row.cats))],
+      keywords: [...new Set(items.flatMap(row => row.keywords))],
+      directive_types: [...new Set(items.flatMap(row => row.types))],
+      mentioned_orgs: [...new Set(items.flatMap(row => evById.get(row.paragraphId)!.p.orgs))],
+      quote: first.quote, segment_count: items.length,
+    };
+  });
 }
-const legacyMonthly = signal.monthly_series.map((m: any) => ({ month: m.month, total_docs: m.total_docs, counts: m.counts }));
+signal.directive_distribution = signal.periods.all.directive_distribution;
+signal.cabinet_meetings = signal.periods.all.cabinet_meetings;
+const legacyMonthly = original?.monthly_series ?? signal.monthly_series.map((m: any) => ({ month: m.month, total_docs: m.total_docs, counts: m.counts }));
 signal.monthly_series = signal.monthly_series.map((m: any) => {
   const segs = segRep.filter(({ s }) => s.date.startsWith(m.month));
   const tot = Math.max(segs.length, 1);
@@ -205,7 +266,7 @@ signal.monthly_series = signal.monthly_series.map((m: any) => {
     counts[cat] = segs.filter(({ s }) => s.cats.includes(cat)).length;
     shares[cat] = Math.round((counts[cat] / tot) * 1000) / 10;
   }
-  return { ...m, total_docs_legacy: m.total_docs, total_docs: segs.length, directive_docs: segs.filter(({ s }) => s.dir).length, counts, shares };
+  return { ...m, total_docs_legacy: m.total_docs_legacy ?? m.total_docs, total_docs: segs.length, directive_docs: segs.filter(({ s }) => s.dir).length, counts, shares };
 });
 signal.methodology = {
   unit: '중복 제거된 대통령 개별 발언',
@@ -214,21 +275,6 @@ signal.methodology = {
   legacy_document_based: { periods: legacy, monthly_series: legacyMonthly },
 };
 fs.writeFileSync(path.join(PUB, 'signal.json'), JSON.stringify(signal));
-
-// ── 타임라인 분야별 건수 재계산
-for (const d of timelines.domains) {
-  const segs = segRep.filter(({ s }) => s.cats.some((c) => d.majors.includes(c)));
-  d.total_speeches_legacy = d.total_speeches;
-  d.total_speeches = segs.length;
-  d.directive_speeches = segs.filter(({ s }) => s.dir).length;
-  const mf = new Map<string, number>();
-  for (const { s } of segs) mf.set(s.date.slice(0, 7), (mf.get(s.date.slice(0, 7)) || 0) + 1);
-  d.monthly_frequency = Array.from(mf.entries())
-    .sort((a, b) => a[0].localeCompare(b[0]))
-    .map(([month, count]) => ({ month, count }));
-}
-timelines.methodology = signal.methodology.note;
-fs.writeFileSync(path.join(PUB, 'timelines.json'), JSON.stringify(timelines));
 
 // ── 데이터 투명성 보강
 transparency.event_based = summary;

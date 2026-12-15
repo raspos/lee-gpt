@@ -115,14 +115,8 @@ export function preserveAnalysesWithFreshStats(prev: TopicAnalysisReport, fresh:
     analyses: {
       ...prev.analyses,
       // 수치/단계가 프로그램 계산에 종속된 부분은 최신화 유지
-      fadeOut: {
-        ...prev.analyses.fadeOut,
-        items: fresh.analyses.fadeOut.items.length ? fresh.analyses.fadeOut.items : prev.analyses.fadeOut.items,
-      },
-      wordsAndActions: {
-        ...prev.analyses.wordsAndActions,
-        items: fresh.analyses.wordsAndActions.items,
-      },
+      fadeOut: fresh.analyses.fadeOut,
+      wordsAndActions: fresh.analyses.wordsAndActions,
     },
   };
 }
@@ -152,8 +146,8 @@ async function main() {
     topics?: Record<string, { reports?: Record<string, TopicAnalysisReport> }>;
   } | null = fs.existsSync(EXP_PATH) ? readJson(EXP_PATH) : null;
 
-  const validDocIds = new Set(corpus.paragraphs.map((p) => p.doc_id));
   const { evidence } = validateCorpus(corpus.paragraphs || []);
+  const validDocIds = new Set(evidence.map(e => e.docId));
   const index = buildIndex(evidence);
   const segmentsData = buildSegments(evidence);
   const updatedAt = corpus.updated_at || index.maxDate;
@@ -170,7 +164,6 @@ async function main() {
 
   let reusedCount = 0;
   let reusedExpCount = 0;
-  let preservedCount = 0;
   let aiEnrichedCount = 0;
   const pendingAiSlugs: string[] = [];
 
@@ -183,7 +176,7 @@ async function main() {
 
     // 1. 기존 3.2 캐시 적중 확인 (강제 새로고침 아닐 때)
     if (!FORCE_REFRESH && (!ONLY_SLUGS || !ONLY_SLUGS.has(def.slug)) && prev && prev.contentHash === fresh.contentHash) {
-      if (prevOk) {
+      if (prevOk && (prev.aiEnriched || !ENRICH_AI || !apiKey)) {
         topics[def.slug] = prev;
         reusedCount++;
         console.log(`[topic-cache] reused ${def.slug} (${fresh.stats.remarkCount}건, hash=${fresh.contentHash}, ai=${prev.aiEnriched}, v=${prev.pipelineVersion || '3.0'})`);
@@ -206,37 +199,20 @@ async function main() {
       continue;
     }
 
-    // 3. 증분 변경 시 경미한 변동인지 판별
-    if (prev && prev.pipelineVersion === '3.2' && prev.aiEnriched && !FORCE_REFRESH) {
-      const delta = assessDeltaSignificance(prev, fresh);
-      if (prevOk && (!delta.significant || !ENRICH_AI || !apiKey)) {
-        topics[def.slug] = preserveAnalysesWithFreshStats(prev, fresh);
-        preservedCount++;
-        console.log(
-          `[topic-delta] kept 3.2 analyses for ${def.slug} (significant=${delta.significant}, reasons=${delta.reasons.join(';') || 'none'})`
-        );
-        continue;
-      }
-    }
-
+    // 변경된 근거·기간·단계에는 과거 요약을 재사용하지 않는다.
     // 4. CI 등 AI 미활성화 상태에서는 기존 호환 처리 또는 심층 분석 큐 등록
     if (!ENRICH_AI || !apiKey) {
-      if (prev && prevOk && prev.contentHash === fresh.contentHash && prev.aiEnriched) {
-        topics[def.slug] = prev;
-        reusedCount++;
-      } else {
-        topics[def.slug] = prev?.aiEnriched && prevOk ? preserveAnalysesWithFreshStats(prev, fresh) : fresh;
-      }
+      topics[def.slug] = fresh;
       console.log(`[topic-build] ${def.slug}: remarks=${fresh.stats.remarkCount}, docs=${fresh.stats.documentCount}, directives=${fresh.stats.directiveCount}`);
       continue;
     }
 
     if (ONLY_SLUGS && !ONLY_SLUGS.has(def.slug)) {
-      topics[def.slug] = prev && prevOk ? prev : fresh;
+      topics[def.slug] = fresh;
       continue;
     }
 
-    topics[def.slug] = prev && prevOk ? prev : fresh;
+    topics[def.slug] = fresh;
     pendingAiSlugs.push(def.slug);
   }
 
@@ -278,7 +254,7 @@ async function main() {
   writeAnalysesFile(topics, updatedAt);
   if (ENRICH_AI && apiKey) ledger.save();
   console.log(
-    `[topic-analyses] wrote ${Object.keys(topics).length} core topics (${fs.statSync(OUT).size} bytes, reused=${reusedCount}, expReused=${reusedExpCount}, deltaPreserved=${preservedCount}, aiEnriched=${aiEnrichedCount})`
+    `[topic-analyses] wrote ${Object.keys(topics).length} core topics (${fs.statSync(OUT).size} bytes, reused=${reusedCount}, expReused=${reusedExpCount}, aiEnriched=${aiEnrichedCount})`
   );
 }
 
