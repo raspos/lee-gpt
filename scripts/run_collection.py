@@ -25,7 +25,11 @@ def main():
     target = RAW_DIR / "_collection_run.json"
     target.write_text(json.dumps(run, ensure_ascii=False, indent=2), encoding="utf-8")
     for script in COLLECTORS:
-        result = subprocess.run([sys.executable, str(ROOT / "scripts" / script)], check=False)
+        env = os.environ.copy()
+        if script != "collect_official_stats.py":
+            for name in ("BOK_API_KEY", "ECOS_API_KEY", "KOSIS_API_KEY"):
+                env.pop(name, None)
+        result = subprocess.run([sys.executable, str(ROOT / "scripts" / script)], check=False, env=env)
         run["collectors"].append({"script": script, "exit_code": result.returncode})
     logs = json.loads((RAW_DIR / "_collection_log.json").read_text(encoding="utf-8"))
     # A zero process exit does not mean all sources were collected successfully.

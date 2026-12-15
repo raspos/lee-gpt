@@ -78,12 +78,13 @@ def fetch_ecos_series(api_key: str, stat_code: str, cycle: str, start: str, end:
     try:
         r = requests.get(url, timeout=15, allow_redirects=False)
         if r.status_code in (401, 403, 429):
-            raise PermissionError("ECOS stopped after authentication or quota response")
+            raise PermissionError(r.status_code)
         if r.status_code != 200:
             return []
         data = r.json()
-        if (data.get("RESULT") or {}).get("CODE") in {"INFO-100", "ERROR-100"}:
-            raise PermissionError("ECOS rejected request")
+        code = (data.get("RESULT") or {}).get("CODE")
+        if code in {"INFO-100", "ERROR-100"}:
+            raise PermissionError(code)
         result = data.get("StatisticSearch") or {}
         rows = result.get("row") or []
         if int(result.get("list_total_count", -1)) != len(rows):
@@ -343,14 +344,19 @@ def collect_official_statistics() -> List[Dict[str, Any]]:
     current = now.year * 12 + now.month - 1
     first, last = period(current - 15), period(current - 1)
     refreshed = []
+    blocked = None
     for item in ecos_queries:
         item["official_series"] = []
         if item["stat_id"] not in MONTHLY:
             continue
         try:
             response = fetch_ecos_series(bok_key, item["stat_code"], "M", first, last, item["item1"])
-        except PermissionError:
-            print("ECOS authorization or usage limit reached. No further requests.")
+        except PermissionError as exc:
+            # Only fixed labels are public. ECOS includes the credential in its request URL.
+            blocked = {401: "인증 거부 (HTTP 401)", 403: "접근 거부 (HTTP 403)",
+                       429: "호출 제한 (HTTP 429)", "INFO-100": "요청 거부 (INFO-100)",
+                       "ERROR-100": "요청 거부 (ERROR-100)"}.get(exc.args[0] if exc.args else None, "접근 불가")
+            print(f"ECOS {blocked}. 추가 요청 중단.")
             break
         values = validated_monthly(item, response, first, last)
         prior = previous.get(item["stat_id"], item)
@@ -370,9 +376,13 @@ def collect_official_statistics() -> List[Dict[str, Any]]:
         target = existing_path.with_suffix(".json.tmp")
         target.write_text(json.dumps(out, ensure_ascii=False, indent=2, allow_nan=False), encoding="utf-8")
         target.replace(existing_path)
-    record_run("공식 통계 (ECOS)", len(refreshed)*12, "partial",
-               f"월별 계열 {len(refreshed)}/{len(MONTHLY)} 검증. 전체 지표 {len(out)}개 중 나머지는 보존. "
-               + "KOSIS 별도 수집 미연결. " + ", ".join(refreshed), total=len(out))
+    # Even three ECOS series do not establish collection of the other indicators.
+    status = "unavailable" if blocked and not refreshed else "partial"
+    note = f"월별 계열 {len(refreshed)}/{len(MONTHLY)} 검증. 전체 지표 {len(out)}개 중 나머지는 보존. "
+    if blocked:
+        note += f"ECOS {blocked}. 추가 요청 중단. "
+    record_run("공식 통계 (ECOS)", len(refreshed)*12, status,
+               note + "KOSIS 별도 수집 미연결. " + ", ".join(refreshed), total=len(out))
     return out
 
 
