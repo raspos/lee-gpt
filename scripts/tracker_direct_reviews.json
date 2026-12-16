@@ -1,0 +1,47 @@
+[
+  {
+    "policy_id": "DIR-576FB97C0B7FC5F7",
+    "speech_url": "https://www.president.go.kr/briefings/fTNgkMoy",
+    "speech_date": "2026-06-24",
+    "speech_sha256": "eb65de748cf3f6922e066977fd19937361c1b1b842b9bd787d52271ced3867c6",
+    "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156788054",
+    "published_date": "2026-11-05",
+    "evidence": "이재명 대통령 또한 “공연 가능 여부를 검토해 달라”고 답변하면서 추진되어 해당일 공연이 확정되었다.",
+    "evidence_context": "국방홍보원(원장 배종호) KFN TV는 11월 4일(수) 오후 해병대 연평부대에서 15년 만의 위문열차 공연을 개최했다.",
+    "date": "2026-11-04",
+    "stage": "시행",
+    "detail": "연평도 해병대 연평부대에서 위문열차 공연 개최",
+    "scope": "연평부대 단일 공연",
+    "completed": true
+  },
+  {
+    "policy_id": "DIR-576FB97C0B7FC5F7",
+    "speech_url": "https://www.president.go.kr/briefings/fTNgkMoy",
+    "speech_date": "2026-06-24",
+    "speech_sha256": "eb65de748cf3f6922e066977fd19937361c1b1b842b9bd787d52271ced3867c6",
+    "url": "https://www.korea.kr/news/policyNewsView.do?newsId=148975449",
+    "published_date": "2026-11-13",
+    "evidence": "이번 공연은 당시 병사의 건의를 들은 이 대통령이 공연 가능 여부를 검토하라고 지시하면서 오랜 기다림 끝에 특별한 무대가 마련됐다.",
+    "evidence_context": "국방홍보원 KFN TV의 국내 최장수 군 위문공연 프로그램 '위문열차'가 지난 4일 서해 최전방 연평도를 찾았다. 연평도에서 공연이 열린 것은 2011년 이후 15년 만이다.",
+    "date": "2026-11-04",
+    "stage": "시행",
+    "detail": "연평도 해병대 연평부대에서 위문열차 공연 개최",
+    "scope": "연평부대 단일 공연",
+    "completed": true
+  },
+  {
+    "policy_id": "DIR-92F1C700F49ED659",
+    "speech_url": "https://www.president.go.kr/briefings/96TEUYVL",
+    "speech_date": "2026-07-14",
+    "speech_sha256": "ac60cd9b8be568c925f3338802e30620d42258df1d466db90a9567815c162630",
+    "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156781866",
+    "published_date": "2026-09-16",
+    "evidence": "이번 임신중지 약물 도입은 국정과제 및 지난 7월 이재명 대통령의 임신중지 약물 허용가능성 검토 지시에 따른 후속조치로, 그동안 음성적으로 유통되어 왔던 임신중지 약물을 국가의료체계를 통해 도입·관리함으로써 여성 안전·건강권을 보장하기 위한 것이다.",
+    "evidence_context": "성평등가족부(장관 원민경)는 보건복지부(장관 정은경), 식품의약품안전처(처장 오유경)와 공동으로 16일(수) 정부서울청사에서 개최된 제14회 국가정책조정회의에서 인공임신중지 약물 도입 방안을 보고하였다.",
+    "date": "2026-09-16",
+    "stage": "부처 검토",
+    "detail": "성평등가족부·보건복지부·식품의약품안전처가 국가정책조정회의에 임신중지 약물 도입 방안을 보고했다.",
+    "scope": "검토 방안 보고 단계 · 허가와 시행 여부는 미확인",
+    "completed": false
+  }
+]

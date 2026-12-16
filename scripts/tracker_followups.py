@@ -1,6 +1,7 @@
 """Match public follow-ups to source directives. Topic overlap never proves a link."""
 from datetime import date
 from functools import lru_cache
+from hashlib import sha256
 import json
 from pathlib import Path
 import re
@@ -85,6 +86,32 @@ def _link(p, excerpt):
             "speech_id": p["doc_id"], "speech_paragraph_id": p["paragraph_id"]}
 
 
+_HERE = Path(__file__).resolve().parent
+DIRECT_REVIEWS = {r["url"]: r for r in json.loads(
+    (_HERE / "tracker_direct_reviews.json").read_text(encoding="utf-8"))}
+UNRELATED = {(r["policy_id"], r["directive_hash"], r["url"]) for r in json.loads(
+    (_HERE / "tracker_unrelated.json").read_text(encoding="utf-8")) if r["reason"].strip()}
+
+
+def directive_hash(d):
+    fields = ("date", "url", "speaker", "text", "action", "target")
+    return sha256("\n".join(d.get(k, "") for k in fields).encode()).hexdigest()
+
+
+def _checked_response(task, doc, originals):
+    row = DIRECT_REVIEWS[doc["url"]]
+    if (row["policy_id"] not in [task["policy_id"], *task.get("aliases", [])]
+            or row["published_date"] != doc.get("published_date")
+            or not row["speech_date"] <= _date(row["date"]) <= row["published_date"]
+            or not all(row[k] and row[k] in (doc.get("full_text") or "") for k in ("evidence", "evidence_context"))):
+        return {}
+    for p in originals:
+        if (p["url"] == row["speech_url"] and p["speech_date"] == row["speech_date"]
+                and sha256(p["text"].encode()).hexdigest() == row["speech_sha256"]):
+            return {**_link(p, row["evidence"]), "evidence_context": row["evidence_context"]}
+    return {}
+
+
 def _meeting_link(doc, originals, paragraphs):
     """The later briefing identifies which of several nearby orders these meetings followed."""
     if doc.get("url") != REVIEW_MEETINGS or doc.get("published_date") != "2026-10-23":
@@ -151,20 +178,28 @@ def _explicit_link(doc, originals):
     return next(iter(found.values())) if len(found) == 1 else {}
 
 
+_REPRINT = re.compile(r"^[\W_]*이자료는.{1,60}의보도자료를전재하여제공함을알려드립니다[\W_]*$")
+
+
+def usable_body(body):
+    return _REPRINT.sub("", "".join((body or "").split()))
+
+
 @lru_cache(maxsize=1)
 def _index(records):
     """Index the shared collection once. Use content keys so updates invalidate it."""
     titles, bodies, pairs, causal = [], [], {}, set()
     for i, (title, body, url) in enumerate(records):
         title = "".join(title.split())
-        text = "".join(body.split())
+        text = usable_body(body)
         titles.append(title)
         bodies.append(text)
-        if url in {TAX, POINTS_PLAN, POINTS_MOU, REVIEW_MEETINGS} or ("지시" in body and _CAUSE.search(body)):
+        if url in DIRECT_REVIEWS or url in {TAX, POINTS_PLAN, POINTS_MOU, REVIEW_MEETINGS} or ("지시" in body and _CAUSE.search(body)):
             causal.add(i)
-        for s in (title, text):
-            for pair in {s[j:j + 2] for j in range(len(s) - 1)}:
-                pairs.setdefault(pair, set()).add(i)
+        # Only headlines can nominate a related document. Causal documents
+        # bypass this shortlist and still receive the independent source check.
+        for pair in {title[j:j + 2] for j in range(len(title) - 1)}:
+            pairs.setdefault(pair, set()).add(i)
     return titles, bodies, pairs, causal
 
 
@@ -184,13 +219,74 @@ def _originals(task, paragraphs):
     return out
 
 
+# A paragraph's tags can describe another agenda item or just the institution
+# that was speaking. Only the subject of this particular task is relevant here.
+_RELATED_NOISE = _GENERIC | set("""
+    부처 부처별 범부처 기관 관계기관 관계당국 지방정부 지자체 국무총리 대통령실 범정부 합동 공동
+    대한 관련한 등에 위한 따라 통한 관련해 함께 적극 신속 조속 철저 체계 사례 발언 언급 업무
+    조사 보고 심의 검토 결과 조정 보완 필요성 현장 실태 과정 내용 상황 방지 향후 현황 계획 활동
+    시행령 제도화 조치 대안 기준 범위 정비 발굴 협의 추진방안 종합계획 개정 정책수단 시스템
+    안전 행정 고용 교육 복지 보건 노동 문화 체육 관광 환경 기후 국방 외교 경제 산업 지역 경찰 검찰
+    범죄 수사 사건 대응 범죄자 재난 수출 통상 금융 의료 주택 일자리 디지털 예산안 국민생활
+    일벌백계 데이터 재정 서비스 투자 개발 인력 확보 확충 전담 대상 공정성 경제성장
+    업무보고 유가족 애로사항 영업 홍보 행사 대국민 실종자 전수조사 합동조사 설명회 보완책 추진전략
+    총동원 대응체계 최소화 정례 브리핑 피해자 가능성 정상화 사각지대 피해 위기 업체 기업 협력
+    중소기업 안전조치 사업장 지시사항 정부부처 전면 국민이 체감하는 자료 공공 처리 별도
+    추가 재점검 회복 활용 해결 기존 설립 보호 판단 신속한 등급 의견 확정 정례브리핑
+    피해지역 대책반 사유 기간 임시 소관 준비 도입 구축 조성 중심 협력해
+    실효성 특별 적정 행정력 특례 문제 국민적 주민 절차 장관 간부 관계자 개선책 반복되는 정보
+    수도권 취약계층 공공기관 정보통신 과학기술 에너지 인공지능 플랫폼 AI LH SNS
+""".split())
+_ORGANIZATION = re.compile(r"(?:위원회|특별수사본부|수사본부|정부부처|[가-힣]+(?:부처|장관|청장|처장|본부장))$")
+_PROMOTION = re.compile(r"홍보대사|공모전|시상식|우수사례|우수공무원|기념행사|경진대회")
+
+
+def _related_terms(task):
+    title = task.get("title") or ""
+    scope = "".join(title.split())
+    words = set()
+    for token in re.findall(r"[가-힣A-Za-z0-9]{2,}", title):
+        word = re.sub(r"(?:에서는|에서|까지|으로|에게|은|는|을|를|의|와|과|에)$", "", token)
+        words.add(word)
+    for kw in task.get("keywords", []):
+        if isinstance(kw, str):
+            word = "".join(kw.split())
+            if not title or word in scope:
+                words.add(word)
+    agencies = {"".join(name.split()) for name in task.get("ministries", [])}
+    return {t for t in words - _RELATED_NOISE - agencies if len(t) >= 2
+            and not re.fullmatch(r"\d+(?:년|월|일|차|개|호|대|기)?", t) and not _ORGANIZATION.search(t)}
+
+
+def _related_match(title_terms, body_terms, task_title, terms):
+    # No body-only match across unrelated sections of a ministry round-up.
+    # Do not count a substring and its parent (주택/공적주택) as two subjects.
+    if not title_terms:
+        return False
+    independent = {t for t in title_terms if not any(t != other and t in other for other in title_terms)}
+    if not task_title:
+        return any(len(t) >= 4 for t in independent)
+    # Two independent names in the headline (e.g. 카드포인트, 지역사랑상품권).
+    if sum(len(t) >= 4 for t in independent) >= 2:
+        return True
+    compact = "".join(task_title.split())
+    subject = min(terms, key=lambda word: (compact.find(word), -len(word)))
+    if subject not in title_terms:
+        return False
+    if len(independent) >= 2 and any(len(t) >= 3 for t in independent):
+        return True
+    # A distinctive name can stand alone if the article discusses it and
+    # the task is not distinguishing two similarly named programs.
+    return (len(subject) >= 4 and subject in body_terms and
+            not any(len(t) >= 4 and t not in subject for t in terms))
+
+
 def _matches(docs, task, paragraphs, as_of, limit):
     if task.get("task_status", "confirmed") != "confirmed" or not docs:
         return []
     titles, bodies, pairs, causal = _index(tuple(
         (d.get("title") or "", d.get("full_text") or "", d.get("url")) for d in docs))
-    terms = {"".join(t.split()) for t in task.get("keywords", []) if isinstance(t, str)}
-    terms = {t for t in terms if len(t) >= 2 and t not in _GENERIC and not t.isdigit()}
+    terms = _related_terms(task)
     candidates = set(causal)
     for kw in terms:
         candidates.update(pairs.get(kw[:2], ()))
@@ -199,7 +295,11 @@ def _matches(docs, task, paragraphs, as_of, limit):
     if iter(paragraphs) is paragraphs:
         paragraphs = list(paragraphs)
     originals = _originals(task, paragraphs)
-    first = task.get("first_directive_date") or min((d.get("date", "") for d in task.get("directives", [])), default="")
+    first = _date(task.get("first_directive_date")) or min(
+        (day for d in task.get("directives", []) if d.get("status") != "candidate"
+         and (day := _date(d.get("directive_date") or d.get("date")))), default="")
+    stamps = [(key, directive_hash(d)) for key in [task["policy_id"], *task.get("aliases", [])]
+              for d in task.get("directives", [])]
     scored = {}
     for i in candidates:
         doc = docs[i]
@@ -209,19 +309,22 @@ def _matches(docs, task, paragraphs, as_of, limit):
             continue
         link = {}
         if i in causal:
-            if url == REVIEW_MEETINGS:
+            if url in DIRECT_REVIEWS:
+                link = _checked_response(task, doc, originals)
+            elif url == REVIEW_MEETINGS:
                 link = _meeting_link(doc, originals, paragraphs)
             elif url in {TAX, POINTS_PLAN, POINTS_MOU}:
                 link = reviewed_link(task["policy_id"], doc, originals)
             elif originals and "directives" in task and _official(url):
                 link = _explicit_link(doc, originals)
-        if not link and published < first:
+        if not link and (not first or published < first or _PROMOTION.search(titles[i])):
             continue
-        title_terms = {t for t in terms if t in titles[i]}
-        body_terms = {t for t in terms if t in bodies[i]}
-        if not link and not (any(len(t) >= 3 for t in title_terms)
-                             or (title_terms and len(title_terms | body_terms) >= 2)
-                             or len([t for t in body_terms if len(t) >= 3]) >= 2):
+        if not link and any((key, stamp, url) in UNRELATED for key, stamp in stamps):
+            continue
+        ministry = "".join((doc.get("ministry") or "").split())
+        title_terms = {t for t in terms if t != ministry and t in titles[i]}
+        body_terms = {t for t in terms if t != ministry and t in bodies[i]}
+        if not link and not _related_match(title_terms, body_terms, task.get("title"), terms):
             continue
         if not _official(url):
             continue
@@ -385,11 +488,19 @@ def match_followups(task, followup_docs, paragraphs, as_of, docs=None):
     housing = task["policy_id"] == HOUSING
     articles = {d["url"]: d for d in followup_docs if d.get("url") in urls | {PLAN, VISIT}} if housing or urls else {}
     events = _housing_events(articles, docs, as_of) if housing else []
-    for link in matched:
+    recorded = set()
+    for link in sorted(matched, key=lambda d: d["published_date"]):
         if not link["explicit_citation"]:
             continue
         doc = articles[link["url"]]
-        if doc["url"] in (POINTS_PLAN, POINTS_MOU):
+        if doc["url"] in DIRECT_REVIEWS:
+            row = DIRECT_REVIEWS[doc["url"]]
+            key = (row["date"], row["stage"], row["detail"])
+            if key not in recorded:
+                events.append(_event(doc, row["stage"], row["detail"], row["evidence_context"],
+                                     row["scope"], link, completed=row["completed"], when=row["date"]))
+                recorded.add(key)
+        elif doc["url"] in (POINTS_PLAN, POINTS_MOU):
             events.extend(_points_events(doc, link))
         elif doc["url"] == REVIEW_MEETINGS:
             for when, detail in (("2026-10-15", "하준경 정책실장 주재 청와대 회의"),

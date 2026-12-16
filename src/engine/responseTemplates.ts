@@ -76,19 +76,19 @@ interface Template {
 
 const T: Template[] = [
   // ── 도입: 직접 발언
-  { id: 'id1', slot: 'intro_direct', text: '{topic}와 관련해 가장 직접적으로 관련된 발언은 다음과 같습니다.', when: (c) => c.count >= 1 && !c.exactMissing },
-  { id: 'id2', slot: 'intro_direct', text: '이재명 대통령은 {topic}에 대해 {count}차례 공개적으로 언급한 기록이 확인됩니다.', when: (c) => c.count >= 2 && !c.exactMissing },
+  { id: 'id1', slot: 'intro_direct', text: '{topic}에 관한 대통령 발언을 소개합니다.', when: (c) => c.count >= 1 && !c.exactMissing },
+  { id: 'id2', slot: 'intro_direct', text: '{topic} 관련 발언 중 {count}건을 골랐습니다.', when: (c) => c.count >= 2 && !c.exactMissing },
   { id: 'id3', slot: 'intro_direct', text: '확인된 공개 발언 가운데 {topic}와 직접 맞닿은 내용을 정리했습니다.', when: (c) => c.count >= 2 },
-  { id: 'id4', slot: 'intro_direct', text: '취임 이후 공개 발언을 살펴보면 {topic}와 관련된 언급이 {count}건 확인됩니다.', when: (c) => c.count >= 2 },
-  { id: 'id5', slot: 'intro_direct', text: '현재 확인 가능한 공식 자료를 기준으로 {topic} 관련 발언을 말씀드리겠습니다.' },
+  { id: 'id4', slot: 'intro_direct', text: '{topic} 관련 공개 발언 {count}건을 소개합니다.', when: (c) => c.count >= 2 },
+  { id: 'id5', slot: 'intro_direct', text: '공개 자료에서 찾은 {topic} 관련 발언입니다.' },
   { id: 'id6', slot: 'intro_direct', text: '이재명 대통령은 {topic}와 관련해 여러 차례 입장을 밝혔습니다.', when: (c) => c.count >= 3 && !c.exactMissing },
   { id: 'id7', slot: 'intro_direct', text: '{topic}에 관한 발언 중 질문과 가장 가까운 것부터 보겠습니다.', when: (c) => c.count >= 2 },
-  { id: 'id8', slot: 'intro_direct', text: '관련 발언은 주로 {kinds}에서 확인됩니다.', when: (c) => c.count >= 2 },
-  // ── 도입: 근거 1건
-  { id: 'is1', slot: 'intro_single', text: '{topic}와 직접 관련된 발언은 현재 1건이 확인됩니다.' },
-  { id: 'is2', slot: 'intro_single', text: '확보된 공개 발언에서 {topic}를 직접 다룬 기록은 한 건입니다.' },
-  { id: 'is3', slot: 'intro_single', text: '{topic}에 대해서는 다음 발언 하나가 가장 직접적인 근거입니다.' },
-  { id: 'is4', slot: 'intro_single', text: '관련 기록은 많지 않지만, {date}의 발언에서 {topic}가 직접 언급됩니다.' },
+  { id: 'id8', slot: 'intro_direct', text: '{kinds}에서 {topic} 관련 발언을 골랐습니다.', when: (c) => c.count >= 2 },
+  // 한 대목을 인용해도 같은 조건에 맞는 다른 발언이 있을 수 있다.
+  { id: 'is1', slot: 'intro_single', text: '{topic}에 관한 발언 한 대목을 소개합니다.' },
+  { id: 'is2', slot: 'intro_single', text: '이재명 대통령의 {topic} 관련 발언을 살펴보겠습니다.' },
+  { id: 'is3', slot: 'intro_single', text: '{topic} 관련 발언에서 질문에 해당하는 대목을 골랐습니다.' },
+  { id: 'is4', slot: 'intro_single', text: '{date} 기록에서 {topic}에 관한 대목을 살펴보겠습니다.' },
   // ── 도입: 세부 방향(소제목)이 둘 이상
   { id: 'if1', slot: 'intro_facets', text: '이재명 대통령의 {topic} 관련 공개 발언에서는 {facets}{facetJosa} 방향이 확인됩니다.' },
   { id: 'if2', slot: 'intro_facets', text: '취임 이후 공개 발언을 살펴보면 {topic}와 관련해 크게 {facetCount}가지 흐름이 보입니다. {facets}입니다.' },
@@ -99,7 +99,7 @@ const T: Template[] = [
   { id: 'ist1', slot: 'intro_stance', text: '{topic}에 대한 입장은 다음 발언들에서 확인할 수 있습니다.' },
   { id: 'ist2', slot: 'intro_stance', text: '공개 발언을 기준으로 보면 {topic}에 관한 정책 방향은 아래와 같이 정리됩니다.' },
   { id: 'ist3', slot: 'intro_stance', text: '{topic}와 관련해 이재명 대통령이 밝힌 방향을 원문 중심으로 정리했습니다.' },
-  { id: 'ist4', slot: 'intro_stance', text: '{topic}에 대한 입장은 {count}건의 공개 발언에서 확인됩니다.', when: (c) => c.count >= 2 },
+  { id: 'ist4', slot: 'intro_stance', text: '{topic}에 대한 입장을 보여주는 발언 {count}건을 골랐습니다.', when: (c) => c.count >= 2 },
   { id: 'ist5', slot: 'intro_stance', text: '확인된 발언으로 보면 {topic}에 대한 정책 방향은 비교적 분명하게 드러납니다.', when: (c) => c.count >= 3 && c.hasDirect },
   // ── 도입: 최근 동향
   { id: 'ir1', slot: 'intro_recent', text: '{topic}에 관한 가장 최근 발언은 {date}에 나왔습니다.' },
@@ -127,7 +127,7 @@ const T: Template[] = [
   // ── 도입: 특정 시점·회의
   { id: 'it1', slot: 'intro_time', text: '{time} {event}에서 확인되는 발언은 다음과 같습니다.' },
   { id: 'it2', slot: 'intro_time', text: '{time}의 {event} 기록을 기준으로 정리했습니다.' },
-  { id: 'it3', slot: 'intro_time', text: '{event} 발언 중 질문과 관련된 내용은 {count}건입니다.', when: (c) => c.count >= 2 },
+  { id: 'it3', slot: 'intro_time', text: '{event} 발언 중 질문과 관련된 {count}건을 골랐습니다.', when: (c) => c.count >= 2 },
   { id: 'it4', slot: 'intro_time', text: '해당 시기({time}) 공개 발언을 살펴보겠습니다.' },
   // ── 도입: 종합
   { id: 'io1', slot: 'intro_overview', text: '취임 이후 공개 발언을 기준으로 {scope} 가운데 언급이 많은 주제를 정리했습니다.' },
@@ -138,7 +138,7 @@ const T: Template[] = [
   { id: 'icm2', slot: 'intro_compare', text: '비교 기준을 주제로 두고 각각의 발언을 정리했습니다.' },
   // ── 도입: 지시
   { id: 'idr1', slot: 'intro_directive', text: '{topic}와 관련해 확인되는 지시 사항은 다음과 같습니다.' },
-  { id: 'idr2', slot: 'intro_directive', text: '공개된 회의 발언과 브리핑에서 {topic} 관련 지시는 {count}건 확인됩니다.', when: (c) => c.count >= 2 },
+  { id: 'idr2', slot: 'intro_directive', text: '{topic} 관련 지시를 살펴볼 수 있는 발언 {count}건입니다.', when: (c) => c.count >= 2 },
   { id: 'idr3', slot: 'intro_directive', text: '{topic}에 대해서는 회의 석상에서 구체적인 주문이 나왔습니다.', when: (c) => c.hasDirect || c.count >= 1 },
   { id: 'idr4', slot: 'intro_directive', text: '대통령이 {topic}와 관련해 지시한 내용을 시간 역순으로 정리했습니다.', when: (c) => c.count >= 2 },
   { id: 'idr5', slot: 'intro_directive', text: '{org}{orgJosa} 관련된 지시는 다음과 같습니다.' },
@@ -272,7 +272,7 @@ const EXTRA: Template[] = [
   { id: 'x17', slot: 'close_impl', text: '발표된 계획과 실제 시행은 별개의 단계로 확인해야 합니다.' },
   { id: 'x18', slot: 'intro_impl', text: '{policy} 과제의 진행 상황을 지시부터 시행까지 나눠 보겠습니다.' },
   { id: 'x19', slot: 'intro_stance', text: '{topic}에 대한 정책 방향은 다음 발언들에 담겨 있습니다.' },
-  { id: 'x20', slot: 'intro_single', text: '{topic}를 직접 다룬 발언은 {date}의 기록 한 건입니다.' },
+  { id: 'x20', slot: 'intro_single', text: '{topic}에 관해서는 {date} 기록을 인용했습니다.' },
 ];
 
 export const TEMPLATE_LIBRARY: Template[] = [...T, ...EXTRA];

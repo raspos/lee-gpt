@@ -4,10 +4,17 @@
 import { CONCEPTS, Concept, EVENT_PATTERNS, ORG_ALIASES, QUERY_STOPWORDS } from './conceptLexicon';
 import type { AnswerIntent, ConversationContextState } from './types';
 import { isInterpretationFollowup } from './metricFollowup';
+import { contentWords, recordRequest, sourceRequest, SOURCE_LABEL, type SearchSource } from './naturalSearch';
 import { policyText } from './policyTerms';
+import { detectDateRange, stripDateTerms } from './naturalDates';
 
 export interface QueryPlan {
   raw: string;
+  searchSource?: SearchSource;
+  record?: ReturnType<typeof recordRequest>;
+  dateError?: string;
+  constraints?: string[][];
+  subject?: string;
   /** 문맥이 반영된 질문 (후속 질문이 아니면 raw와 같다) */
   resolved: string;
   intent: AnswerIntent;
@@ -98,61 +105,7 @@ function detectOrgs(q: string) {
   return ORG_ALIASES.filter((o) => o.aliases.some((a) => q.includes(a)));
 }
 
-function pad(n: number) {
-  return String(n).padStart(2, '0');
-}
-
-function lastDay(y: number, m: number) {
-  return new Date(y, m, 0).getDate();
-}
-
-/** 날짜 조건 추출 (기준일은 자료의 최신 날짜) */
-export function detectDateRange(q: string, maxDate: string): { from?: string; to?: string; label?: string } {
-  const maxY = Number(maxDate.slice(0, 4));
-  const maxM = Number(maxDate.slice(5, 7));
-  const rolling = q.match(/최근\s*(\d{1,3})\s*(일|개월|주)/);
-  if (rolling) {
-    const n=Math.max(1,Math.min(730,Number(rolling[1])*(rolling[2]==='개월'?30:rolling[2]==='주'?7:1)));
-    return {from:dateMinus(maxDate,n-1),to:maxDate,label:'최근 '+n+'일 (자료 기준)'};
-  }
-  let m = q.match(/(20\d{2})\s*년\s*(\d{1,2})\s*월\s*(\d{1,2})\s*일/);
-  if (m) {
-    const d = `${m[1]}-${pad(Number(m[2]))}-${pad(Number(m[3]))}`;
-    return { from: d, to: d, label: `${m[1]}년 ${Number(m[2])}월 ${Number(m[3])}일` };
-  }
-  m = q.match(/(20\d{2})\s*년\s*(\d{1,2})\s*월/);
-  if (m) {
-    const y = Number(m[1]);
-    const mo = Number(m[2]);
-    return { from: `${y}-${pad(mo)}-01`, to: `${y}-${pad(mo)}-${lastDay(y, mo)}`, label: `${y}년 ${mo}월` };
-  }
-  m = q.match(/(?:^|[^\d])(\d{1,2})\s*월\s*(\d{1,2})\s*일/);
-  if (m) {
-    const mo = Number(m[1]);
-    const y = mo <= maxM ? maxY : maxY - 1;
-    const d = `${y}-${pad(mo)}-${pad(Number(m[2]))}`;
-    return { from: d, to: d, label: `${y}년 ${mo}월 ${Number(m[2])}일` };
-  }
-  m = q.match(/(?:^|[^\d])(\d{1,2})\s*월(?!\s*\d)/);
-  if (m && Number(m[1]) >= 1 && Number(m[1]) <= 12) {
-    const mo = Number(m[1]);
-    const y = mo <= maxM ? maxY : maxY - 1;
-    return { from: `${y}-${pad(mo)}-01`, to: `${y}-${pad(mo)}-${lastDay(y, mo)}`, label: `${y}년 ${mo}월` };
-  }
-  m = q.match(/(20\d{2})\s*년/);
-  if (m) return { from: `${m[1]}-01-01`, to: `${m[1]}-12-31`, label: `${m[1]}년` };
-  if (/올해|금년/.test(q)) return { from: `${maxY}-01-01`, to: maxDate, label: `${maxY}년` };
-  if (/작년|지난해/.test(q)) return { from: `${maxY - 1}-01-01`, to: `${maxY - 1}-12-31`, label: `${maxY - 1}년` };
-  if (/지난\s*달|지난달/.test(q)) {
-    const y = maxM === 1 ? maxY - 1 : maxY;
-    const mo = maxM === 1 ? 12 : maxM - 1;
-    return { from: `${y}-${pad(mo)}-01`, to: `${y}-${pad(mo)}-${lastDay(y, mo)}`, label: `${y}년 ${mo}월` };
-  }
-  if (/이번\s*달|이달/.test(q)) return { from: `${maxY}-${pad(maxM)}-01`, to: maxDate, label: `${maxY}년 ${maxM}월` };
-  if (/취임\s*(초|직후|초기)|정부\s*출범\s*(초|직후)|초기/.test(q)) return { from: '2025-06-04', to: '2025-09-30', label: '취임 초기(2025년 6~9월)' };
-  if (/취임사|취임\s*연설/.test(q)) return { from: '2025-06-04', to: '2025-06-04', label: '2025년 6월 4일 취임사' };
-  return {};
-}
+export { detectDateRange } from './naturalDates';
 
 /** 개념 사전 밖의 핵심어 (조사 제거) */
 export function extractResidualTerms(q: string, concepts: Concept[], orgs: { aliases: string[] }[]): string[] {
@@ -164,21 +117,21 @@ export function extractResidualTerms(q: string, concepts: Concept[], orgs: { ali
   }
   for (const o of orgs) for (const a of o.aliases) rest = rest.split(a).join(' ');
   for (const e of EVENT_PATTERNS) rest = rest.replace(new RegExp(e.query.source, 'g'), ' ');
-  rest = rest.replace(/최근\s*\d{1,3}\s*(?:일|개월|주)/g,' ');
-  rest = rest.replace(/(20\d{2})\s*년|\d{1,2}\s*월|\d{1,2}\s*일|올해|작년|지난해|지난\s*달|이번\s*달/g, ' ');
-  const tokens = rest
+  rest = stripDateTerms(rest);
+  const tokens = contentWords(rest)
     .replace(/[?.,!'"“”‘’()[\]<>·…~:;/]/g, ' ')
     .split(/\s+/)
     .filter(Boolean);
   const particle =
-    /(으로부터|에게서|에서는|에서도|에서|으로는|으로|로는|이라는|라는|이란|에게|한테|께서|까지|부터|처럼|보다|이나|에는|에도|과의|와의|들의|들은|들이|들을|에|의|을|를|은|는|이|가|과|와|도|만|로)$/;
+    /(이랑은|이랑|한테는|들에게|들한테|으로부터|에게서|에서는|에서도|에서|으로는|으로|로는|이라는|라는|이란|에게|한테|께서|까지|부터|처럼|보다|이나|에는|에도|과의|와의|들의|들은|들이|들을|에|의|을|를|은|는|이|가|과|와|도|만|로)$/;
   const verbish = /(했나요|했는지|했어요|합니까|하나요|인가요|인지|일까요|됐나요|되었나요|있나요|없나요|했던|하는|하던|했고|하고|하며|해서|하기|하려|할|한|된|되는|됐|했|하라|하자|해야|하겠|겠다|이다|입니다|이었|였)$/;
   const out: string[] = [];
   for (const tk of tokens) {
     let s = tk;
     if (QUERY_STOPWORDS.has(s)) continue;
+    s = s.replace(/(했어|했지|하자는|했을까|한다는|하라고|한다면|했었어)$/, '');
     s = s.replace(verbish, '');
-    s = s.replace(particle, '');
+    if (s.length > 2) s = s.replace(particle, '');
     if (s.length < 2 || QUERY_STOPWORDS.has(s)) continue;
     if (/^(육성|강조|언급|발언|생각|입장|방향|정책|문제|관련|대책|방안|내용|의지|메시지|모습|과정|부분|분야|계획|추진|입장은|발언은|질문)$/.test(s)) continue;
     // 개념 사전의 표현 일부인 낱말(예: '이자 장사'의 '장사')은 이미 개념으로 처리됐다
@@ -233,7 +186,10 @@ export function focusTermsOf(raw: string, concepts: Concept[]): Record<string, s
 
 export function planQuery(rawQuery: string, maxDate: string, prev?: ConversationContextState | null): QueryPlan {
   const raw = rawQuery.trim().replace(/\s+/g, ' ');
-  let q = raw;
+  const request = sourceRequest(raw);
+  const record = recordRequest(raw);
+  let searchSource = request.source;
+  let q = request.text;
   let concepts = detectConcepts(q);
   let orgs = detectOrgs(q);
   let events = EVENT_PATTERNS.filter((e) => e.query.test(q));
@@ -242,12 +198,13 @@ export function planQuery(rawQuery: string, maxDate: string, prev?: Conversation
   let usedContext = false;
   const wantsPast = RE_PAST.test(raw) && !/변화|달라|비교|차이|대비|전과/.test(raw);
   const temporalOnly = wantsPast || !!date.from;
+  const filterOnly = !!searchSource || !!record || events.length > 0 || /^(?:그\s*중|제일|가장\s*최근|월별|그\s*얘기|그\s*이야기)/.test(raw);
 
   // 후속 질문: 짧고, 지시어로 시작하거나 후속 표현뿐이며, 새 주제가 없을 때만 직전 문맥을 쓴다
   const shortQ = raw.replace(/\s/g, '').length <= 28;
   const interpret=isInterpretationFollowup(raw);
-  const looksFollowUp = interpret || RE_FOLLOWUP_START.test(raw) || RE_FOLLOWUP_ONLY.test(raw) || temporalOnly;
-  const noNewTopic = concepts.length === 0 && orgs.length === 0 && (interpret || (temporalOnly ? residual.length === 0 : residual.filter((t) => t.length >= 2).length <= 1));
+  const looksFollowUp = interpret || RE_FOLLOWUP_START.test(raw) || RE_FOLLOWUP_ONLY.test(raw) || temporalOnly || filterOnly;
+  const noNewTopic = concepts.length === 0 && orgs.length === 0 && (interpret || residual.length === 0 || (!temporalOnly && RE_FOLLOWUP_ONLY.test(raw) && residual.length === 1 && /^(?:시행|이행|상황|근거|추진|시점|언제|출처|전문|진행|실적|결과|성과|됐어|맥락|과거|차이|변경|달라|비교|보여|정책|의미|바뀌|달라졌|차이점|법안|어떻)/.test(residual[0])));
   if (prev && shortQ && looksFollowUp && noNewTopic && (prev.conceptIds.length > 0 || prev.terms.length > 0 || prev.orgs.length > 0)) {
     usedContext = true;
     concepts = CONCEPTS.filter((c) => prev.conceptIds.includes(c.id));
@@ -256,10 +213,12 @@ export function planQuery(rawQuery: string, maxDate: string, prev?: Conversation
     if (!date.from && prev.dateFrom && !wantsPast && !/최근|요즘|이전|예전|과거|달라|변화/.test(raw)) {
       date = { from: prev.dateFrom, to: prev.dateTo };
     }
-    if (events.length === 0) events = [];
+    if (!searchSource && !/전체\s*출처|모든\s*출처|뉴스도\s*포함/.test(raw)) searchSource = prev.searchSource;
+    if (!events.length && prev.eventLabels?.length) events = EVENT_PATTERNS.filter(e => prev.eventLabels?.includes(e.label));
   }
 
-  const needsTopic = wantsPast && !concepts.length && !orgs.length && !residual.length && !events.length;
+  const needsTopic = !concepts.length && !orgs.length && !residual.length && !events.length &&
+    (wantsPast || (!!record && !date.from && !searchSource) || (!date.from && !searchSource && !/주요|전체|정책|전반|지시|국정|취임|요약|정리|최신/.test(raw)));
   if (wantsPast && !date.from && !date.to && !needsTopic) {
     const prior = usedContext && prev?.historicalCutoff;
     const to = prior && prev?.oldestEvidenceDate ? dateMinus(prev.oldestEvidenceDate, 1) : dateMinus(maxDate, 30);
@@ -277,11 +236,44 @@ export function planQuery(rawQuery: string, maxDate: string, prev?: Conversation
   const phrases: string[] = [];
   const quoted = raw.match(/[“"'‘]([^”"'’]{2,20})[”"'’]/);
   if (quoted) phrases.push(quoted[1]);
+  else if (usedContext && prev?.phrases?.length) phrases.push(...prev.phrases);
+  const focus = usedContext && prev ? prev.focusTerms ?? focusTermsOf(prev.resolvedQuery, concepts) : focusTermsOf(raw, concepts);
+  const constraints: string[][] = phrases.map(p => [p]);
+  let subject: string | undefined;
+  const content = usedContext ? prev?.resolvedQuery || '' : q;
+  if (/수능/.test(content)) {
+    constraints.push(['수능']);
+    subject = '수능';
+    if (/수능\s*(?:보는|치는|치르는)\s*학생|수험생/.test(content)) {
+      constraints.push(['수험생', '수험', '응시생']);
+      subject = '수능 수험생';
+    }
+  }
+  if (/전세\s*사기/.test(content)) {
+    constraints.push(['전세사기', '전세 사기']);
+    if (/피해자/.test(content)) constraints.push(['피해자']);
+    subject = /피해자/.test(content) ? '전세사기 피해자' : '전세사기';
+  }
+  if (/청년/.test(content) && /월세/.test(content) && !/비교|차이/.test(content)) {
+    constraints.push(['청년'], ['월세']);
+    subject = '청년 월세';
+  }
+  const rate = content.match(/(기준\s*)?금리(?:를|가)?\s*(인하|인상|동결)/);
+  if (rate) {
+    // 문단의 다른 문장에 나오는 임금·요금 인상 등을 금리 변동으로 인용하지 않는다.
+    const [, baseRate, direction] = rate;
+    // 두 글자 검색어는 인용할 때 왼쪽 경계를 검사하므로 복합어도 명시한다.
+    constraints.push(baseRate ? ['기준금리', '기준 금리'] : ['금리', '기준금리', '대출금리', '예금금리', '시장금리', '가산금리', '고금리', '저금리'], [direction]);
+    subject = (baseRate ? '기준금리 ' : '금리 ') + direction;
+  }
+  if (phrases.length) subject = phrases.join(' · ');
 
   let resolved = raw;
   if (usedContext) {
-    const topic = concepts.length ? concepts.map((c) => c.label).join('·') : residual.join(' ') || prev?.topicLabel || '';
-    resolved = wantsPast || temporalOnly ? `${topic} — ${raw}` : rewriteFollowUp(raw, intent, topic);
+    const topic = subject || (concepts.length ? concepts.map((c) => c.label).join('·') : residual.join(' ') || prev?.topicLabel || '');
+    resolved = wantsPast || temporalOnly || filterOnly ? `${topic} — ${raw}` : rewriteFollowUp(raw, intent, topic);
+    if (date.from && date.to && !detectDateRange(raw, maxDate).from) resolved = date.from + '~' + date.to + ' ' + resolved;
+    if (searchSource && !request.source) resolved = SOURCE_LABEL[searchSource] + '만 ' + resolved;
   }
 
   return {
@@ -300,7 +292,8 @@ export function planQuery(rawQuery: string, maxDate: string, prev?: Conversation
     overviewGroup,
     wantsOriginal: /원문|전문/.test(raw),
     wantsRecent: /최근|요즘|근래|최신|요새/.test(raw),
-    focusTerms: usedContext && prev ? (wantsPast || temporalOnly ? focusTermsOf(prev.resolvedQuery, concepts) : {}) : focusTermsOf(raw, concepts),
+    focusTerms: focus,
+    searchSource, record, constraints, subject, dateError: date.error,
     wantsPast,
     needsTopic,
     excludeEvidenceIds: wantsPast && usedContext && prev ? prev.evidenceIds : undefined,

@@ -7,8 +7,9 @@ import re
 import subprocess
 
 from tracker_directives import build_directive_tasks
-from tracker_followups import match_followups
+from tracker_followups import match_followups, usable_body
 from tracker_review import apply_reviews
+from tracker_actions import action_index, independent_events
 
 HERE = Path(__file__).resolve().parent
 LEGACY = json.loads((HERE / "legacy_tracker_ids.json").read_text(encoding="utf-8"))
@@ -94,7 +95,7 @@ def source_record(d, p):
             "deadlines": [d["deadline"]] if d["deadline"] else []}
 
 
-def enrich(task, raw, followups, as_of, briefings):
+def enrich(task, raw, followups, as_of, briefings, reviewed_actions=None):
     confirmed = task["task_status"] == "confirmed"
     rows = task["directives"]
     dates = sorted({d.get("directive_date") or d["date"] for d in rows})
@@ -104,13 +105,21 @@ def enrich(task, raw, followups, as_of, briefings):
         "documents": [], "events": [], "checked_at": as_of}
     docs, events = review["documents"], review["events"]
     direct = [d for d in docs if d.get("explicit_citation")]
+    independent = independent_events(task, reviewed_actions or {}, {d["url"] for d in direct}) if confirmed else []
+    if independent:
+        reviewed_urls = {e["url"] for e in independent}
+        docs = [d for d in docs if d["url"] not in reviewed_urls]
+        events = sorted(events + independent, key=lambda e: e["date"])
+    status = "direct" if direct else "action" if independent else "candidate" if any(not d.get("other_basis") for d in docs) else "none"
+    if confirmed:
+        task["followup_status"] = status
     # Context such as a pre-existing supply target or a site visit does not
     # establish that a particular request has been followed up.
     actions = [e for e in events if e.get("explicit_citation") and first <= e["date"] <= as_of]
     def first_date(stage):
         return next((e["date"] for e in actions if e["stage"] == stage), "")
     announced, enforced = first_date("정책 발표"), first_date("시행")
-    unverified = confirmed and not direct
+    unverified = confirmed and status in ("candidate", "none")
     pending = [r for r in rows if confirmed and r["deadline"] and r["deadline"] < as_of and
                not any(e["completed"] and (r.get("directive_date") or r["date"]) <= e["date"] <= r["deadline"] for e in actions)]
     stage = "후속 자료 미확인"
@@ -118,6 +127,13 @@ def enrich(task, raw, followups, as_of, briefings):
     if confirmed:
         reason = ("원문에서 지시와 부처 조치를 연결하는 근거 문장을 확인했습니다." if direct
                   else "공개 자료에서 후속 조치 미확인")
+        if independent and not direct:
+            stage = "별도 근거 · " + independent[-1]["stage"]
+            reason = "같은 조치에 관한 공식 자료가 있지만 이 지시로 이뤄졌는지는 확인되지 않았습니다."
+        elif status == "candidate":
+            reason += ". 검색된 문서는 연관성을 추가 검토할 후보입니다."
+        elif status == "none":
+            reason += ". 수집한 자료에서 대조할 문서 후보를 찾지 못했습니다."
         if any(e["stage"] == "공급 목표 발표" for e in events):
             reason += ". 전국 실적과 목표 달성률은 집계 자료 미확인 상태입니다."
             stage = "정책 발표 확인"
@@ -129,7 +145,8 @@ def enrich(task, raw, followups, as_of, briefings):
                     stage = label
     # Short compatibility projection for topic pages and search. The tracker
     # itself displays every distinct directive and every dated event.
-    stages = [{"stage": e["stage"], "date": e["date"], "detail": e["detail"],
+    stages = [{"stage": e["stage"], "date": e["date"],
+               "detail": e["detail"] + (" (문서 공개일 기준 · 지시와의 직접 연결 미확인)" if e.get("independently_verified") else ""),
                "source_url": e["url"], "status": "completed"} for e in events]
     if confirmed:
         stages.append({"stage": rows[0]["kind"], "date": first, "detail": rows[0]["action"],
@@ -139,6 +156,8 @@ def enrich(task, raw, followups, as_of, briefings):
             for step in ("예산 반영", "발주 실적", "착공 실적"):
                 if not first_date(step):
                     stages.append({"stage": step, "date": "", "detail": step + " 근거 미확인", "status": "pending"})
+        elif independent and not direct:
+            stages.append({"stage": "지시와의 직접 연결", "date": "", "detail": reason, "status": "pending"})
         elif not enforced:
             stages.append({"stage": "시행" if announced else "부처 후속 조치", "date": "",
                            "detail": "공개 자료에서 확인되지 않았습니다.", "status": "pending"})
@@ -146,7 +165,8 @@ def enrich(task, raw, followups, as_of, briefings):
         related_followup_docs=docs, events=events, direct_link=bool(direct), unverified=unverified,
         confirmed_speech_ids=sorted({d["speech_id"] for d in direct}),
         announced_not_implemented=bool(announced and not enforced),
-        recent_followup=any(0 <= elapsed(d["published_date"], as_of) < 30 for d in direct),
+        recent_followup=(any(0 <= elapsed(d["published_date"], as_of) < 30 for d in direct)
+                         or any(0 <= elapsed(e["date"], as_of) < 30 for e in independent)),
         last_verified_date=review["checked_at"], overdue=bool(pending),
         overdue_deadlines=sorted({d["deadline"] for d in pending}),
         elapsed_days_since_first_directive=elapsed(first, as_of) if first else 0,
@@ -155,7 +175,7 @@ def enrich(task, raw, followups, as_of, briefings):
         policy_announced_date=announced, enforcement_date=enforced,
         budget_status="", legislation_bill="", has_explicit_deadline=confirmed and bool(task["target_deadline"]),
         verification_reason=reason, current_stage=stage, stages=stages,
-        verification_level="verified_official" if direct else ("plan_only" if events else "unverified"),
+        verification_level="verified_official" if direct else ("independent" if independent else "plan_only" if events else "unverified"),
         related_speeches=[source_record(d, raw[d["paragraph_id"]]) for d in rows] if confirmed else [],
     )
 
@@ -174,8 +194,9 @@ def make_tracker(docs, paragraphs, followups, as_of, attribution, briefings=None
         raise ValueError("누락된 지시 문단이 있습니다.")
     restore_bookmarks(tasks)
     outcomes = apply_reviews(tasks, docs, briefings)
+    reviewed_actions = action_index(followups, as_of)
     for task in tasks:
-        enrich(task, raw, followups, as_of, briefings)
+        enrich(task, raw, followups, as_of, briefings, reviewed_actions)
     tasks.sort(key=lambda t: (t["latest_directive_date"], t["policy_id"]), reverse=True)
     verified = [t for t in tasks if t["task_status"] == "confirmed"]
     related = [d for t in verified for d in t["related_followup_docs"]]
@@ -191,10 +212,13 @@ def make_tracker(docs, paragraphs, followups, as_of, attribution, briefings=None
         "archived_count": sum(t["task_status"] == "archived" for t in tasks),
         "raw_directive_paragraphs": len(flagged), "excluded_directive_paragraphs": len(rejected),
         "total_directive_paragraphs_in_corpus": len(eligible),
+        "followup_status_counts": {k: sum(t["followup_status"] == k for t in verified)
+                                   for k in ("direct", "action", "candidate", "none")},
+        "independent_event_count": sum(e.get("independently_verified", False) for t in verified for e in t["events"]),
         "followup_confirmed_count": sum(t["direct_link"] for t in verified),
         "followup_unconfirmed_count": sum(t["unverified"] for t in verified),
         "verified_official_links_count": sum(bool(d["explicit_citation"]) for d in related),
-        "candidate_links_count": sum(not d["explicit_citation"] for d in related),
+        "candidate_links_count": sum(not d["explicit_citation"] and not d.get("other_basis") for d in related),
         "repeat_directive_policies_count": sum(t["repeat_directive_count"] > 1 for t in verified),
         "deadline_specified_policies_count": sum(t["has_explicit_deadline"] for t in verified),
         "avg_days_to_followup_announcement": round(sum(lags) / len(lags), 1) if lags else 0,
@@ -202,17 +226,23 @@ def make_tracker(docs, paragraphs, followups, as_of, attribution, briefings=None
         "by_category": summaries("category", (t["policy_major"] for t in verified)),
         "by_ministry": summaries("ministry", (m for t in verified for m in t["ministries"])),
     }
-    available = sorted({d["url"]: d["published_date"] for d in followups if d.get("url")
-                        and d.get("published_date") and d["published_date"] <= as_of}.values())
+    collected = {d["url"]: d for d in followups if d.get("url") and d.get("published_date")
+                 and d["published_date"] <= as_of}
+    available = sorted(d["published_date"] for d in collected.values() if usable_body(d.get("full_text")))
+    skipped = len(collected) - len(available)
+    description = (f"수집한 문서 {len(collected):,}건 중 본문이 있는 {len(available):,}건을 대조했습니다. "
+                   f"본문이 없거나 전재 안내만 있는 {skipped:,}건은 제외했습니다.")
     return {
         "updated_at": as_of, "summary": summary,
         "exclusion_reasons": [{"reason": k, "count": v} for k, v in sorted(reasons.items())],
         "coverage": {"from": available[0] if available else "", "to": available[-1] if available else "",
-                     "description": f"수집한 정책브리핑·대통령실 등 후속 자료 {len(available):,}건을 지시 원문과 대조했습니다."},
+                     "collected": len(collected), "usable": len(available), "skipped": skipped,
+                     "description": description},
         "methodology_note": "검토 결과는 판정 당시의 발언, 화자와 출처가 일치할 때만 적용합니다. "
                             "대통령 발언에서 요청한 행동과 대상이 확인되는 경우를 과제로 묶습니다. "
                             "같은 날 복수 출처는 반복 지시로 세지 않습니다. 한 문단에 다른 요청이 있으면 과제를 나눕니다. "
                             "공식 문서에 해당 지시를 명시한 근거가 있어야 직접 연결합니다. "
+                            "같은 조치를 별도로 확인한 경우에는 근거 문서 공개일을 표시합니다. 지시의 완료 여부는 따로 판단합니다. "
                             "자료에서 후속 조치를 확인하지 못한 경우에도 실제 미이행 여부는 알 수 없습니다.",
         "policies": tasks,
     }

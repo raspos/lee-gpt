@@ -17,6 +17,7 @@ import type { OfficialStatIndicator, TrackedPolicy } from '../types';
 
 export interface ComposeInput {
   bounds?: MatchBounds;
+  recordCount?: number;
   plan: QueryPlan;
   selected: SelectedEvidence[];
   maxDate: string;
@@ -34,6 +35,7 @@ export interface ComposeOutput {
 }
 
 function topicOf(plan: QueryPlan): string {
+  if (plan.subject) return plan.subject;
   if (plan.concepts.length) return plan.concepts.map((c) => c.label).join('·');
   if (plan.residualTerms.length) return plan.residualTerms.slice(0, 3).join(' ');
   if (plan.orgs.length) return plan.orgs.map((o) => o.org).join('·');
@@ -155,17 +157,39 @@ export function composeAnswer(input: ComposeInput): ComposeOutput {
 
   // ───────── 근거 없음
   if (selected.length === 0) {
+    if (plan.dateError) {
+      para(plan.dateError);
+      return { blocks, citations, topicLabel: topic, exactMissing: false, noEvidence: true };
+    }
+    if (plan.needsTopic && !plan.wantsPast) {
+      para('어떤 주제의 발언을 찾으시나요? 예를 들어 “작년 11월에 수능에 대해 뭐라고 했어?”처럼 물어보세요.');
+      return { blocks, citations, topicLabel: topic, exactMissing: false, noEvidence: true };
+    }
     if (plan.needsTopic) {
       para('어떤 주제의 과거 발언을 찾아볼까요? 주제나 날짜를 알려주세요. 예를 들어 부동산 관련 2025년 발언을 검색할 수 있습니다.');
       return { blocks, citations, topicLabel: topic, exactMissing: false, noEvidence: true };
     }
     para(plan.wantsPast && plan.dateTo ? `${formatDateKo(plan.dateTo)}까지의 자료에서 추가로 확인되는 ${topic} 관련 발언을 찾지 못했습니다.` : picker.pick('none', { topic }));
-    if (plan.concepts.length && trackers.length) {
+    if (!plan.searchSource && !plan.dateFrom && !plan.constraints?.length && plan.concepts.length && trackers.length) {
       para(picker.pick('trans_impl', {}));
       pushTracker(blocks, trackers[0]);
     }
     para(picker.pick('none_hint', {}));
     return { blocks, citations, topicLabel: topic, exactMissing: false, noEvidence: true };
+  }
+
+  if (plan.record) {
+    const when = formatDateKo(selected[0].ev.date);
+    const dates = input.bounds;
+    if (plan.record === 'count') {
+      para(`검색 범위에서 확인된 ${topic} 관련 발언은 ${input.recordCount?.toLocaleString('ko-KR')}건입니다.`);
+      para('같은 발언을 여러 출처에서 전한 경우 한 건으로 묶었습니다. 아래는 대표 발언입니다.');
+      if (dates && dates.first !== dates.latest) para(`가장 이른 기록은 ${formatDateKo(dates.first)}, 가장 최근 기록은 ${formatDateKo(dates.latest)}입니다.`);
+    } else {
+      para(`검색 범위에서 ${topic} 관련 발언이 ${plan.record === 'first' ? '처음' : '가장 최근에'} 확인되는 날은 ${when}입니다.`);
+    }
+    selected.forEach((s, i) => pushEvidence(s, selected[i - 1]));
+    return { blocks, citations, topicLabel: topic, exactMissing, noEvidence: false };
   }
 
   if (plan.usedContext && !plan.wantsPast) para(picker.pick('intro_context', { topic }));

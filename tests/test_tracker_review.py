@@ -133,12 +133,15 @@ def test_every_public_confirmation_has_both_originals_and_summary_reconciles(
     confirmed, related = [], []
     for policy_id, policy in policies.items():
         rows = policy["related_followup_docs"]
-        assert rows == find_matching_followups(list(actions.values()), policy, paragraphs.values())
+        verified_actions = {e["url"] for e in policy["events"] if e.get("independently_verified")}
+        assert rows == [d for d in find_matching_followups(list(actions.values()), policy, paragraphs.values())
+                        if d["url"] not in verified_actions]
         expected_ids = set()
         for row in rows:
             if not row["explicit_citation"]:
                 assert "확정 연결" not in row["match_status"] and "evidence" not in row
-                related.append(row)
+                if not row.get("other_basis"):
+                    related.append(row)
                 continue
             action = actions[row["url"]]
             speech = paragraphs[row["speech_paragraph_id"]]
@@ -160,4 +163,6 @@ def test_every_public_confirmation_has_both_originals_and_summary_reconciles(
     assert summary["candidate_links_count"] == len(related)
     confirmed_policies = {policy_id for policy_id, _, _ in confirmed}
     assert summary["followup_confirmed_count"] == len(confirmed_policies)
-    assert summary["followup_unconfirmed_count"] == sum(p["task_status"] == "confirmed" for p in policies.values()) - len(confirmed_policies)
+    assert summary["followup_unconfirmed_count"] == sum(
+        p["task_status"] == "confirmed" and p["policy_id"] not in confirmed_policies
+        and not any(e.get("independently_verified") for e in p["events"]) for p in policies.values())

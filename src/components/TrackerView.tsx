@@ -10,10 +10,38 @@ interface TrackerViewProps {
   onOpenDocument: (docId: string) => void;
 }
 
+// 과제 후보(task_status)와 후속 문서 후보(followup_status)는 집계 단위가 다르다.
+const followups = {
+  direct: {
+    label: '직접 연결 확인',
+    note: '공식 문서가 지시와 후속 조치를 직접 연결합니다. 연결을 확인한 단계와 과제 전체의 완료 여부는 구분합니다.',
+  },
+  action: {
+    label: '관련 조치 확인·직접 연결 미확인',
+    note: '지시 내용과 일치하는 조치가 일부 또는 전부 확인됐습니다. 이 지시로 이뤄졌는지, 과제가 완료됐는지는 확인되지 않았습니다.',
+  },
+  candidate: {
+    label: '문서 후보만 있음',
+    note: '관련 문서 후보를 찾았지만 요청한 조치가 이뤄졌다는 근거는 부족합니다.',
+  },
+  none: {
+    label: '문서 후보 없음',
+    note: '조회한 공개 자료에서 요청한 조치와 대조할 문서 후보를 찾지 못했습니다.',
+  },
+};
+function followupOf(policy: TrackedPolicy): keyof typeof followups {
+  // 데이터가 갱신되는 동안 이전 형식의 캐시도 표시한다.
+  return policy.followup_status || (policy.direct_link ? 'direct' :
+    policy.related_followup_docs.some(d => !d.other_basis) ? 'candidate' : 'none');
+}
+
 const labels = {
   paragraphs: '검토한 지시 문단',
   confirmed: '추적 과제',
-  direct: '직접 연결 확인',
+  direct: followups.direct.label,
+  action: followups.action.label,
+  documents: followups.candidate.label,
+  none: followups.none.label,
   unverified: '후속 조치 미확인',
   candidate: '검토 대기',
   reviewed: '검토 결과',
@@ -67,12 +95,14 @@ function PolicyDetail({ policy: p, coverage, open, back, related, select }: {
   policy: TrackedPolicy; coverage: TrackerDataset['coverage']; open: (id: string) => void; back: () => void;
 }) {
   const confirmed = p.task_status === 'confirmed';
+  const status = followupOf(p);
   const pending = p.stages.filter(s => s.status === 'pending');
   const records = [
     ...p.directives.map(row => ({ date: row.directive_date || row.date, row })),
     ...p.events.map(event => ({ date: event.date, event })),
   ].sort((a, b) => a.date.localeCompare(b.date));
-  const docs = [...p.related_followup_docs].sort((a, b) =>
+  const eventSources = new Set(p.events.filter(e => e.independently_verified).map(e => e.url));
+  const docs = p.related_followup_docs.filter(d => d.explicit_citation || !eventSources.has(d.url)).sort((a, b) =>
     Number(b.explicit_citation) - Number(a.explicit_citation) || a.published_date.localeCompare(b.published_date));
   return <>
     <button type="button" className="pt-back" onClick={back}><ArrowLeft size={17} aria-hidden /> 목록으로</button>
@@ -96,12 +126,15 @@ function PolicyDetail({ policy: p, coverage, open, back, related, select }: {
         {p.overdue && <span className="pt-warning"> · 명시 기한 경과</span>}</dd></div>
       <div><dt>최초 지시 후 경과</dt><dd>{p.first_directive_date ? p.elapsed_days_since_first_directive + '일' : '미확인'}</dd></div>
     </dl>}
-    {confirmed && <div className="pt-note">
-      {confirmed && p.unverified && <strong>공개 자료에서 후속 조치 미확인</strong>}
-      {confirmed && p.announced_not_implemented && <strong>발표 후 시행 미확인</strong>}
+    {confirmed && <div className="pt-note" data-followup-status={status}>
+      <strong>{followups[status].label}</strong>
+      <p>{followups[status].note}</p>
+      {p.first_directive_date && coverage.from && p.first_directive_date < coverage.from &&
+        <p>지시일부터 첫 수집 본문 이전까지는 대조할 자료가 없습니다.</p>}
+      {p.unverified && <p>공개 자료에서 후속 조치 미확인 · 실제 미이행을 뜻하지 않습니다.</p>}
+      {p.announced_not_implemented && <strong>발표 후 시행 미확인</strong>}
       <p>조회 범위 · {date(coverage.from)} ~ {date(coverage.to)}<br />{coverage.description}</p>
       <p>마지막 확인일 · {date(p.last_verified_date)}</p>
-      {confirmed && p.unverified && <p>조회한 공개 자료에서 확인되지 않았으며, 미이행을 뜻하지 않습니다.</p>}
     </div>}
     {records.length > 0 && <section>
       <h2>{confirmed ? "지시와 관련 사건" : "검토한 원문"}</h2>
@@ -114,12 +147,17 @@ function PolicyDetail({ policy: p, coverage, open, back, related, select }: {
             <h3>{record.row.title}</h3>
             <Directive row={record.row} open={open} />
           </li> :
-          <li key={i} data-record-date={record.date} data-event={record.event.stage}>
-            <div className="pt-meta"><time>{date(record.date)}</time><b>{record.event.stage}</b>{record.event.scope}</div>
+          <li key={i} data-record-date={record.date} data-event={record.event.stage}
+            data-action-evidence={record.event.independently_verified ? 'independent' : undefined}>
+            <div className="pt-meta"><time dateTime={record.date}>{date(record.date)}</time><b>{record.event.stage}</b></div>
+            {record.event.independently_verified && <p className="pt-action-note">
+              관련 조치 확인 · 날짜는 근거 문서 공개일입니다. 지시와의 직접 연결이나 과제 완료 여부는 확인되지 않았습니다.
+            </p>}
+            {record.event.scope && <p className="pt-muted">확인 범위 · {record.event.scope}</p>}
             <p>{record.event.detail}</p>
-            {record.event.evidence && record.event.evidence !== record.event.detail &&
+            {record.event.evidence && (record.event.independently_verified || record.event.evidence !== record.event.detail) &&
               <blockquote>{record.event.evidence}</blockquote>}
-            <Source url={record.event.url} label="사건 근거" />
+            <Source url={record.event.url} label={record.event.independently_verified ? '조치 확인 원문' : '사건 근거'} />
           </li>)}
       </ol>
     </section>}
@@ -128,11 +166,13 @@ function PolicyDetail({ policy: p, coverage, open, back, related, select }: {
       {pending.map(s => <p key={s.stage}><strong>{s.stage}</strong> · {s.detail}</p>)}
     </section>}
     {docs.length > 0 && <section>
-      <h2>공식 문서와 연결 근거</h2>
+      <h2>{p.direct_link ? '직접 연결 근거와 관련 자료' : docs.every(d => d.other_basis) ? '다른 정책의 후속 조치' : '관련 문서 후보'}</h2>
+      {docs.some(d => !d.other_basis && !d.explicit_citation) &&
+        <p className="pt-muted">문서 후보는 추가 확인을 위한 자료입니다. 후속 조치나 지시 이행의 근거로 집계하지 않습니다.</p>}
       {docs.map(d => {
         const direct = p.direct_link && d.explicit_citation && d.evidence && d.speech_url && d.url;
-        return <article key={d.doc_id} className="pt-doc" data-link-type={direct ? 'direct' : 'related'}>
-          <div className="pt-meta"><b>{direct ? '직접 연결 확인' : '관련 자료 · 직접 연결 미확인'}</b>
+        return <article key={d.doc_id} className="pt-doc" data-link-type={direct ? 'direct' : d.other_basis ? 'other' : 'related'}>
+          <div className="pt-meta"><b>{direct ? '직접 연결 확인' : d.other_basis ? '관련 자료 · 직접 연결 미확인 · 후보 집계 제외' : '문서 후보 · 관련 자료 · 직접 연결 미확인'}</b>
             <time>{date(d.published_date)}</time>{d.ministry}</div>
           <h3>{d.title}</h3>
           {direct ? <>
@@ -192,7 +232,10 @@ export function TrackerView({ trackerData, selectedPolicyId, onSelectPolicyId, o
     }
     return {
       confirmed,
-      direct: confirmed.filter(p => p.direct_link),
+      direct: confirmed.filter(p => followupOf(p) === 'direct'),
+      action: confirmed.filter(p => followupOf(p) === 'action'),
+      documents: confirmed.filter(p => followupOf(p) === 'candidate'),
+      none: confirmed.filter(p => followupOf(p) === 'none'),
       unverified: confirmed.filter(p => p.unverified),
       reviewed: all.filter(p => !!p.review),
       candidate: all.filter(p => p.task_status === 'candidate'),
@@ -217,7 +260,9 @@ export function TrackerView({ trackerData, selectedPolicyId, onSelectPolicyId, o
 
   const show = (id: string, row: string) => { returning.current = row; onSelectPolicyId(id); };
   const selectView = (next: View) => { setView(next); setFilter(defaults); };
-  const isTask = view === 'confirmed' || view === 'direct' || view === 'unverified';
+  const selectedStatus = view === 'documents' ? 'candidate' :
+    view === 'direct' || view === 'action' || view === 'none' ? view : null;
+  const isTask = view === 'confirmed' || view === 'unverified' || !!selectedStatus;
   const base = view === 'paragraphs' ? [] : groups[view];
   const needle = filter.query.replace(/\s/g, '').toLowerCase();
   const matches = (text: string) => text.replace(/\s/g, '').toLowerCase().includes(needle);
@@ -247,10 +292,16 @@ export function TrackerView({ trackerData, selectedPolicyId, onSelectPolicyId, o
 
   return <div className="tracker-report" ref={root}>
     <h1>정책 이행 추적</h1>
-    <p className="pt-muted">조회 기간 · {date(coverage.from)} ~ {date(coverage.to)}</p>
+    <p className="pt-muted">후속 자료 본문 조회 기간 · {date(coverage.from)} ~ {date(coverage.to)}</p>
+    <p className="pt-muted pt-definition">{coverage.description}</p>
     <nav className="pt-counts" aria-label="집계별 근거 목록">
-      {metric('paragraphs')}{metric('confirmed')}{metric('direct')}
+      {metric('paragraphs')}{metric('confirmed')}
     </nav>
+    <h2 className="pt-followup-heading">추적 과제별 후속 자료 확인 결과</h2>
+    <nav className="pt-counts pt-followups" aria-label="후속 조치 확인 상태별 과제">
+      {metric('direct')}{metric('action')}{metric('documents')}{metric('none')}
+    </nav>
+    <p className="pt-muted pt-definition">한 과제는 한 번만 셉니다. 후속 조치 미확인에는 문서 후보만 있는 과제와 후보가 없는 과제가 포함됩니다.</p>
     <div className="pt-modes">
       {metric('unverified')}{metric('reviewed')}{metric('candidate')}{!!groups.archived.length && metric('archived')}
     </div>
@@ -260,7 +311,7 @@ export function TrackerView({ trackerData, selectedPolicyId, onSelectPolicyId, o
         {' '}{count(groups.paragraphs.length)}을 검토했습니다.</p>
       {!!exclusion_reasons?.length && <p>제외 사유 · {exclusion_reasons.map(r => r.reason + ' ' + count(r.count)).join(' · ')}</p>}
       <p>같은 지시를 묶어 과제 하나로 셉니다. 같은 문단 안에서도 지시 대상과 행동이 다르면 과제를 나눕니다. 검토 결과는 후보 단위로 셉니다. 근거 부족·지시 아님·중복 기록은 확정 과제에서 제외합니다.</p>
-      <p>{coverage.description}</p>
+      {Object.values(followups).map(item => <p key={item.label}><b>{item.label}</b> · {item.note}</p>)}
       <p>{methodology_note}</p>
     </details>
 
@@ -269,6 +320,8 @@ export function TrackerView({ trackerData, selectedPolicyId, onSelectPolicyId, o
         <h2>{labels[view]} <span data-tracker-count>{count(policies.length + paragraphs.length)}</span></h2>
         <button type="button" onClick={() => setFilter(defaults)}><RotateCcw size={14} aria-hidden /> 조건 초기화</button>
       </div>
+      {selectedStatus && <p className="pt-muted pt-definition">{followups[selectedStatus].note}</p>}
+      {view === 'unverified' && <p className="pt-muted pt-definition">공개 자료에서 후속 조치를 확인하지 못했습니다. 실제 미이행을 뜻하지 않습니다.</p>}
       <div className="pt-search">
         <Search size={17} aria-hidden />
         <input type="search" aria-label="근거 목록 검색" value={filter.query}
@@ -288,6 +341,7 @@ export function TrackerView({ trackerData, selectedPolicyId, onSelectPolicyId, o
       {isTask && <>
         <div className="pt-controls">
           <select aria-label="후속 조치 미확인 기간" value={filter.days}
+            disabled={selectedStatus === 'action' || selectedStatus === 'direct'}
             onChange={e => setFilter({ ...filter, days: e.target.value })}>
             <option value="">미확인 기간 전체</option>
             {[30, 60, 90].map(n => <option key={n} value={n}>지시 후 {n}일 이상 미확인</option>)}
@@ -321,8 +375,7 @@ export function TrackerView({ trackerData, selectedPolicyId, onSelectPolicyId, o
           <strong>{p.title}</strong>
           <span className="pt-meta">
             {p.task_status === 'confirmed' && p.first_directive_date && <span>{date(p.first_directive_date)}부터 {p.elapsed_days_since_first_directive}일 경과</span>}
-            {p.direct_link && <b>직접 연결 확인</b>}
-            {p.unverified && isTask && <span>후속 조치 미확인</span>}
+            {p.task_status === 'confirmed' && <b data-followup-status={followupOf(p)}>{followups[followupOf(p)].label}</b>}
             {p.overdue && <b className="pt-warning">명시 기한 경과</b>}
             {p.repeat_directive_count > 1 && <span>지시 {p.repeat_directive_count}회</span>}
           </span>

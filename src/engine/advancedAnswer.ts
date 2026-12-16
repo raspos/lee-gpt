@@ -1,4 +1,5 @@
 /** Local, evidence-grounded analytical operations. No external generation or inference service. */
+import { sourceRequest } from './naturalSearch';
 import { CONCEPTS, ORG_ALIASES } from './conceptLexicon';
 import { planQuery, detectConcepts } from './queryIntent';
 import { scoreEvidence, type EngineIndex } from './resultReranker';
@@ -45,12 +46,13 @@ export function createAdvanced(index:EngineIndex, run:Run) {
   const evidenceById=new Map(index.evidence.map(e=>[e.id,e]));
   const base=(q:string,topic:string,blocks:AnswerBlock[],citations:CitationRef[],prev?:ConversationContextState|null,noEvidence=false):ComposedAnswer=>{
     const p=planQuery(q,index.maxDate,prev);
-    const context:ConversationContextState={conceptIds:p.concepts.map(c=>c.id),terms:p.residualTerms,orgs:p.orgs.map(o=>o.org),topicLabel:topic,intent:p.intent,resolvedQuery:p.resolved,evidenceIds:citations.map(c=>c.evidenceId),dateFrom:p.dateFrom,dateTo:p.dateTo,oldestEvidenceDate:citations.map(c=>c.date).sort()[0]};
+    const context:ConversationContextState={conceptIds:p.concepts.map(c=>c.id),terms:p.residualTerms,orgs:p.orgs.map(o=>o.org),topicLabel:topic,intent:p.intent,resolvedQuery:p.resolved,searchSource:p.searchSource,focusTerms:p.focusTerms,eventLabels:p.events.map(e=>e.label),evidenceIds:citations.map(c=>c.evidenceId),dateFrom:p.dateFrom,dateTo:p.dateTo,oldestEvidenceDate:citations.map(c=>c.date).sort()[0]};
     const a:ComposedAnswer={query:q,resolvedQuery:p.resolved,intent:p.intent,usedContext:p.usedContext,topicLabel:topic,blocks,citations,followUps:[],noEvidence,exactMissing:false,context,debug:{conceptIds:context.conceptIds,terms:context.terms,candidates:citations.length,selected:[]}};
     a.context.lastAnswer=snapshot(a);
     return a;
   };
   const transform=(q:string,prev?:ConversationContextState|null):ComposedAnswer|null=>{
+    if (sourceRequest(q).source && !/직전|방금|위의/.test(q)) return null;
     const match=q.match(/(?:세\s*줄|3\s*줄|한\s*줄)(?:로)?\s*(?:요약|정리|줄여)|(?:짧게|간단히|핵심만)\s*(?:요약|정리|보여)|표(?:로|형식으로)\s*(?:정리|보여|만들)|(?:날짜순|시간순|최신순|오래된\s*순|오름차순|내림차순|타임라인)(?:으로)?\s*(?:정리|보여|바꿔)|(?:직접\s*발언|공식\s*자료|공식\s*원문|숫자(?:가\s*들어간)?\s*발언|수치(?:가\s*포함된)?\s*발언|올해\s*발언)만\s*(?:보여|추려|정리)|연합뉴스(?:는|를)?\s*(?:빼|제외)/);
     if(!match)return null;
     const topicQuery=q.slice(0,match.index).replace(/(?:을|를|은|는)\s*$/,'').trim();
@@ -145,14 +147,14 @@ export function createAdvanced(index:EngineIndex, run:Run) {
       if(!relation&&!/지시/.test(q)) {result.context.policyRanking={parents:rows.map(r=>({id:r.id,count:r.count})),from:start,to:end}; result.followUps=['좀 더 세분화해줘',...rows.slice(0,2).map(r=>r.label+' 관련 발언을 보여줘')];}
       return result;
     }
-    if(!p.concepts.length&&!p.orgs.length)return null;
+    if(!p.concepts.length&&!p.orgs.length&&!p.residualTerms.length)return null;
     const hits=collect(scoped);
     if(!hits.length)return base(q,'발언 빈도',[paragraph('해당 기간에 확인된 관련 발언이 없습니다.')],[],prev,true);
     const counts=new Map<string,number>();
     for(let d=start.slice(0,7)+'-01';d<=end;){counts.set(d.slice(0,7),0);const dt=new Date(Date.parse(d));dt.setUTCMonth(dt.getUTCMonth()+1);d=dt.toISOString().slice(0,10);}
     for(const h of hits){const k=h.e.date.slice(0,7);counts.set(k,(counts.get(k)||0)+1);}
     const rows=[...counts];const peak=[...rows].sort((a,b)=>b[1]-a[1])[0];
-    const topic=p.concepts.map(c=>c.label).join('·')||p.orgs.map(o=>o.org).join('·');
+    const topic=p.subject||p.concepts.map(c=>c.label).join('·')||p.orgs.map(o=>o.org).join('·')||p.residualTerms.join(' ');
     blocks.push(paragraph(start+' ~ '+end+' '+topic+' 관련 발언은 '+hits.length+'건이며, '+peak[0]+'에 '+peak[1]+'건으로 가장 많았습니다.'));
     if(/늘|줄/.test(q)){
       const n=recentDays||90;const boundary=day(end,1-n);
@@ -295,7 +297,8 @@ export function createAdvanced(index:EngineIndex, run:Run) {
   const briefing=(q:string,prev?:ConversationContextState|null):ComposedAnswer|null=>{
     if(!/브리핑|(?:오늘|이번\s*주|이번\s*달|최근\s*7일|최근\s*30일).*주요\s*발언.*(?:정리|요약)/.test(q))return null;
     const p=planQuery(q,index.maxDate,prev);
-    const daily=/오늘|일일|데일리/.test(q);const now=today();
+    if(p.searchSource)return null;
+    const daily=/오늘|일일|데일리/.test(q);const now=daily?today():index.maxDate;
     const end=daily?now:p.dateTo||index.maxDate;
     const n=/월간|이번\s*달|30일/.test(q)?30:/주간|이번\s*주|7일/.test(q)?7:1;
     let start=p.dateFrom||day(end,1-n);

@@ -7,6 +7,7 @@
  * 최종 순위는 관련성을 우선하고 신뢰도는 작은 폭으로만 반영한다.
  * (무관한 공식 자료가 직접 관련된 보도보다 앞서지 않게 하기 위함)
  */
+import { withinSource } from './naturalSearch';
 import type { Concept, TermSpec } from './conceptLexicon';
 import { countTerm, hasTerm } from './normalize';
 import { prefersLatest, type QueryPlan } from './queryIntent';
@@ -201,6 +202,7 @@ export function scoreEvidence(index: EngineIndex, plan: QueryPlan): ScoredEviden
     if (usePostings && !candidates.has(ev)) continue;
     if (plan.dateFrom && ev.date < plan.dateFrom) continue;
     if (plan.dateTo && ev.date > plan.dateTo) continue;
+    if (!withinSource(ev, plan.searchSource)) continue;
     if (!eventMatches(ev, plan)) continue;
     if (!orgMatches(ev, plan)) continue;
     const text = textOf(ev);
@@ -237,6 +239,14 @@ export function scoreEvidence(index: EngineIndex, plan: QueryPlan): ScoredEviden
       }
     });
     if (needResidual && (!rarestHit || residualHits < minResidual)) continue;
+    if (plan.constraints?.length) {
+      const alternatives = plan.constraints;
+      const relevant = [...ev.quoteSentences, ...ev.reportSentences].some(s =>
+        alternatives.every(group => group.some(term => s.includes(term))));
+      if (!relevant) continue;
+      matchedTerms.splice(0, matchedTerms.length, ...alternatives.reduce(
+        (acc, terms) => acc.flatMap(prefix => terms.map(t => prefix ? prefix + '+' + t : t)), ['']));
+    }
 
     for (const ph of plan.phrases) {
       if (text.includes(ph)) {

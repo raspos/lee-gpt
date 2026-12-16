@@ -11,7 +11,7 @@ export interface AnswerSnapshot {
 }
 
 export function scopeLabel(topic: string, scope: Scope): string {
-  const label = { all: '공식 자료와 언론 보도', official: '공식 자료만', direct: '대통령 직접 발언·작성만' }[scope.sources];
+  const label = { all: '공식 자료와 언론 보도', official: '공식 자료만', direct: '대통령 직접 발언·작성만', sns: '공식 SNS만', speech: '공식 발언록만', briefing: '대통령실 브리핑만', news: '뉴스만' }[scope.sources];
   return `${topic} · ${scope.from} ~ ${scope.to} · ${label} · 자료 기준일 ${scope.asOf}`;
 }
 
@@ -121,7 +121,7 @@ export async function readSnapshot(hash: string): Promise<AnswerSnapshot | null>
     const a: AnswerSnapshot = JSON.parse(new TextDecoder().decode(raw));
     if (![a.topic, a.question, a.body].every(isString) || !a.scope ||
       ![a.scope.from, a.scope.to, a.scope.asOf].every(isDate) ||
-      !['all', 'direct', 'official'].includes(a.scope.sources) ||
+      !['all', 'direct', 'official', 'sns', 'speech', 'briefing', 'news'].includes(a.scope.sources) ||
       !Array.isArray(a.sources) || !a.sources.every(validSource)) return null;
     return a;
   } catch {

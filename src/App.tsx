@@ -24,7 +24,7 @@ import { aiAvailable, aiToolAnswer } from './aiClient';
 import { isBreakdown, policyRankingOf } from './engine/policyBreakdown';
 import { isMetricFollowup } from './engine/metricFollowup';
 import { isPeriodComparison, comparisonRefinement } from './engine/comparisonContext';
-import { classifyMainInput, isShortKeyword, resolveTopicDefinition } from './engine/topicCatalog';
+import { classifyMainInput, isShortKeyword, requestedTopic, resolveTopicDefinition, topicQuestion } from './engine/topicCatalog';
 import type { TopicAnalysisReport, TopicReportIndex } from './engine/topicAnalysis';
 import type { TaxonomyConfig } from './searchEngine';
 import {
@@ -501,12 +501,12 @@ export const App: React.FC = () => {
       if (!query) return;
       const rep = topicReportRef.current;
 
-      // 완전히 새로운 단일 주제어를 입력하면 새 주제 페이지로 이동
+      // 새 주제어 또는 명시적인 분석 화면 요청만 새 페이지로 이동한다.
       const classified = classifyMainInput(query);
       if (
-        !analysisSection &&
+        !analysisSection && !officialOnly &&
         classified.mode === 'topic' &&
-        (!classified.topic.isCustom || isShortKeyword(query)) &&
+        (!classified.topic.isCustom || isShortKeyword(query) || requestedTopic(query)) &&
         rep &&
         classified.topic.slug !== rep.slug &&
         !rep.conceptIds.some((id) => classified.topic.conceptIds.includes(id))
@@ -560,13 +560,8 @@ export const App: React.FC = () => {
       const turn: Turn = { id: newId('tturn'), query, prev, status: 'pending', instant: false, runKey: 0 };
       setTopicTurns((ts) => [...ts, turn]);
 
-      // AI OFF일 때 짧은 주제 내 후속 질문('세제 정책만 비교해줘', '집값으로 좁히면?' 등)도 주제어가 빠지지 않게 보완
-      const contextualQuery =
-        !aiModeRef.current && rep && !query.includes(rep.shortLabel) && !query.includes(rep.title)
-          ? `${rep.shortLabel} ${query}`
-          : query;
-
-      askWorker(aiModeRef.current ? query : contextualQuery, prev).then(({ answer, error }) => {
+      const searchQuery = !aiModeRef.current && rep && !prevAnswered ? topicQuestion(query, rep) : query;
+      askWorker(searchQuery, prev).then(({ answer, error }) => {
         setTopicTurns((ts) =>
           ts.map((t) => {
             if (t.id !== turn.id || t.status === 'cancelled') return t;
@@ -575,7 +570,7 @@ export const App: React.FC = () => {
         );
       });
     },
-    [askWorker, openTopic]
+    [askWorker, openTopic, officialOnly]
   );
 
   const retry = useCallback(
@@ -900,7 +895,11 @@ export const App: React.FC = () => {
                   <PromptComposer
                     value={input}
                     onChange={setInput}
-                    onSubmit={(q) => ask(q)}
+                    onSubmit={(q) => {
+                      const topic = !officialOnly && requestedTopic(q);
+                      if (topic) void openTopic(topic.slug);
+                      else ask(q);
+                    }}
                     onStop={stop}
                     busy={busy}
                     placeholder="이어서 질문하기"

@@ -133,6 +133,7 @@ export interface TrackerDirective {
 }
 
 export interface TrackerEvent {
+  independently_verified?: boolean;
   date: string;
   stage: string;
   detail: string;
@@ -150,6 +151,7 @@ export interface TrackedPolicy {
   events: TrackerEvent[];
   aliases: string[];
   direct_link: boolean;
+  followup_status?: 'direct' | 'action' | 'candidate' | 'none';
   unverified: boolean;
   overdue: boolean;
   announced_not_implemented: boolean;
@@ -196,6 +198,7 @@ export interface TrackerDataset {
     total_directive_paragraphs_in_corpus: number;
     followup_confirmed_count: number;
     followup_unconfirmed_count: number;
+    followup_status_counts?: Record<'direct' | 'action' | 'candidate' | 'none', number>;
     avg_days_to_followup_announcement: number;
     repeat_directive_policies_count: number;
     deadline_specified_policies_count: number;

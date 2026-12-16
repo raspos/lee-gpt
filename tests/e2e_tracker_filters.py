@@ -14,6 +14,22 @@ def check(browser, url):
     policies = [p for p in all_rows if p["task_status"] == "confirmed"]
     paragraphs = list({d["paragraph_id"]: d for p in all_rows for d in p["directives"]}.values())
     summary = data["summary"]
+    statuses = {
+        "direct": ("direct", "직접 연결 확인"),
+        "action": ("action", "관련 조치 확인·직접 연결 미확인"),
+        "candidate": ("documents", "문서 후보만 있음"),
+        "none": ("none", "문서 후보 없음"),
+    }
+    by_status = {s: [p for p in policies if p["followup_status"] == s] for s in statuses}
+    assert sum(map(len, by_status.values())) == len(policies)
+    assert summary["followup_status_counts"] == {s: len(rows) for s, rows in by_status.items()}
+    for p in policies:
+        status = p["followup_status"]
+        assert p["direct_link"] == (status == "direct"), p["policy_id"]
+        assert p["unverified"] == (status in {"candidate", "none"}), p["policy_id"]
+        if status == "action":
+            events = [event for event in p["events"] if event.get("independently_verified")]
+            assert events and all(e["date"] and e["scope"] and e["url"] and e["evidence"] for e in events), p["policy_id"]
     groups = {
         "paragraphs": (paragraphs, "total_directive_paragraphs_in_corpus"),
         "confirmed": (policies, "total_tracked_policies"),
@@ -53,6 +69,17 @@ def check(browser, url):
         check_list(rows, "paragraph_id" if key == "paragraphs" else "policy_id")
     print("PASS tracker evidence counts", {k: len(v[0]) for k, v in groups.items()}, flush=True)
 
+    for status, (view, label) in statuses.items():
+        rows = by_status[status]
+        metric = root.locator(f'[data-tracker-view="{view}"]')
+        expect(metric).to_contain_text(label)
+        expect(metric).to_contain_text(f"{len(rows):,}건")
+        metric.click()
+        check_list(rows)
+        expect(root.locator(f'[data-policy-id] [data-followup-status="{status}"]')).to_have_count(len(rows))
+        check_width()
+    print("PASS mutually exclusive follow-up states", summary["followup_status_counts"], flush=True)
+
     root.locator('[data-tracker-view="reviewed"]').click()
     for state, n in summary["review_outcomes"].items():
         by_outcome = [p for p in all_rows if p.get("review", {}).get("outcome") == state]
@@ -70,7 +97,8 @@ def check(browser, url):
     age = root.get_by_label("후속 조치 미확인 기간")
     for days in (30, 60, 90):
         age.select_option(str(days))
-        check_list([p for p in policies if p["unverified"] and p["elapsed_days_since_first_directive"] >= days])
+        check_list([p for p in policies if p["followup_status"] in {"candidate", "none"}
+                    and p["elapsed_days_since_first_directive"] >= days])
     age.select_option("")
     for name, test in [
         ("repeat", lambda p: p["repeat_directive_count"] > 1),
@@ -95,14 +123,32 @@ def check(browser, url):
     check_list(policies)
     print("PASS reporter filters and return to filtered list", flush=True)
 
-    for p in [*groups["direct"][0], *groups["unverified"][0][:1]]:
+    for p in [*by_status["direct"], *by_status["action"][:2], *by_status["candidate"][:1], *by_status["none"][:1]]:
         page.goto(url + "#tracker/" + p["policy_id"])
         expect(root.locator("h1")).to_have_text(p["title"])
+        status = p["followup_status"]
+        note = root.locator(f'.pt-note[data-followup-status="{status}"]')
+        expect(note).to_contain_text(statuses[status][1])
+        expect(note).to_contain_text(p["last_verified_date"].replace("-", "."))
         records = root.locator("[data-record-date]").evaluate_all("els => els.map(e => e.dataset.recordDate)")
         assert records == sorted(r.get("directive_date") or r["date"] for r in p["directives"] + p["events"]), p["policy_id"]
         if p["unverified"]:
             expect(root).to_contain_text("공개 자료에서 후속 조치 미확인")
             expect(root).to_contain_text(p["last_verified_date"].replace("-", "."))
+        if status == "candidate":
+            expect(root.locator('[data-link-type="related"]').first).to_contain_text("문서 후보")
+        if status == "none":
+            expect(root.locator('[data-link-type="related"]')).to_have_count(0)
+        if not p["direct_link"]:
+            expect(root.locator('[data-link-type="direct"]')).to_have_count(0)
+        independent = [e for e in p["events"] if e.get("independently_verified")]
+        events = root.locator('[data-action-evidence="independent"]')
+        expect(events).to_have_count(len(independent))
+        for event in independent:
+            evidence = events.filter(has_text=event["evidence"]).filter(has_text=event["scope"]).first
+            expect(evidence).to_contain_text("지시와의 직접 연결이나 과제 완료 여부는 확인되지 않았습니다")
+            expect(evidence).to_have_attribute("data-record-date", event["date"])
+            expect(evidence.get_by_role("link", name="조치 확인 원문")).to_have_attribute("href", event["url"])
         if p["direct_link"]:
             expected = [d for d in p["related_followup_docs"] if d["explicit_citation"]]
             cards = root.locator('[data-link-type="direct"]')

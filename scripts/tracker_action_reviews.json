@@ -1,0 +1,472 @@
+[
+  {
+    "policy_id": "DIR-F4209126C3A00CBA",
+    "url": "https://www.korea.kr/news/policyNewsView.do?newsId=148977569",
+    "published_date": "2026-12-09",
+    "stage": "성과",
+    "detail": "관세청이 부산신항 마약 밀수 적발에 국내외 관계기관의 정보 공조가 기여했다고 밝혔다.",
+    "evidence": "관세청은 국내외 관계기관의 정보 공조와 지난 6월 전국 5개 주요 공항·항만에 신설한 컨테이너 수입화물 전담 마약특별검사팀이 적발에 기여했다고 설명했다.",
+    "scope": "개별 적발 사례다. 기존 특별검사팀도 참여했으며 전 부처의 단속 성과나 대통령 지시의 효과는 입증하지 않는다.",
+    "directive_hash": "cabd95741eea837909347e37a948aafa51bf79bf124ee1ef2fd86e48dfa7798c"
+  },
+  {
+    "policy_id": "DIR-8577A81812213BD0",
+    "url": "https://www.korea.kr/news/policyNewsView.do?newsId=148976395",
+    "published_date": "2026-11-24",
+    "stage": "시행",
+    "detail": "교육부가 수능 부정행위 대응팀을 구성해 신고·제보 사실관계 조사를 맡겼다.",
+    "evidence": "대응팀은 6명으로 구성되며, 수능 부정행위 신고센터 등에 접수된 제보·신고 내용에 대한 사실관계 조사, 수능 운영 전반과 관련된 각종 민원 처리, 시험 현장에서 고충을 겪는 수능 감독관 보호 및 지원 업무 등을 집중 수행한다.",
+    "scope": "전담팀 운영까지 확인된다. AI 기업의 자료 제공이나 개별 혐의 조사 결과는 공개하지 않았다.",
+    "directive_hash": "8b7e8cf21325aab1b05727680019c97a45eef55c5765053fad4c270cdceaed99"
+  },
+  {
+    "policy_id": "DIR-4E51A5AAFDE8A85A",
+    "url": "https://www.korea.kr/news/policyNewsView.do?newsId=148977804",
+    "published_date": "2026-12-11",
+    "stage": "부처 검토",
+    "detail": "정부가 부정행위자의 응시 제한을 유사한 다른 국가시험까지 넓히는 방안을 검토했다.",
+    "evidence": "부정행위를 저지르면 유사한 다른 국가시험도 응시할 수 없도록 응시제한 범위 확대도 추진할 예정이다.",
+    "scope": "정부가 제시한 대상은 유사 시험이다. 모든 국가시험에 적용하거나 수능 부정행위자의 응시 제한을 확정했다는 근거는 없다.",
+    "directive_hash": "6378ec42fa617dcf30ff32c106bb8b26d48be58ee77c83e950f06397d0b95e0f"
+  },
+  {
+    "policy_id": "DIR-4AF00718890E4793",
+    "url": "https://www.korea.kr/news/policyNewsView.do?newsId=148976672",
+    "published_date": "2026-11-27",
+    "stage": "부처 검토",
+    "detail": "고용노동부가 국가자격시험의 단계별 예방 대책과 보완 과제를 논의했다.",
+    "evidence": "고용노동부는 27일 권창준 노동부 차관 주재로 '국가자격제도 종합점검 및 대책수립 TF' 2차 회의를 열어 시험 전·중·후 단계별 부정행위 방지대책과 추가 보완과제를 논의했다고 밝혔다.",
+    "scope": "국가자격시험 담당 부처 회의다. 다른 부처의 점검 결과는 따로 확인해야 한다.",
+    "directive_hash": "fe7199c753b1f69ff5458ae5b44536012d1ef04f8095870e1ffcc9ffdbdf2d71"
+  },
+  {
+    "policy_id": "DIR-4AF00718890E4793",
+    "url": "https://www.korea.kr/news/policyNewsView.do?newsId=148977471",
+    "published_date": "2026-12-08",
+    "stage": "시행",
+    "detail": "재정경제부가 12월 3일 공공기관 채용시험 부정행위 방지 지침을 배포해 즉시 적용하도록 했다.",
+    "evidence": "먼저, 국가시험 공정성 확보 TF 논의 내용과 고용노동부가 최근 마련한 국가시험 부정행위 방지 공통 가이드라인 등을 토대로 공공기관 채용의 특성과 채용 위탁업체 의견 등을 반영한 공공기관 AI 스마트기기 등 활용 부정행위 방지 가이드라인을 마련해 지난 3일 배포해 바로 적용하게 했다.",
+    "scope": "공공기관 채용시험에 적용하는 지침이다. 기관별 이행 실적은 제시되지 않았다.",
+    "directive_hash": "fe7199c753b1f69ff5458ae5b44536012d1ef04f8095870e1ffcc9ffdbdf2d71"
+  },
+  {
+    "policy_id": "DIR-AA0C48EC8C480B1F",
+    "url": "https://www.korea.kr/news/policyNewsView.do?newsId=148976381",
+    "published_date": "2026-11-24",
+    "stage": "정책 발표",
+    "detail": "고용노동부와 한국산업인력공단이 국가자격시험에 전파탐지기를 도입할 계획을 밝혔다.",
+    "evidence": "국가자격시험에서 인공지능(AI)을 활용한 부정행위를 근절하기 위해 한국방송통신전파진흥원이 개발 중인 전파탐지기 도입 및 전원이 꺼진 상태에서도 기기를 탐지할 수 있는 추가 적발 수단을 확보한다.",
+    "scope": "개발 중인 장비의 도입 계획이다. 실제 배치와 민간 시험 적용은 확인되지 않는다.",
+    "directive_hash": "f17c155a0320cb9e149ab38068fa7d37f6f98d1a00e8cb3679e49fe32884ce51"
+  },
+  {
+    "policy_id": "DIR-AA0C48EC8C480B1F",
+    "url": "https://www.korea.kr/news/policyNewsView.do?newsId=148977804",
+    "published_date": "2026-12-11",
+    "stage": "정책 발표",
+    "detail": "정부가 국가시험 감독 장비·인력을 공유하고 통신사와 해외 AI 기업에 협조를 구할 계획을 밝혔다.",
+    "evidence": "아울러 시험장 감독장비와 전문 감독인력을 국가시험 간 공유하고, 통신 3사·해외 AI 빅테크 기업과도 협조체계를 구축해 첨단기술을 활용한 부정행위 대응을 강화할 계획이다.",
+    "scope": "국가시험 대책의 일부다. 기업과의 협약 체결이나 민간 시험의 적용 여부는 확인되지 않는다.",
+    "directive_hash": "f17c155a0320cb9e149ab38068fa7d37f6f98d1a00e8cb3679e49fe32884ce51"
+  },
+  {
+    "policy_id": "DIR-03AAED8A2B0671F1",
+    "url": "https://www.korea.kr/news/policyNewsView.do?newsId=148975981",
+    "published_date": "2026-11-18",
+    "stage": "정책 발표",
+    "detail": "교육부가 2027학년도 수능 시험장에서 사인펜·수정테이프·지우개·샤프심을 일괄 지급한다고 안내했다.",
+    "evidence": "기존에 시험 중 휴대가 가능했던 검은색 컴퓨터용 사인펜과 흰색 수정테이프, 지우개, 샤프심은 개인 지참이 금지되고 시험장에서 일괄 지급한다.",
+    "scope": "시험 전날 공지다. 현장 지급 실적과 허위 정보 대응 결과는 알 수 없다.",
+    "directive_hash": "26894d40845fcf71d8d5f4fa026435642e6d27d588468ec888faff253752ee8d"
+  },
+  {
+    "policy_id": "DIR-F6D233156B6FEE4E",
+    "url": "https://www.korea.kr/news/policyNewsView.do?newsId=148976172",
+    "published_date": "2026-11-20",
+    "stage": "입법·예산",
+    "detail": "행정안전부가 지방세 체납관리단 실태조사원 인건비 결산액 전액을 교부세 산정에 반영하는 방안을 공개했다.",
+    "evidence": "지방세 체납관리단의 안정적인 운영을 지원하기 위해 지방정부가 채용한 실태 조사원 인건비 결산액의 100%를 반영하는 수요를 신설한다.",
+    "scope": "지방정부의 인건비 부담을 줄이는 산정 기준이다. 증원 규모나 신규 채용 결과는 확인되지 않는다.",
+    "directive_hash": "b3e0bf3efbbdb978f748c280990639b376e9c9fbfbad4b105dd39e0290cd7b5c"
+  },
+  {
+    "policy_id": "DIR-22205C0F5B6C2A82",
+    "url": "https://www.korea.kr/news/policyNewsView.do?newsId=148977586",
+    "published_date": "2026-12-09",
+    "stage": "정책 발표",
+    "detail": "법무부가 형사미성년자 기준을 14세 미만에서 13세 미만으로 낮추는 법 개정 계획을 발표했다.",
+    "evidence": "법무부는 '형법'과 '소년법'을 개정해 범죄의 종류와 관계없이 형사처벌이 가능한 연령 기준을 현행 14세에서 13세로 낮출 계획이다.",
+    "scope": "부처가 제시한 개정 방향이다. 법안 통과나 시행은 이 자료에서 확인되지 않는다.",
+    "directive_hash": "b5af8a769e4811fbca1343fef1f0bba65ac96f54dbd074d2d3bb183c9ea0d837"
+  },
+  {
+    "policy_id": "DIR-E3D5D9587A31C389",
+    "url": "https://www.korea.kr/news/policyNewsView.do?newsId=148976932",
+    "published_date": "2026-12-01",
+    "stage": "정책 발표",
+    "detail": "관계부처가 가정폭력 범죄의 반의사불벌죄 적용 배제 등 강력범죄 대책을 발표했다.",
+    "evidence": "정부가 흉악범에 대한 가석방 없는 무기형 도입과 가정폭력 범죄의 반의사불벌죄 적용 배제를 추진하고, 상시 순찰인력인 '안심순찰대'를 신설하는 등 강력범죄 대응체계를 사후 대응에서 예방·피해자 보호 중심으로 강화한다.",
+    "scope": "관계성 범죄 중 가정폭력에 해당하는 대책이다. 성평등가족부의 개별 이행 실적은 확인되지 않는다.",
+    "directive_hash": "6f82345426ff9f352cade60a40be67fdb74b687e633fbe39a2139dd54bfba644"
+  },
+  {
+    "policy_id": "DIR-D1B4B2B88CD7B641",
+    "url": "https://www.korea.kr/news/policyNewsView.do?newsId=148974361",
+    "published_date": "2026-10-27",
+    "stage": "입법·예산",
+    "detail": "고용노동부가 1년간 산재 사망자가 3명 이상인 사업주에 대한 과징금 규정을 담은 산업안전보건법 개정안을 공포했다.",
+    "evidence": "1년 동안 3명 이상의 노동자가 산업재해로 사망하는 경우 사업주에게 3년 평균 영업이익 5% 범위에서 과징금을 부과한다.",
+    "scope": "반복 사망사고 사업장에 관한 규정이다. 안전조치 미이행 전반이나 실제 과징금 부과 실적을 보여주진 않는다.",
+    "directive_hash": "5868cc98bd1e1c47139413a841b5ee7d169f6787c74b7e02da6a778eec4319d9"
+  },
+  {
+    "policy_id": "DIR-18FD93BF3F46F20F",
+    "url": "https://www.korea.kr/news/policyNewsView.do?newsId=148976588",
+    "published_date": "2026-11-26",
+    "stage": "정책 발표",
+    "detail": "정부가 공공택지 지정부터 사업 승인, 발주·계약까지 절차를 단축하겠다고 밝혔다.",
+    "evidence": "정부는 공공택지 지정과 사업 승인, 발주·계약 등 주택 착공까지 걸리는 절차도 단축해 공공·민간 주택 공급 속도를 함께 높일 방침이다.",
+    "scope": "절차 단축 방침이다. 사업별 실제 소요 기간과 공급 성과는 제시되지 않았다.",
+    "directive_hash": "4a5dc978d3f14c4a1bb2deaf2b75a7e3e49d015b45eb923f60bdf954693e690b"
+  },
+  {
+    "policy_id": "DIR-197B8A8CC6870F86",
+    "url": "https://www.korea.kr/news/policyNewsView.do?newsId=148977643",
+    "published_date": "2026-12-11",
+    "stage": "입법·예산",
+    "detail": "정부가 2027년 확정 예산을 토대로 일자리·금융·주거 지원 확대 계획을 공개했다.",
+    "evidence": "내년도 예산이 825조 원 규모로 확정되면서 일자리와 금융, 주거, 지역소비 등 국민 생활과 밀접한 민생 지원도 한층 확대된다.",
+    "scope": "세 분야의 예산 방향을 확인할 수 있다. 개별 사업 집행과 가계의 체감 효과는 별도다.",
+    "directive_hash": "f038d397792c29cd989dbc1792a96060a0b45bc1015e00cc5aa3c7d03cedee65"
+  },
+  {
+    "policy_id": "DIR-AA60FFC6AC7C4DB7",
+    "url": "https://www.korea.kr/news/policyNewsView.do?newsId=148976588",
+    "published_date": "2026-11-26",
+    "stage": "정책 발표",
+    "detail": "정부가 LH의 미분양 매입확약을 모든 공공택지와 민간택지까지 확대한다고 발표했다.",
+    "evidence": "이와 함께 민간 주택사업의 착공을 앞당기기 위해 미분양 발생 때 LH가 주택을 사들이는 '매입확약'을 기존 LH 공급 공공택지에서 모든 공공택지와 민간택지로 확대한다.",
+    "scope": "매입확약의 적용 대상 확대 방침이다. 실제 매입 계약이나 임대 전환 물량은 확인되지 않는다.",
+    "directive_hash": "f49816f7741c0cd29c3bff735d65cbe40e84a9cc5b873da3b2dd429052db476f"
+  },
+  {
+    "policy_id": "DIR-7118F931D7B3C9C2",
+    "url": "https://www.korea.kr/news/policyNewsView.do?newsId=148976588",
+    "published_date": "2026-11-26",
+    "stage": "정책 발표",
+    "detail": "정부가 수도권 공공주택 입주자 모집 확대와 민간 주택사업 착공 지원 계획을 발표했다.",
+    "evidence": "이를 위해 내년 수도권 공공주택 입주자 모집 물량을 대폭 확대하는 한편, 민간 주택사업의 착공을 지원하고 그동안 사업 추진의 걸림돌이 되어 온 공공주택 공급절차를 간소화해 공급 시기를 앞당길 방침이다.",
+    "scope": "2027년 공급을 앞당기기 위한 계획이다. 모집·착공·입주 실적은 구분해야 한다.",
+    "directive_hash": "2e894511f4cc6ff1a33ab07cc25175d4a06d90cc4c6dea402460ed37b9f4b87c"
+  },
+  {
+    "policy_id": "DIR-565A65BA9F901F2E",
+    "url": "https://www.korea.kr/news/policyNewsView.do?newsId=148973212",
+    "published_date": "2026-10-08",
+    "stage": "정책 발표",
+    "detail": "농림축산식품부가 상속농지 등 특별조치법에 포함할 처분 제외 유형을 공개했다.",
+    "evidence": "이번 특별조치법에 포함될 예정인 처분 제외 유형은 ▲상속농지 ▲고령농·관행 임대차 농지 ▲종중·사찰·미등기 상속 등 소유관계가 복잡한 농지 ▲맹지·영농곤란 농지 ▲농업용 창고 등 미허가시설이다.",
+    "scope": "처분 제외 유형에 대한 설명이다. 조사 대상 전체를 제외하거나 특별조치법이 시행됐다는 의미는 아니다.",
+    "directive_hash": "000064daf41ee09553ebb5fe2628cd744a256c62ccf2f839c0cdcece0933c017"
+  },
+  {
+    "policy_id": "DIR-EE097CE38E05152B",
+    "url": "https://www.korea.kr/news/policyNewsView.do?newsId=148974546",
+    "published_date": "2026-10-29",
+    "stage": "정책 발표",
+    "detail": "정부가 당정협의를 거쳐 퇴직연금 기능강화 방안을 발표했다.",
+    "evidence": "정부는 29일 기후에너지환경노동위원회 당정협의를 거쳐 이 같은 내용의 '퇴직연금 기능강화 방안'을 발표했다.",
+    "scope": "노사정 공동선언을 구체화한 방안이다. 사업장별 의무화는 법 개정과 시행 일정을 확인해야 한다.",
+    "directive_hash": "4c3339dc29052067cabe8c561387c3ef3998c905e88e44db7a85f6786486ae92"
+  },
+  {
+    "policy_id": "DIR-953AB41BD6F5A3E2",
+    "url": "https://www.korea.kr/news/policyNewsView.do?newsId=148972026",
+    "published_date": "2026-09-16",
+    "stage": "시행",
+    "detail": "9월 16일 서울에서 제1차 한·중앙아시아 정상회의가 열렸다.",
+    "evidence": "이재명 대통령은 16일 서울에서 '한-중앙아시아 협력 방향 및 혁신·번영·연계성 강화를 위한 파트너십'을 주제로 열린 '제1차 한-중앙아시아 정상회의'를 주재했다.",
+    "scope": "정상회의 개최가 확인된다. 경제·문화 협력 합의의 이행 성과는 별도다.",
+    "directive_hash": "b4db3cfc64bf435344dd140595f09d46e9eab11b3b804f68dc57de866972e8cd"
+  },
+  {
+    "policy_id": "DIR-C6F6250654C486BE",
+    "url": "https://www.korea.kr/news/policyNewsView.do?newsId=148977663",
+    "published_date": "2026-12-10",
+    "stage": "정책 발표",
+    "detail": "정부가 인허가·금융 문제를 한곳에서 다루는 주택공급 통합지원센터 출범 계획을 발표했다.",
+    "evidence": "정부가 주택공급 현장의 인허가·금융 애로를 한곳에서 해결하는 범정부 '주택공급 통합지원센터'를 출범시키고, 서울 5개 권역과 경기·인천 3개 권역에 정비사업 전담팀을 배치해 재개발·재건축 사업 지연 요인을 현장에서 해소한다.",
+    "scope": "12월 11일 출범에 앞선 공지다. 실제 인허가 처리 건수나 기간 단축은 확인되지 않는다.",
+    "directive_hash": "081196c3137038dc7ab8dc6873951b894a7d44c69f81a3157250510b4520700e"
+  },
+  {
+    "policy_id": "DIR-A01FF90C06DB0BCF",
+    "url": "https://www.korea.kr/news/policyNewsView.do?newsId=148970973",
+    "published_date": "2026-09-01",
+    "stage": "입법·예산",
+    "detail": "정부가 2027년 예산안에 청년·성장동력·지방·교육과 인재 분야 투자 계획을 담았다.",
+    "evidence": "2027년 국세수입 중 최근 10년 내국세 추세선을 상회하는 추가세수분 162조 3000억 원을 활용해 잠재성장률 제고를 위한 핵심 축인 ▲청년 ▲성장동력 ▲지방 ▲교육·인재 4대 분야에 45조 4000억 원을 투자한다.",
+    "scope": "정부가 제출할 예산안의 일부다. 국회 확정액과 집행액은 다를 수 있다.",
+    "directive_hash": "b9c3f76685dca81764e1369c1dc3e48ece3c884b2dba82207ad83a29f6b71866"
+  },
+  {
+    "policy_id": "DIR-0D433A13C22BD14B",
+    "url": "https://www.korea.kr/news/policyNewsView.do?newsId=148970826",
+    "published_date": "2026-08-28",
+    "stage": "부처 검토",
+    "detail": "국토교통부와 금융위원회가 금융·건설업계 간담회에서 공급금융과 건설사 금융애로 해소 방안을 논의했다.",
+    "evidence": "국토교통부와 금융위원회는 28일 '금융·건설업계 정례 간담회 킥오프회의'를 개최하고 8·13 부동산 대책의 공급금융 지원 과제 추진 상황과 'PF·건설사 금융애로 해소센터' 운영 등에 대해 논의했다고 밝혔다.",
+    "scope": "관계부처 간담회다. 총리의 직접 면담이나 개별 건의 해결까지는 확인되지 않는다.",
+    "directive_hash": "37a0f24644d4426145f028480cb80df8d2fdb0383fc1e053030095f0e56189cf"
+  },
+  {
+    "policy_id": "DIR-83AC520DBE047B29",
+    "url": "https://www.korea.kr/news/policyNewsView.do?newsId=148971226",
+    "published_date": "2026-09-04",
+    "stage": "입법·예산",
+    "detail": "고용노동부가 2027년 예산안에 청년 첫 취업지원제도 신설과 직업교육 확대를 담았다.",
+    "evidence": "청년의 취업 준비부터 경력 형성, 취업·근속까지 단계별 지원을 강화하기 위해 '청년 첫 취업지원제도'를 신설하고, 'K-뉴딜 아카데미' 지원 인원은 올해 1만 명에서 내년 5만 명으로 대폭 늘린다.",
+    "scope": "예산안 단계의 청년 취업 대책이다. 지원 인원과 실제 취업 성과를 구분해야 한다.",
+    "directive_hash": "842861437e15a8c5a78e55bd03f6f7e42b29694c26c7910dba9cc9d848708eb0"
+  },
+  {
+    "policy_id": "DIR-08A654C5354E674E",
+    "url": "https://www.korea.kr/news/policyNewsView.do?newsId=148970791",
+    "published_date": "2026-08-28",
+    "stage": "정책 발표",
+    "detail": "정부가 청년 일자리·주거·자산 형성 등을 지원하는 2027년 종합투자 계획을 공개했다.",
+    "evidence": "내년 청년정책 예산이 43조 3000억 원으로 확대되고, 청년 공공임대주택 공급과 월세 지원, 지방대 장학금, 청년미래적금 등 일자리·주거·자산 지원이 강화된다.",
+    "scope": "정부 예산안 발표 전의 계획이다. 예산 확정과 개인별 지원 결과는 확인되지 않는다.",
+    "directive_hash": "204b947896cd29bf5ebb8567138ac54be62fa2a8abe645ca151f3bab6e6ca1ea"
+  },
+  {
+    "policy_id": "DIR-F99FA9B7546531BD",
+    "url": "https://www.president.go.kr/actually/Uxgmbcah",
+    "published_date": "2026-11-11",
+    "stage": "부처 검토",
+    "detail": "해외 입양동포 분과위원회가 입양기록 관리와 친생가족 찾기 등 민원 처리 현황과 제도 개선 방안을 논의했다.",
+    "evidence": "그동안 해외 입양동포 관련 업무가 여러 부처에 분산돼 민원 해결에 어려움이 있었던 만큼, 이번 회의에서는 입양기록 관리와 친생가족 찾기, 국적회복, 국내 정착 지원, 정체성 회복 등 주요 민원의 처리현황을 점검하고 법적·제도적 애로사항과 개선 필요사항들을 논의했다.",
+    "scope": "범정부 차원의 검토다. 개별 입양동포의 민원 해결 결과는 공개되지 않았다.",
+    "directive_hash": "130ee9dcfc26ac82915d15badc9263dcb448dbc50ff23286c09c4a5daa4914dc"
+  },
+  {
+    "policy_id": "DIR-215B5275FF16A0E8",
+    "url": "https://www.korea.kr/news/policyNewsView.do?newsId=148964624",
+    "published_date": "2026-05-19",
+    "stage": "시행",
+    "detail": "5월 18일 고유가 피해지원금 2차 신청 접수가 시작됐다.",
+    "evidence": "고유가 피해지원금 2차 신청이 지난 18일부터 시작한 가운데 행정복지센터 현장은 대체로 차분했고 전통시장과 골목상권은 소비 회복을 기대했다.",
+    "scope": "접수 개시와 일부 현장 상황까지 확인된다. 전국 지급 완료와 혼선 여부는 판단할 수 없다.",
+    "directive_hash": "3c74b0306bbbfb6998ecb2013d6bda0422402a46a8805cabd3890a7f4e617b46"
+  },
+  {
+    "policy_id": "DIR-EE06599E83E4BB9A",
+    "url": "https://www.korea.kr/news/policyNewsView.do?newsId=148977139",
+    "published_date": "2026-12-03",
+    "stage": "입법·예산",
+    "detail": "정부가 2027년 햇빛소득마을 조성에 이차보전 방식과 수계관리기금을 활용할 계획을 밝혔다.",
+    "evidence": "햇빛소득마을 조성에 이차보전 방식을 전면 도입해 내년에 1500개 마을을 조성하고, 수계관리기금을 활용한 햇빛소득마을 조성도 지원해 재생에너지 보급 확대와 지역주민 소득 증대를 함께 도모한다.",
+    "scope": "재정 운용 방안이다. 부지 확보나 마을 조성 실적은 별도다.",
+    "directive_hash": "5fe8476d4855639e23e9d7df3b96b8156f9e44f4b131b9d821c833fbad88aecf"
+  },
+  {
+    "policy_id": "DIR-7B719E3DC469F1B8",
+    "url": "https://www.korea.kr/news/policyNewsView.do?newsId=148977493",
+    "published_date": "2026-12-08",
+    "stage": "입법·예산",
+    "detail": "정부가 시행령 개정으로 햇빛소득마을을 전력계통 우선 접속 대상으로 정했다.",
+    "evidence": "이번 시행령 개정은 법률에서 위임한 우선 접속 대상 사업의 구체적인 범위를 정하는 것으로 햇빛소득마을을 우선 접속 대상으로 규정했다.",
+    "scope": "전력계통 접속에 관한 규정이다. 예산 증액이나 실제 접속 실적까지 입증하지 않는다.",
+    "directive_hash": "a24f1229663ea931fcac2ae888ff002e2d6ec7dff8580a95868ec4e3f2ecb555"
+  },
+  {
+    "policy_id": "DIR-6982F8FA262DEEC8",
+    "url": "https://www.korea.kr/news/policyNewsView.do?newsId=148964719",
+    "published_date": "2026-05-20",
+    "stage": "입법·예산",
+    "detail": "기획예산처가 2026년 4월 중동전쟁 대응 추경 26조 2천억 원을 29일 만에 처리했다고 밝혔다.",
+    "evidence": "또한, 지난 4월 중동전쟁 위기 극복을 위한 26조 2000억 원 규모의 전쟁추경은 최근 20년 내 최단기간인 29일 만에 신속하게 처리해 고유가에 따른 민생 충격을 최소화했다.",
+    "scope": "추경 처리 기간이다. 개별 사업의 집행 속도와 완료 여부는 따로 확인해야 한다.",
+    "directive_hash": "05a3cc5d4b82ded24c47cd62cafd42ca8aeddea39a10c4122e7154e22597aa12"
+  },
+  {
+    "policy_id": "DIR-E71ACE72D4A5388B",
+    "url": "https://www.korea.kr/news/policyNewsView.do?newsId=148961875",
+    "published_date": "2026-04-01",
+    "stage": "정책 발표",
+    "detail": "정부가 다주택자의 수도권·규제지역 아파트 담보대출 만기 연장을 원칙적으로 제한하는 방침을 발표했다.",
+    "evidence": "정부가 올해 다주택자의 수도권·규제지역 아파트 담보대출 만기연장을 원칙적으로 불허하기로 했다.",
+    "scope": "기존 대출 만기 연장에 대한 조치다. 대환 규제 전반과 실제 연장 거절 건수는 확인되지 않는다.",
+    "directive_hash": "003f38314991610de4f004683bdae9ff265c08445c9c0f6995052634367d1dc3"
+  },
+  {
+    "policy_id": "DIR-AFE1610173149E20",
+    "url": "https://www.korea.kr/news/policyNewsView.do?newsId=148955773",
+    "published_date": "2025-12-03",
+    "stage": "입법·예산",
+    "detail": "국회가 확정한 2026년 예산에 국정자원관리원 화재 이후 전산망 복구와 재해복구 체계 구축 등의 예산 4천억 원이 추가됐다.",
+    "evidence": "국정자원관리원 화재에 따른 국가전산망의 신속한 복구와 DR 구축 등 대응력 강화를 위한 예산을 반영(+4000억 원)",
+    "scope": "복구와 재발 방지 예산을 합한 금액이다. 개별 민원 서비스 복구 비용과 집행액은 확인되지 않는다.",
+    "directive_hash": "87110ff1ae003fa371b642f8741f4cf30d2b8b2b8bb87781e78e56214363b4d6"
+  },
+  {
+    "policy_id": "DIR-35EABB69ED7131A5",
+    "url": "https://www.korea.kr/news/policyNewsView.do?newsId=148973950",
+    "published_date": "2026-10-20",
+    "stage": "정책 발표",
+    "detail": "정부가 서울과의 거리, 지역 발전 정도와 인구감소지역 여부를 반영한 지방우대지수를 마련했다.",
+    "evidence": "정부가 서울과의 거리, 지역 발전 정도, 인구감소지역 여부 등을 반영한 '지방우대지수'를 마련하고 2027년부터 재정·세제·규제·조달 등 정책에 활용한다.",
+    "scope": "2027년부터 활용할 지표다. 개별 지방정부에 미치는 영향은 확인되지 않는다.",
+    "directive_hash": "d5081965348bd9170699e1f1dc8019c526f540e62aa5b17b35e5f78744bff5bb"
+  },
+  {
+    "policy_id": "DIR-D254FB70343FA398",
+    "url": "https://www.korea.kr/news/policyNewsView.do?newsId=148964843",
+    "published_date": "2026-05-21",
+    "stage": "시행",
+    "detail": "금융위원회가 150조 원 규모 국민성장펀드 출범을 확인했다.",
+    "evidence": "기술패권 확보를 위한 글로벌 투자전쟁에 맞서 대한민국 20년 성장동력을 책임질 150조 원 규모 국민성장펀드도 출범했다.",
+    "scope": "펀드 조성에 해당한다. 실제 투자액이나 농산물 유통·최저신용자 금리 과제는 별도다.",
+    "directive_hash": "72db4c2d9e6e75586276300df3419f707455e5a99ed7856151bfa3817384d6e5"
+  },
+  {
+    "policy_id": "DIR-65C007BD70E08A8D",
+    "url": "https://www.korea.kr/news/policyNewsView.do?newsId=148955300",
+    "published_date": "2025-12-01",
+    "stage": "정책 발표",
+    "detail": "고용노동부가 노동안전 종합대책을 통한 산업재해 예방 방침을 소개했다.",
+    "evidence": "이에 고용노동부는 정부 출범 6개월 동안 '노동존중사회' 실현을 위한 초석을 쌓기 위해 임금체불 근절에 집중하는 동시에 '노동안전 종합대책' 등으로 산업재해 예방도 강화하고 있다.",
+    "scope": "고용노동부의 예방 대책에 한정된다. 개별 사고 원인 규명이나 재발 감소 효과는 확인되지 않는다.",
+    "directive_hash": "d269f992419c543cc6bc291f48c638fae3a594176e3c3dfa7329b62e1cf166d3"
+  },
+  {
+    "policy_id": "DIR-3CE3397C51E08C90",
+    "url": "https://www.korea.kr/news/policyNewsView.do?newsId=148965115",
+    "published_date": "2026-05-27",
+    "stage": "시행",
+    "detail": "정부가 2025년에 민생회복 소비쿠폰 13조 5천억 원을 지급했다고 밝혔다.",
+    "evidence": "정부는 지난해 전 국민 대상으로 13조 5000억 원의 민생회복 소비쿠폰을 지급한 바 있다.",
+    "scope": "지급 사실에 대한 이듬해 정부 발표다. 지급 과정의 혼선 유무나 민원 처리 실적은 확인되지 않는다.",
+    "directive_hash": "39f01493439017a982e2ef786be9e8024014a822d870a43a23cf60f1c0d572a8"
+  },
+  {
+    "policy_id": "DIR-538ACE01D1DE25BC",
+    "url": "https://www.korea.kr/news/policyNewsView.do?newsId=148977586",
+    "published_date": "2026-12-09",
+    "stage": "부처 검토",
+    "detail": "법무부가 2026년 8월 1천 명을 대상으로 형사처벌 가능 연령 하향에 관한 여론조사를 실시했다.",
+    "evidence": "법무부가 2026년 8월 1000명을 대상으로 실시한 여론조사에서는 처벌 가능 연령을 낮춰야 한다는 의견이 80.8%로 나타났다.",
+    "scope": "법무부의 의견 수렴 결과다. 성평등가족부의 재논의 진행 여부와 범죄별 적용 범위에 관한 선호는 알 수 없다.",
+    "directive_hash": "4c3543ffb9e7daaf64af6f1233604841d1bb1fe73aff88dfcfd9d0bb9a7d5890"
+  },
+  {
+    "policy_id": "DIR-08A654C5354E674E",
+    "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156792220",
+    "published_date": "2026-12-03",
+    "stage": "입법·예산",
+    "detail": "금융위원회는 청년미래적금 가입 대상 확대와 우대형 지급 비율 인상을 담은 2027년 예산안이 국회 심사를 통과했다고 밝혔다.",
+    "evidence": "가입대상 확대* 및 우대형 지급비율 상향** 등을 담은 ’27년 예산안이 국회 심사를 통과함에 따라 3차 모집은 가입심사 체계 및 심사 시스템을 구축하고, 조세특례제한법 시행령 개정 등 관련 제도 정비를 거쳐 ’27년 1분기 중 진행될 예정이다.",
+    "scope": "청년 자산 형성 지원에 한정된다. 3차 모집은 제도 정비 이후의 계획이며, 6월 신청자 전원 가입이나 추가 예산 편성 여부는 확인할 수 없다.",
+    "directive_hash": "204b947896cd29bf5ebb8567138ac54be62fa2a8abe645ca151f3bab6e6ca1ea"
+  },
+  {
+    "policy_id": "DIR-8577A81812213BD0",
+    "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156790535",
+    "published_date": "2026-11-24",
+    "stage": "시행",
+    "detail": "고용노동부는 한국산업인력공단이 2026년에 시행한 국가자격시험 전 종목을 조사하고 부정행위 제보센터를 운영 중이라고 밝혔다.",
+    "evidence": "현재 한국산업인력공단이 2026년에 시행한 국가자격시험 전 종목에 대해 전수조사를 진행하고 있으며, 부정행위 제보센터도 운영하고 있다.",
+    "scope": "국가자격시험 조사에 관한 같은 날의 발표다. 조사 착수 시점과 AI 기업의 협조 여부는 밝히지 않았다. 수능 시험지 촬영 사례 전수조사와는 범위가 다르다.",
+    "directive_hash": "ba9a61f39bb8552afc66e555d6f01dbf48b3b98c9724a759d420ec03370c2892"
+  },
+  {
+    "policy_id": "DIR-4AF00718890E4793",
+    "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156791100",
+    "published_date": "2026-11-27",
+    "stage": "부처 검토",
+    "detail": "기후에너지환경부가 소관 시험의 운영 실태와 부정행위 취약 요인을 점검하고 대응책을 마련할 계획을 공개했다.",
+    "evidence": "기후에너지환경부는 범정부 차원의 지침서(가이드라인) 수립에 앞서, 환경측정분석사, 온실가스 검증심사원 등 부처 및 소속·산하기관 소관 시험*의 운영 실태와 취약요인을 선제적으로 점검하고, 대응책을 도출할 계획이다.",
+    "scope": "환경측정분석사 등 기후부 소관 시험의 점검 계획이다. 회의 결과나 예방 대책의 적용 여부는 이 자료에서 확인되지 않는다.",
+    "directive_hash": "fe7199c753b1f69ff5458ae5b44536012d1ef04f8095870e1ffcc9ffdbdf2d71"
+  },
+  {
+    "policy_id": "DIR-4AF00718890E4793",
+    "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156791251",
+    "published_date": "2026-11-28",
+    "stage": "시행",
+    "detail": "보건복지부 장관이 11월 28일 치과기공사 국가시험장에서 스마트기기 부정행위 관리 대책의 이행 상황을 점검했다.",
+    "evidence": "보건복지부(장관 정은경)는 정은경 장관이 11월 28일(토) 7시 45분에 제54회 치과기공사 국가시험이 치러지는 서울 용산철도고등학교를 방문해 시험 준비 상황과 스마트기기 부정행위 관리 대책의 이행 실태를 점검했다고 밝혔다.",
+    "scope": "용산철도고등학교 시험장 한 곳의 현장 점검이다. 다른 시험장의 이행 상황과 부정행위 예방 효과는 확인할 수 없다.",
+    "directive_hash": "fe7199c753b1f69ff5458ae5b44536012d1ef04f8095870e1ffcc9ffdbdf2d71"
+  },
+  {
+    "policy_id": "DIR-4AF00718890E4793",
+    "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156792487",
+    "published_date": "2026-12-07",
+    "stage": "시행",
+    "detail": "행정안전부 재난안전관리본부장이 12월 5일 방재전문인력 인증시험 현장에서 전자기기 부정행위 방지대책을 점검했다.",
+    "evidence": "행정안전부(장관 윤호중) 김광용 재난안전관리본부장은 12월 5일(토) 서울 성동공업고등학교에서 실시된 ‘제66회 방재전문인력 인증시험’ 현장을 찾아 전자기기를 활용한 부정행위 방지대책의 이행 상황을 집중 점검했다.",
+    "scope": "제66회 방재전문인력 인증시험의 서울 성동공업고등학교 시험장 점검이다. 12월 7일은 자료 게시일이다.",
+    "directive_hash": "fe7199c753b1f69ff5458ae5b44536012d1ef04f8095870e1ffcc9ffdbdf2d71"
+  },
+  {
+    "policy_id": "DIR-F6D233156B6FEE4E",
+    "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156791148",
+    "published_date": "2026-11-27",
+    "stage": "정책 발표",
+    "detail": "행정안전부가 지방세입 체납관리단을 확대하기 위해 전담 공무원 인력 확보를 지원할 계획을 밝혔다.",
+    "evidence": "올해 체납관리단의 초기 운영 성과와 특징을 면밀히 분석하고, 향후 체납관리단 확대를 위해 ▲확인 대상 선정 및 업무관리 체계 점검, ▲실태확인 이후 정리 보류* 등 후속 조치의 표준화, ▲전담 공무원 인력 확보 지원에 힘쓸 예정이다.",
+    "scope": "전담 공무원 확보 지원 계획이다. 지방정부의 실태조사원 인건비 지원과는 별개이며 실제 증원 규모와 시기는 확인되지 않았다.",
+    "directive_hash": "b3e0bf3efbbdb978f748c280990639b376e9c9fbfbad4b105dd39e0290cd7b5c"
+  },
+  {
+    "policy_id": "DIR-1B7B64F35F1FE2F6",
+    "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156778911",
+    "published_date": "2026-09-02",
+    "stage": "시행",
+    "detail": "정부가 관계부처 합동 보도자료로 보이스피싱 발생 건수와 피해액이 10개월 연속 전년 동기보다 감소했다고 알렸다.",
+    "evidence": "그 결과, ’25년 9월까지 전년 동기간 대비 증가세를 보이던 보이스피싱 범죄는 ’25년 10월부터 ’26년 7월까지 10개월* 연속 전년 동기간 대비 발생 건수와 피해액이 모두 감소하였다.",
+    "scope": "2025년 10월부터 2026년 7월까지의 현황을 공개한 사례다. 감소세는 지시 전부터 이어졌으며 민정수석실의 관여 여부는 확인되지 않았다.",
+    "directive_hash": "f4e20b45af945d63fc24ee7ea7eeaeb63e88d3f928548b4caf797d2e0868d424"
+  },
+  {
+    "policy_id": "DIR-A5DDD554A3908ED5",
+    "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156778911",
+    "published_date": "2026-09-02",
+    "stage": "시행",
+    "detail": "대검찰청이 보이스피싱 범죄 합동수사부를 중심으로 보이스피싱 조직 수사와 국제 공조를 강화했다고 정부가 밝혔다.",
+    "evidence": "대검찰청은 ｢보이스피싱 범죄 합동수사부｣를 중심으로 보이스피싱 조직 및 주요 조직원에 대한 집중 수사와 국제공조를 강화하였다.",
+    "scope": "검찰의 국제 보이스피싱 수사 공조에 한정된다. 외교·검찰·경찰의 공동 작전이나 마약 범죄 대응을 입증하지는 않는다.",
+    "directive_hash": "f29ad01cbc8323fbec1aaef5eae9f6c2bbcaeb93600a5caf915a71b3cc1c5fd0"
+  },
+  {
+    "policy_id": "DIR-79F7A3AB282D03D0",
+    "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156791869",
+    "published_date": "2026-12-02",
+    "stage": "정책 발표",
+    "detail": "정부가 할당관세 부정행위 제재 강화와 추천제도 개선안을 비상경제장관회의에서 발표했다.",
+    "evidence": "정부는 서민경제 및 통상환경의 어려움이 가중되는 가운데, 민생 부담을 완화하고 초혁신경제를 향한 도약은 든든히 뒷받침하기 위한 ’27년 정기 탄력관세 운용계획과 더불어 할당관세 부정행위 제재 강화, 추천제도 개선 등을 통해 할당관세 악용행위를 방지하기 위한 제도개선안을 마련하여 12월 2일 비상경제장관회의에서 발표하였다.",
+    "scope": "악용 방지 대책 발표 단계다. 이 문장으로 시행일이나 실제 단속 실적은 확인되지 않는다.",
+    "directive_hash": "4ae1792ee49d72ec32d1c4eb46ee04956288371fcff96fb5a1d65a704a7ea809"
+  },
+  {
+    "policy_id": "DIR-EE06599E83E4BB9A",
+    "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156791009",
+    "published_date": "2026-11-26",
+    "stage": "시행",
+    "detail": "김해 초전마을에서 한국도로공사가 제공한 남해고속도로 비탈면 유휴부지에 발전소를 조성했다.",
+    "evidence": "이번 발전소는 국공유지인 남해고속도로 비탈면(6,024㎡) 유휴부지를 한국도로공사가 햇빛소득마을 사업의 취지에 공감해 부지 제공에 적극 협조함으로써 조성되었다.",
+    "scope": "단일 마을의 부지 활용 사례다. 전국 확산이나 관계 부처의 검토 완료 여부는 확인되지 않는다.",
+    "directive_hash": "5fe8476d4855639e23e9d7df3b96b8156f9e44f4b131b9d821c833fbad88aecf"
+  },
+  {
+    "policy_id": "DIR-808A0132DC5C2B95",
+    "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156791148",
+    "published_date": "2026-11-27",
+    "stage": "시행",
+    "detail": "제주 본청이 지방세입 체납관리단 인력을 29명으로 늘린 사례를 행정안전부가 공개했다.",
+    "evidence": "체납액 징수 강화를 위해 기존에 운영하던 인력을 29명으로 늘리고, 소액체납과 세외수입까지 관리 범위를 넓혔다.",
+    "scope": "제주 본청 사례다. 29명은 증원 후 총인원이며 신규 일자리 수와 전국 고용 실적은 확인되지 않는다.",
+    "directive_hash": "87fcd0bf23f5e22e8c5272eef3b64243816c2fcebfa96c893672bcc6d091303a"
+  }
+]

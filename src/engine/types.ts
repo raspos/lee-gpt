@@ -105,6 +105,10 @@ export interface PolicySubtopic { parent:string; label:string; terms:string[] }
 
 export interface ConversationContextState {
   officialOnly?: boolean;
+  searchSource?: import('./naturalSearch').SearchSource;
+  focusTerms?: Record<string, string>;
+  phrases?: string[];
+  eventLabels?: string[];
   /** 직전 질문에서 확정된 주제 개념 id */
   conceptIds: string[];
   /** 직전 질문의 주제 라벨 (예: '금융권 이자·대출금리') */
@@ -132,7 +136,7 @@ export interface ConversationContextState {
 
 export interface ComposedAnswer {
   /** 실제 검색 범위. 표본으로 인용한 발언 날짜와 구별한다. */
-  scope?: { asOf: string; from: string; to: string; sources: 'all' | 'official' | 'direct'; first?: string; latest?: string };
+  scope?: { asOf: string; from: string; to: string; sources: 'all' | import('./naturalSearch').SearchSource; first?: string; latest?: string };
   analysisEvidence?: CitationRef[];
   /** AI ON 도구 실행 결과의 계산값 (AI에 그대로 전달, 변경 금지) */
   toolMetrics?: Record<string, unknown>[];

@@ -6,7 +6,7 @@
  */
 import type { OfficialStatIndicator, SearchParagraph, TrackedPolicy } from '../types';
 import { CONCEPTS } from './conceptLexicon';
-import { selectEvidence } from './evidenceFilter';
+import { selectEvidence, pickDisplaySentences } from './evidenceFilter';
 import { candidateFollowUps } from './followUpEngine';
 import { planQuery, QueryPlan } from './queryIntent';
 import { composeAnswer, statsFor, trackersFor } from './responseComposer';
@@ -20,7 +20,7 @@ import { createTools, toolAnswer } from './tools';
 import { validatePlan, type AnalysisPlan } from './analysisPlan';
 import { buildSegments, type SegmentRecord } from './eventBuilder';
 import { isShortKeyword, resolveTopicDefinition } from './topicCatalog';
-import { buildTopicAnalysisReport, type TopicAnalysisReport } from './topicAnalysis';
+import { buildTopicAnalysisReport, isPolicySubstantive, isThirdPartyClaimOnly, type TopicAnalysisReport } from './topicAnalysis';
 
 export interface EngineData {
   officialOnly?: boolean;
@@ -66,23 +66,44 @@ export function createEngine(data: EngineData): Engine {
 
   const run = (query: string, prev?: ConversationContextState | null, withFollowUps = true, allowMulti = true): ComposedAnswer => {
     const literal = isShortKeyword(query) && resolveTopicDefinition(query).isCustom;
-    const advanced = !literal && advancedAnswer(query, prev, allowMulti);
-    if (advanced) return advanced;
-    const rewritten = literal ? query : expandNaturalQuery(query);
+    const rewritten = literal || /[“"'‘]/.test(query) ? query : expandNaturalQuery(query);
     const plan = planQuery(rewritten, index.maxDate, literal ? null : prev);
+    const advanced = !literal && !plan.dateError && advancedAnswer(query, prev, allowMulti);
+    if (advanced) return advanced;
     if (literal) {
       plan.concepts = [];
       plan.focusTerms = {};
       plan.residualTerms = [query.trim()];
     }
-    let scored = plan.needsTopic ? [] : scoreEvidence(index, plan);
+    let scored = plan.needsTopic || plan.dateError ? [] : scoreEvidence(index, plan);
+    let recordCount = 0;
+    if (plan.record && scored.length) {
+      // Use the entire eligible period before relevance cutoffs, per-document limits or excerpts.
+      const seen = new Set<string>();
+      const { segmentOf } = getSegments();
+      const literalTopic = plan.subject || plan.residualTerms[0];
+      const custom = !plan.events.length && !plan.orgs.length && !!literalTopic &&
+        isShortKeyword(literalTopic) && resolveTopicDefinition(literalTopic).isCustom;
+      scored = scored.filter(s => {
+        const d = pickDisplaySentences(s.ev, s.matchedTerms);
+        if (!d.sentences.some(t => !custom || (isPolicySubstantive(t, d.quotable) && !isThirdPartyClaimOnly(t)))) return false;
+        seen.add(segmentOf.get(s.ev.id) || s.ev.id);
+        return true;
+      });
+      recordCount = seen.size;
+      if (scored.length && plan.record !== 'count') {
+        const dates = scored.map(s => s.ev.date).sort();
+        const endpoint = plan.record === 'first' ? dates[0] : dates[dates.length - 1];
+        scored = scored.filter(s => s.ev.date === endpoint);
+      }
+    }
     const periodMatches = scored;
     if (plan.excludeEvidenceIds?.length) {
       const seen = new Set(plan.excludeEvidenceIds);
       scored = scored.filter(s => !seen.has(s.ev.id));
     }
     let rows: ReturnType<typeof overviewRows> | undefined;
-    if (plan.intent === 'overview' && plan.overviewGroup && plan.concepts.length === 0) {
+    if (!plan.dateError && !plan.searchSource && !plan.dateFrom && plan.intent === 'overview' && plan.overviewGroup && plan.concepts.length === 0) {
       rows = overviewRows(plan.overviewGroup).slice(0, 6);
       // 상위 주제의 대표 발언을 근거로 쓴다
       const topConcepts = rows.slice(0, 3).map((r) => CONCEPTS.find((c) => c.id === r.conceptId)!).filter(Boolean);
@@ -104,7 +125,7 @@ export function createEngine(data: EngineData): Engine {
     const { selected, candidates, bounds } = selection;
     const trackers = trackersFor(plan.concepts, data.trackers);
     const stats = statsFor(plan, data.stats);
-    const composed = composeAnswer({ plan, selected, bounds, maxDate: index.maxDate, trackers, stats, overviewRows: rows });
+    const composed = composeAnswer({ plan, selected, bounds, maxDate: index.maxDate, trackers, stats, overviewRows: rows, recordCount });
 
     const spanDays = selected.length
       ? (Math.max(...selected.map((s) => Date.parse(s.ev.date))) - Math.min(...selected.map((s) => Date.parse(s.ev.date)))) / 86400000
@@ -112,7 +133,7 @@ export function createEngine(data: EngineData): Engine {
     let followUps: string[] = [];
     if (withFollowUps && plan.intent === 'overview' && rows) {
       for (const r of rows.slice(0, 3)) followUps.push(`${r.label}에 대해 어떤 발언을 했나요?`);
-    } else if (withFollowUps) {
+    } else if (withFollowUps && !plan.dateError && !plan.needsTopic) {
       const ctxForCheck = contextOf(plan, composed.topicLabel, selected.map((s) => s.ev.id), selected.map(s => s.ev.date));
       for (const f of candidateFollowUps(plan, trackers, Math.max(spanDays, 120))) {
         if (followUps.length >= 3) break;
@@ -125,7 +146,7 @@ export function createEngine(data: EngineData): Engine {
     const result: ComposedAnswer = {
       scope: {
         asOf: index.maxDate, from: plan.dateFrom || index.minDate, to: plan.dateTo || index.maxDate,
-        sources: data.officialOnly ? 'official' : 'all',
+        sources: plan.searchSource || (data.officialOnly ? 'official' : 'all'),
         ...(plan.intent === 'change' ? bounds : {}),
       },
       query,
@@ -158,7 +179,7 @@ export function createEngine(data: EngineData): Engine {
     if (a.scope) return a;
     const ctx = a.context;
     const plan = ctx.analysisState?.plan;
-    const sources = plan?.sources === 'direct' ? 'direct' : data.officialOnly ? 'official' : plan?.sources || 'all';
+    const sources = ctx.searchSource || (plan?.sources === 'direct' ? 'direct' : data.officialOnly ? 'official' : plan?.sources || 'all');
     return { ...a, scope: {
       asOf: index.maxDate, sources,
       from: ctx.periodComparison?.earlyFrom || a.analysisPeriod?.from || ctx.dateFrom || index.minDate,
@@ -189,6 +210,10 @@ function contextOf(plan: QueryPlan, topicLabel: string, evidenceIds: string[], e
     conceptIds: plan.concepts.map((c) => c.id),
     topicLabel,
     terms: plan.residualTerms,
+    searchSource: plan.searchSource,
+    focusTerms: plan.focusTerms,
+    phrases: plan.phrases,
+    eventLabels: plan.events.map(e => e.label),
     orgs: plan.orgs.map((o) => o.org),
     dateFrom: plan.dateFrom,
     dateTo: plan.dateTo,

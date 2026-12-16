@@ -10,6 +10,10 @@ Collects:
 5. 한국은행 ECOS & 국가통계포털 KOSIS 13대 핵심 공식 경제·사회 통계 시계열
 """
 
+import io
+import zipfile
+import zlib
+import xml.etree.ElementTree as ET
 import json
 import os
 import re
@@ -67,15 +71,74 @@ def clean_html_text(html_or_text: str) -> str:
     return "\n\n".join(lines)
 
 
+_REPRINT = re.compile(r'^[\W_]*이자료는.{1,60}의보도자료를전재하여제공함을알려드립니다[\W_]*$')
+
+
+def _hwpx_body(data: bytes) -> str:
+    """Read paragraph runs in section order, without extracting files or embedded images."""
+    if len(data) > 6_000_000 or not data.startswith(b"PK"):
+        return ""
+    try:
+        return _read_sections(data)
+    except (zipfile.BadZipFile, ET.ParseError, UnicodeError, ValueError, RuntimeError, OSError, EOFError, zlib.error):
+        return ""
+
+
+def _read_sections(data):
+    with zipfile.ZipFile(io.BytesIO(data)) as doc:
+        sections = [f for f in doc.infolist() if re.fullmatch(r"Contents/section\d+\.xml", f.filename)]
+        if (not sections or len(sections) > 40 or len(doc.infolist()) > 1000
+                or len({f.filename for f in sections}) != len(sections)
+                or any(f.compress_type not in (zipfile.ZIP_DEFLATED, zipfile.ZIP_STORED) for f in sections)
+                or sum(f.file_size for f in sections) > 8_000_000):
+            return ""
+        lines = []
+        for part in sorted(sections, key=lambda f: int(re.search(r"\d+", f.filename).group())):
+            xml = doc.read(part).decode("utf-8-sig")
+            if "\0" in xml or "<!DOCTYPE" in xml or "<!ENTITY" in xml:
+                return ""
+            root = ET.fromstring(xml)
+            if root.tag != "{http://www.hancom.co.kr/hwpml/2011/section}sec":
+                return ""
+            for p in root.iterfind(".//{*}p"):
+                text = "".join(t.text or "" for t in p.findall("./{*}run/{*}t")).strip()
+                if text:
+                    lines.append(text)
+        return "\n\n".join(lines)
+
+
+def _press_attachment(soup, page_url):
+    # Never combine a main release with separate appendices or follow third-party links.
+    paths = {a["href"] for a in soup.select("a[href]")
+             if a.get_text(strip=True).lower().endswith(".hwpx")
+             and re.fullmatch(r"/common/download\.do\?fileId=\d+&tblKey=GMN", a["href"])}
+    if len(paths) != 1:
+        return "", ""
+    url = "https://www.korea.kr" + paths.pop()
+    with requests.get(url, headers={**HEADERS, "Referer": page_url, "Accept-Encoding": "identity"}, timeout=15,
+                      stream=True, allow_redirects=False) as response:
+        if response.status_code != 200 or response.headers.get("Content-Encoding", "identity") != "identity":
+            return "", ""
+        buf = bytearray()
+        for chunk in response.iter_content(65536):
+            buf.extend(chunk)
+            if len(buf) > 6_000_000:
+                return "", ""
+        return _hwpx_body(buf), url
+
+
 def fetch_koreakr_article(url: str, default_type: str) -> Optional[Dict[str, Any]]:
     """Fetch a single press release or policy news detail page from korea.kr."""
+    if default_type == "press_release" and not re.fullmatch(
+            r"https://www\.korea\.kr/briefing/pressReleaseView\.do\?newsId=\d+", url):
+        return None
     m_id = re.search(r"newsId=(\d+)", url)
     news_id = m_id.group(1) if m_id else ""
     if not news_id:
         return None
     for attempt in range(3):
         try:
-            r = requests.get(url, headers=HEADERS, timeout=15)
+            r = requests.get(url, headers=HEADERS, timeout=15, allow_redirects=default_type != "press_release")
             if r.status_code != 200:
                 time.sleep(0.4)
                 continue
@@ -116,6 +179,13 @@ def fetch_koreakr_article(url: str, default_type: str) -> Optional[Dict[str, Any
                     if dept in body_text[:600]:
                         ministry = dept
                         break
+            source = {}
+            if default_type == "press_release" and _REPRINT.fullmatch("".join(body_text.split())):
+                page_text = body_text
+                body_text, attachment_url = _press_attachment(soup, url)
+                if len(body_text) < 100:
+                    return None  # Do not overwrite an existing full document with a reprint notice.
+                source = {"attachment_url": attachment_url, "page_text": page_text}
             paras = [p.strip() for p in body_text.split("\n\n") if len(p.strip()) >= 8]
             return {
                 "doc_id": f"koreakr_{default_type}_{news_id}",
@@ -126,11 +196,30 @@ def fetch_koreakr_article(url: str, default_type: str) -> Optional[Dict[str, Any
                 "published_date": dt,
                 "url": f"https://www.korea.kr/{'briefing/pressReleaseView.do' if default_type == 'press_release' else 'news/policyNewsView.do'}?newsId={news_id}",
                 "summary": "\n".join(paras[:4])[:800],
-                "full_text": "\n\n".join(paras[:15]),
+                "full_text": body_text if source else "\n\n".join(paras[:15]),
+                **source,
             }
         except Exception:
             time.sleep(0.4 * (attempt + 1))
     return None
+
+
+def recover_press_release(item: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+    """Read-only retry. Do not replace an existing original or change the identity of a record."""
+    url = item.get("url") or ""
+    if (item.get("doc_type") != "press_release"
+            or not re.fullmatch(r"https://www\.korea\.kr/briefing/pressReleaseView\.do\?newsId=\d+", url)
+            or not _REPRINT.fullmatch("".join((item.get("full_text") or "").split()))):
+        return None
+    fresh = fetch_koreakr_article(url, "press_release")
+    if not fresh or not fresh.get("attachment_url"):
+        return None
+    if any(item.get(key) != fresh[key] for key in ("url", "doc_id", "news_id", "published_date")):
+        return None
+    if "".join((item.get("title") or "").split()) != "".join(fresh["title"].split()):
+        return None
+    return {**item, "page_text": item["full_text"], "full_text": fresh["full_text"],
+            "summary": fresh["summary"], "attachment_url": fresh["attachment_url"]}
 
 
 def collect_ministry_followup_docs() -> int:
@@ -267,5 +356,43 @@ def collect_ministry_followup_docs() -> int:
     return len(docs_out)
 
 
+def recover_press_releases(items, *, limit=10, after_id=0, urls=None):
+    """One sequential, bounded retry batch. No file writes. Resume by passing the last attempted news ID."""
+    if not 1 <= limit <= 100 or after_id < 0:
+        raise ValueError("limit must be 1..100 and after_id must be nonnegative")
+    selected = {str(url).strip() for url in urls} if urls is not None else None
+    pending = {int(d["news_id"]): d for d in items if d.get("doc_type") == "press_release"
+               and str(d.get("news_id", "")).isdigit() and int(d["news_id"]) > after_id
+               and (selected is None or d.get("url") in selected)
+               and _REPRINT.fullmatch("".join((d.get("full_text") or "").split()))}
+    ids = sorted(pending)[:limit]
+    recovered = []
+    for news_id in ids:
+        result = recover_press_release(pending[news_id])
+        if result:
+            recovered.append(result)
+    return {"last_attempted_id": ids[-1] if ids else after_id, "attempted": len(ids), "documents": recovered}
+
+
+def _main():
+    import argparse
+
+    parser = argparse.ArgumentParser(description="Collect new policy documents or preview recovered HWPX texts.")
+    parser.add_argument("--recover-press", action="store_true", help="Read-only HWPX retry; prints JSON, no raw writes")
+    parser.add_argument("--urls", type=Path, help="Optional UTF-8 file containing one official article URL per line")
+    parser.add_argument("--after-id", type=int, default=0, help="Resume after the last_attempted_id")
+    parser.add_argument("--limit", type=int, default=10, help="Maximum retry batch size (1..100)")
+    args = parser.parse_args()
+    if args.recover_press:
+        old = json.loads((RAW_DIR / "ministry_followup_docs.json").read_text(encoding="utf-8"))
+        urls = args.urls.read_text(encoding="utf-8-sig").splitlines() if args.urls else None
+        print(json.dumps(recover_press_releases(old, urls=urls, limit=args.limit, after_id=args.after_id),
+                         ensure_ascii=False))
+    elif args.urls is not None or args.after_id or args.limit != 10:
+        parser.error("--urls, --after-id and --limit require --recover-press")
+    else:
+        collect_ministry_followup_docs()
+
+
 if __name__ == "__main__":
-    collect_ministry_followup_docs()
+    _main()

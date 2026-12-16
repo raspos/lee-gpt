@@ -459,7 +459,9 @@ export const CORE_TOPIC_BY_SLUG: Record<string, TopicDefinition> = Object.fromEn
  * 등록된 12대 핵심 주제, conceptLexicon 등록 개념, 또는 사용자 자유 입력에서 TopicDefinition을 찾거나 생성한다.
  */
 export function resolveTopicDefinition(slugOrQuery: string): TopicDefinition {
-  const raw = decodeURIComponent(slugOrQuery || '').trim();
+  let raw = (slugOrQuery || '').trim();
+  // 주소와 '기준금리 3%'처럼 %가 포함된 실제 검색어를 모두 받는다.
+  try { raw = decodeURIComponent(raw); } catch { /* 사용자 입력을 그대로 보존 */ }
   const normalized = raw.replace(/\s+/g, ' ');
   const compact = normalized.replace(/\s/g, '').toLowerCase();
 
@@ -531,46 +533,58 @@ export function resolveTopicDefinition(slugOrQuery: string): TopicDefinition {
   };
 }
 
-const QUESTION_PATTERN =
-  /[?？]|(했나요|인가요|일까요|하나요|있나요|없나요|됐나요|되었나요|보나요|말했|뭐라고|무엇|어떻게|어디|언제|얼마|왜|달라졌|바뀌었|시행됐|이행됐|비교해|보여줘|알려줘|정리해|요약해|분석해|설명해|찾아줘|세\s*줄|표로|빈도는|많이\s*언급|가장\s*많|주간\s*브리핑|함께\s*언급|중\s*더)/;
+// 물음표·띄어쓰기가 없어도 기간이나 행동을 묻는 문장을 주제명으로 사용하지 않는다.
+const QUESTION_CUES = [
+  /[?？]|뭐|무엇|어떻|어떤|어때|어땠|어디|언제|얼마|누가|누구|무슨|몇\s*(?:번|건|회|개|차례|명|월|일)|(?:^|\s)왜(?:\s|$)/,
+  /(?:했|하셨|됐|되었|있었|없었|바뀌었|달라졌|말한|언급한|얘기한|한다고|한\s*적|에\s*대해|에\s*관해|에\s*대한)/,
+  /(?:줘|주세요|줄래|주실래요|부탁|궁금|알려|보여|찾아|들려|있어|없어|있나|없나|맞아|인가|일까|하나|나요|까요|는지|할까|해봐|해라|해요|봐|좀)(?:요)?[.!…]*$/,
+  /(?:세\s*줄|표로|가장\s*많|더\s*많|많이\s*언급|주간\s*브리핑|함께\s*언급|좁히면|구체적으로|자세히)/,
+  /(?:발언|말씀|언급|얘기|이야기|한\s*말|입장|전문|출처|원문|근거|횟수|빈도|요약|정리|비교|분석|검색|설명|진행\s*상황|이행\s*여부)(?:\s*(?:내용|목록|기록|시점|보기|부탁|좀|만|도|은|는|을|를|해))*[.!…]*$/,
+  /(?:^|\s)(?:최근|최신|요즘|지난|금주|이번\s*(?:주|달)|어제|오늘|작년|올해|취임\s*(?:후|이후|초기)|20\d{2}년|\d{1,2}월)/,
+  /(?:^|\s)(?:그\s*중|그럼|그때|그\s*뒤|그\s*이후|이전|과거|예전|앞서|방금|다시|계속|추가로|공식\s*자료만)/,
+  /[가-힣A-Za-z0-9]{2,}(?:은|는|에는|에선|에서는|관련|관련해서|은요|는요)[.!…]*$/,
+];
+
+function isQuestion(text: string): boolean {
+  return QUESTION_CUES.some(cue => cue.test(text));
+}
 
 export function isShortKeyword(raw: string): boolean {
   const token = raw.trim();
-  return /^[가-힣]{2}$/u.test(token) && !QUESTION_PATTERN.test(token) &&
-    !/^(최근|최신|이전|다음|과거|처음|최초|오늘|어제|그때|그중|이것|그것|그거|요약|비교|분석|변화|근거|출처|원문|사례|추가|계속|다시|전체|관련|당시|이후|그전|이유|결과|현재|기한|진행|올해|작년|내년)$/.test(token);
+  return /^[가-힣]{2}$/u.test(token) && !isQuestion(token) &&
+    !/^(다음|처음|최초|이것|그것|그거|변화|사례|추가|전체|관련|당시|이후|그전|이유|결과|현재|기한|진행|내년)$/.test(token);
+}
+
+// '주제 분석'은 화면 이동 명령이다. '부동산 분석해줘' 등 일반 요청은 대화에서 답한다.
+export function requestedTopic(raw: string): TopicDefinition | undefined {
+  const text = raw.trim().replace(/\s+/g, ' ');
+  const title = text.match(/^주제\s*분석(?:\s*[:：]\s*|\s+)(.+)$/)?.[1]
+    ?? text.match(/^(.+?)(?:에 대한|에 대해|을|를)?\s*주제\s*분석(?:\s*(?:해|보여|열어|보기)(?:\s*(?:줘|주세요|줘요))?)?[?？.!]*$/)?.[1];
+  return title?.trim() ? resolveTopicDefinition(title.trim()) : undefined;
 }
 
 export function classifyMainInput(raw: string): { mode: 'topic'; topic: TopicDefinition } | { mode: 'ask'; query: string } {
   const trimmed = raw.trim().replace(/\s+/g, ' ');
   if (!trimmed) return { mode: 'ask', query: '' };
 
-  if (QUESTION_PATTERN.test(trimmed)) {
-    return { mode: 'ask', query: trimmed };
-  }
+  const explicit = requestedTopic(trimmed);
+  if (explicit) return { mode: 'topic', topic: explicit };
+  if (isQuestion(trimmed)) return { mode: 'ask', query: trimmed };
 
-  const compact = trimmed.replace(/\s/g, '').toLowerCase();
-  const coreHit = CORE_TOPICS.find(
-    (t) =>
-      t.slug === compact ||
-      t.title.replace(/\s/g, '').toLowerCase() === compact ||
-      t.shortLabel.replace(/\s/g, '').toLowerCase() === compact ||
-      t.aliases.some((a) => a.replace(/\s/g, '').toLowerCase() === compact)
-  );
-  if (coreHit) return { mode: 'topic', topic: coreHit };
-
-  const conceptHit = CONCEPTS.find(
-    (c) =>
-      c.label.replace(/\s/g, '').toLowerCase() === compact ||
-      new RegExp(`^(?:${c.triggers.source})$`, c.triggers.flags.replace('g', '')).test(trimmed)
-  );
-  if (conceptHit) return { mode: 'topic', topic: resolveTopicDefinition(trimmed) };
-
+  const topic = resolveTopicDefinition(trimmed);
   const words = trimmed.split(/\s+/);
-  if (words.length <= 3 && trimmed.length <= 18) {
-    return { mode: 'topic', topic: resolveTopicDefinition(trimmed) };
+  if (!topic.isCustom || (words.length <= 3 && trimmed.length <= 18)) {
+    return { mode: 'topic', topic };
   }
-
   return { mode: 'ask', query: trimmed };
+}
+
+// 별도 질문에서 직전 화면의 주제를 강제로 추가하면 새 검색어가 누락된다.
+// 주제 안에서 범위를 좁히거나 앞선 발언을 가리킬 때만 첫 질문에 주제명을 보완한다.
+export function topicQuestion(query: string, topic: Pick<TopicDefinition, 'title' | 'shortLabel'>): string {
+  if (query.includes(topic.shortLabel) || query.includes(topic.title)) return query;
+  const contextual = /^(?:그\s*중|그\s*때|이\s*주제|해당\s*발언|이전\s*발언|앞서|근거|원문|출처|자세히|더\s*자세히)|(?:으?로\s*좁히|만\s*비교|중에서\s*고르)/;
+  return contextual.test(query) ? topic.shortLabel + ' ' + query : query;
 }
 
 export const ROLLING_TOPICS: { slug: string; label: string }[] = CORE_TOPICS.map((t) => ({

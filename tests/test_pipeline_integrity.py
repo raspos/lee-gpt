@@ -56,7 +56,9 @@ def test_policy_tracker_evidence_and_stages():
     assert summary["candidate_count"] == sum(p["task_status"] == "candidate" for p in rows)
     assert sum(p["direct_link"] for p in confirmed) == summary["followup_confirmed_count"]
     assert sum(p["unverified"] for p in confirmed) == summary["followup_unconfirmed_count"]
-    assert summary["followup_unconfirmed_count"] + summary["followup_confirmed_count"] == len(confirmed)
+    independent = sum(not p["direct_link"] and any(e.get("independently_verified") for e in p["events"])
+                      for p in confirmed)
+    assert summary["followup_unconfirmed_count"] + summary["followup_confirmed_count"] + independent == len(confirmed)
     assert summary["raw_directive_paragraphs"] - summary["excluded_directive_paragraphs"] == len(
         {d["paragraph_id"] for p in rows for d in p["directives"]})
     assert all(p["direct_link"] == any(x["explicit_citation"] for x in p["related_followup_docs"]) for p in rows)
