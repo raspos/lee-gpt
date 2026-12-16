@@ -8,6 +8,7 @@ import subprocess
 
 from tracker_directives import build_directive_tasks
 from tracker_followups import match_followups
+from tracker_review import apply_reviews
 
 HERE = Path(__file__).resolve().parent
 LEGACY = json.loads((HERE / "legacy_tracker_ids.json").read_text(encoding="utf-8"))
@@ -172,6 +173,7 @@ def make_tracker(docs, paragraphs, followups, as_of, attribution, briefings=None
     if {r["paragraph_id"] for t in tasks for r in t["directives"]} != eligible:
         raise ValueError("누락된 지시 문단이 있습니다.")
     restore_bookmarks(tasks)
+    outcomes = apply_reviews(tasks, docs, briefings)
     for task in tasks:
         enrich(task, raw, followups, as_of, briefings)
     tasks.sort(key=lambda t: (t["latest_directive_date"], t["policy_id"]), reverse=True)
@@ -184,6 +186,7 @@ def make_tracker(docs, paragraphs, followups, as_of, attribution, briefings=None
                                       for label, count in Counter(labels).most_common()]
     summary = {
         "total_tracked_policies": total,
+        "reviewed_count": sum(outcomes.values()), "review_outcomes": outcomes,
         "candidate_count": sum(t["task_status"] == "candidate" for t in tasks),
         "archived_count": sum(t["task_status"] == "archived" for t in tasks),
         "raw_directive_paragraphs": len(flagged), "excluded_directive_paragraphs": len(rejected),
@@ -206,7 +209,8 @@ def make_tracker(docs, paragraphs, followups, as_of, attribution, briefings=None
         "exclusion_reasons": [{"reason": k, "count": v} for k, v in sorted(reasons.items())],
         "coverage": {"from": available[0] if available else "", "to": available[-1] if available else "",
                      "description": f"수집한 정책브리핑·대통령실 등 후속 자료 {len(available):,}건을 지시 원문과 대조했습니다."},
-        "methodology_note": "대통령 발언에서 요청한 행동과 대상이 확인되는 경우를 과제로 묶습니다. "
+        "methodology_note": "검토 결과는 판정 당시의 발언, 화자와 출처가 일치할 때만 적용합니다. "
+                            "대통령 발언에서 요청한 행동과 대상이 확인되는 경우를 과제로 묶습니다. "
                             "같은 날 복수 출처는 반복 지시로 세지 않습니다. 한 문단에 다른 요청이 있으면 과제를 나눕니다. "
                             "공식 문서에 해당 지시를 명시한 근거가 있어야 직접 연결합니다. "
                             "자료에서 후속 조치를 확인하지 못한 경우에도 실제 미이행 여부는 알 수 없습니다.",

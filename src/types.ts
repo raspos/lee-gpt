@@ -112,6 +112,7 @@ export interface FollowupDoc {
 export interface TrackerDirective {
   directive_date?: string;
   target_evidence?: string;
+  speaker_evidence?: string;
   target_source_url?: string;
   paragraph_id: string;
   doc_id: string;
@@ -142,7 +143,9 @@ export interface TrackerEvent {
 }
 
 export interface TrackedPolicy {
-  task_status: 'confirmed' | 'candidate' | 'archived';
+  task_status: 'confirmed' | 'candidate' | 'archived' | 'held' | 'duplicate' | 'excluded' | 'additional';
+  review?: { outcome: 'confirmed' | 'held' | 'duplicate' | 'excluded'; note: string; source: string; link?: string };
+  split_from?: string;
   directives: TrackerDirective[];
   events: TrackerEvent[];
   aliases: string[];
@@ -186,6 +189,8 @@ export interface TrackerDataset {
   summary: {
     total_tracked_policies: number;
     candidate_count: number;
+    reviewed_count: number;
+    review_outcomes: Record<string, number>;
     raw_directive_paragraphs: number;
     excluded_directive_paragraphs: number;
     total_directive_paragraphs_in_corpus: number;

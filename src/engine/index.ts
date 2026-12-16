@@ -19,7 +19,7 @@ import { collectAnalysis, analysisScope } from './analysisEvidence';
 import { createTools, toolAnswer } from './tools';
 import { validatePlan, type AnalysisPlan } from './analysisPlan';
 import { buildSegments, type SegmentRecord } from './eventBuilder';
-import { resolveTopicDefinition } from './topicCatalog';
+import { isShortKeyword, resolveTopicDefinition } from './topicCatalog';
 import { buildTopicAnalysisReport, type TopicAnalysisReport } from './topicAnalysis';
 
 export interface EngineData {
@@ -65,10 +65,16 @@ export function createEngine(data: EngineData): Engine {
   };
 
   const run = (query: string, prev?: ConversationContextState | null, withFollowUps = true, allowMulti = true): ComposedAnswer => {
-    const advanced = advancedAnswer(query, prev, allowMulti);
+    const literal = isShortKeyword(query) && resolveTopicDefinition(query).isCustom;
+    const advanced = !literal && advancedAnswer(query, prev, allowMulti);
     if (advanced) return advanced;
-    const rewritten = expandNaturalQuery(query);
-    const plan = planQuery(rewritten, index.maxDate, prev);
+    const rewritten = literal ? query : expandNaturalQuery(query);
+    const plan = planQuery(rewritten, index.maxDate, literal ? null : prev);
+    if (literal) {
+      plan.concepts = [];
+      plan.focusTerms = {};
+      plan.residualTerms = [query.trim()];
+    }
     let scored = plan.needsTopic ? [] : scoreEvidence(index, plan);
     const periodMatches = scored;
     if (plan.excludeEvidenceIds?.length) {

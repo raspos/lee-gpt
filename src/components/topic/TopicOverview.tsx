@@ -17,7 +17,7 @@ export function TopicOverview({ report, onOpenDocument, onBackHome }: {
   const [directive, setDirective] = useState(false);
   const [direct, setDirect] = useState(false);
   const [month, setMonth] = useState('');
-  const [mode, setMode] = useState<ListMode>('closed');
+  const [mode, setMode] = useState<ListMode>(report.isCustom ? 'all' : 'closed');
   const [oldest, setOldest] = useState(false);
   useEffect(() => {
     if (!share) return;

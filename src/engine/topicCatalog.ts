@@ -480,7 +480,9 @@ export function resolveTopicDefinition(slugOrQuery: string): TopicDefinition {
       c.label.replace(/\s/g, '').toLowerCase() === compact ||
       (normalized.length >= 2 && new RegExp(`^(?:${c.triggers.source})$`, c.triggers.flags.replace('g', '')).test(normalized))
   );
-  if (byConcept) {
+  // 짧은 검색어가 더 넓은 분류를 찾는 단서일 뿐이면 원래 표현을 보존한다.
+  // 예를 들어 '수능'과 '시험 공정성'은 결과 범위가 다르다.
+  if (byConcept && (!isShortKeyword(normalized) || byConcept.label.replace(/\s/g, '') === compact)) {
     return {
       slug: byConcept.id.replace(/_/g, '-'),
       title: byConcept.label,
@@ -532,6 +534,12 @@ export function resolveTopicDefinition(slugOrQuery: string): TopicDefinition {
 const QUESTION_PATTERN =
   /[?？]|(했나요|인가요|일까요|하나요|있나요|없나요|됐나요|되었나요|보나요|말했|뭐라고|무엇|어떻게|어디|언제|얼마|왜|달라졌|바뀌었|시행됐|이행됐|비교해|보여줘|알려줘|정리해|요약해|분석해|설명해|찾아줘|세\s*줄|표로|빈도는|많이\s*언급|가장\s*많|주간\s*브리핑|함께\s*언급|중\s*더)/;
 
+export function isShortKeyword(raw: string): boolean {
+  const token = raw.trim();
+  return /^[가-힣]{2}$/u.test(token) && !QUESTION_PATTERN.test(token) &&
+    !/^(최근|최신|이전|다음|과거|처음|최초|오늘|어제|그때|그중|이것|그것|그거|요약|비교|분석|변화|근거|출처|원문|사례|추가|계속|다시|전체|관련|당시|이후|그전|이유|결과|현재|기한|진행|올해|작년|내년)$/.test(token);
+}
+
 export function classifyMainInput(raw: string): { mode: 'topic'; topic: TopicDefinition } | { mode: 'ask'; query: string } {
   const trimmed = raw.trim().replace(/\s+/g, ' ');
   if (!trimmed) return { mode: 'ask', query: '' };
@@ -555,7 +563,7 @@ export function classifyMainInput(raw: string): { mode: 'topic'; topic: TopicDef
       c.label.replace(/\s/g, '').toLowerCase() === compact ||
       new RegExp(`^(?:${c.triggers.source})$`, c.triggers.flags.replace('g', '')).test(trimmed)
   );
-  if (conceptHit) return { mode: 'topic', topic: resolveTopicDefinition(conceptHit.id) };
+  if (conceptHit) return { mode: 'topic', topic: resolveTopicDefinition(trimmed) };
 
   const words = trimmed.split(/\s+/);
   if (words.length <= 3 && trimmed.length <= 18) {

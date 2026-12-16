@@ -1,8 +1,9 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { ComposedAnswer, ConversationContextState } from '../../engine/types';
 import { buildStreamUnits, visibility } from '../../engine/streamPlan';
 import { answerText, queryHash, scopeLabel, snapshotHash } from '../../engine/shareAnswer';
-import { StreamStatus, useStreamingResponse } from '../../hooks/useStreamingResponse';
+import { measureLines } from '../../hooks/answerLines';
+import { prefersReducedMotion, StreamStatus, useStreamingResponse } from '../../hooks/useStreamingResponse';
 import { AnswerRenderer, ViewTarget } from './AnswerRenderer';
 import { SourceDrawer } from './SourceDrawer';
 
@@ -57,12 +58,18 @@ export const AnswerTurn: React.FC<Props> = ({
   onProgress,
 }) => {
   const answer = turn.answer;
-  const units = useMemo(() => {
-    if (!answer) return null;
-    const mobile = typeof window !== 'undefined' && window.matchMedia('(max-width: 767px), (max-width: 1024px) and (pointer: coarse)').matches;
-    return mobile ? buildStreamUnits(answer.blocks, 12000, true) : buildStreamUnits(answer.blocks);
-  }, [answer]);
-  const { shown, status, stop, finish } = useStreamingResponse(units, `${turn.id}-${turn.runKey}`, turn.instant);
+  const output = useRef<HTMLDivElement>(null);
+  const key = `${turn.id}-${turn.runKey}`;
+  const instant = turn.instant || !isLast;
+  const [plan, setPlan] = useState<{ key: string; units: ReturnType<typeof buildStreamUnits> }>();
+  const units = answer && plan?.key === key ? plan.units : null;
+  useLayoutEffect(() => {
+    if (!answer || !output.current || units) return;
+    const lines = instant || prefersReducedMotion() ? undefined : measureLines(output.current, answer.blocks);
+    const mobile = output.current.clientWidth < 550;
+    setPlan({ key, units: buildStreamUnits(answer.blocks, mobile ? 8500 : 6200, mobile, lines) });
+  }, [answer, key, instant, units]);
+  const { shown, status, stop, finish } = useStreamingResponse(units, key, instant);
   const [activeCite, setActiveCite] = useState<number | null>(null);
   const [sourcesOpen, setSourcesOpen] = useState(false);
   const [copied, setCopied] = useState<'' | 'answer' | 'link' | 'query'>('');
@@ -82,7 +89,8 @@ export const AnswerTurn: React.FC<Props> = ({
     onProgress();
   }, [shown, onProgress]);
 
-  const vis = useMemo(() => (units && answer ? visibility(units, shown, answer.blocks.length) : []), [units, shown, answer]);
+  const vis = useMemo(() => (units && answer ? visibility(units, shown, answer.blocks.length)
+    : answer?.blocks.map(() => ({ visible: true, end: -1 })) ?? []), [units, shown, answer]);
   const done = status === 'done';
   const stopped = status === 'stopped';
 
@@ -126,7 +134,7 @@ export const AnswerTurn: React.FC<Props> = ({
         <div className="max-w-[85%] rounded-[20px] bg-[#F4F4F4] px-4 py-2.5 text-[15.5px] leading-relaxed text-[#171717] break-words">{turn.query}</div>
       </div>
 
-      <div className="min-h-[28px]" aria-live="polite">
+      <div className="min-h-[28px]" aria-live="polite" aria-busy={status === 'streaming'}>
         {answer?.scope && <p className="text-xs leading-5 text-[#666]">{scopeLabel(answer.topicLabel, answer.scope)}</p>}
         {turn.status === 'pending' && (
           <div className="flex items-center gap-2 text-[15px] text-[#737373] py-1">
@@ -148,16 +156,23 @@ export const AnswerTurn: React.FC<Props> = ({
           </p>
         )}
         {answer && (
-          <AnswerRenderer
-            blocks={answer.blocks}
-            vis={vis}
-            streaming={status === 'streaming'}
-            citations={answer.citations}
-            activeCite={activeCite}
-            onCite={(n) => setActiveCite((c) => (c === n ? null : n))}
-            onOpenDocument={onOpenDocument}
-            onNavigate={onNavigate}
-          />
+          <div ref={output} data-answer-progress={status} aria-hidden={!units} className={units ? undefined : 'invisible'}>
+            <AnswerRenderer
+              blocks={answer.blocks}
+              vis={vis}
+              streaming={status === 'streaming'}
+              citations={answer.citations}
+              activeCite={activeCite}
+              onCite={(n) => setActiveCite((c) => (c === n ? null : n))}
+              onOpenDocument={onOpenDocument}
+              onNavigate={onNavigate}
+            />
+          </div>
+        )}
+        {answer && status === 'streaming' && (
+          <button type="button" onClick={finish} className="text-[13px] text-[#666] underline underline-offset-2 py-2">
+            전체 답변 바로 보기
+          </button>
         )}
         {answer && stopped && (
           <div className="mt-2 flex items-center gap-3 text-[13px] text-[#737373]">

@@ -142,7 +142,6 @@ export const AnswerRenderer: React.FC<Props> = ({ blocks, vis, streaming, citati
                   {complete && <div className="text-[12px] text-[#737373] leading-snug">{b.meta}</div>}
                 </blockquote>
                 {complete && citeCard(b.cite)}
-                {isTail && complete && <Cursor />}
               </div>
             );
           }
@@ -166,9 +165,9 @@ export const AnswerRenderer: React.FC<Props> = ({ blocks, vis, streaming, citati
           case 'bullet_list':
             return (
               <ul key={i} className="my-3 list-disc pl-5 space-y-1 lee-fade-in">
-                {b.items.map((it, k) => {
+                {b.items.slice(0, v.end < 0 ? undefined : v.end).map((it, k) => {
                   const parts = inlineParts(it);
-                  return <li key={k}>{inline(parts)}{activeCard(parts)}</li>;
+                  return <li key={k} className="lee-fade-in">{inline(parts)}{activeCard(parts)}</li>;
                 })}
               </ul>
             );
@@ -188,8 +187,8 @@ export const AnswerRenderer: React.FC<Props> = ({ blocks, vis, streaming, citati
                       </tr>
                     </thead>
                     <tbody>
-                      {b.rows.map((r, ri) => (
-                        <tr key={ri} className="align-top">
+                      {b.rows.slice(0, v.end < 0 ? undefined : v.end).map((r, ri) => (
+                        <tr key={ri} className="align-top lee-fade-in">
                           {r.map((cell, ci) => (
                             <td key={ci} className={`border-b border-[#F0F0F0] py-2 pr-3 ${ci < b.columns.length - 1 ? 'whitespace-nowrap' : ''}`}>
                               {cell}
@@ -200,7 +199,7 @@ export const AnswerRenderer: React.FC<Props> = ({ blocks, vis, streaming, citati
                     </tbody>
                   </table>
                 </div>
-                {b.note && <div className="mt-1.5 text-[12px] text-[#737373]">{b.note}</div>}
+                {b.note && (v.end < 0 || v.end >= b.rows.length) && <div className="mt-1.5 text-[12px] text-[#737373]">{b.note}</div>}
               </figure>
             );
           case 'chart':

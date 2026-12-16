@@ -60,6 +60,22 @@ it('자리별 발언 수와 순위는 대표 인용 후보가 아닌 전체 발�
 });
 
 describe('이재명GPT 3.0 주제 탐색 및 입력 분류', () => {
+  it.each(['금리', '야당', '수능'])('새 주제와 대화 양쪽에서 짧은 검색어 그대로 찾기 (%s)', (term) => {
+    const hit = classifyMainInput(term);
+    expect(hit.mode).toBe('topic');
+    if (hit.mode !== 'topic') return;
+    const report = engine.topicReport(hit.topic.slug);
+    expect(report.title).toBe(term);
+    expect(report.timeline.length).toBeGreaterThan(0);
+    expect(report.stats.remarkCount).toBe(report.timeline.length);
+    expect(report.timeline.every(item => item.text.includes(term))).toBe(true);
+    for (const prior of [null, engine.answer('부동산에 대해 뭐라고 했어?').context]) {
+      const answer = engine.answer(term, prior);
+      expect(answer.citations.length).toBeGreaterThan(0);
+      expect(answer.citations.every(c => c.excerpt.includes(term))).toBe(true);
+    }
+  }, 30000);
+
   it('단일 주제어 입력 시 해당 주제 분석 페이지로 라우팅된다', () => {
     const r1 = classifyMainInput('부동산');
     expect(r1.mode).toBe('topic');

@@ -18,6 +18,7 @@ def check(browser, url):
         "paragraphs": (paragraphs, "total_directive_paragraphs_in_corpus"),
         "confirmed": (policies, "total_tracked_policies"),
         "direct": ([p for p in policies if p["direct_link"]], "followup_confirmed_count"),
+        "reviewed": ([p for p in all_rows if p.get("review")], "reviewed_count"),
         "candidate": ([p for p in all_rows if p["task_status"] == "candidate"], "candidate_count"),
         "unverified": ([p for p in policies if p["unverified"]], "followup_unconfirmed_count"),
     }
@@ -52,6 +53,19 @@ def check(browser, url):
         check_list(rows, "paragraph_id" if key == "paragraphs" else "policy_id")
     print("PASS tracker evidence counts", {k: len(v[0]) for k, v in groups.items()}, flush=True)
 
+    root.locator('[data-tracker-view="reviewed"]').click()
+    for state, n in summary["review_outcomes"].items():
+        by_outcome = [p for p in all_rows if p.get("review", {}).get("outcome") == state]
+        assert n == len(by_outcome)
+        root.locator(f'[data-review="{state}"]').click()
+        check_list(by_outcome)
+        root.locator("[data-policy-id]").first.click()
+        expect(root.locator("h1")).to_have_text(by_outcome[0]["title"])
+        expect(root).to_contain_text(by_outcome[0]["directives"][0]["text"][:25])
+        check_width()
+        root.get_by_role("button", name="목록으로").first.click()
+        check_list(by_outcome)
+    print("PASS decisions", summary["review_outcomes"], flush=True)
     root.locator('[data-tracker-view="confirmed"]').click()
     age = root.get_by_label("후속 조치 미확인 기간")
     for days in (30, 60, 90):

@@ -24,7 +24,7 @@ import { aiAvailable, aiToolAnswer } from './aiClient';
 import { isBreakdown, policyRankingOf } from './engine/policyBreakdown';
 import { isMetricFollowup } from './engine/metricFollowup';
 import { isPeriodComparison, comparisonRefinement } from './engine/comparisonContext';
-import { classifyMainInput, resolveTopicDefinition } from './engine/topicCatalog';
+import { classifyMainInput, isShortKeyword, resolveTopicDefinition } from './engine/topicCatalog';
 import type { TopicAnalysisReport, TopicReportIndex } from './engine/topicAnalysis';
 import type { TaxonomyConfig } from './searchEngine';
 import {
@@ -77,6 +77,7 @@ export const App: React.FC = () => {
   const topicTurnsRef = useRef<Turn[]>([]);
   topicTurnsRef.current = topicTurns;
   const topicReportRef = useRef<TopicAnalysisReport | null>(null);
+  const topicRequest = useRef(0);
   topicReportRef.current = topicReport;
 
   const changeSearchMode = async (mode: 'basic' | 'ai') => {
@@ -309,17 +310,21 @@ export const App: React.FC = () => {
   const openTopic = useCallback(
     async (slugOrQuery: string, opts?: { skipHash?: boolean }) => {
       const def = resolveTopicDefinition(slugOrQuery);
+      const requestId = ++topicRequest.current;
       controls.current.forEach((c) => c.finish());
       if (window.innerWidth < 1024) setSidebarOpen(false);
       setView('TOPIC');
       setActiveTopicSlug(def.slug);
       setTopicTurns([]);
       setTopicError('');
+      setTopicReport(null);
+      setTopicLoading(true);
       setInput('');
       if (!opts?.skipHash) setHashSilently(`/topic/${def.slug}`);
       document.title = `${def.title} — 이재명GPT`;
 
-      const idx = await loadTopicIndex();
+      const idx = def.isCustom ? null : await loadTopicIndex();
+      if (requestId !== topicRequest.current) return;
       const prebuilt = idx?.topics?.[def.slug];
       if (prebuilt) {
         setTopicReport(prebuilt);
@@ -328,9 +333,8 @@ export const App: React.FC = () => {
       }
 
       // 사전 생성 목록에 없는 자유 입력 주제: Web Worker에서 실시간 5대 분석 생성
-      setTopicReport(null);
-      setTopicLoading(true);
       const { report, error } = await buildTopicInWorker(def.isCustom ? def.title : def.slug);
+      if (requestId !== topicRequest.current) return;
       setTopicLoading(false);
       if (report) {
         setTopicReport(report);
@@ -502,7 +506,7 @@ export const App: React.FC = () => {
       if (
         !analysisSection &&
         classified.mode === 'topic' &&
-        !classified.topic.isCustom &&
+        (!classified.topic.isCustom || isShortKeyword(query)) &&
         rep &&
         classified.topic.slug !== rep.slug &&
         !rep.conceptIds.some((id) => classified.topic.conceptIds.includes(id))

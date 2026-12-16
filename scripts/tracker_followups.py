@@ -185,7 +185,7 @@ def _originals(task, paragraphs):
 
 
 def _matches(docs, task, paragraphs, as_of, limit):
-    if task.get("task_status") in ("candidate", "archived") or not docs:
+    if task.get("task_status", "confirmed") != "confirmed" or not docs:
         return []
     titles, bodies, pairs, causal = _index(tuple(
         (d.get("title") or "", d.get("full_text") or "", d.get("url")) for d in docs))
@@ -378,7 +378,7 @@ def match_followups(task, followup_docs, paragraphs, as_of, docs=None):
     """Build independently dated, auditable events. Only linked actions can complete a directive."""
     if not _date(as_of):
         raise ValueError("as_of must be an ISO date")
-    if task.get("task_status") in ("candidate", "archived"):
+    if task.get("task_status", "confirmed") != "confirmed":
         return {"documents": [], "events": [], "checked_at": as_of}
     matched = _matches(followup_docs, task, paragraphs, as_of, None)
     urls = {r["url"] for r in matched if r["explicit_citation"]}

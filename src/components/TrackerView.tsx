@@ -15,14 +15,19 @@ const labels = {
   confirmed: '추적 과제',
   direct: '직접 연결 확인',
   unverified: '후속 조치 미확인',
-  candidate: '검토 후보',
+  candidate: '검토 대기',
+  reviewed: '검토 결과',
+  excluded: '지시 아님',
+  held: '근거 부족',
+  duplicate: '중복 기록',
+  additional: '추가 지시',
   archived: '이전 기록',
 };
-type View = keyof typeof labels;
+type View = Exclude<keyof typeof labels, 'excluded' | 'held' | 'duplicate' | 'additional'>;
 const count = (n: number) => n.toLocaleString('ko-KR') + '건';
 const date = (s: string) => s ? s.replace(/-/g, '.') : '미확인';
 const unique = (entries: string[]) => [...new Set(entries.filter(Boolean))].sort((a, b) => a.localeCompare(b, 'ko'));
-const defaults = { query: '', days: '', ministry: '', category: '', stage: '', flag: '' };
+const defaults = { outcome: '', query: '', days: '', ministry: '', category: '', stage: '', flag: '' };
 const filters = [
   ['repeat', '반복 지시', (p: TrackedPolicy) => p.repeat_directive_count > 1],
   ['overdue', '명시 기한 경과', (p: TrackedPolicy) => p.overdue],
@@ -44,6 +49,7 @@ function Directive({ row, open }: { row: TrackerDirective; open: (id: string) =>
       {row.target && <span>지시 대상 · {row.target}</span>}
       {row.action && <span>요청 사항 · {row.action}</span>}
     </p>}
+    {row.speaker_evidence && <blockquote>화자 확인 · {row.speaker_evidence} <Source url={row.url} label="브리핑 원문" /></blockquote>}
     {row.target_evidence && <blockquote>{row.target_evidence} <Source url={row.target_source_url} label="지시 대상 근거" /></blockquote>}
     {row.deadline && <p className="pt-muted">명시 기한 · {date(row.deadline)} {row.deadline_text}</p>}
     {row.reason && <p className="pt-muted">{row.reason}</p>}
@@ -55,7 +61,9 @@ function Directive({ row, open }: { row: TrackerDirective; open: (id: string) =>
   </>;
 }
 
-function PolicyDetail({ policy: p, coverage, open, back }: {
+function PolicyDetail({ policy: p, coverage, open, back, related, select }: {
+  related: TrackedPolicy[];
+  select: (id: string) => void;
   policy: TrackedPolicy; coverage: TrackerDataset['coverage']; open: (id: string) => void; back: () => void;
 }) {
   const confirmed = p.task_status === 'confirmed';
@@ -70,9 +78,16 @@ function PolicyDetail({ policy: p, coverage, open, back }: {
     <button type="button" className="pt-back" onClick={back}><ArrowLeft size={17} aria-hidden /> 목록으로</button>
     <div className="pt-meta">{labels[p.task_status]} · {p.policy_major}</div>
     <h1>{p.title}</h1>
-    {!confirmed && <p className="pt-warning">추적 과제 집계에서 제외한 {labels[p.task_status]}입니다.</p>}
-    {p.verification_reason && !(confirmed && p.unverified) && <p>{p.verification_reason}</p>}
-    <dl className="pt-info">
+    {!confirmed && <p className="pt-warning">{p.review
+      ? '이 기록은 별도 추적 과제로 집계하지 않습니다.'
+      : '추적 과제 집계에서 제외한 ' + labels[p.task_status] + '입니다.'}</p>}
+    {related.length > 0 && <div className="pt-links">
+      {related.map(t => <button type="button" key={t.policy_id} onClick={() => select(t.policy_id)}>
+        {labels[t.task_status]} · {t.title} <ChevronRight size={16} aria-hidden />
+      </button>)}
+    </div>}
+    {p.verification_reason && (confirmed || !p.review) && !(confirmed && p.unverified) && <p>{p.verification_reason}</p>}
+    {confirmed && <dl className="pt-info">
       <div><dt>최초 지시일</dt><dd>{date(p.first_directive_date)}</dd></div>
       <div><dt>최근 지시일</dt><dd>{date(p.latest_directive_date)}</dd></div>
       <div><dt>마지막 자료 확인일</dt><dd>{date(p.last_verified_date)}</dd></div>
@@ -80,22 +95,22 @@ function PolicyDetail({ policy: p, coverage, open, back }: {
       <div><dt>명시 기한</dt><dd>{p.has_explicit_deadline ? (p.directives.find(d => d.deadline === p.target_deadline)?.deadline_text || date(p.target_deadline)) : '미확인'}
         {p.overdue && <span className="pt-warning"> · 명시 기한 경과</span>}</dd></div>
       <div><dt>최초 지시 후 경과</dt><dd>{p.first_directive_date ? p.elapsed_days_since_first_directive + '일' : '미확인'}</dd></div>
-    </dl>
-    <div className="pt-note">
+    </dl>}
+    {confirmed && <div className="pt-note">
       {confirmed && p.unverified && <strong>공개 자료에서 후속 조치 미확인</strong>}
       {confirmed && p.announced_not_implemented && <strong>발표 후 시행 미확인</strong>}
       <p>조회 범위 · {date(coverage.from)} ~ {date(coverage.to)}<br />{coverage.description}</p>
       <p>마지막 확인일 · {date(p.last_verified_date)}</p>
       {confirmed && p.unverified && <p>조회한 공개 자료에서 확인되지 않았으며, 미이행을 뜻하지 않습니다.</p>}
-    </div>
+    </div>}
     {records.length > 0 && <section>
-      <h2>지시와 관련 사건</h2>
-      <p className="pt-muted">날짜순으로 정리했습니다. 지시와 직접 연결된 자료는 근거 문장을 함께 표시합니다.</p>
+      <h2>{confirmed ? "지시와 관련 사건" : "검토한 원문"}</h2>
+      {confirmed && <p className="pt-muted">날짜순으로 정리했습니다. 지시와 직접 연결된 자료는 근거 문장을 함께 표시합니다.</p>}
       <ol className="pt-sequence">
         {records.map((record, i) => 'row' in record ?
           <li key={record.row.paragraph_id} data-record-date={record.date} data-directive={record.row.paragraph_id}>
             <div className="pt-meta"><time>{date(record.date)}</time><b>{confirmed ? '지시' : '검토 문단'}</b>
-              {record.row.speaker} · {record.row.kind}</div>
+              {confirmed && record.row.speaker + ' · '}{record.row.kind}</div>
             <h3>{record.row.title}</h3>
             <Directive row={record.row} open={open} />
           </li> :
@@ -179,6 +194,7 @@ export function TrackerView({ trackerData, selectedPolicyId, onSelectPolicyId, o
       confirmed,
       direct: confirmed.filter(p => p.direct_link),
       unverified: confirmed.filter(p => p.unverified),
+      reviewed: all.filter(p => !!p.review),
       candidate: all.filter(p => p.task_status === 'candidate'),
       archived: all.filter(p => p.task_status === 'archived'),
       paragraphs: [...byParagraph.values()].sort((a, b) => b.row.date.localeCompare(a.row.date)),
@@ -190,7 +206,10 @@ export function TrackerView({ trackerData, selectedPolicyId, onSelectPolicyId, o
   if (!coverage) return <p role="alert" className="p-8">새 추적 자료가 필요합니다. 페이지를 새로고침해 주세요.</p>;
   const back = () => onSelectPolicyId('');
   if (detail) return <div className="tracker-report pt-detail" ref={root}>
-    <PolicyDetail policy={detail} coverage={coverage} open={onOpenDocument} back={back} />
+    <PolicyDetail policy={detail} coverage={coverage} open={onOpenDocument} back={back}
+      select={onSelectPolicyId} related={trackerData.policies.filter(t =>
+        t.policy_id === detail.review?.link || t.policy_id === detail.split_from ||
+        t.split_from === detail.policy_id || (t.review?.link === detail.policy_id && t.task_status === 'duplicate'))} />
   </div>;
   if (selectedPolicyId) return <div className="tracker-report" ref={root}>
     <p role="alert">이 주소의 과제를 찾을 수 없습니다.</p><button type="button" onClick={back}>목록으로</button>
@@ -204,6 +223,7 @@ export function TrackerView({ trackerData, selectedPolicyId, onSelectPolicyId, o
   const matches = (text: string) => text.replace(/\s/g, '').toLowerCase().includes(needle);
   const predicate = filters.find(([id]) => filter.flag === id)?.[2];
   const policies = base.filter(p =>
+    (!filter.outcome || p.review?.outcome === filter.outcome) &&
     (!filter.days || (p.unverified && p.elapsed_days_since_first_directive >= Number(filter.days))) &&
     (!filter.ministry || p.ministries.includes(filter.ministry)) &&
     (!filter.category || p.policy_major === filter.category) &&
@@ -232,14 +252,14 @@ export function TrackerView({ trackerData, selectedPolicyId, onSelectPolicyId, o
       {metric('paragraphs')}{metric('confirmed')}{metric('direct')}
     </nav>
     <div className="pt-modes">
-      {metric('unverified')}{metric('candidate')}{!!groups.archived.length && metric('archived')}
+      {metric('unverified')}{metric('reviewed')}{metric('candidate')}{!!groups.archived.length && metric('archived')}
     </div>
     <details>
       <summary>집계 기준과 조회 범위</summary>
       <p>지시로 표시된 문단 {count(summary.raw_directive_paragraphs)} 중 {count(summary.excluded_directive_paragraphs)}을 제외하고
         {' '}{count(groups.paragraphs.length)}을 검토했습니다.</p>
       {!!exclusion_reasons?.length && <p>제외 사유 · {exclusion_reasons.map(r => r.reason + ' ' + count(r.count)).join(' · ')}</p>}
-      <p>같은 지시를 묶어 과제 하나로 셉니다. 검토 후보와 이전 기록은 추적 과제에서 제외합니다.</p>
+      <p>같은 지시를 묶어 과제 하나로 셉니다. 같은 문단 안에서도 지시 대상과 행동이 다르면 과제를 나눕니다. 검토 결과는 후보 단위로 셉니다. 근거 부족·지시 아님·중복 기록은 확정 과제에서 제외합니다.</p>
       <p>{coverage.description}</p>
       <p>{methodology_note}</p>
     </details>
@@ -255,6 +275,16 @@ export function TrackerView({ trackerData, selectedPolicyId, onSelectPolicyId, o
           placeholder={view === 'paragraphs' ? '지시 내용·제목 검색' : '과제명·담당 부처·지시 내용 검색'}
           onChange={e => setFilter({ ...filter, query: e.target.value })} />
       </div>
+      {view === 'reviewed' && <>
+        <p className="pt-muted">후보마다 원문과 판정 근거를 확인할 수 있습니다. 같은 과제에 추가된 지시도 각각 검토한 기록으로 셉니다.</p>
+        <div className="pt-modes" aria-label="검토 결과 필터">
+          {(['confirmed', 'held', 'excluded', 'duplicate'] as const).map(key =>
+            <button type="button" key={key} data-review={key} aria-pressed={filter.outcome === key}
+              onClick={() => setFilter({ ...filter, outcome: filter.outcome === key ? '' : key })}>
+              {key === 'confirmed' ? '지시 확인' : labels[key]} {count(summary.review_outcomes?.[key] ?? 0)}
+            </button>)}
+        </div>
+      </>}
       {isTask && <>
         <div className="pt-controls">
           <select aria-label="후속 조치 미확인 기간" value={filter.days}
@@ -277,7 +307,7 @@ export function TrackerView({ trackerData, selectedPolicyId, onSelectPolicyId, o
     <div className="pt-results">
       {!paragraphs.length && !policies.length && <p role="status">조건에 맞는 기록이 없습니다.</p>}
       {paragraphs.map(({ row, tasks }) => <article key={row.paragraph_id} data-paragraph-id={row.paragraph_id}>
-        <div className="pt-meta"><time>{date(row.date)}</time>{row.speaker} · {row.kind}</div>
+        <div className="pt-meta"><time>{date(row.date)}</time>{row.status === 'confirmed' && row.speaker + ' · '}{row.kind}</div>
         <h3>{row.title}</h3>
         <Directive row={row} open={onOpenDocument} />
         {tasks.map((policy, i) => <button key={policy.policy_id} type="button" id={'paragraph-' + row.paragraph_id + '-' + i}
@@ -287,10 +317,10 @@ export function TrackerView({ trackerData, selectedPolicyId, onSelectPolicyId, o
       {policies.map(p => <button type="button" key={p.policy_id} className="pt-result" data-policy-id={p.policy_id}
         id={'policy-' + p.policy_id} onClick={() => show(p.policy_id, 'policy-' + p.policy_id)}>
         <span>
-          <span className="pt-meta">{p.policy_major} · {p.ministries.join(' · ') || '담당 부처 미확인'}</span>
+          <span className="pt-meta">{view === 'reviewed' && <b>{labels[p.task_status]}</b>} {p.policy_major} · {p.task_status === 'confirmed' ? p.ministries.join(' · ') || '담당 부처 미확인' : date(p.directives[0]?.date || '')}</span>
           <strong>{p.title}</strong>
           <span className="pt-meta">
-            {p.first_directive_date && <span>{date(p.first_directive_date)}부터 {p.elapsed_days_since_first_directive}일 경과</span>}
+            {p.task_status === 'confirmed' && p.first_directive_date && <span>{date(p.first_directive_date)}부터 {p.elapsed_days_since_first_directive}일 경과</span>}
             {p.direct_link && <b>직접 연결 확인</b>}
             {p.unverified && isTask && <span>후속 조치 미확인</span>}
             {p.overdue && <b className="pt-warning">명시 기한 경과</b>}

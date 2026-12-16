@@ -1,15 +1,9 @@
-/**
- * 스트리밍 출력 계획: 미리 완성된 답변 블록을 문장·구절 단위로 나눠 순서와 간격을 정한다.
- * - 짧은 문장: 문장 단위 / 긴 문장: 어절 묶음(구절) 단위
- * - 소제목·인용문·표·그래프: 블록 하나를 한 번에
- * - 문장 간격 100~250ms, 문단 전환 200~400ms, 전체 길이에 따라 자동 축소
- */
+/** 실제 화면의 줄 단위로 답변을 공개한다. 레이아웃 측정이 불가능할 때만 구절 단위를 쓴다. */
 import type { AnswerBlock } from './types';
-import { splitSentences } from './normalize';
 
 export interface StreamUnit {
   block: number;
-  /** paragraph 블록에서 이 단위까지 보이는 글자 수 (다른 블록은 -1 = 전체) */
+  /** 본문의 글자 수 또는 목록·표의 행 수. -1은 블록 전체 */
   end: number;
   delay: number;
 }
@@ -57,12 +51,16 @@ function pushPhraseChunks(
   }
 }
 
-export function buildStreamUnits(blocks: AnswerBlock[], maxTotalMs = 5200, mobile = false): StreamUnit[] {
+export function buildStreamUnits(blocks: AnswerBlock[], maxTotalMs = 5200, mobile = false,
+  lines?: Map<number, number[]>): StreamUnit[] {
   const units: StreamUnit[] = [];
   blocks.forEach((b, bi) => {
     if (b.type === 'paragraph' || b.type === 'quotation' || b.type === 'report' || b.type === 'uncertainty_notice') {
       const text = b.type === 'paragraph' ? paragraphText(b) : b.text;
-      if (mobile) {
+      const ends = lines?.get(bi);
+      if (ends?.length && ends[ends.length - 1] === text.length) {
+        ends.forEach((end, j) => units.push({ block: bi, end, delay: j === 0 ? 220 : 155 }));
+      } else if (mobile) {
         pushPhraseChunks(units, bi, text, 320, 13, 120, 240, 2, 14);
       } else {
         // PC에서도 문장을 한 번에 띄우지 않고 2~3어절 단위로 타이핑하듯 순차 출력
@@ -70,7 +68,11 @@ export function buildStreamUnits(blocks: AnswerBlock[], maxTotalMs = 5200, mobil
       }
       return;
     }
-    if (b.type === 'heading') {
+    if (b.type === 'bullet_list' || b.type === 'table') {
+      const n = b.type === 'table' ? b.rows.length : b.items.length;
+      for (let end = 1; end <= n; ++end) units.push({ block: bi, end, delay: 165 });
+      if (!n) units.push({ block: bi, end: -1, delay: 165 });
+    } else if (b.type === 'heading') {
       units.push({ block: bi, end: -1, delay: mobile ? 280 : 180 });
     } else {
       units.push({ block: bi, end: -1, delay: mobile ? 340 : 220 });
@@ -78,8 +80,8 @@ export function buildStreamUnits(blocks: AnswerBlock[], maxTotalMs = 5200, mobil
   });
   const total = units.reduce((a, u) => a + u.delay, 0);
   if (total > maxTotalMs) {
-    const f = mobile ? maxTotalMs / total : Math.max(0.28, maxTotalMs / total);
-    units.forEach((u) => (u.delay = Math.max(24, Math.round(u.delay * f))));
+    const f = maxTotalMs / total;
+    units.forEach((u) => (u.delay = Math.floor(u.delay * f)));
   }
   if (units.length) units[0].delay = 0;
   return units;
