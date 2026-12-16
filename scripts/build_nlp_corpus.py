@@ -24,6 +24,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Set, Tuple
 
 from kiwipiepy import Kiwi
+from x_text import current_x_posts, excluded_x_reason
 
 ROOT = Path(__file__).resolve().parent.parent
 RAW_DIR = ROOT / "data" / "raw"
@@ -133,7 +134,16 @@ def clean_sns_paragraphs(paragraphs: List[str], title: str) -> Tuple[str, List[s
         outside = (m_angle_block.group(2) or "").strip()
         inside_paras = [p.strip() for p in inside.split("\n\n") if p.strip()]
         # Check if inside is just a short title (<대한민국, 북극항로 시대를 맞이합니다>) and outside is the President's speech body
-        if len(inside) < 65 and outside and not is_external_news_headline_or_excerpt(outside.split("\n\n")[0]):
+        # In many X posts a complete comment in <...> precedes a news card.
+        # Do not replace the comment with the card just because it is short.
+        preview = outside.split("\n\n", 1)[0]
+        short_card = (
+            outside == preview and "\n" not in preview and len(preview) < 140
+            and re.search(r"(?:습니다|입니다|합니다|됩니다|하세요|니다|까요|십시오)[.!?]?$", inside)
+            and re.search(r"\.{3}|·{3}|…|\s[|｜]\s", preview)
+            and not re.search(r"[.?!。！？]$", preview)
+        )
+        if len(inside) < 65 and outside and not short_card and not is_external_news_headline_or_excerpt(preview):
             clean_title = inside
             body_paras = [
                 p.strip().lstrip("<").rstrip(">").strip()
@@ -439,6 +449,12 @@ def main():
     duplicates_merged = 0
     pre_inauguration_filtered = 0
 
+    # Incomplete embeds must not take precedence over complete SNS board records.
+    edits = RAW_DIR / "_x_edits.json"
+    if edits.exists():
+        official_x = list(current_x_posts(official_x, json.loads(edits.read_text(encoding="utf-8"))))
+    print("X review", dict(Counter(excluded_x_reason(row) for row in official_x)))
+    official_x = [row for row in official_x if not excluded_x_reason(row)]
     all_raw = (
         pres_speeches
         + koreakr_speeches

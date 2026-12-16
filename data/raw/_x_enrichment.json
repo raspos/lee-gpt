@@ -1,0 +1,758 @@
+{
+  "2109641104756973580": {
+    "collection_method": "public_x_crosscheck",
+    "edit_ids": [
+      "2109641104756973580"
+    ],
+    "kind": "original",
+    "metrics": {
+      "bookmarks": 84,
+      "likes": 7112,
+      "quotes": 87,
+      "replies": 1245,
+      "reposts": 1558,
+      "views": 179598
+    },
+    "metrics_at": "2026-12-16T13:17:04+09:00",
+    "text_verification": "crosschecked_with_embed",
+    "verification_urls": [
+      "https://api.fxtwitter.com/Jaemyung_Lee/status/2109641104756973580",
+      "https://api.vxtwitter.com/Jaemyung_Lee/status/2109641104756973580"
+    ]
+  },
+  "2110141340780798314": {
+    "collection_method": "public_x_crosscheck",
+    "edit_ids": [
+      "2110141340780798314"
+    ],
+    "kind": "quote",
+    "metrics": {
+      "bookmarks": 59,
+      "likes": 5807,
+      "quotes": 382,
+      "replies": 472,
+      "reposts": 990,
+      "views": 440047
+    },
+    "metrics_at": "2026-12-16T13:16:50+09:00",
+    "text_verification": "crosschecked_with_embed",
+    "verification_urls": [
+      "https://api.fxtwitter.com/Jaemyung_Lee/status/2110141340780798314",
+      "https://api.vxtwitter.com/Jaemyung_Lee/status/2110141340780798314"
+    ]
+  },
+  "2110145832511225984": {
+    "collection_method": "public_x_crosscheck",
+    "edit_ids": [
+      "2110145832511225984"
+    ],
+    "kind": "quote",
+    "metrics": {
+      "bookmarks": 841,
+      "likes": 11643,
+      "quotes": 2117,
+      "replies": 1468,
+      "reposts": 2490,
+      "views": 1976207
+    },
+    "metrics_at": "2026-12-16T13:16:46+09:00",
+    "text_verification": "crosschecked_with_embed",
+    "verification_urls": [
+      "https://api.fxtwitter.com/Jaemyung_Lee/status/2110145832511225984",
+      "https://api.vxtwitter.com/Jaemyung_Lee/status/2110145832511225984"
+    ]
+  },
+  "2110233117277761789": {
+    "collection_method": "public_x_crosscheck",
+    "edit_ids": [
+      "2110233117277761789"
+    ],
+    "kind": "quote",
+    "metrics": {
+      "bookmarks": 100,
+      "likes": 8157,
+      "quotes": 82,
+      "replies": 531,
+      "reposts": 2361,
+      "views": 394241
+    },
+    "metrics_at": "2026-12-16T13:16:41+09:00",
+    "text_verification": "crosschecked_with_embed",
+    "verification_urls": [
+      "https://api.fxtwitter.com/Jaemyung_Lee/status/2110233117277761789",
+      "https://api.vxtwitter.com/Jaemyung_Lee/status/2110233117277761789"
+    ]
+  },
+  "2110595115324760458": {
+    "collection_method": "public_x_crosscheck",
+    "edit_ids": [
+      "2110595115324760458"
+    ],
+    "kind": "original",
+    "metrics": {
+      "bookmarks": 64,
+      "likes": 5082,
+      "quotes": 630,
+      "replies": 949,
+      "reposts": 1289,
+      "views": 346283
+    },
+    "metrics_at": "2026-12-16T13:16:25+09:00",
+    "text_verification": "crosschecked_with_embed",
+    "verification_urls": [
+      "https://api.fxtwitter.com/Jaemyung_Lee/status/2110595115324760458",
+      "https://api.vxtwitter.com/Jaemyung_Lee/status/2110595115324760458"
+    ]
+  },
+  "2110912714377933251": {
+    "collection_method": "public_x_crosscheck",
+    "edit_ids": [
+      "2110912714377933251"
+    ],
+    "kind": "reply",
+    "metrics": {
+      "bookmarks": 19,
+      "likes": 1779,
+      "quotes": 7,
+      "replies": 154,
+      "reposts": 318,
+      "views": 64269
+    },
+    "metrics_at": "2026-12-16T13:16:13+09:00",
+    "text_verification": "crosschecked_with_embed",
+    "verification_urls": [
+      "https://api.fxtwitter.com/Jaemyung_Lee/status/2110912714377933251",
+      "https://api.vxtwitter.com/Jaemyung_Lee/status/2110912714377933251"
+    ]
+  },
+  "2110923300235022406": {
+    "collection_method": "public_x_crosscheck",
+    "edit_ids": [
+      "2110923300235022406"
+    ],
+    "kind": "unknown",
+    "metrics": {
+      "bookmarks": 64,
+      "likes": 4737,
+      "quotes": 187,
+      "replies": 996,
+      "reposts": 783,
+      "views": 358716
+    },
+    "metrics_at": "2026-12-16T13:16:05+09:00",
+    "text_verification": "crosschecked_with_embed",
+    "verification_urls": [
+      "https://api.fxtwitter.com/Jaemyung_Lee/status/2110923300235022406",
+      "https://api.vxtwitter.com/Jaemyung_Lee/status/2110923300235022406"
+    ]
+  },
+  "2112539002301780076": {
+    "collection_method": "public_x_crosscheck",
+    "edit_ids": [
+      "2112539002301780076"
+    ],
+    "kind": "quote",
+    "metrics": {
+      "bookmarks": 27,
+      "likes": 3477,
+      "quotes": 32,
+      "replies": 342,
+      "reposts": 795,
+      "views": 70410
+    },
+    "metrics_at": "2026-12-16T11:20:33+09:00",
+    "text_verification": "crosschecked_with_embed",
+    "verification_urls": [
+      "https://api.fxtwitter.com/Jaemyung_Lee/status/2112539002301780076",
+      "https://api.vxtwitter.com/Jaemyung_Lee/status/2112539002301780076"
+    ]
+  },
+  "2112687682640093354": {
+    "collection_method": "public_x_crosscheck",
+    "edit_ids": [
+      "2112687682640093354"
+    ],
+    "kind": "original",
+    "metrics": {
+      "bookmarks": 34,
+      "likes": 3903,
+      "quotes": 74,
+      "replies": 573,
+      "reposts": 836,
+      "views": 97874
+    },
+    "metrics_at": "2026-12-16T11:20:29+09:00",
+    "text_verification": "crosschecked_with_embed",
+    "verification_urls": [
+      "https://api.fxtwitter.com/Jaemyung_Lee/status/2112687682640093354",
+      "https://api.vxtwitter.com/Jaemyung_Lee/status/2112687682640093354"
+    ]
+  },
+  "2114688615611810294": {
+    "collection_method": "public_x_crosscheck",
+    "edit_ids": [
+      "2114688615611810294"
+    ],
+    "kind": "original",
+    "metrics": {
+      "bookmarks": 61,
+      "likes": 6580,
+      "quotes": 67,
+      "replies": 1118,
+      "reposts": 1389,
+      "views": 371166
+    },
+    "metrics_at": "2026-12-16T11:19:59+09:00",
+    "text_verification": "crosschecked_with_embed",
+    "verification_urls": [
+      "https://api.fxtwitter.com/Jaemyung_Lee/status/2114688615611810294",
+      "https://api.vxtwitter.com/Jaemyung_Lee/status/2114688615611810294"
+    ]
+  },
+  "2115244334979371066": {
+    "collection_method": "public_x_crosscheck",
+    "edit_ids": [
+      "2115244334979371066"
+    ],
+    "kind": "quote",
+    "metrics": {
+      "bookmarks": 55,
+      "likes": 3063,
+      "quotes": 112,
+      "replies": 240,
+      "reposts": 862,
+      "views": 118847
+    },
+    "metrics_at": "2026-12-16T11:19:50+09:00",
+    "text_verification": "crosschecked_with_embed",
+    "verification_urls": [
+      "https://api.fxtwitter.com/Jaemyung_Lee/status/2115244334979371066",
+      "https://api.vxtwitter.com/Jaemyung_Lee/status/2115244334979371066"
+    ]
+  },
+  "2116816201578111352": {
+    "collection_method": "public_x_crosscheck",
+    "edit_ids": [
+      "2116816201578111352"
+    ],
+    "kind": "quote",
+    "metrics": {
+      "bookmarks": 50,
+      "likes": 4805,
+      "quotes": 78,
+      "replies": 623,
+      "reposts": 1018,
+      "views": 189124
+    },
+    "metrics_at": "2026-12-16T11:19:10+09:00",
+    "text_verification": "crosschecked_with_embed",
+    "verification_urls": [
+      "https://api.fxtwitter.com/Jaemyung_Lee/status/2116816201578111352",
+      "https://api.vxtwitter.com/Jaemyung_Lee/status/2116816201578111352"
+    ]
+  },
+  "2117080169869676851": {
+    "collection_method": "public_x_crosscheck",
+    "edit_ids": [
+      "2117080169869676851"
+    ],
+    "kind": "original",
+    "metrics": {
+      "bookmarks": 59,
+      "likes": 4291,
+      "quotes": 51,
+      "replies": 411,
+      "reposts": 1042,
+      "views": 94365
+    },
+    "metrics_at": "2026-12-16T11:19:03+09:00",
+    "text_verification": "crosschecked_with_embed",
+    "verification_urls": [
+      "https://api.fxtwitter.com/Jaemyung_Lee/status/2117080169869676851",
+      "https://api.vxtwitter.com/Jaemyung_Lee/status/2117080169869676851"
+    ]
+  },
+  "2117084659398144173": {
+    "collection_method": "public_x_crosscheck",
+    "edit_ids": [
+      "2117084659398144173"
+    ],
+    "kind": "original",
+    "metrics": {
+      "bookmarks": 36,
+      "likes": 3483,
+      "quotes": 30,
+      "replies": 231,
+      "reposts": 816,
+      "views": 72968
+    },
+    "metrics_at": "2026-12-16T11:19:02+09:00",
+    "text_verification": "crosschecked_with_embed",
+    "verification_urls": [
+      "https://api.fxtwitter.com/Jaemyung_Lee/status/2117084659398144173",
+      "https://api.vxtwitter.com/Jaemyung_Lee/status/2117084659398144173"
+    ]
+  },
+  "2117095796659437777": {
+    "collection_method": "public_x_crosscheck",
+    "edit_ids": [
+      "2117095796659437777"
+    ],
+    "kind": "quote",
+    "metrics": {
+      "bookmarks": 53,
+      "likes": 6407,
+      "quotes": 138,
+      "replies": 929,
+      "reposts": 1250,
+      "views": 208213
+    },
+    "metrics_at": "2026-12-16T11:18:58+09:00",
+    "text_verification": "crosschecked_with_embed",
+    "verification_urls": [
+      "https://api.fxtwitter.com/Jaemyung_Lee/status/2117095796659437777",
+      "https://api.vxtwitter.com/Jaemyung_Lee/status/2117095796659437777"
+    ]
+  },
+  "2117483727899201769": {
+    "collection_method": "public_x_crosscheck",
+    "edit_ids": [
+      "2117483727899201769"
+    ],
+    "kind": "original",
+    "metrics": {
+      "bookmarks": 48,
+      "likes": 4992,
+      "quotes": 44,
+      "replies": 392,
+      "reposts": 1067,
+      "views": 172682
+    },
+    "metrics_at": "2026-12-16T11:18:46+09:00",
+    "text_verification": "crosschecked_with_embed",
+    "verification_urls": [
+      "https://api.fxtwitter.com/Jaemyung_Lee/status/2117483727899201769",
+      "https://api.vxtwitter.com/Jaemyung_Lee/status/2117483727899201769"
+    ]
+  },
+  "2118106620391772381": {
+    "collection_method": "public_x_crosscheck",
+    "edit_ids": [
+      "2118106620391772381"
+    ],
+    "kind": "original",
+    "metrics": {
+      "bookmarks": 60,
+      "likes": 4928,
+      "quotes": 87,
+      "replies": 641,
+      "reposts": 982,
+      "views": 160994
+    },
+    "metrics_at": "2026-12-16T11:18:31+09:00",
+    "text_verification": "crosschecked_with_embed",
+    "verification_urls": [
+      "https://api.fxtwitter.com/Jaemyung_Lee/status/2118106620391772381",
+      "https://api.vxtwitter.com/Jaemyung_Lee/status/2118106620391772381"
+    ]
+  },
+  "2118245757576937652": {
+    "collection_method": "public_x_crosscheck",
+    "edit_ids": [
+      "2118245757576937652"
+    ],
+    "kind": "original",
+    "metrics": {
+      "bookmarks": 332,
+      "likes": 6363,
+      "quotes": 1928,
+      "replies": 582,
+      "reposts": 2019,
+      "views": 2089326
+    },
+    "metrics_at": "2026-12-16T11:18:24+09:00",
+    "text_verification": "crosschecked_with_embed",
+    "verification_urls": [
+      "https://api.fxtwitter.com/Jaemyung_Lee/status/2118245757576937652",
+      "https://api.vxtwitter.com/Jaemyung_Lee/status/2118245757576937652"
+    ]
+  },
+  "2118248043237773404": {
+    "collection_method": "public_x_crosscheck",
+    "edit_ids": [
+      "2118248043237773404"
+    ],
+    "kind": "original",
+    "metrics": {
+      "bookmarks": 83,
+      "likes": 6280,
+      "quotes": 73,
+      "replies": 940,
+      "reposts": 1301,
+      "views": 164424
+    },
+    "metrics_at": "2026-12-16T11:18:22+09:00",
+    "text_verification": "crosschecked_with_embed",
+    "verification_urls": [
+      "https://api.fxtwitter.com/Jaemyung_Lee/status/2118248043237773404",
+      "https://api.vxtwitter.com/Jaemyung_Lee/status/2118248043237773404"
+    ]
+  },
+  "2118926759156662292": {
+    "collection_method": "public_x_crosscheck",
+    "edit_ids": [
+      "2118926759156662292"
+    ],
+    "kind": "quote",
+    "metrics": {
+      "bookmarks": 28,
+      "likes": 4756,
+      "quotes": 34,
+      "replies": 293,
+      "reposts": 881,
+      "views": 110588
+    },
+    "metrics_at": "2026-12-16T11:18:13+09:00",
+    "text_verification": "crosschecked_with_embed",
+    "verification_urls": [
+      "https://api.fxtwitter.com/Jaemyung_Lee/status/2118926759156662292",
+      "https://api.vxtwitter.com/Jaemyung_Lee/status/2118926759156662292"
+    ]
+  },
+  "2119068357861536115": {
+    "collection_method": "public_x_crosscheck",
+    "edit_ids": [
+      "2119068357861536115"
+    ],
+    "kind": "quote",
+    "metrics": {
+      "bookmarks": 81,
+      "likes": 6510,
+      "quotes": 42,
+      "replies": 488,
+      "reposts": 1597,
+      "views": 159652
+    },
+    "metrics_at": "2026-12-16T11:18:09+09:00",
+    "text_verification": "crosschecked_with_embed",
+    "verification_urls": [
+      "https://api.fxtwitter.com/Jaemyung_Lee/status/2119068357861536115",
+      "https://api.vxtwitter.com/Jaemyung_Lee/status/2119068357861536115"
+    ]
+  },
+  "2120005429212348665": {
+    "collection_method": "public_x_crosscheck",
+    "edit_ids": [
+      "2120005429212348665"
+    ],
+    "kind": "quote",
+    "metrics": {
+      "bookmarks": 46,
+      "likes": 5371,
+      "quotes": 47,
+      "replies": 715,
+      "reposts": 1043,
+      "views": 168956
+    },
+    "metrics_at": "2026-12-16T11:18:02+09:00",
+    "text_verification": "crosschecked_with_embed",
+    "verification_urls": [
+      "https://api.fxtwitter.com/Jaemyung_Lee/status/2120005429212348665",
+      "https://api.vxtwitter.com/Jaemyung_Lee/status/2120005429212348665"
+    ]
+  },
+  "2120444767771484596": {
+    "collection_method": "public_x_crosscheck",
+    "edit_ids": [
+      "2120444767771484596"
+    ],
+    "kind": "original",
+    "metrics": {
+      "bookmarks": 63,
+      "likes": 6191,
+      "quotes": 70,
+      "replies": 988,
+      "reposts": 1315,
+      "views": 196437
+    },
+    "metrics_at": "2026-12-16T11:17:53+09:00",
+    "text_verification": "crosschecked_with_embed",
+    "verification_urls": [
+      "https://api.fxtwitter.com/Jaemyung_Lee/status/2120444767771484596",
+      "https://api.vxtwitter.com/Jaemyung_Lee/status/2120444767771484596"
+    ]
+  },
+  "2121235524237316341": {
+    "collection_method": "public_x_crosscheck",
+    "edit_ids": [
+      "2121235524237316341"
+    ],
+    "kind": "original",
+    "metrics": {
+      "bookmarks": 98,
+      "likes": 6442,
+      "quotes": 149,
+      "replies": 1230,
+      "reposts": 1331,
+      "views": 312480
+    },
+    "metrics_at": "2026-12-16T11:17:48+09:00",
+    "text_verification": "crosschecked_with_embed",
+    "verification_urls": [
+      "https://api.fxtwitter.com/Jaemyung_Lee/status/2121235524237316341",
+      "https://api.vxtwitter.com/Jaemyung_Lee/status/2121235524237316341"
+    ]
+  },
+  "2122699977747271920": {
+    "collection_method": "public_x_crosscheck",
+    "edit_ids": [
+      "2122699977747271920"
+    ],
+    "kind": "quote",
+    "metrics": {
+      "bookmarks": 873,
+      "likes": 11661,
+      "quotes": 4612,
+      "replies": 2273,
+      "reposts": 2057,
+      "views": 4393601
+    },
+    "metrics_at": "2026-12-16T11:17:27+09:00",
+    "text_verification": "crosschecked_with_embed",
+    "verification_urls": [
+      "https://api.fxtwitter.com/Jaemyung_Lee/status/2122699977747271920",
+      "https://api.vxtwitter.com/Jaemyung_Lee/status/2122699977747271920"
+    ]
+  },
+  "2123746869247623282": {
+    "collection_method": "public_x_crosscheck",
+    "edit_ids": [
+      "2123746869247623282"
+    ],
+    "kind": "original",
+    "metrics": {
+      "bookmarks": 88,
+      "likes": 6524,
+      "quotes": 139,
+      "replies": 1467,
+      "reposts": 1361,
+      "views": 333149
+    },
+    "metrics_at": "2026-12-16T11:17:12+09:00",
+    "text_verification": "crosschecked_with_embed",
+    "verification_urls": [
+      "https://api.fxtwitter.com/Jaemyung_Lee/status/2123746869247623282",
+      "https://api.vxtwitter.com/Jaemyung_Lee/status/2123746869247623282"
+    ]
+  },
+  "2124423683553038381": {
+    "collection_method": "public_x_crosscheck",
+    "edit_ids": [
+      "2124423683553038381"
+    ],
+    "kind": "quote",
+    "metrics": {
+      "bookmarks": 74,
+      "likes": 5816,
+      "quotes": 103,
+      "replies": 1392,
+      "reposts": 1144,
+      "views": 237237
+    },
+    "metrics_at": "2026-12-16T11:17:04+09:00",
+    "text_verification": "crosschecked_with_embed",
+    "verification_urls": [
+      "https://api.fxtwitter.com/Jaemyung_Lee/status/2124423683553038381",
+      "https://api.vxtwitter.com/Jaemyung_Lee/status/2124423683553038381"
+    ]
+  },
+  "2126093833733828866": {
+    "collection_method": "public_x_crosscheck",
+    "edit_ids": [
+      "2126093833733828866"
+    ],
+    "kind": "original",
+    "metrics": {
+      "bookmarks": 106,
+      "likes": 6007,
+      "quotes": 160,
+      "replies": 638,
+      "reposts": 2293,
+      "views": 194436
+    },
+    "metrics_at": "2026-12-16T11:16:56+09:00",
+    "text_verification": "crosschecked_with_embed",
+    "verification_urls": [
+      "https://api.fxtwitter.com/Jaemyung_Lee/status/2126093833733828866",
+      "https://api.vxtwitter.com/Jaemyung_Lee/status/2126093833733828866"
+    ]
+  },
+  "2126172035454017794": {
+    "collection_method": "public_x_crosscheck",
+    "edit_ids": [
+      "2126172035454017794"
+    ],
+    "kind": "original",
+    "metrics": {
+      "bookmarks": 109,
+      "likes": 6517,
+      "quotes": 137,
+      "replies": 452,
+      "reposts": 2035,
+      "views": 168245
+    },
+    "metrics_at": "2026-12-16T11:16:52+09:00",
+    "text_verification": "crosschecked_with_embed",
+    "verification_urls": [
+      "https://api.fxtwitter.com/Jaemyung_Lee/status/2126172035454017794",
+      "https://api.vxtwitter.com/Jaemyung_Lee/status/2126172035454017794"
+    ]
+  },
+  "2126704048003031188": {
+    "collection_method": "public_x_crosscheck",
+    "edit_ids": [
+      "2126704048003031188"
+    ],
+    "kind": "quote",
+    "metrics": {
+      "bookmarks": 22,
+      "likes": 4871,
+      "quotes": 20,
+      "replies": 1033,
+      "reposts": 824,
+      "views": 122616
+    },
+    "metrics_at": "2026-12-16T11:16:42+09:00",
+    "text_verification": "crosschecked_with_embed",
+    "verification_urls": [
+      "https://api.fxtwitter.com/Jaemyung_Lee/status/2126704048003031188",
+      "https://api.vxtwitter.com/Jaemyung_Lee/status/2126704048003031188"
+    ]
+  },
+  "2127717453874806859": {
+    "collection_method": "public_x_crosscheck",
+    "edit_ids": [
+      "2127717453874806859"
+    ],
+    "kind": "quote",
+    "metrics": {
+      "bookmarks": 104,
+      "likes": 6563,
+      "quotes": 191,
+      "replies": 1047,
+      "reposts": 1323,
+      "views": 345326
+    },
+    "metrics_at": "2026-12-16T11:16:38+09:00",
+    "text_verification": "crosschecked_with_embed",
+    "verification_urls": [
+      "https://api.fxtwitter.com/Jaemyung_Lee/status/2127717453874806859",
+      "https://api.vxtwitter.com/Jaemyung_Lee/status/2127717453874806859"
+    ]
+  },
+  "2127986444069470574": {
+    "collection_method": "public_x_crosscheck",
+    "edit_ids": [
+      "2127986444069470574"
+    ],
+    "kind": "original",
+    "metrics": {
+      "bookmarks": 50,
+      "likes": 5214,
+      "quotes": 53,
+      "replies": 720,
+      "reposts": 1130,
+      "views": 139260
+    },
+    "metrics_at": "2026-12-16T11:16:36+09:00",
+    "text_verification": "crosschecked_with_embed",
+    "verification_urls": [
+      "https://api.fxtwitter.com/Jaemyung_Lee/status/2127986444069470574",
+      "https://api.vxtwitter.com/Jaemyung_Lee/status/2127986444069470574"
+    ]
+  },
+  "2128505326156882317": {
+    "collection_method": "public_x_crosscheck",
+    "edit_ids": [
+      "2128505326156882317"
+    ],
+    "kind": "quote",
+    "metrics": {
+      "bookmarks": 79,
+      "likes": 5208,
+      "quotes": 40,
+      "replies": 419,
+      "reposts": 1191,
+      "views": 195537
+    },
+    "metrics_at": "2026-12-16T11:16:29+09:00",
+    "text_verification": "crosschecked_with_embed",
+    "verification_urls": [
+      "https://api.fxtwitter.com/Jaemyung_Lee/status/2128505326156882317",
+      "https://api.vxtwitter.com/Jaemyung_Lee/status/2128505326156882317"
+    ]
+  },
+  "2129023216366858542": {
+    "collection_method": "public_x_crosscheck",
+    "edit_ids": [
+      "2129023216366858542"
+    ],
+    "kind": "original",
+    "metrics": {
+      "bookmarks": 129,
+      "likes": 6543,
+      "quotes": 288,
+      "replies": 1984,
+      "reposts": 1360,
+      "views": 266955
+    },
+    "metrics_at": "2026-12-16T11:16:19+09:00",
+    "text_verification": "crosschecked_with_embed",
+    "verification_urls": [
+      "https://api.fxtwitter.com/Jaemyung_Lee/status/2129023216366858542",
+      "https://api.vxtwitter.com/Jaemyung_Lee/status/2129023216366858542"
+    ]
+  },
+  "2129037509812478010": {
+    "collection_method": "public_x_crosscheck",
+    "edit_ids": [
+      "2129037509812478010"
+    ],
+    "kind": "quote",
+    "metrics": {
+      "bookmarks": 34,
+      "likes": 3314,
+      "quotes": 19,
+      "replies": 243,
+      "reposts": 714,
+      "views": 93567
+    },
+    "metrics_at": "2026-12-16T11:16:17+09:00",
+    "text_verification": "crosschecked_with_embed",
+    "verification_urls": [
+      "https://api.fxtwitter.com/Jaemyung_Lee/status/2129037509812478010",
+      "https://api.vxtwitter.com/Jaemyung_Lee/status/2129037509812478010"
+    ]
+  },
+  "2132708666348634565": {
+    "collection_method": "public_x_crosscheck",
+    "edit_ids": [
+      "2132708666348634565"
+    ],
+    "kind": "quote",
+    "metrics": {
+      "bookmarks": 47,
+      "likes": 2662,
+      "quotes": 72,
+      "replies": 310,
+      "reposts": 629,
+      "views": 99786
+    },
+    "metrics_at": "2026-12-16T11:15:41+09:00",
+    "text_verification": "crosschecked_with_embed",
+    "verification_urls": [
+      "https://api.fxtwitter.com/Jaemyung_Lee/status/2132708666348634565",
+      "https://api.vxtwitter.com/Jaemyung_Lee/status/2132708666348634565"
+    ]
+  }
+}
