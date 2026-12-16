@@ -98,6 +98,15 @@ def collection_metadata(docs, raw_dir=RAW_DIR, now=None):
         label = statuses.get(entry.get("status"), "수집 성공 기록 없음")
         if state == "observed":
             label = "이번 실행 수집 확인"
+        elif (completed and valid(entry.get("last_run")) and timestamp(entry["last_run"]) > timestamp(completed)
+              and entry.get("status") == "ok"):
+            attempt = entry["last_run"]
+            later, n, added = source_evidence(entry, {"started_at": attempt, "completed_at": attempt})
+            if later == "observed":
+                state, fetched, new = "supplemental", n, added
+                label = "전체 수집 이후 별도 갱신 확인"
+            else:
+                label = "별도 수집 결과 미확인"
         elif entry.get("status") == "ok":
             label = "이번 실행 수집 미확인"
         rows.append({"source": source, "status": label, "observation": state, "added": new,

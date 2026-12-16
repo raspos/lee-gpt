@@ -96,6 +96,7 @@ jobs:
 
       - name: Commit updated datasets and production docs/ bundle if changed
         env:
+          GH_TOKEN: ${{ github.token }}
           COLLECTED: ${{ github.event_name != 'push' || contains(github.event.head_commit.message, '[refresh-data]') }}
         run: |
           git config user.name "github-actions[bot]"
@@ -106,3 +107,10 @@ jobs:
           fi
           git diff --staged --quiet || git commit -m "chore(data): automated presidential speech & policy tracker update"
           git push
+          if [ "$GITHUB_REF" = refs/heads/main ]; then
+            gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"
+          fi
+
+      - name: Check X feed freshness after preserving previously verified records
+        if: github.event_name != 'push' || contains(github.event.head_commit.message, '[refresh-data]')
+        run: python scripts/check_x_feed.py

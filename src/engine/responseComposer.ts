@@ -169,7 +169,12 @@ export function composeAnswer(input: ComposeInput): ComposeOutput {
   }
 
   if (plan.usedContext && !plan.wantsPast) para(picker.pick('intro_context', { topic }));
-  if (plan.wantsPast && plan.dateTo) para(`${topic} 관련 과거 발언을 ${formatDateKo(plan.dateTo)}까지의 공개 자료에서 찾아봤습니다.`);
+  if (plan.wantsPast && plan.dateTo) {
+    para(`${topic} 관련 과거 발언을 ${formatDateKo(plan.dateTo)}까지의 공개 자료에서 찾아봤습니다.`);
+    if (selected.some(s => plan.excludeEvidenceIds?.includes(s.ev.id))) {
+      para('이 기간에 확인된 발언은 직전 답변에도 포함되어 있어 다시 보여드립니다.');
+    }
+  }
 
   const dateLabel = formatDateKo(selected[0].ev.date);
   const kinds = Array.from(new Set(selected.map((s) => KIND_LABEL[s.ev.kind])));

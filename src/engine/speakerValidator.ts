@@ -42,6 +42,10 @@ const REPORT_VERB =
 const CONTINUATION_START = /^(이어|이어서|그러면서|또|또한|아울러|특히|이와 함께|덧붙여|그러자|그는|이에|이날|끝으로|마지막으로|다만|한편 이|그러나|하지만)(?=[\s,])/;
 
 export function kindOf(p: SearchParagraph): SourceKind {
+  // A reported paragraph must pass quote attribution even if a stale type
+  // identifies the source as a personal post or a speech.
+  if (/연합뉴스/.test(p.src || '')) return 'news';
+  if (/브리핑/.test(p.src || '') && !/연설문/.test(p.src || '')) return 'briefing';
   switch (p.source_type) {
     case 'yonhap_news': return 'news';
     case 'president_briefings': return 'briefing';
@@ -163,7 +167,7 @@ function findSubjects(rawSentence: string): Subject[] {
   // 기관·단체 주어 (예: '한국갤럽은', '리얼미터는', '노조는')
   const ORG_SUBJECT = /([가-힣A-Za-z]{1,12}(갤럽|리얼미터|조사|연구원|연구소|협회|연합회|위원회|노조|노동조합|재단|공사|공단|기구|그룹|증권|당|회의소|단체|측|청와대|대통령실|언론|매체|외신|통신|방송|신문))(은|는|이|가)\s/g;
   while ((m = ORG_SUBJECT.exec(sentence))) subs.push({ pos: m.index, who: 'other', topic: !/^(이|가)$/.test(m[3]) });
-  const participant = /(?<![가-힣])(?:참석자|이용자|사용자|누리꾼|네티즌|기자|관계자|시민|주민|학생|참가자|당사자)들?(은|는|이|가|도)\s/g;
+  const participant = /(?<![가-힣])(?:국민의힘|더불어민주당|민주당|조국혁신당|개혁신당|진보당|여당|야당|참석자|이용자|사용자|누리꾼|네티즌|기자|관계자|시민|주민|학생|참가자|당사자)들?(은|는|이|가|도)\s/g;
   while ((m = participant.exec(sentence))) subs.push({ pos: m.index, who: 'other', topic: !/^(이|가)$/.test(m[1]) });
   OTHER_SUBJECT.lastIndex = 0;
   while ((m = OTHER_SUBJECT.exec(sentence))) {

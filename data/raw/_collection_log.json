@@ -62,13 +62,13 @@
     "new": 0
   },
   "대통령 공식 X (공개 링크·원문 확인)": {
-    "last_run": "2026-12-15T23:57:23+09:00",
-    "fetched": 29,
+    "last_run": "2026-12-16T13:23:09+09:00",
+    "fetched": 4,
     "status": "ok",
-    "note": "링크 후보 443개(반론노트 공개 사이트맵 375개 포함). 이번 대조 182개 중 X 공식 임베드 확인 29개, 본문 잘림·검증 미충족 153개, 요청 오류 0개. 외부 목록에서는 게시물 번호만 수집하며 전체 게시물 수를 뜻하지 않습니다. https://www.instalker.org/Jaemyung_Lee: 403 Client Error: Forbidden for url: https://www.instalker.org/Jaemyung_Lee · https://www.twstalker.com/Jaemyung_Lee: robots.txt unavailable: 403",
-    "total": 1032,
-    "last_success": "2026-12-15T23:57:23+09:00",
-    "new": 29
+    "note": "공개 목록 616개 링크(중복 포함), 트래커 수정 이력 대조 후 신규 4건, 기존 정보 보완 0건, 검증 보류 13건. X 공식 임베드 또는 공개 원문 두 경로의 작성자·ID·본문을 대조합니다. 공개 목록이 모든 게시물을 포함하지는 않습니다. www.instalker.org 조회 실패 (HTTPError) · www.twstalker.com 조회 실패 (ValueError)",
+    "total": 1257,
+    "last_success": "2026-12-16T13:23:09+09:00",
+    "new": 4
   },
   "공식 통계 (ECOS)": {
     "last_run": "2026-12-15T23:58:05+09:00",

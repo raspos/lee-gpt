@@ -70,6 +70,7 @@ export function createEngine(data: EngineData): Engine {
     const rewritten = expandNaturalQuery(query);
     const plan = planQuery(rewritten, index.maxDate, prev);
     let scored = plan.needsTopic ? [] : scoreEvidence(index, plan);
+    const periodMatches = scored;
     if (plan.excludeEvidenceIds?.length) {
       const seen = new Set(plan.excludeEvidenceIds);
       scored = scored.filter(s => !seen.has(s.ev.id));
@@ -87,7 +88,14 @@ export function createEngine(data: EngineData): Engine {
       }
       scored = merged;
     }
-    const { selected, candidates, bounds } = selectEvidence(scored, plan);
+    let selection = selectEvidence(scored, plan);
+    // The first request for older remarks can overlap the first answer on
+    // sparse topics. Never widen the dates or sources to fill that gap.
+    if (!selection.selected.length && plan.wantsPast && !prev?.historicalCutoff &&
+        periodMatches.length > scored.length && !/제외|빼고|말고|다른|추가/.test(query)) {
+      selection = selectEvidence(periodMatches, plan);
+    }
+    const { selected, candidates, bounds } = selection;
     const trackers = trackersFor(plan.concepts, data.trackers);
     const stats = statsFor(plan, data.stats);
     const composed = composeAnswer({ plan, selected, bounds, maxDate: index.maxDate, trackers, stats, overviewRows: rows });

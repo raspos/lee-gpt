@@ -23,3 +23,18 @@ def excluded_x_reason(row):
     if STAFF.match(text):
         return "staff_notice"
     return ""
+
+
+def current_x_posts(rows, edits):
+    """Retain an earlier revision until the replacement has been verified."""
+    known = {row["post_id"] for row in rows}
+    for row in rows:
+        pid = row["post_id"]
+        target = pid
+        while target in edits:
+            successor = edits[target]
+            if int(successor) <= int(target):
+                raise ValueError("invalid edit sequence")
+            target = successor
+        if pid == target or target not in known:
+            yield row

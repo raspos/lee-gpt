@@ -35,7 +35,7 @@ export const DataTransparencyView: React.FC<DataTransparencyViewProps> = ({
 
       <section className="space-y-2 text-sm" aria-label="갱신 시각과 수집 상태">
         <p>공개 데이터 생성: {collectionTime(data.generated_at)}</p>
-        <p>수집 절차 종료: {collectionTime(data.collection_completed_at)} · {data.collection_status === 'ok' ? '수집 기록 정상' : data.collection_status === 'partial' ? '일부 출처 갱신 제한' : '전체 수집 완료 여부 확인 필요'}</p>
+        <p>마지막 전체 수집 절차 종료: {collectionTime(data.collection_completed_at)} · {data.collection_status === 'ok' ? '수집 기록 정상' : data.collection_status === 'partial' ? '일부 출처 갱신 제한' : '전체 수집 완료 여부 확인 필요'}</p>
         {data.source_coverage && <p>이번 실행에서 수집을 확인한 출처 {data.source_coverage.observed}/{data.source_coverage.expected}개</p>}
         <p>출처별 마지막 수집 기록: {collectionTime(data.collection_last_attempt_at)}</p>
         <p>원자료 최신 기준일: {data.source_reference_date || '기록 없음'} · 검증된 발언 최신일: {data.event_based?.updated_at || '기록 없음'}</p>
@@ -46,11 +46,19 @@ export const DataTransparencyView: React.FC<DataTransparencyViewProps> = ({
           {data.collection_run?.mode === 'incremental' && '최근 목록만 확인한 증분 수집입니다. '}
           공식 X 원본과 대통령실 SNS 게시판의 수집 범위는 다릅니다. 영상 자막 {data.event_based?.counts.video_transcripts ?? 0}건 · ECOS는 인증키와 응답 상태에 따라 갱신 · KOSIS 직접 수집 미지원
         </p>
+        {data.x_sync && <div className="space-y-1 border-l-2 border-[#D4D4D4] pl-3 text-xs leading-relaxed">
+          <p className="font-medium">공식 X 공개 원문 · {collectionTime(data.x_sync.checked_at)} 확인
+            {Date.now() - Date.parse(data.x_sync.checked_at) > 48 * 3600_000 ? ' · 48시간 이상 갱신 지연' :
+              data.x_sync.status === 'failed' ? ' · 수집 실패' : data.x_sync.status === 'partial' ? ' · 일부 수집' : ''}</p>
+          <p>이번에 확보한 원문 {data.x_sync.added}건 · 검증 보류 후보 {data.x_sync.pending}건 · 공유 목록 {data.x_sync.published}건</p>
+          <p>공개 목록의 링크를 바탕으로 X 임베드를 확인합니다. 긴 글은 FxTwitter·vxTwitter 등에서 작성자와 게시물 번호, 링크를 제외한 본문을 대조합니다. 공유 목록은 이 경로로 검증한 계정 게시물만 담습니다. 발언 검색은 추가로 공지와 중복을 걸러내므로 건수가 다를 수 있습니다.</p>
+          <p>공개 목록에 없는 글도 있을 수 있습니다. <a className="underline" href="https://leex.databrew.co.kr/" target="_blank" rel="noreferrer">이재명 X 트래커</a>의 반응 수와 AI 분석은 별도로 갱신됩니다.</p>
+        </div>}
         <div className="divide-y divide-[#E5E5E5]">
           {data.collection_logs.map(log => <div key={log.source} className="py-2">
             <p>{log.source === '대통령 공식 X' ? '대통령 공식 X (기존 CSV 가져오기)' : log.source} · {log.status}{log.fetched != null && <> · 수집 {log.fetched.toLocaleString()}건</>}{log.added != null && <> · 신규 {log.added.toLocaleString()}건</>}</p>
             <p className="text-xs text-[#737373]">시도: {collectionTime(log.last_run)} · 마지막 성공: {collectionTime(log.last_success)}</p>
-            {log.observation !== 'observed' && <p className="text-xs font-medium">이번 실행에서 새 자료 미확보 · {log.last_success ? '마지막 성공 이후 수집 공백 가능' : '성공 기록 없음'}</p>}
+            {log.observation !== 'observed' && log.observation !== 'supplemental' && <p className="text-xs font-medium">이번 실행에서 새 자료 미확보 · {log.last_success ? '마지막 성공 이후 수집 공백 가능' : '성공 기록 없음'}</p>}
             {log.note && <p className="text-xs text-[#737373] [overflow-wrap:anywhere]">{log.note}</p>}
           </div>)}
         </div>

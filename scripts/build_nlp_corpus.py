@@ -24,7 +24,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Set, Tuple
 
 from kiwipiepy import Kiwi
-from x_text import excluded_x_reason
+from x_text import current_x_posts, excluded_x_reason
 
 ROOT = Path(__file__).resolve().parent.parent
 RAW_DIR = ROOT / "data" / "raw"
@@ -48,7 +48,7 @@ def load_taxonomy() -> Dict[str, Any]:
 STAFF_MEETING = re.compile(r"수석[\s·ㆍ‧・·-]*보좌관\s*회의|수보회의|대수보")
 PRESIDENT = r"(?:이재명|이|李|李)\s*대통령"
 PERSON_ROLE = r"(?:[가-힣]{1,4}\s*(?:대통령비서실장|비서실장|실장|국무총리|총리|부총리|장관|차관|위원장|대표|수석|청장|의원|대변인|부대변인|주석|대통령))"
-SUBJECT = re.compile(rf"(?<![가-힣])({PRESIDENT}|{PERSON_ROLE}|대통령|장관|총리|(?:참석자|이용자|사용자|누리꾼|네티즌|기자|관계자|시민|주민|학생|참가자|당사자)들?)(?:은|는|께서|이|가|도)(?=[\s,])")
+SUBJECT = re.compile(rf"(?<![가-힣])({PRESIDENT}|{PERSON_ROLE}|대통령|장관|총리|국민의힘|더불어민주당|민주당|조국혁신당|개혁신당|진보당|여당|야당|(?:참석자|이용자|사용자|누리꾼|네티즌|기자|관계자|시민|주민|학생|참가자|당사자)들?)(?:은|는|께서|이|가|도)(?=[\s,])")
 QUOTE = re.compile(r'[“"]([^”"]+)[”"]')
 
 
@@ -487,6 +487,9 @@ def main():
     pre_inauguration_filtered = 0
 
     # Incomplete embeds must not take precedence over complete SNS board records.
+    edits = RAW_DIR / "_x_edits.json"
+    if edits.exists():
+        official_x = list(current_x_posts(official_x, json.loads(edits.read_text(encoding="utf-8"))))
     print("X review", dict(Counter(excluded_x_reason(row) for row in official_x)))
     official_x = [row for row in official_x if not excluded_x_reason(row)]
     all_raw = (

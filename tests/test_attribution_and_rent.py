@@ -99,3 +99,10 @@ def test_ambiguous_loan_names_and_unclassified_directives():
     assert classify_policy("고맙습니다.", "", TAXONOMY) == ([], [], [])
     assert detect_directives("확인해 주시기 바랍니다.", TAXONOMY)[1] == ["기타 지시"]
     assert "정책 시행" in detect_directives("신속히 시행해 주시기 바랍니다.", TAXONOMY)[1]
+
+
+@pytest.mark.parametrize("party", ["국민의힘은", "더불어민주당은", "야당은"])
+def test_party_criticizing_president_is_not_a_presidential_quote(party):
+    text = f'{party} 이재명 대통령이 의원들과 회동한 것에 대해 "야당을 포섭하려는 꼼수"라고 비판했다.'
+    assert not is_presidential_paragraph(text, "yonhap_news")[0]
+    assert is_presidential_paragraph('이 대통령은 "야당은 물론 여당과도 대화하겠다"고 말했다.', "yonhap_news")[0]

@@ -17,7 +17,7 @@ from urllib.robotparser import RobotFileParser
 import requests
 from bs4 import BeautifulSoup
 from x_text import embed_body
-from raw_store import RAW_DIR, record_run, safe_write_raw
+from raw_store import ROOT, RAW_DIR, record_run, safe_write_raw
 
 HANDLE = "jaemyung_lee"
 UA = "DataBrew-LeeGPT/1.0 (+https://leegpt.databrew.co.kr/)"
@@ -150,11 +150,16 @@ def verified_record(data, pid, discovery_url):
     dt = post_date(pid)
     if not ("2025-06-04" <= dt <= datetime.now(KST).date().isoformat()):
         return None
+    return x_record(body, pid, discovery_url)
+
+
+def x_record(body, pid, discovery_url):
+    dt = post_date(pid)
     paras = [v.strip() for v in re.split(r"\n\s*\n", body) if v.strip()]
     return {
         "source_id": "x_post_" + pid, "post_id": pid,
         "source_org": "대통령 공식 X (@Jaemyung_Lee)", "source_type": "official_x",
-        "kind": "original", "title": body.splitlines()[0][:65],
+        "kind": "unknown", "title": body.splitlines()[0][:65],
         "speech_date": dt, "published_date": dt,
         "url": "https://x.com/Jaemyung_Lee/status/" + pid,
         "speaker": "이재명 대통령", "paragraphs": paras, "full_text": body,
@@ -163,79 +168,274 @@ def verified_record(data, pid, discovery_url):
         "text_verification": "official_embed_text_no_visible_truncation",
     }
 
-def main():
-    session = requests.Session()
-    session.headers["User-Agent"] = UA
-    file = RAW_DIR / "official_x_posts.json"
-    old = json.loads(file.read_text(encoding="utf-8")) if file.exists() else []
-    known = {str(row.get("post_id")) for row in old}
-    candidates = {}
-    errors = []
-    review_file = RAW_DIR / "_x_review.json"
-    review = json.loads(review_file.read_text(encoding="utf-8")) if review_file.exists() else {}
-    review = {pid: item for pid, item in review.items() if pid not in known}
-    try:
-        candidates.update(sitemap_candidates(session))
-        print(f"[public-x] sitemap: {len(candidates)} links")
-    except (requests.RequestException, ValueError) as exc:
-        errors.append(f"공개 사이트맵 확인 실패 ({type(exc).__name__})")
-    sitemap_count = len(candidates)
-    for url in SOURCES:
+TRACKER = "https://leex.databrew.co.kr/data/dashboard.json"
+FEED = ROOT / "public/data/x_posts.json"
+ID = re.compile(r"[1-9][0-9]{16,19}")
+
+
+def tracker_index(data):
+    """Use only identity and edit aliases from the legacy tracker, never its prose."""
+    latest, reposts = {}, set()
+    for post in data["posts"]:
+        if post.get("supplemental") or post.get("author", {}).get("handle", "").lower() != HANDLE:
+            continue
+        ids = {post["id"], post["latest_id"], *post.get("edit_ids", [])}
+        if not all(isinstance(i, str) and ID.fullmatch(i) for i in ids):
+            raise ValueError("invalid tracker ID")
+        if post["kind"] == "repost":
+            reposts.update(ids)
+        else:
+            for i in ids:
+                latest[i] = post["latest_id"]
+    return latest, reposts
+
+
+def discover_all(session):
+    from x_discovery import discover_additional
+    candidates, errors, counts = {}, [], {}
+    for name, fetch in [("반론노트", lambda: sitemap_candidates(session))] + [
+        (urlparse(url).hostname, lambda url=url: dict.fromkeys(get_public_index(session, url), url))
+        for url in SOURCES
+    ]:
         try:
-            ids = get_public_index(session, url)
-            print(f"[public-x] {url}: {len(ids)} links")
-            for pid in ids:
-                candidates.setdefault(pid, url)
-        except (requests.RequestException, ValueError) as e:
-            errors.append(f"{url}: {e}")
-            print(f"[public-x] {errors[-1]}")
-    # Bounded recent-first collection, without repeatedly fetching known posts.
-    limit = 400 if os.environ.get("LEEGPT_X_BACKFILL") == "1" else 40
-    pending = pending_ids(candidates, known, review, datetime.now(KST), limit)
-    rows = []
-    stats = Counter()
-    for pid in pending:
-        time.sleep(0.4)
-        now = datetime.now(KST)
-        reason = "incomplete_or_unverified"
+            ids = fetch()
+            counts[name] = len(ids)
+            for pid, origin in ids.items():
+                candidates.setdefault(pid, origin)
+        except (requests.RequestException, ValueError) as exc:
+            errors.append(f"{name} 조회 실패 ({type(exc).__name__})")
+    more, warnings = discover_additional(session)
+    errors.extend(warnings)
+    counts["추가 공개 목록"] = len(more)
+    for pid, url in more.items():
+        candidates.setdefault(pid, url)
+    return candidates, counts, errors
+
+
+def alias_index(session, errors):
+    try:
+        response = session.get(TRACKER, timeout=20, allow_redirects=False)
+        response.raise_for_status()
+        return tracker_index(response.json())
+    except (requests.RequestException, ValueError, KeyError, TypeError, AttributeError):
+        errors.append("X 트래커 수정 이력 조회 실패")
+        return {}, set()
+
+
+def make_fallback(result, pid, origin):
+    if not result or result.get("source") != "fxtwitter_vxtwitter":
+        return None
+    canonical = result["post_id"]
+    aliases = result.get("edit_ids") or [canonical]
+    if (pid not in aliases or canonical not in aliases or not all(ID.fullmatch(i) for i in aliases)
+            or result.get("kind") not in ("unknown", "original", "quote", "reply")):
+        return None
+    body = embed_body(result.get("text") or "")
+    if not body or not "2025-06-04" <= post_date(canonical) <= datetime.now(KST).date().isoformat():
+        return None
+    row = x_record(body, canonical, origin)
+    row.update(kind=result["kind"], edit_ids=aliases, collection_method="public_x_crosscheck",
+               text_verification="crosschecked_with_embed" if result.get("embed_verified") else "crosschecked",
+               verification_urls=[result["source_url"], result["corroboration_url"]],
+               metrics=result.get("metrics"), metrics_at=result.get("metrics_at"))
+    return row
+
+
+def probe(session, pid, origin, stopped, errors):
+    from x_public_fallback import fetch_verified_post
+    time.sleep(0.4)
+    embed, direct, alternate = None, None, None
+    if "oembed" not in stopped:
         try:
             res = session.get("https://publish.x.com/oembed", params={
                 "url": "https://x.com/Jaemyung_Lee/status/" + pid,
                 "omit_script": "true", "hide_thread": "true", "dnt": "true",
             }, timeout=12)
-            if res.status_code in (401, 403, 429):
-                errors.append(f"X oEmbed HTTP {res.status_code} · 추가 요청 중단")
-                break
             res.raise_for_status()
-            row = verified_record(res.json(), pid, candidates[pid])
-            if row:
-                rows.append(row)
-                review.pop(pid, None)
-        except (requests.RequestException, ValueError):
-            row = None
-            reason = "request_error"
-        if not row:
-            wait = 1 if reason == "request_error" else 14
-            review[pid] = {"reason": reason, "discovery_url": candidates[pid],
-                           "retry_after": (now + timedelta(days=wait)).isoformat(timespec="seconds")}
-        stats["verified" if row else reason] += 1
+            embed = res.json()
+            direct = verified_record(embed, pid, origin)
+        except (requests.RequestException, ValueError) as exc:
+            if getattr(getattr(exc, "response", None), "status_code", 0) in (401, 403, 429):
+                errors.append("X oEmbed 요청 제한")
+                stopped.add("oembed")
+    if "crosscheck" not in stopped:
+        try:
+            result = fetch_verified_post(pid, session=session, embed=embed)
+            alternate = make_fallback(result, pid, origin)
+        except (requests.RequestException, ValueError) as exc:
+            if getattr(getattr(exc, "response", None), "status_code", 0) in (401, 403, 429):
+                errors.append("공개 원문 대조 요청 제한")
+                stopped.add("crosscheck")
+    return alternate or direct
+
+
+def write_json(path, data):
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text(json.dumps(data, ensure_ascii=False, indent=2, sort_keys=True), encoding="utf-8")
+    tmp.replace(path)
+
+
+def publish_feed(rows, review, counts, errors, checked, added, available, failed):
+    # Only recent, individually verified records. Historical CSV and unverified
+    # candidates never become an unchecked export of the old archive.
+    posts = []
+    for row in rows:
+        if row.get("text_verification") not in ("official_embed_text_no_visible_truncation",
+                                                 "crosschecked_with_embed", "crosschecked"):
+            continue
+        if not embed_body(row["full_text"]) or row.get("kind") == "repost":
+            continue
+        pid = row["post_id"]
+        posts.append({"id": pid, "edit_ids": row.get("edit_ids") or [pid],
+                      "kind": row["kind"] if row.get("collection_method") == "public_x_crosscheck" else "unknown",
+                      "text": row["full_text"], "url": row["url"], "verification": row["text_verification"],
+                      "metrics": row.get("metrics"), "metrics_at": row.get("metrics_at")})
+    warnings = []
+    if not available:
+        warnings.append("공개 게시물 목록 확인 실패")
+    if failed:
+        warnings.append("이번 확인에서 검증 가능한 신규 원문을 확보하지 못했습니다.")
+    if review:
+        warnings.append(f"검증을 보류한 후보 {len(review)}건은 게시물 수에 더하지 않습니다.")
+    if errors:
+        warnings.append(f"일부 수집 경로 오류 {len(errors)}건")
+    status = "failed" if not available or failed else "partial" if warnings else "ok"
+    feed = {"version": 1, "handle": "Jaemyung_Lee", "status": status,
+            "checked_at": checked, "added": added, "pending": len(review),
+            "indexes": counts, "warnings": warnings, "posts": posts}
+    write_json(FEED, feed)
+    return feed
+
+
+def collect(session, *, refresh=False):
+    from x_discovery import find_edits
+    candidates, counts, errors = discover_all(session)
+    latest, reposts = alias_index(session, errors)
+    return process_batch(session, candidates, counts, errors, latest, reposts, refresh, find_edits, probe)
+
+
+def process_batch(session, candidates, counts, errors, latest, reposts, refresh, find_edits, lookup):
+    file = RAW_DIR / "official_x_posts.json"
+    review_file = RAW_DIR / "_x_review.json"
+    old = json.loads(file.read_text(encoding="utf-8"))
+    review = json.loads(review_file.read_text(encoding="utf-8")) if review_file.exists() else {}
+    print(f"[public-x] discovery={counts} errors={errors}")
+    available = bool(candidates)
+    previous = {row["post_id"]: row for row in old}
+    if len(previous) != len(old) or len({row["source_id"] for row in old}) != len(old):
+        raise ValueError("duplicate X archive identities")
+    known = {i for row in old for i in [row["post_id"], *row.get("edit_ids", [])]}
+    known.update(latest[i] for i in list(known) if i in latest)
+    for pid in latest.values():
+        candidates.setdefault(pid, TRACKER)
+    for pid, item in review.items():
+        candidates.setdefault(pid, item["discovery_url"])
+    candidates = {latest.get(pid, pid): url for pid, url in candidates.items()
+                  if ID.fullmatch(pid) and pid not in reposts}
+    review = {latest.get(pid, pid): item for pid, item in review.items()
+              if pid not in reposts and latest.get(pid, pid) not in known}
+    now = datetime.now(KST)
+    limit = 400 if refresh else 40
+    pending = pending_ids(candidates, known, {} if refresh else review, now, limit)
+    edits_file = RAW_DIR / "_x_edits.json"
+    edits = json.loads(edits_file.read_text(encoding="utf-8")) if edits_file.exists() else {}
+    try:
+        # Also recheck recent versions once the author's edit window has passed.
+        recent = [i for i in sorted(known, reverse=True)
+                  if i not in latest and post_date(i) >= (now - timedelta(days=1)).date().isoformat()]
+        edits.update(find_edits(session, list(dict.fromkeys(
+            [i for i in pending if i not in latest and i not in edits] + recent))))
+    except (requests.RequestException, ValueError) as exc:
+        errors.append(f"공개 수정 이력 확인 제한 ({type(exc).__name__})")
+    for alias, target in edits.items():
+        while target in edits:
+            target = edits[target]
+        if alias in candidates or alias in known:
+            candidates.setdefault(target, candidates.get(alias, f"https://www.nitter.cf/Jaemyung_Lee/status/{target}"))
+            candidates.pop(alias, None)
+            review.pop(alias, None)
+    write_json(edits_file, edits)
+    pending = pending_ids(candidates, known, {} if refresh else review, now, limit)
+    new_attempts = any(pid not in review or review[pid]["reason"] == "queued" for pid in pending)
+    # Never drop IDs discovered in a burst when the index rotates before next run.
+    for pid in pending_ids(candidates, known, {}, now, len(candidates)):
+        review.setdefault(pid, {"reason": "queued", "discovery_url": candidates[pid]})
+    print(f"[public-x] pending={len(pending)} backlog={len(review)}")
+    stopped, rows = set(), {}
+    stats = Counter()
+    for pid in pending:
+        origin = candidates[pid]
+        row = lookup(session, pid, origin, stopped, errors)
+        if row:
+            aliases = {row["post_id"], *row.get("edit_ids", [])}
+            if not known.intersection(aliases):
+                rows[row["post_id"]] = row
+                known.update(aliases)
+                stats[row["text_verification"]] += 1
+            for i in aliases:
+                review.pop(i, None)
+        else:
+            review[pid] = {"reason": "incomplete_or_unverified", "discovery_url": origin,
+                           "retry_after": (now + timedelta(days=1)).isoformat(timespec="seconds")}
+            stats["held"] += 1
+        if len(stopped) == 2:
+            break
         if sum(stats.values()) % 20 == 0:
             print("[public-x]", dict(stats))
-        if stats["request_error"] >= 10 and stats["request_error"] == sum(stats.values()):
-            errors.append("X oEmbed 응답 오류 반복 · 추가 요청 중단")
-            break
+    # A manually requested historical check may enrich an existing full
+    # embed without replacing its stored body or its primary URL.
+    enriched = []
+    if refresh:
+        for pid, existing in previous.items():
+            if existing.get("text_verification") != "official_embed_text_no_visible_truncation":
+                continue
+            origin = existing["discovery_url"]
+            row = lookup(session, pid, origin, stopped, errors)
+            if (row and row["post_id"] == pid and row.get("collection_method") == "public_x_crosscheck"
+                    and re.sub(r"\s+", "", row["full_text"]) == re.sub(r"\s+", "", existing["full_text"])):
+                enriched.append({**existing, **{k: row[k] for k in ("kind", "edit_ids", "collection_method",
+                    "text_verification", "verification_urls", "metrics", "metrics_at")}})
+    # Keep the original raw objects byte-for-byte equivalent during enrichment.
+    enrichment_path = RAW_DIR / "_x_enrichment.json"
+    metadata = json.loads(enrichment_path.read_text(encoding="utf-8")) if enrichment_path.exists() else {}
+    for row in enriched:
+        metadata[row["post_id"]] = {k: row[k] for k in ("kind", "edit_ids", "collection_method",
+            "text_verification", "verification_urls", "metrics", "metrics_at")}
+    if enriched:
+        write_json(enrichment_path, metadata)
+    updates = [*rows.values(), *enriched]
     total = len(old)
     if rows:
-        total = safe_write_raw("official_x_posts.json", rows, source_label=SOURCE)
-    review_file.write_text(json.dumps(review, ensure_ascii=False, indent=2, sort_keys=True), encoding="utf-8")
-    note = (f"링크 후보 {len(candidates)}개(반론노트 공개 사이트맵 {sitemap_count}개 포함). "
-            f"이번 대조 {sum(stats.values())}개 중 X 공식 임베드 확인 {len(rows)}개, "
-            f"본문 잘림·검증 미충족 {stats['incomplete_or_unverified']}개, 요청 오류 {stats['request_error']}개. "
-            "외부 목록에서는 게시물 번호만 수집하며 전체 게시물 수를 뜻하지 않습니다.")
-    status = "ok" if rows else ("unavailable" if not candidates or (pending and not stats["incomplete_or_unverified"]) else "empty")
-    record_run(SOURCE, fetched=len(rows), new=len(rows), total=total, status=status,
-               note=note + (" " + " · ".join(errors)[:400] if errors else ""))
-    print(f"[public-x] links={len(candidates)} new_candidates={len(pending)} verified={len(rows)}")
+        total = safe_write_raw(file.name, list(rows.values()), source_label=SOURCE)
+    write_json(review_file, review)
+    checked = datetime.now(KST).isoformat(timespec="seconds")
+    archive = [{**r, **metadata.get(r["post_id"], {})} for r in json.loads(file.read_text(encoding="utf-8"))]
+    by_id = {r["post_id"]: r for r in archive}
+    for alias, target in edits.items():
+        while target in edits:
+            target = edits[target]
+        if target in by_id:
+            current = by_id[target]
+            current["edit_ids"] = sorted({*current.get("edit_ids", []), alias, target}, key=int)
+            by_id.pop(alias, None)
+    feed = publish_feed(list(by_id.values()), review, counts, errors,
+                        checked, len(rows), available, bool((new_attempts or len(stopped) == 2) and not rows))
+    note = (f"공개 목록 {sum(counts.values())}개 링크(중복 포함), 트래커 수정 이력 대조 후 "
+            f"신규 {len(rows)}건, 기존 정보 보완 {len(enriched)}건, 검증 보류 {len(review)}건. "
+            "X 공식 임베드 또는 공개 원문 두 경로의 작성자·ID·본문을 대조합니다. "
+            "공개 목록이 모든 게시물을 포함하지는 않습니다.")
+    status = "ok" if updates else ("unavailable" if feed["status"] == "failed" else "empty")
+    record_run(SOURCE, fetched=len(updates), new=len(rows), total=total, status=status,
+               note=note + (" " + " · ".join(errors)[:360] if errors else ""))
+    print(f"[public-x] added={len(rows)} enriched={len(enriched)} held={len(review)} status={feed['status']} {stats}")
+    return feed
+
+
+def main():
+    session = requests.Session()
+    session.headers["User-Agent"] = UA
+    collect(session, refresh=os.environ.get("LEEGPT_X_BACKFILL") == "1")
+
 
 if __name__ == "__main__":
     main()

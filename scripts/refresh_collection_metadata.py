@@ -18,6 +18,11 @@ def main():
     for field in ("generated_at", "updated_at", "generation_commit"):
         metadata.pop(field)
     data.update(metadata, document_integrity=audit)
+    feed_path = public / "x_posts.json"
+    if feed_path.exists():
+        feed = json.loads(feed_path.read_text(encoding="utf-8"))
+        data["x_sync"] = {k: feed[k] for k in ("checked_at", "added", "pending", "status", "warnings")}
+        data["x_sync"]["published"] = len(feed["posts"])
     data["collection_period"]["end_date"] = data["source_reference_date"]
     path.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 

@@ -419,6 +419,9 @@ export interface DataTransparencyDataset {
   by_month: { month: string; count: number }[];
   by_speech_type: { speech_type: string; count: number }[];
   by_category: { category: string; count: number }[];
+  x_sync?: {
+    checked_at: string; added: number; pending: number; status: string; warnings: string[]; published: number;
+  };
   collection_logs: {
     source: string;
     status: string;

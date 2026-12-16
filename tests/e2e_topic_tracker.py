@@ -46,7 +46,10 @@ def check(browser, url):
     expect(rows).to_have_count(sum(t["official"] for t in december))
     check.uncheck()
     expect(rows).to_have_count(len(december))
-    page.locator('[data-timeline-date="2026-12-13"]').first.get_by_text("원문 보기").click()
+    # Official posts and reports can coexist on a day. Test the actual source, not its sort order.
+    day = page.locator('[data-timeline-date="2026-12-13"]')
+    expect(day.filter(has_text="공식 SNS").first).to_be_visible()
+    day.filter(has_text="언론 보도 인용").first.get_by_text("원문 보기").click()
     expect(body).to_contain_text("공식 발언록 미확보")
     expect(body).to_contain_text("연합뉴스 기사 2건은 동일 매체의 관련 보도")
     links = page.get_by_role("link", name=re.compile("언론 보도 인용 · 연합뉴스"))

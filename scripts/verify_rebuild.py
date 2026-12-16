@@ -43,11 +43,15 @@ def inspect(ref=None):
         rows = domain["events"]
         print(slug, domain["total_speeches"], len(rows), "전세계", sum("전세계" in r["quote"] for r in rows))
     print("links", len(links), Counter((d["match_status"], d["explicit_citation"]) for _, d in links))
+    published = data("docs_meta")["documents"]
     for url in ["mgmPvBz8", "2i27wGQS", "DUDbJ2gY"]:
-        paragraphs = [p for p in corpus if p["url"].endswith(url)]
+        # A recovered X post can become the primary copy of a Blue House post.
+        matching = {d["doc_id"] for d in published
+                    if any(u.endswith(url) for u in [d["url"], *d.get("secondary_urls", [])])}
+        paragraphs = [p for p in corpus if p["doc_id"] in matching or p["url"].endswith(url)]
         docs = {p["doc_id"] for p in paragraphs}
         cabinets = [m for m in signal["cabinet_meetings"] if m["doc_id"] in docs]
-        archive = [e for e in events["events"] if any(s["url"].endswith(url) for s in e["sources"])]
+        archive = [e for e in events["events"] if any(s.get("docId") in matching or s["url"].endswith(url) for s in e["sources"])]
         print(url, "candidates/directives", len(paragraphs), sum(bool(p["dir"]) for p in paragraphs),
               "cabinet", len(cabinets), "event types", [e["type"] for e in archive],
               "archive segments", [(s["dir"], s["text"][:16]) for e in archive for s in e["segments"]][:4])

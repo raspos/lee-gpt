@@ -98,7 +98,7 @@ export const ArchiveView: React.FC<ArchiveViewProps> = ({ documents, taxonomy, i
       }
       if (cat && !e.cats.includes(cat)) return false;
       if (terms.length) {
-        const hay = `${e.title} ${e.segments.map((s) => s.text).join(' ')}`;
+        const hay = `${e.title} ${e.sources.map(s => s.title).join(" ")} ${e.segments.map((s) => s.text).join(' ')}`;
         if (!terms.every((t) => hasPolicyTerm(hay, t))) return false;
       }
       return true;
@@ -163,17 +163,20 @@ export const ArchiveView: React.FC<ArchiveViewProps> = ({ documents, taxonomy, i
       <ul className="mt-2 divide-y divide-[#EFEFEF]">
         {slice.map((e) => {
           const news = e.sources.filter((s) => s.kind === 'news');
-          const primary = docs.get(e.rep.docId);
+          const selected = filter === 'news' ? news[0] : undefined;
+          const rep = selected || e.rep;
+          const primary = docs.get(rep.docId);
           const outletCount = primary ? sameOutletCount(primary) : 0;
           const officialSources = e.sources.filter((s) => s.kind !== 'news');
-          const lead = e.segments.find((s) => s.q) || e.segments[0];
+          const leads = selected ? e.segments.filter(s => s.kind === 'news') : e.segments;
+          const lead = leads.find((s) => s.q) || leads[0];
           const open = openId === e.id;
           return (
             <li key={e.id} className="py-4">
               <div className="flex flex-wrap items-baseline gap-x-2 text-[12.5px] text-[#737373]">
-                <span>{fmt(e.date)}</span>
+                <span>{fmt(selected?.date || e.date)}</span>
                 <span>·</span>
-                <span>{e.type === '수석보좌관회의' ? '수석·보좌관 회의' : e.type}</span>
+                <span>{selected ? '언론 보도' : e.type === '수석보좌관회의' ? '수석·보좌관 회의' : e.type}</span>
                 {primary?.chair && <span>주재 · {primary.chair}</span>}
                 {e.cats.slice(0, 3).map((c) => (
                   <span key={c} className="px-1.5 rounded bg-[#F4F4F4] text-[#525252]">
@@ -181,22 +184,22 @@ export const ArchiveView: React.FC<ArchiveViewProps> = ({ documents, taxonomy, i
                   </span>
                 ))}
               </div>
-              <h2 className="mt-1 text-[16px] font-semibold leading-snug">{e.title}</h2>
+              <h2 className="mt-1 text-[16px] font-semibold leading-snug">{selected?.title || e.title}</h2>
               {lead && (
                 <p className="mt-1.5 text-[14.5px] leading-relaxed text-[#262626]">
                   {lead.q ? quoteWrap(lead.text) : lead.text}
-                  <span className="ml-1 text-[12px] text-[#525252]">({sourceLabel(lead.kind || e.rep.kind, lead.a)})</span>
+                  <span className="ml-1 text-[12px] text-[#525252]">({sourceLabel(lead.kind || rep.kind, lead.a)})</span>
                 </p>
               )}
               <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12.5px]">
-                <button type="button" onClick={() => onOpenDocument(e.rep.docId)} className="font-medium underline underline-offset-2 hover:opacity-70">
-                  {KIND_LABEL[e.rep.kind] || '원문'} 보기
+                <button type="button" onClick={() => onOpenDocument(rep.docId)} className="font-medium underline underline-offset-2 hover:opacity-70">
+                  {KIND_LABEL[rep.kind] || '원문'} 보기
                 </button>
-                <a href={e.rep.url} target="_blank" rel="noopener noreferrer" className="text-[#737373] underline underline-offset-2 hover:text-[#171717]">
+                <a href={rep.url} target="_blank" rel="noopener noreferrer" className="text-[#737373] underline underline-offset-2 hover:text-[#171717]">
                   출처 ↗
                 </a>
                 {officialSources.length > 1 && <span className="text-[#737373]">공식 자료 {officialSources.length}건</span>}
-                {news.length > 0 && (e.official ? <span className="text-[#737373]">관련 보도 {news.length}건</span> : <span className="text-[#525252]">언론 보도로만 확인 · 공식 발언록 미확보</span>)}
+                {news.length > 0 && (e.official ? <span className="text-[#737373]">관련 보도 문서 {news.length}건</span> : <span className="text-[#525252]">언론 보도로만 확인 · 공식 발언록 미확보</span>)}
                 {outletCount > 1 && <span className="text-[#525252]">연합뉴스 동일 매체 보도 {outletCount}건</span>}
                 {(e.segmentCount > 1 || e.sources.length > 1) && (
                   <button type="button" onClick={() => setOpenId(open ? '' : e.id)} className="text-[#737373] underline underline-offset-2 hover:text-[#171717]" aria-expanded={open}>
@@ -209,7 +212,7 @@ export const ArchiveView: React.FC<ArchiveViewProps> = ({ documents, taxonomy, i
                   {e.segments.map((s, i) => (
                     <p key={i} className="text-[#404040]">
                       {s.q ? quoteWrap(s.text) : s.text}
-                      <span className="ml-1 text-xs text-neutral-600">({sourceLabel(s.kind || e.rep.kind, s.a)}{s.dir && ' · 대통령 지시'})</span>
+                      <span className="ml-1 text-xs text-neutral-600">({sourceLabel(s.kind || rep.kind, s.a)}{s.dir && ' · 대통령 지시'})</span>
                     </p>
                   ))}
                   {e.segmentCount > e.segments.length && <p className="text-[12px] text-[#9A9A9A]">외 {e.segmentCount - e.segments.length}건은 원문에서 확인할 수 있습니다.</p>}
