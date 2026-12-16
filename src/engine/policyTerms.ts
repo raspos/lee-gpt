@@ -8,6 +8,7 @@ export function policyText(text: string): string {
 
 export function hasPolicyTerm(text: string, term: string): boolean {
   if (!term) return false;
+  if (term === '영화') return /(?<!민)영화/.test(text);
   if (!/전(?:세|셋값)/.test(term) || /전세계(?!약)/.test(term)) return text.includes(term);
   return policyText(text).includes(policyText(term));
 }

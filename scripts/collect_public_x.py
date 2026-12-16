@@ -16,7 +16,7 @@ from urllib.robotparser import RobotFileParser
 
 import requests
 from bs4 import BeautifulSoup
-from x_text import embed_body
+from x_text import NON_TEXT, content_kind, embed_body
 from raw_store import ROOT, RAW_DIR, record_run, safe_write_raw
 
 HANDLE = "jaemyung_lee"
@@ -230,10 +230,23 @@ def make_fallback(result, pid, origin):
     if (pid not in aliases or canonical not in aliases or not all(ID.fullmatch(i) for i in aliases)
             or result.get("kind") not in ("unknown", "original", "quote", "reply")):
         return None
-    body = embed_body(result.get("text") or "")
+    original = result.get("text") or ""
+    category = result.get("content_kind", "text")
+    if category in NON_TEXT:
+        if not result.get("embed_verified") or not result.get("media_links") or content_kind(original) == "text":
+            return None
+        body = original
+    else:
+        body = embed_body(original)
     if not body or not "2025-06-04" <= post_date(canonical) <= datetime.now(KST).date().isoformat():
         return None
     row = x_record(body, canonical, origin)
+    row["content_kind"] = category
+    for key in ("media_links", "raw_post_text"):
+        if result.get(key):
+            row[key] = result[key]
+    if category in NON_TEXT:
+        row["paragraphs"] = []
     row.update(kind=result["kind"], edit_ids=aliases, collection_method="public_x_crosscheck",
                text_verification="crosschecked_with_embed" if result.get("embed_verified") else "crosschecked",
                verification_urls=[result["source_url"], result["corroboration_url"]],
@@ -275,7 +288,7 @@ def write_json(path, data):
     tmp.replace(path)
 
 
-def publish_feed(rows, review, counts, errors, checked, added, available, failed):
+def feed_posts(rows):
     # Only recent, individually verified records. Historical CSV and unverified
     # candidates never become an unchecked export of the old archive.
     posts = []
@@ -283,13 +296,33 @@ def publish_feed(rows, review, counts, errors, checked, added, available, failed
         if row.get("text_verification") not in ("official_embed_text_no_visible_truncation",
                                                  "crosschecked_with_embed", "crosschecked"):
             continue
-        if not embed_body(row["full_text"]) or row.get("kind") == "repost":
+        category = row.get("content_kind") or content_kind(row["full_text"])
+        if row.get("kind") == "repost":
+            continue
+        links = row.get("media_links", [])
+        if category in NON_TEXT:
+            # Older verified embeds stored only the visible picture permalink.
+            # Keep it as an attachment without reinterpreting CSV or plain URLs.
+            if (category == "media_only" and row.get("collection_method") == "public_index_x_oembed"
+                    and row["text_verification"] == "official_embed_text_no_visible_truncation"
+                    and re.fullmatch(r"pic\.twitter\.com/[a-zA-Z0-9]+", row["full_text"])):
+                links = ["https://" + row["full_text"]]
+            elif not links or row["text_verification"] != "crosschecked_with_embed":
+                continue
+        elif not embed_body(row["full_text"]):
             continue
         pid = row["post_id"]
         posts.append({"id": pid, "edit_ids": row.get("edit_ids") or [pid],
+                      "content_kind": category,
+                      **({"media_links": links} if links else {}),
                       "kind": row["kind"] if row.get("collection_method") == "public_x_crosscheck" else "unknown",
                       "text": row["full_text"], "url": row["url"], "verification": row["text_verification"],
                       "metrics": row.get("metrics"), "metrics_at": row.get("metrics_at")})
+    return posts
+
+
+def publish_feed(rows, review, counts, errors, checked, added, available, failed):
+    posts = feed_posts(rows)
     warnings = []
     if not available:
         warnings.append("공개 게시물 목록 확인 실패")
@@ -307,14 +340,16 @@ def publish_feed(rows, review, counts, errors, checked, added, available, failed
     return feed
 
 
-def collect(session, *, refresh=False):
+def collect(session, *, refresh=False, retry_held=False):
     from x_discovery import find_edits
     candidates, counts, errors = discover_all(session)
     latest, reposts = alias_index(session, errors)
-    return process_batch(session, candidates, counts, errors, latest, reposts, refresh, find_edits, probe)
+    return process_batch(session, candidates, counts, errors, latest, reposts, refresh, find_edits, probe,
+                         retry_held=retry_held)
 
 
-def process_batch(session, candidates, counts, errors, latest, reposts, refresh, find_edits, lookup):
+def process_batch(session, candidates, counts, errors, latest, reposts, refresh, find_edits, lookup,
+                  *, retry_held=False):
     file = RAW_DIR / "official_x_posts.json"
     review_file = RAW_DIR / "_x_review.json"
     old = json.loads(file.read_text(encoding="utf-8"))
@@ -336,7 +371,8 @@ def process_batch(session, candidates, counts, errors, latest, reposts, refresh,
               if pid not in reposts and latest.get(pid, pid) not in known}
     now = datetime.now(KST)
     limit = 400 if refresh else 40
-    pending = pending_ids(candidates, known, {} if refresh else review, now, limit)
+    schedule = {} if (refresh or retry_held) else review
+    pending = pending_ids(candidates, known, schedule, now, limit)
     edits_file = RAW_DIR / "_x_edits.json"
     edits = json.loads(edits_file.read_text(encoding="utf-8")) if edits_file.exists() else {}
     try:
@@ -355,7 +391,7 @@ def process_batch(session, candidates, counts, errors, latest, reposts, refresh,
             candidates.pop(alias, None)
             review.pop(alias, None)
     write_json(edits_file, edits)
-    pending = pending_ids(candidates, known, {} if refresh else review, now, limit)
+    pending = pending_ids(candidates, known, schedule, now, limit)
     new_attempts = any(pid not in review or review[pid]["reason"] == "queued" for pid in pending)
     # Never drop IDs discovered in a burst when the index rotates before next run.
     for pid in pending_ids(candidates, known, {}, now, len(candidates)):
@@ -409,16 +445,7 @@ def process_batch(session, candidates, counts, errors, latest, reposts, refresh,
         total = safe_write_raw(file.name, list(rows.values()), source_label=SOURCE)
     write_json(review_file, review)
     checked = datetime.now(KST).isoformat(timespec="seconds")
-    archive = [{**r, **metadata.get(r["post_id"], {})} for r in json.loads(file.read_text(encoding="utf-8"))]
-    by_id = {r["post_id"]: r for r in archive}
-    for alias, target in edits.items():
-        while target in edits:
-            target = edits[target]
-        if target in by_id:
-            current = by_id[target]
-            current["edit_ids"] = sorted({*current.get("edit_ids", []), alias, target}, key=int)
-            by_id.pop(alias, None)
-    feed = publish_feed(list(by_id.values()), review, counts, errors,
+    feed = publish_feed(archive_rows(file, metadata, edits), review, counts, errors,
                         checked, len(rows), available, bool((new_attempts or len(stopped) == 2) and not rows))
     note = (f"공개 목록 {sum(counts.values())}개 링크(중복 포함), 트래커 수정 이력 대조 후 "
             f"신규 {len(rows)}건, 기존 정보 보완 {len(enriched)}건, 검증 보류 {len(review)}건. "
@@ -431,10 +458,24 @@ def process_batch(session, candidates, counts, errors, latest, reposts, refresh,
     return feed
 
 
+def archive_rows(file, metadata, edits):
+    archive = [{**r, **metadata.get(r["post_id"], {})} for r in json.loads(file.read_text(encoding="utf-8"))]
+    by_id = {r["post_id"]: r for r in archive}
+    for alias, target in edits.items():
+        while target in edits:
+            target = edits[target]
+        if target in by_id:
+            current = by_id[target]
+            current["edit_ids"] = sorted({*current.get("edit_ids", []), alias, target}, key=int)
+            by_id.pop(alias, None)
+    return list(by_id.values())
+
+
 def main():
     session = requests.Session()
     session.headers["User-Agent"] = UA
-    collect(session, refresh=os.environ.get("LEEGPT_X_BACKFILL") == "1")
+    collect(session, refresh=os.environ.get("LEEGPT_X_BACKFILL") == "1",
+            retry_held=os.environ.get("LEEGPT_X_RETRY_HELD") == "1")
 
 
 if __name__ == "__main__":

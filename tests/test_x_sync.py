@@ -75,3 +75,16 @@ def test_tracker_is_discovery_only():
     assert collector.tracker_index({"posts": [post]}) == ({OLD: PID, PID: PID}, set())
     assert collector.tracker_index({"posts": [dict(post, supplemental=True)]}) == ({}, set())
     assert collector.tracker_index({"posts": [dict(post, kind="repost")]}) == ({}, {OLD, PID})
+
+
+def test_legacy_verified_picture_is_preserved_separately():
+    from x_text import content_kind, excluded_x_reason
+    picture = collector.x_record("pic.twitter.com/aB123", PID, "index")
+    assert excluded_x_reason(picture) == "no_authored_text"
+    assert not collector.feed_posts([dict(picture, collection_method="csv")])
+    post, = collector.feed_posts([picture])
+    assert post["content_kind"] == "media_only"
+    assert post["media_links"] == ["https://pic.twitter.com/aB123"]
+    assert content_kind("함께 보세요! clip.mp4") == "text"
+    assert content_kind("&lt;video clip.mp4&gt; https://t.co/ad") == "video_only"
+    assert content_kind("영상 공유 https://youtu.be/123") == "text"

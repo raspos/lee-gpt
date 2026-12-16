@@ -4,6 +4,7 @@ Direct status lookups only. Never discover links by crawling these hosts.
 https://github.com/FxEmbed/FxEmbed/wiki/Status-Fetch-API
 https://github.com/dylanpdx/BetterTwitFix#api
 """
+import html
 import re
 import unicodedata
 from datetime import datetime, timedelta, timezone
@@ -11,7 +12,7 @@ from datetime import datetime, timedelta, timezone
 import requests
 from bs4 import BeautifulSoup
 
-from x_text import embed_body
+from x_text import URL, NON_TEXT, authored_text, content_kind, embed_body
 
 
 FX = "https://api.fxtwitter.com/Jaemyung_Lee/status/"
@@ -38,7 +39,7 @@ def _compact(text):
     return "".join(text.split())
 
 
-def _matches_embed(embed, pid, text):
+def _matches_embed(embed, pid, text, *, attachments=(), trailing_link=False):
     """A truncated official preview must match the beginning of both copies."""
     if not isinstance(embed, dict) or not _status_url(embed.get("url"), pid):
         return False
@@ -54,17 +55,38 @@ def _matches_embed(embed, pid, text):
     ):
         return False
     para = paragraphs[0]
+    short_links = [a["href"] for a in para.select('a[href^="https://t.co/"]')]
     for link in para.select('a[href^="https://t.co/"]'):
         link.decompose()
     preview = _compact(_body(para.get_text()))
+    if attachments:
+        # Identity alone never proves a media-only post. Match the actual X
+        # attachment link and the file caption, including the empty caption.
+        return bool(set(short_links).intersection(attachments)) and preview == _compact(text)
     prefix = re.sub(r"(?:…|\.{3}|Showmore|Readmore|더보기)$", "", preview, flags=re.I)
     if not prefix:
         return False
     full = _compact(text)
     # Some API responses silently omit the final ellipsis on a short preview.
     return full == preview or (
-        prefix != preview and 10 <= len(prefix) < len(full) and full.startswith(prefix)
+        prefix != preview and len(prefix) >= 10 and full.startswith(prefix)
+        and (len(prefix) < len(full) or trailing_link)
     )
+
+
+def _article_text(left, right):
+    """A repeated article URL can append the card title to just one copy."""
+    if _compact(_body(left)) == _compact(_body(right)):
+        return _body(left)
+    # Keep only the shared text. Do not accept a generic prefix match,
+    # or a second link pointing to a different story.
+    match = re.fullmatch(
+        r"(.+\n\[출처\][^\n]+\n\[원본링크\]\s*-\s*)(https?://\S+)\s*\n\n[^\n]{1,140}\s+\2\s*",
+        left, re.S)
+    if match and _compact(match[1]) == _compact(_body(right)) and all(
+            link == match[2] for link in URL.findall(right)):
+        return _body(right)
+    return None
 
 
 def _edit_ids(fx, vx, pid):
@@ -111,12 +133,36 @@ def verify_copies(pid, fx_data, vx, *, observed_at, embed=None):
            ("truncated", "is_truncated", "reposted_by", "retweet", "retweetURL", "retweeted_status", "article")):
         return None
     aliases = _edit_ids(fx, vx, pid)
-    body = embed_body(_body(fx.get("text")))
-    other = embed_body(_body(vx.get("text")))
-    if not aliases or not body or _compact(body) != _compact(other):
+    left, right = fx.get("text"), vx.get("text")
+    if not aliases or any(not isinstance(s, str) or "\ufffd" in s for s in (left, right)):
         return None
-    if embed is not None and not _matches_embed(embed, pid, body):
+    common = _article_text(left, right)
+    if common is None:
         return None
+    raw = fx.get("raw_text") or {}
+    original = html.unescape(raw.get("text") or "") if isinstance(raw, dict) else ""
+    media = (fx.get("media") or {}).get("all") or []
+    kind = content_kind(left, media_types=[m.get("type") for m in media if isinstance(m, dict)])
+    extra = {}
+    if kind in NON_TEXT:
+        # Require a real link in the original and an independently verified
+        # official embed. A blank, inaccessible or clipped response fails.
+        links = URL.findall(original)
+        if (not links or authored_text(original) != common
+                or not _matches_embed(embed, pid, common, attachments=links)):
+            return None
+        body = original
+        extra["media_links"] = list(dict.fromkeys(
+            [link for link in URL.findall(left) if link in URL.findall(right)] or links))
+    else:
+        body = embed_body(common)
+        trailing_link = bool(re.search(r"https://t\.co/\w+\s*$", original)
+                             and _compact(_body(original)) == _compact(body)
+                             and re.search(r"https?://\S+\s*$", left))
+        if not body or (embed is not None and not _matches_embed(embed, pid, body, trailing_link=trailing_link)):
+            return None
+    if original:
+        extra["raw_post_text"] = original
     # Keep one provider's observation together. vx may have a different cache
     # timestamp. Never substitute zero or mix two snapshots of counters.
     metrics = {}
@@ -126,6 +172,7 @@ def verify_copies(pid, fx_data, vx, *, observed_at, embed=None):
             metrics[key] = value
     return {
         "post_id": pid, "edit_ids": aliases, "kind": _kind(fx, vx), "text": body,
+        "content_kind": kind, **extra,
         "source": "fxtwitter_vxtwitter", "source_url": FX + pid, "corroboration_url": VX + pid,
         "embed_verified": embed is not None, "metrics": metrics or None,
         "metrics_at": observed_at if metrics else None,

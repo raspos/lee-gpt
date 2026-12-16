@@ -8,8 +8,8 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'scripts'))
 from build_nlp_corpus import (  # noqa: E402
-    classify_policy, detect_directives, infer_speech_type, is_presidential_paragraph,
-    load_taxonomy, meeting_metadata, policy_text, reported_subject,
+    classify_policy, clean_sns_paragraphs, detect_directives, infer_speech_type, is_presidential_paragraph,
+    load_taxonomy, meeting_metadata, policy_text, reported_subject, verified_x_comment,
 )
 
 TAXONOMY = load_taxonomy()
@@ -17,6 +17,44 @@ TAXONOMY = load_taxonomy()
 
 def raw(source):
     return json.loads((ROOT / 'data' / 'raw' / f'{source}.json').read_text(encoding='utf-8'))
+
+
+@pytest.mark.parametrize('text', [
+    '<왜 이렇게 되었을까요?>', '4년만에 실행중', '약속한 건 꼭 합니다!', '🇹🇷 앙카라에 도착했습니다',
+])
+def test_verified_standalone_short_comment_is_presidential(text):
+    doc = dict(source_type='official_x', text_verification='crosschecked_with_embed', full_text=text)
+    _, parts = clean_sns_paragraphs([text], text)
+    assert verified_x_comment(doc, parts)
+    assert is_presidential_paragraph(parts[0], 'official_x', verified_comment=True) == (
+        True, '대통령 직접 발언', [text.strip('<>')])
+
+
+def test_privatisation_does_not_imply_film_in_an_x_event():
+    from build_nlp_corpus import classify_policy, load_taxonomy
+    taxonomy = load_taxonomy()
+    text = '주요 인프라의 민영화는 종국적으로 국민의 부담을 늘립니다.'
+    assert '문화·체육' not in classify_policy(text, '민영화', taxonomy)[0]
+    assert '영화' in classify_policy(text + ' 한국 영화도 논의했습니다.', '', taxonomy)[2]
+
+
+def test_short_comment_exception_does_not_include_fragments_or_media():
+    doc = dict(source_type='official_x', text_verification='crosschecked', full_text='고맙습니다.')
+    assert not verified_x_comment(doc, ['고맙습니다.', '다른 문단입니다.'])
+    assert not verified_x_comment({**doc, 'text_verification': ''}, ['고맙습니다.'])
+    assert not is_presidential_paragraph('고맙습니다.', 'official_x')[0]
+    assert not is_presidential_paragraph('고맙습니다.', 'president_speeches', verified_comment=True)[0]
+    for value in ['https://t.co/abc', 'pic.twitter.com/abc', '<1111.mp4>\n\nhttps://youtu.be/x', '#대한민국']:
+        assert not verified_x_comment({**doc, 'full_text': value}, [value])
+
+
+def test_quoted_article_and_source_credit_are_not_the_authors_words():
+    comment = '#사람살리는정부. 올 상반기에 돌아가실 수도 있었던 849분이 살아계십니다.'
+    paragraphs = [f'< {comment}>', "'올 상반기 자살사망자 수가 전년 동기보다 10% 넘게 감소했다.'",
+                  '[출처] - 국민일보\n[원본링크] -']
+    title, parts = clean_sns_paragraphs(paragraphs, '')
+    assert title == comment
+    assert parts == [comment]
 
 
 @pytest.mark.parametrize('date,needle', [

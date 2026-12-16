@@ -50,8 +50,9 @@ export const DataTransparencyView: React.FC<DataTransparencyViewProps> = ({
           <p className="font-medium">공식 X 공개 원문 · {collectionTime(data.x_sync.checked_at)} 확인
             {Date.now() - Date.parse(data.x_sync.checked_at) > 48 * 3600_000 ? ' · 48시간 이상 갱신 지연' :
               data.x_sync.status === 'failed' ? ' · 수집 실패' : data.x_sync.status === 'partial' ? ' · 일부 수집' : ''}</p>
-          <p>이번에 확보한 원문 {data.x_sync.added}건 · 검증 보류 후보 {data.x_sync.pending}건 · 공유 목록 {data.x_sync.published}건</p>
-          <p>공개 목록의 링크를 바탕으로 X 임베드를 확인합니다. 긴 글은 FxTwitter·vxTwitter 등에서 작성자와 게시물 번호, 링크를 제외한 본문을 대조합니다. 공유 목록은 이 경로로 검증한 계정 게시물만 담습니다. 발언 검색은 추가로 공지와 중복을 걸러내므로 건수가 다를 수 있습니다.</p>
+          <p>이번에 확보한 게시물 {data.x_sync.added}건 · 검증 보류 후보 {data.x_sync.pending}건 · 공유 목록 {data.x_sync.published}건</p>
+          <p>공개 목록에서 찾은 글은 X 임베드나 FxTwitter·vxTwitter 등을 통해 작성자와 게시물 번호, 본문을 확인합니다. 짧은 한마디도 직접 쓴 글로 확인되면 발언에 포함합니다.</p>
+          <p>링크·사진·영상만 올린 경우에도 게시물은 보존합니다. 직접 쓴 설명이 없으면 발언 검색과 통계에서 제외합니다. 공유한 기사의 제목과 본문, 운영자 공지, 중복 발언도 따로 걸러냅니다.</p>
           <p>공개 목록에 없는 글도 있을 수 있습니다. <a className="underline" href="https://leex.databrew.co.kr/" target="_blank" rel="noreferrer">이재명 X 트래커</a>의 반응 수와 AI 분석은 별도로 갱신됩니다.</p>
         </div>}
         <div className="divide-y divide-[#E5E5E5]">

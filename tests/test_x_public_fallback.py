@@ -107,3 +107,68 @@ def test_block_and_non_numeric_id_stop_before_second_request():
     with pytest.raises(requests.HTTPError):
         fallback.fetch_verified_post(PID, session=client)
     assert client.requests_made == [fallback.FX + PID]
+
+
+def with_content(left, right, raw, visible):
+    fx, vx, embed = copies()
+    fx.update(text=left, raw_text={"text": raw})
+    vx["text"] = right
+    embed["html"] = (f'<blockquote class="twitter-tweet"><p>{visible}</p>'
+                     f'<a href="{URL}">date</a></blockquote>')
+    return fx, vx, embed
+
+
+@pytest.mark.parametrize("body", ["약속한 건 꼭 합니다!", "4년만에 실행중", "🇹🇷 앙카라에 도착했습니다"])
+def test_verified_short_comment_is_a_remark(body):
+    inputs = with_content(body, body, body, body)
+    result = verify(*inputs)
+    assert result["text"] == body and result["content_kind"] == "text"
+    inputs[1]["text"] += " 아님"
+    assert verify(*inputs) is None
+
+
+@pytest.mark.parametrize("caption,attachment,kind", [
+    ("", "https://example.com/story", "link_only"),
+    ("", "", "media_only"),
+    ("<clip.mp4>", "https://youtube.com/shorts/123", "video_only"),
+])
+def test_archive_attachments_without_fabricating_speech(caption, attachment, kind):
+    from html import escape
+    from collect_public_x import make_fallback
+    from x_text import excluded_x_reason
+    short = "https://t.co/item"
+    left = (caption + " " + attachment).strip()
+    original = (caption + " " + short).strip()
+    fx, vx, embed = with_content(left, left or short, original,
+                                 escape(caption) + f'<a href="{short}">{short}</a>')
+    if not attachment:
+        fx["media"] = {"all": [{"type": "photo"}]}
+    result = verify(fx, vx, embed)
+    row = make_fallback(result, PID, "profile")
+    assert row["content_kind"] == kind and row["full_text"] == original
+    assert not row["paragraphs"] and excluded_x_reason(row) == "no_authored_text"
+    assert row["media_links"] == [attachment or short]
+    assert verify(fx, vx, None) is None
+    embed["html"] = embed["html"].replace(short, "https://t.co/different")
+    assert verify(fx, vx, embed) is None
+
+
+def test_official_ellipsis_can_hide_the_link_alone():
+    body = "검토해 보겠습니다. 좋은 지적 감사합니다."
+    fx, vx, embed = with_content(body+"\nhttps://example.com/a", body,
+                                 body+"\nhttps://t.co/abc", body+"…")
+    assert verify(fx, vx, embed)["text"] == body
+    fx["raw_text"]["text"] = body
+    assert verify(fx, vx, embed) is None
+
+
+def test_repeated_source_link_title_is_not_a_new_claim():
+    common = TEXT + "\n\n[출처] - 매체\n[원본링크] -"
+    full = common + " https://example.com/a\n\n보도 제목 https://example.com/a"
+    fx, vx, embed = with_content(full, common, full, PREVIEW+"…")
+    result = verify(fx, vx, embed)
+    assert result["text"] == common and result["raw_post_text"] == full
+    fx["text"] = full[:-1] + "b"
+    assert verify(fx, vx, embed) is None
+    fx["text"] = full.replace("사항", "내용")
+    assert verify(fx, vx, embed) is None

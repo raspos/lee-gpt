@@ -812,7 +812,7 @@ export const CONCEPTS: Concept[] = [
     label: '문화·콘텐츠',
     category: '문화·체육',
     group: 'industry',
-    triggers: /문화|K-?컬처|콘텐츠|한류|K-?팝|영화|예술|관광|게임/,
+    triggers: /문화|K-?컬처|콘텐츠|한류|K-?팝|(?<!민)영화|예술|관광|게임/,
     core: ['문화', 'K-컬처', '콘텐츠', '한류', 'K-팝', 'K팝', '영화', '예술', '관광', '게임'],
     followUps: ['관광 산업에 대해 어떤 발언을 했나요?', '스포츠와 체육 정책에 대해 뭐라고 했나요?'],
     timelineSlug: 'culture',

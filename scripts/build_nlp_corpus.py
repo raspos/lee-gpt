@@ -190,7 +190,11 @@ def clean_sns_paragraphs(paragraphs: List[str], title: str) -> Tuple[str, List[s
             and re.search(r"\.{3}|·{3}|…|\s[|｜]\s", preview)
             and not re.search(r"[.?!。！？]$", preview)
         )
-        if len(inside) < 65 and outside and not short_card and not is_external_news_headline_or_excerpt(preview):
+        # An attributed article can span several paragraphs and end with a source/link
+        # credit. Only the comment in angle brackets belongs to the account holder.
+        cited_article = re.search(r"(?m)^\s*\[(?:출처|원본\s*링크)\]\s*[-:：]", outside)
+        if (len(inside) < 65 and outside and not short_card and not cited_article
+                and not is_external_news_headline_or_excerpt(preview)):
             clean_title = inside
             body_paras = [
                 p.strip().lstrip("<").rstrip(">").strip()
@@ -250,14 +254,28 @@ def merge_short_speech_lines(paragraphs: List[str]) -> List[str]:
     return merged
 
 
-def is_presidential_paragraph(para: str, source_type: str, previous: str = "") -> Tuple[bool, str, List[str]]:
+def verified_x_comment(doc: Dict[str, Any], paragraphs: List[str]) -> bool:
+    """A verified standalone comment can be short. Do not promote fragments of longer posts."""
+    return (
+        doc["source_type"] == "official_x"
+        and doc.get("text_verification") in (
+            "crosschecked", "crosschecked_with_embed", "official_embed_text_no_visible_truncation"
+        )
+        and len(paragraphs) == 1
+        and not excluded_x_reason(doc)
+        and any(c.isalpha() for c in re.sub(r"(?:^|\s)[@#]\S+", "", paragraphs[0]))
+    )
+
+
+def is_presidential_paragraph(para: str, source_type: str, previous: str = "", *,
+                              verified_comment: bool = False) -> Tuple[bool, str, List[str]]:
     """
     Strictly separate President's remarks from spokesperson metadata, reporter questions,
     or other speakers' statements (Section 3-4 & 16).
     Returns: (is_included, speaker_role, direct_quotes)
     """
     p = para.strip()
-    if len(p) < 12:
+    if not p or (len(p) < 12 and not (source_type == "official_x" and verified_comment)):
         return False, "excluded", []
 
     # Exclude signature lines at end of briefings
@@ -370,6 +388,12 @@ def classify_policy(text: str, title: str, taxonomy: Dict[str, Any]) -> Tuple[Li
     Returns: (major_categories, subcategories, matched_keywords)
     """
     combined = policy_text(f"{title} {title} {text}")
+    # A news item may link an X comment to a post on privatisation.
+    # Limit this exception to the film keyword so other matches remain intact.
+    def occurrences(keyword):
+        if keyword == "영화":
+            return len(re.findall(r"(?<!민)영화", combined))
+        return combined.count(keyword)
     cat_scores: List[Tuple[int, str]] = []
     matched_subs: List[str] = []
     matched_kws: List[str] = []
@@ -377,7 +401,7 @@ def classify_policy(text: str, title: str, taxonomy: Dict[str, Any]) -> Tuple[Li
     for cat in taxonomy["categories"]:
         score = 0
         for kw in cat["keywords"]:
-            cnt = combined.count(kw)
+            cnt = occurrences(kw)
             if cnt > 0:
                 score += cnt * (2 if len(kw) >= 3 else 1)
                 if kw not in matched_kws:
@@ -388,7 +412,7 @@ def classify_policy(text: str, title: str, taxonomy: Dict[str, Any]) -> Tuple[Li
                 # Product names also occur as everyday metaphors ("동포의 버팀목").
                 if skw in {"버팀목", "디딤돌"} and not re.search(r"대출|주거|주택|전세|월세|금리|융자", combined):
                     continue
-                if skw in combined:
+                if occurrences(skw):
                     score += 2
                     sub_hit = True
                     if skw not in matched_kws:
@@ -575,10 +599,12 @@ def main():
         doc_orgs = []
         doc_persons = []
 
+        verified_comment = verified_x_comment(doc, raw_paras)
         previous = ""
         for p_idx, raw_p in enumerate(raw_paras, 1):
             para_id = f"{doc_id}-P{p_idx:02d}"
-            included, speaker_role, quotes = is_presidential_paragraph(raw_p, doc["source_type"], previous)
+            included, speaker_role, quotes = is_presidential_paragraph(
+                raw_p, doc["source_type"], previous, verified_comment=verified_comment)
             previous = "이재명 대통령" if included else reported_subject(raw_p)
             if not included:
                 exclusions.append({**metadata, "paragraph_id": para_id, "url": doc["url"],
@@ -614,6 +640,7 @@ def main():
                 **metadata,
                 "speaker": "이재명 대통령",
                 "attribution": attribution,
+                **({"verified_x_comment": True} if verified_comment else {}),
                 "speaker_role": speaker_role,
                 "location": location,
                 "event_name": event_name,

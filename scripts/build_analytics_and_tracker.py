@@ -1294,6 +1294,7 @@ def build_frontend_search_and_chunks(docs: List[Dict[str, Any]], paras: List[Dic
             "type": p["speech_type"],
             "speaker": p["speaker_role"],
             "speaker_name": p.get("speaker"),
+            **({"verified_x_comment": True} if p.get("verified_x_comment") else {}),
             **{field: p.get(field) for field in ("author", "chair", "meeting_type", "attribution", "source_type")},
             "text": p["text"],
             "quotes": p["direct_quotes"],

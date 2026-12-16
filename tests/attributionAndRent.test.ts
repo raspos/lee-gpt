@@ -23,6 +23,39 @@ function briefing(name: string, indexes: number[]): SearchParagraph[] {
   }));
 }
 
+describe('공식 X 짧은 글의 화자 재검증', () => {
+  const comment: SearchParagraph = {
+    id: 'post-P01', doc_id: 'post', date: '2026-11-02', type: '공식 SNS 메시지',
+    title: '', event: '', text: '', speaker: '대통령 직접 발언', attribution: 'sns_own',
+    source_type: 'official_x', verified_x_comment: true, src: '대통령 공식 X (@Jaemyung_Lee)',
+    url: 'https://x.com/Jaemyung_Lee/status/2117088849293881747',
+    cat: [], quotes: [], kw: [], orgs: [], nums: [], dl: [], dir: false, sub: [], dir_types: [],
+  };
+
+  it.each(['왜 이렇게 되었을까요?', '4년만에 실행중', '약속한 건 꼭 합니다!', '🇹🇷 앙카라에 도착했습니다'])(
+    '단독 게시물을 발언과 아카이브에 포함한다 (%s)', text => {
+      const { evidence } = validateCorpus([{ ...comment, text }]);
+      expect(evidence).toHaveLength(1);
+      expect(evidence[0].quoteSentences).toEqual([text]);
+      const events = buildEvents(evidence, buildSegments(evidence).segments);
+      expect(events).toHaveLength(1);
+      expect(events[0].type).toBe('공식 SNS');
+    });
+
+  it('기사 제목과 검증 전 문단은 짧은 발언 예외에서 제외한다', () => {
+    expect(validateParagraph({ ...comment, text: '4년만에 실행중', verified_x_comment: undefined }).ok).toBe(false);
+    expect(validateParagraph({ ...comment, text: '4년만에 실행중', src: '연합뉴스' }).ok).toBe(false);
+    expect(validateParagraph({ ...comment, text: '주택 공급 확대 | 다음' }).ok).toBe(false);
+    expect(validateParagraph({ ...comment, text: '#대한민국' }).ok).toBe(false);
+  });
+
+  it('앞에 붙인 해시태그 때문에 그 뒤에 직접 쓴 발언을 누락하지 않는다', () => {
+    const text = '올 상반기에 돌아가실 수도 있었던 849분이 살아계십니다.';
+    const { evidence } = validateCorpus([{ ...comment, text: '#사람살리는정부. ' + text }]);
+    expect(evidence[0].quoteSentences).toEqual([text]);
+  });
+});
+
 describe('출처 분류와 대통령 발언 귀속', () => {
   it('주재·작성·실제 발언이 모두 구분되며 비서실장의 인용은 대통령에게 귀속되지 않는다', () => {
     const rows = briefing('2i27wGQS', [0, 1, 2, 3, 4, 5]);
@@ -66,6 +99,12 @@ describe('출처 분류와 대통령 발언 귀속', () => {
     expect(validateParagraph(rows[2], null).ok).toBe(false);
     expect(validateParagraph(rows[2], 'other').ok).toBe(false);
   });
+});
+
+it('민영화와 실제 영화 언급을 구분한다', () => {
+  expect(hasPolicyTerm('주요 인프라의 민영화', '영화')).toBe(false);
+  expect(hasPolicyTerm('철도 민영화를 다룬 영화', '영화')).toBe(true);
+  expect(hasPolicyTerm('철도 민영화', '민영화')).toBe(true);
 });
 
 describe('임대차 정책어 경계', () => {

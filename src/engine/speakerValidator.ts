@@ -281,15 +281,19 @@ export function validateParagraph(
 
   if (kind === 'sns' || kind === 'speech') {
     const strict = kind === 'sns';
-    const cleaned = cleanSnsText(raw, strict);
-    if (!cleaned || cleaned.length < 12) {
+    // 검증된 단독 글은 짧아도 원문 전체다. 연결 기사나 다른 출처의 조각에는 적용하지 않는다.
+    const verifiedComment = kind === 'sns' && p.source_type === 'official_x'
+      && p.attribution === 'sns_own' && p.verified_x_comment === true;
+    const cleaned = cleanSnsText(verifiedComment ? raw.replace(/^(?:#\S+\s+)+/u, '') : raw, strict);
+    if (!cleaned || (cleaned.length < 12 && !verifiedComment)) {
       return { ok: false, reason: cleaned ? 'too_short' : 'shared_headline', lastSpeaker: carry };
     }
     // 3인칭 보도문이 섞인 문단(정책브리핑에 실린 외신 보도 등)은 보도문 규칙으로 처리
     if (hasThirdPersonPresident(cleaned) || (!RE_HONORIFIC_END.test(cleaned) && /(라고|고)\s?(말했다|밝혔다|평가했다|전했다|강조했다)/.test(cleaned))) {
       return validateReported(p, kind, cleaned, carry);
     }
-    const sentences = splitSentences(cleaned).filter((s) => !isSharedHeadlineLine(s, strict) || RE_HONORIFIC_END.test(s));
+    const parts = verifiedComment && cleaned.length === 1 ? [cleaned] : splitSentences(cleaned);
+    const sentences = parts.filter((s) => !isSharedHeadlineLine(s, strict) || RE_HONORIFIC_END.test(s));
     // 존댓말 종결이 전혀 없고 기사체만 있으면 발췌문(외신·기사 번역 등)으로 본다
     if (!sentences.some((s) => RE_HONORIFIC_END.test(s)) && sentences.filter((s) => RE_PLAIN_END.test(s)).length >= Math.max(1, Math.ceil(sentences.length / 2))) {
       return { ok: false, reason: 'shared_headline', lastSpeaker: carry };

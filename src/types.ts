@@ -3,6 +3,7 @@
  */
 
 export interface SearchParagraph {
+  verified_x_comment?: boolean;
   speaker_name?: string;
   chair?: string;
   author?: string;
