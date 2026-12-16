@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createEngine } from '../src/engine';
 import { classifyMainInput, CORE_TOPICS, resolveTopicDefinition } from '../src/engine/topicCatalog';
-import { isPolicySubstantive, isThirdPartyClaimOnly, type TopicReportIndex } from '../src/engine/topicAnalysis';
+import { isPolicySubstantive, isThirdPartyClaimOnly, type TopicAnalysisReport, type TopicReportIndex } from '../src/engine/topicAnalysis';
 import type { SearchParagraph, TrackedPolicy } from '../src/types';
 
 const PUB = path.resolve(__dirname, '../public/data');
@@ -28,6 +28,36 @@ const validCorpusDocs = new Set(corpus.paragraphs.map((p) => p.doc_id));
 function daysApart(a: string, b: string) {
   return Math.abs((Date.parse(a) - Date.parse(b)) / 86400000);
 }
+
+function checkFrequency(report: TopicAnalysisReport) {
+  const comparison = report.analyses.fadeOut.comparison;
+  expect(comparison?.scope).toBe('all');
+  const { early, recent } = comparison!;
+  expect(recent.days).toBe(90);
+  expect(daysApart(early.end, recent.start)).toBe(1);
+  expect(early.count + recent.count).toBe(report.stats.remarkCount);
+  expect(early.total + recent.total).toBe(report.monthly.reduce((sum, month) => sum + month.totalAllTopics, 0));
+  for (const period of [early, recent]) {
+    const rows = report.timeline.filter(row => period.start <= row.date && row.date <= period.end);
+    expect(period.count).toBe(rows.length);
+    expect(period.days).toBe(daysApart(period.start, period.end) + 1);
+    expect(period.per30d).toBe(Math.round(3000 * rows.length / period.days) / 100);
+    expect(period.sharePct).toBe(Math.round(10000 * rows.length / period.total) / 100);
+  }
+}
+
+it('자리별 발언 수와 순위는 대표 인용 후보가 아닌 전체 발언 목록과 일치한다', () => {
+  for (const report of Object.values(prebuilt.topics)) {
+    const totals = new Map<string, number>();
+    for (const row of report.timeline) totals.set(row.contextCategory, (totals.get(row.contextCategory) || 0) + 1);
+    const contexts = report.analyses.messageContext.contexts;
+    expect(contexts.map(c => c.count)).toEqual([...totals.values()].sort((a, b) => b - a).slice(0, 4));
+    for (const context of contexts) {
+      expect(context.count).toBe(totals.get(context.contextName));
+      expect(context.focusCount).toBeLessThanOrEqual(context.count);
+    }
+  }
+});
 
 describe('이재명GPT 3.0 주제 탐색 및 입력 분류', () => {
   it('단일 주제어 입력 시 해당 주제 분석 페이지로 라우팅된다', () => {
@@ -142,6 +172,7 @@ describe('이재명GPT 3.0 사전 생성 12대 핵심 주제 검증 (간결성·
       expect(monthlySum).toBe(report.stats.remarkCount);
       expect(report.stats.remarkCount).toBe(report.timeline.length);
       expect(report.stats.remarkCount).toBeGreaterThan(0);
+      checkFrequency(report);
 
       for (let i = 1; i < report.timeline.length; i++) {
         expect(report.timeline[i].date >= report.timeline[i - 1].date).toBe(true);
@@ -206,6 +237,8 @@ describe('이재명GPT 3.0 자유 입력 주제 동적 분석 및 자료 부족 
     const golf = engine.topicReport('골프');
     expect(golf.stats.remarkCount).toBeGreaterThan(0);
     expect(golf.isCustom).toBe(true);
+    checkFrequency(lowBirth);
+    checkFrequency(golf);
   });
 
   it('자료가 없는 주제는 근거 부족을 명확히 표시하고 발언을 지어내지 않는다', () => {
@@ -216,6 +249,7 @@ describe('이재명GPT 3.0 자유 입력 주제 동적 분석 및 자료 부족 
     expect(empty.analyses.consistency.status).toBe('insufficient');
     expect(empty.analyses.messageContext.status).toBe('insufficient');
     expect(empty.analyses.fadeOut.status).toBe('insufficient');
+    expect(empty.analyses.fadeOut.comparison).toBeUndefined();
     expect(empty.analyses.wordsAndActions.status).toBe('unverified');
   });
 });

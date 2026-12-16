@@ -105,6 +105,15 @@ export interface PolicyShiftAnalysis {
     | '변화 미확인'
     | '자료 부족';
   firstShiftDate?: string;
+  /** The compared remarks can be a subset of the timeline. Dates include both endpoints. */
+  periods?: Record<'early' | 'recent', {
+    start: string;
+    end: string;
+    count: number;
+    focus: string;
+    focusCount: number;
+    directives: number;
+  }>;
   headline: string;
   summary: string;
   detailAnalysis?: string;
@@ -151,10 +160,31 @@ export interface MessageContextAnalysis {
     contextName: string;
     count: number;
     focusLabel: string;
+    focusCount?: number;
+    directiveCount?: number;
+    hasRepresentative?: boolean;
     description: string;
     quote: TopicEvidenceQuote;
   }[];
   caveat?: string;
+}
+
+export interface TopicFrequencyPeriod {
+  /** Inclusive dates in the corpus, not the first and last mention of this topic. */
+  start: string;
+  end: string;
+  days: number;
+  /** Distinct timeline remarks in the topic, and all deduplicated remarks in the corpus. */
+  count: number;
+  total: number;
+  per30d: number;
+  sharePct: number;
+}
+
+export interface TopicFrequencyComparison {
+  scope: 'all';
+  early: TopicFrequencyPeriod;
+  recent: TopicFrequencyPeriod;
 }
 
 export interface FadeOutAnalysis {
@@ -162,6 +192,7 @@ export interface FadeOutAnalysis {
   code: '04';
   title: '언급 빈도 변화';
   periodNote?: string;
+  comparison?: TopicFrequencyComparison;
   subtitle: 'MENTION FREQUENCY';
   status: 'confirmed' | 'no_fadeout' | 'insufficient';
   headline: string;
@@ -836,9 +867,10 @@ export function buildTopicAnalysisReport(
 
   const policyShift = buildPolicyShift(topic, quotePool, corpusMaxDate, pickDistinct);
   const consistency = buildConsistency(topic, quotePool, pickDistinct);
-  const messageContext = buildMessageContext(topic, quotePool, pickDistinct);
-  const fadeOut = buildFadeOut(topic, quotePool, segmentsData.segments, corpusMinDate, corpusMaxDate, trackers, pickDistinct);
-  fadeOut.periodNote = `공식 자료와 보도 · 이전 ${corpusMinDate} ~ ${shiftDate(corpusMaxDate, -90)} / 최근 ${shiftDate(corpusMaxDate, -89)} ~ ${corpusMaxDate} · 30일당 환산`;
+  const messageContext = buildMessageContext(topic, matched, pickDistinct);
+  // Frequency counts must include every match, including those unsuitable as lead quotations.
+  const comparison = buildTopicFrequency(timeline, segmentsData.segments, corpusMinDate, corpusMaxDate);
+  const fadeOut = buildFadeOut(topic, matched, comparison, trackers, pickDistinct);
   const wordsAndActions = buildWordsAndActions(topic, quotePool, trackers, index.evidence, pickDistinct);
 
   const cardHeadline =
@@ -852,7 +884,7 @@ export function buildTopicAnalysisReport(
 
   const linkedTrackers = trackers.filter((t) => topic.trackerIds.includes(t.policy_id));
   const hashSeed = JSON.stringify({
-    rulesVersion: 3,
+    rulesVersion: 5,
     coverage: [corpusMinDate, corpusMaxDate, segmentsData.segments.length],
     slug: topic.slug,
     count: matched.length,
@@ -918,11 +950,15 @@ function buildPolicyShift(
       ...base,
       status: 'insufficient',
       changeType: '자료 부족',
-      headline: `${formatDateKo(firstDate)}~${formatDateKo(lastDate)} 단기 집중 발언`,
-      summary: trimConciseSummary(`발언 ${matched.length}건이 약 ${spanDays}일 안에 집중돼 시기별 정책 변화를 판정하기 어렵습니다.`),
+      headline: firstDate === lastDate ? `${formatDateKo(firstDate)} 하루에만 발언 확인` : `${formatDateKo(firstDate)}~${formatDateKo(lastDate)} 단기 집중 발언`,
+      summary: firstDate === lastDate
+        ? `발언 ${matched.length}건이 모두 같은 날 나와 시기별 변화를 비교할 수 없습니다.`
+        : `첫 발언과 마지막 발언의 간격이 ${spanDays}일로 짧아 시기별 변화를 판단하기 어렵습니다.`,
       dimensions: [],
-      earlyQuotes: pickDistinct(matched.slice(0, 2), 1).map((m) => toQuote(m, '초기 발언')),
-      recentQuotes: pickDistinct(matched.slice(-2), 1).map((m) => toQuote(m, '최근 발언')),
+      earlyQuotes: pickDistinct(matched.filter((m) => m.e.date === firstDate), firstDate === lastDate ? 2 : 1)
+        .map((m) => toQuote(m, firstDate === lastDate ? '확인된 발언' : '이전 발언')),
+      recentQuotes: firstDate === lastDate ? [] : pickDistinct(matched.filter((m) => m.e.date === lastDate), 1)
+        .map((m) => toQuote(m, '최근 발언')),
       caveat: '시차를 둔 후속 발언이 누적돼야 변화 비교가 가능합니다.',
     };
   }
@@ -931,9 +967,11 @@ function buildPolicyShift(
   let early = matched.filter((m) => m.e.date < cutoff90);
   let recent = matched.filter((m) => m.e.date >= cutoff90);
   if (early.length === 0 || recent.length === 0) {
-    const mid = Math.floor(matched.length / 2);
-    early = matched.slice(0, mid);
-    recent = matched.slice(mid);
+    // When all records fall on one side of the cutoff, keep each date intact.
+    const dates = [...new Set(matched.map((m) => m.e.date))];
+    const boundary = dates[Math.floor(dates.length / 2)];
+    early = matched.filter((m) => m.e.date < boundary);
+    recent = matched.filter((m) => m.e.date >= boundary);
   }
 
   const countSub = (list: MatchedRemark[]) => {
@@ -948,36 +986,45 @@ function buildPolicyShift(
   const recentSubs = countSub(recent);
   const topEarly = earlySubs[0]?.[0];
   const topRecent = recentSubs[0]?.[0];
+  const period = (pool: MatchedRemark[], top?: [string, number]) => ({
+    start: pool[0].e.date,
+    end: pool[pool.length - 1].e.date,
+    count: pool.length,
+    focus: top?.[0] ?? '',
+    focusCount: top?.[1] ?? 0,
+    directives: pool.filter((m) => m.isDirective).length,
+  });
+  const periods = { early: period(early, earlySubs[0]), recent: period(recent, recentSubs[0]) };
+  const focusText = (p: typeof periods.early) => p.focus ? `${p.focus} (${p.focusCount}건)` : '세부 의제 미분류';
   const newInRecent = recentSubs.filter(([label, cnt]) => cnt >= 1 && !earlySubs.some(([el]) => el === label)).map(([label]) => label);
   const earlyTopQuote = pickDistinct(topEarly ? early.filter((m) => m.subtopics.includes(topEarly)) : early, 2);
-  const recentTopQuote = pickDistinct(
-    newInRecent[0]
-      ? recent.filter((m) => m.subtopics.includes(newInRecent[0]))
-      : topRecent
-      ? recent.filter((m) => m.subtopics.includes(topRecent))
-      : recent,
-    2
-  );
+  const emergent = topEarly ? newInRecent[0] : undefined;
+  const showBoth = emergent !== undefined && emergent !== topRecent;
+  const recentTopQuote = pickDistinct(topRecent ? recent.filter((m) => m.subtopics.includes(topRecent)) : recent, showBoth ? 1 : 2);
+  if (showBoth && !recentTopQuote[0].subtopics.includes(emergent)) {
+    recentTopQuote.push(...pickDistinct(recent.filter((m) => m.subtopics.includes(emergent)), 1));
+  }
 
-  const earlyRange = `${early[0].e.date.slice(2, 7).replace('-', '.')}~${early[early.length - 1].e.date.slice(2, 7).replace('-', '.')}`;
-  const recentRange = `${recent[0].e.date.slice(2, 7).replace('-', '.')}~${recent[recent.length - 1].e.date.slice(2, 7).replace('-', '.')}`;
+  const earlyQuotes = earlyTopQuote.map((m) => toQuote(m, `이전 · ${topEarly || m.primarySubtopic}`));
+  const recentQuotes = recentTopQuote.map((m) => toQuote(m,
+    `최근 · ${emergent && m.subtopics.includes(emergent) ? emergent : topRecent || m.primarySubtopic}`));
 
-  if (newInRecent.length > 0 && topEarly && topEarly !== newInRecent[0]) {
-    const emergent = newInRecent[0];
+  if (emergent) {
     return {
       ...base,
+      periods,
       status: 'confirmed',
       changeType: '환경 변화 대응',
-      headline: `${topEarly}에서 ‘${emergent}’까지 대응 확대`,
+      headline: `최근에는 ‘${emergent}’도 언급했습니다`,
       summary: trimConciseSummary(
-        `초기(${earlyRange})에는 ${topEarly} 비중이 높았고, 최근(${recentRange})에는 ${emergent} 언급이 새로 늘었습니다. 기존 입장 번복보다 여건 변화에 맞춘 수단 확장입니다.`
+        `이전 시기에 가장 많이 언급한 의제는 ‘${topEarly}’입니다. 최근에는 이전 발언에서 찾지 못한 ‘${emergent}’도 등장합니다.`
       ),
       dimensions: [
-        { label: '주요 강조 의제', before: `${topEarly} (${earlySubs[0][1]}건)`, after: `${topRecent || emergent}·${emergent}` },
+        { label: '최다 세부 의제', before: focusText(periods.early), after: focusText(periods.recent) },
         { label: '정책 지시 비중', before: `${Math.round((early.filter((m) => m.isDirective).length / early.length) * 100)}%`, after: `${Math.round((recent.filter((m) => m.isDirective).length / recent.length) * 100)}%` },
       ],
-      earlyQuotes: earlyTopQuote.map((m) => toQuote(m, `이전 · ${m.primarySubtopic}`)),
-      recentQuotes: recentTopQuote.map((m) => toQuote(m, `최근 · ${m.primarySubtopic}`)),
+      earlyQuotes,
+      recentQuotes,
       caveat: '새 세부 의제 등장은 기존 입장의 철회가 아니라 환경 변화에 따른 대응 확대일 수 있습니다.',
     };
   }
@@ -985,36 +1032,40 @@ function buildPolicyShift(
   if (topEarly && topRecent && topEarly !== topRecent) {
     return {
       ...base,
+      periods,
       status: 'confirmed',
       changeType: '강조점 이동',
-      headline: `초기 ‘${topEarly}’에서 최근 ‘${topRecent}’로 무게 이동`,
+      headline: `최근에는 ‘${topRecent}’ 언급이 가장 많았습니다`,
       summary: trimConciseSummary(
-        `초기(${earlyRange})는 ‘${topEarly}’(${earlySubs[0][1]}건)가 중심이었으나, 최근(${recentRange})에는 ‘${topRecent}’(${recentSubs[0][1]}건) 언급이 앞섭니다.`
+        `이전에는 ‘${topEarly}’ 관련 발언이 ${periods.early.focusCount}건으로 가장 많았습니다. 최근에는 ‘${topRecent}’ 관련 발언이 ${periods.recent.focusCount}건으로 가장 많습니다.`
       ),
       dimensions: [
         { label: '최다 세부 의제', before: `${topEarly} (${earlySubs[0][1]}건)`, after: `${topRecent} (${recentSubs[0][1]}건)` },
         { label: '지시 발언 비율', before: `${early.filter((m) => m.isDirective).length}/${early.length}건`, after: `${recent.filter((m) => m.isDirective).length}/${recent.length}건` },
       ],
-      earlyQuotes: earlyTopQuote.map((m) => toQuote(m, `이전 · ${m.primarySubtopic}`)),
-      recentQuotes: recentTopQuote.map((m) => toQuote(m, `최근 · ${m.primarySubtopic}`)),
+      earlyQuotes,
+      recentQuotes,
       caveat: '국정 단계와 현안 시점에 따라 강조하는 우선순위가 달라진 양상입니다.',
     };
   }
 
-  const focusLabel = topRecent || topEarly || topic.shortLabel;
+  const sharedFocus = topEarly && topEarly === topRecent ? topEarly : '';
   return {
     ...base,
+    periods,
     status: 'no_shift',
     changeType: '변화 미확인',
-    headline: `초기부터 최근까지 ‘${focusLabel}’ 기조 번복 미확인`,
+    headline: sharedFocus ? `두 시기 모두 ‘${sharedFocus}’ 언급이 가장 많았습니다` : '시기별 강조점의 차이를 확인하기 어렵습니다',
     summary: trimConciseSummary(
-      `${earlyRange}(${early.length}건)과 ${recentRange}(${recent.length}건) 모두 ‘${focusLabel}’ 문제의식이 이어지며 정면으로 상충하는 입장 변화는 확인되지 않습니다.`
+      sharedFocus
+        ? `‘${sharedFocus}’ 관련 발언은 이전 ${early.length}건 중 ${periods.early.focusCount}건, 최근 ${recent.length}건 중 ${periods.recent.focusCount}건입니다.`
+        : `이전 발언 ${early.length}건과 최근 발언 ${recent.length}건에서 두 시기를 비교할 공통 세부 의제를 찾기 어렵습니다.`
     ),
     dimensions: [
-      { label: '핵심 의제 비교', before: `${focusLabel} (${early.length}건)`, after: `${focusLabel} (${recent.length}건)` },
+      { label: '최다 세부 의제', before: focusText(periods.early), after: focusText(periods.recent) },
     ],
-    earlyQuotes: earlyTopQuote.map((m) => toQuote(m, '이전 발언')),
-    recentQuotes: recentTopQuote.map((m) => toQuote(m, '최근 발언')),
+    earlyQuotes,
+    recentQuotes,
     caveat: '공개 발언 범위 내 분석이며 미수집·비공개 논의까지 포함하지는 않습니다.',
   };
 }
@@ -1147,97 +1198,120 @@ function buildMessageContext(
 
   const rankedContexts = [...byContext.entries()]
     .filter(([, arr]) => arr.length >= 1)
-    .sort((a, b) => {
-      const aGen = a[0] === '브리핑·보도' ? 1 : 0;
-      const bGen = b[0] === '브리핑·보도' ? 1 : 0;
-      return aGen - bGen || b[1].length - a[1].length;
-    });
+    .sort((a, b) => b[1].length - a[1].length);
 
   if (rankedContexts.length < 2) {
     return {
       ...base,
       status: 'insufficient',
-      headline: `발언 맥락 비교가 가능한 다채널 자료 부족`,
-      summary: trimConciseSummary(`확인된 ${topic.shortLabel} 발언이 단일 맥락(${rankedContexts[0]?.[0] || '미분류'})에 집중돼 자리별 온도차를 비교하기 어렵습니다.`),
+      headline: '발언을 비교할 자료가 부족합니다',
+      summary: rankedContexts.length
+        ? `${topic.shortLabel} 관련 발언은 ${rankedContexts[0][0]}에서만 ${matched.length}건 확인됐습니다.`
+        : `${topic.shortLabel} 관련 발언 중 비교할 수 있는 기록이 없습니다.`,
       contexts: [],
-      caveat: '최소 두 종류 이상의 회의·연설·SNS 맥락이 확보돼야 온도차 비교가 가능합니다.',
+      caveat: '두 종류 이상의 회의·연설·SNS 등에서 발언이 확인되면 비교할 수 있습니다.',
     };
   }
 
   const chosen = rankedContexts.slice(0, 4).map(([ctxName, arr]) => {
     const subCounts = new Map<string, number>();
-    for (const m of arr) subCounts.set(m.primarySubtopic, (subCounts.get(m.primarySubtopic) || 0) + 1);
-    const topSub = [...subCounts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] || topic.shortLabel;
-    const dirRate = Math.round((arr.filter((m) => m.isDirective).length / arr.length) * 100);
-    const rep = pickDistinct(arr, 1)[0] || arr[0];
-    const toneDesc =
-      ctxName === '국무회의' || ctxName === '수석보좌관회의'
-        ? `부처 실행과 점검을 주문하는 지시 비중(${dirRate}%)이 높고 ‘${topSub}’이 중심입니다.`
-        : ctxName === '공식 SNS'
-        ? `국민·시장에 직접 취지와 문제의식을 설명하는 문체로 ‘${topSub}’을 강조했습니다.`
-        : ctxName === '공식 연설'
-        ? `중장기 정책 비전과 제도 방향을 밝히는 맥락에서 ‘${topSub}’을 제시했습니다.`
-        : `해당 맥락(${arr.length}건)에서 ‘${topSub}’ 논점이 두드러집니다.`;
+    for (const m of arr) {
+      for (const label of new Set(m.subtopics)) {
+        if (label && label !== topic.shortLabel) subCounts.set(label, (subCounts.get(label) || 0) + 1);
+      }
+    }
+    const [focusLabel, focusCount] = [...subCounts.entries()].sort((a, b) => b[1] - a[1])[0] ?? [topic.shortLabel, 0];
+    const directiveCount = arr.filter((m) => m.isDirective).length;
+    const focusPool = focusCount ? arr.filter((m) => m.subtopics.includes(focusLabel)) : arr;
+    const eligible = focusPool.filter(m => m.eligibleForFeature);
+    // Keep the legacy quote field for cache readers. Never present a filtered
+    // snippet as a representative quote when the group has no eligible source.
+    const rep = pickDistinct(eligible, 1)[0] || focusPool[0];
 
     return {
       contextName: ctxName,
+      hasRepresentative: eligible.length > 0,
       count: arr.length,
-      focusLabel: topSub,
-      description: toneDesc,
+      focusLabel,
+      focusCount,
+      directiveCount,
+      description: focusCount
+        ? `발언 ${arr.length}건 중 ${focusCount}건이 ‘${focusLabel}’ 관련 내용입니다.`
+        : `관련 발언 ${arr.length}건을 세부 의제로 분류하기 어렵습니다.`,
       quote: toQuote(rep, ctxName),
     };
   });
 
   const c1 = chosen[0];
   const c2 = chosen[1];
-  const diffFocus = c1.focusLabel !== c2.focusLabel;
-  const headline = diffFocus
-    ? `${c1.contextName}은 ‘${c1.focusLabel}’, ${c2.contextName}은 ‘${c2.focusLabel}’ 강조`
-    : `${c1.contextName}·${c2.contextName} 간 설명 화법 차이 확인`;
+  const sharedFocus = c1.focusCount && c2.focusCount && c1.focusLabel === c2.focusLabel;
+  const headline = sharedFocus
+    ? `${c1.contextName}·${c2.contextName}에서 공통으로 언급한 ‘${c1.focusLabel}’`
+    : `${c1.contextName}·${c2.contextName}에서 다룬 주요 의제`;
 
   return {
     ...base,
     status: 'confirmed',
     headline,
-    summary: trimConciseSummary(
-      diffFocus
-        ? `${c1.contextName}(${c1.count}건)에서는 ‘${c1.focusLabel}’을, ${c2.contextName}(${c2.count}건)에서는 ‘${c2.focusLabel}’을 전면에 세우는 자리별 강조 차이가 보입니다.`
-        : `${c1.contextName}(${c1.count}건)과 ${c2.contextName}(${c2.count}건)에서 청중에 따라 표현 수위는 달랐으나 핵심 입장 모순은 확인되지 않습니다.`
-    ),
+    summary: trimConciseSummary(`${c1.contextName}에서는 ${c1.description} ${c2.contextName}에서는 ${c2.description}`),
     contexts: chosen,
-    caveat: '청중과 자리에 따른 설명 방식의 차이는 실제 정책 입장 전환과 구분해야 합니다.',
+    caveat: '각 자리에서 가장 자주 언급한 세부 의제를 하나씩 표시합니다. 한 발언이 여러 의제에 포함될 수 있습니다.',
   };
+}
+
+function frequencyMetrics(count: number, days: number, total: number) {
+  return {
+    per30d: Math.round(count * 3000 / days) / 100,
+    sharePct: Math.round(count * 10000 / total) / 100,
+  };
+}
+
+/** Use the same date cut for the topic and its subtopics. A zero denominator is missing data. */
+export function buildTopicFrequency(
+  timeline: ReadonlyArray<Pick<TopicTimelineItem, 'date'>>,
+  allSegments: ReadonlyArray<Pick<SegmentRecord, 'date'>>,
+  corpusMinDate: string,
+  corpusMaxDate: string
+): TopicFrequencyComparison | undefined {
+  if (!timeline.length || !(daysBetween(corpusMinDate, corpusMaxDate) > 90)) return;
+  function period(start: string, end: string): TopicFrequencyPeriod | undefined {
+    const inPeriod = ({ date }: { date: string }) => date >= start && date <= end;
+    const total = allSegments.filter(inPeriod).length;
+    if (!total) return;
+    const count = timeline.filter(inPeriod).length;
+    const days = daysBetween(start, end);
+    return { start, end, days, count, total, ...frequencyMetrics(count, days, total) };
+  }
+  const early = period(corpusMinDate, shiftDate(corpusMaxDate, -90));
+  const recent = period(shiftDate(corpusMaxDate, -89), corpusMaxDate);
+  if (early && recent) return { scope: 'all', early, recent };
 }
 
 function buildFadeOut(
   topic: TopicDefinition,
   matched: MatchedRemark[],
-  allSegments: SegmentRecord[],
-  corpusMinDate: string,
-  corpusMaxDate: string,
+  comparison: TopicFrequencyComparison | undefined,
   trackers: TrackedPolicy[],
   pickDistinct: (pool: MatchedRemark[], n: number) => MatchedRemark[]
 ): FadeOutAnalysis {
-  const base = { axis: 'fade_out' as const, code: '04' as const, title: '언급 빈도 변화' as const, subtitle: 'MENTION FREQUENCY' as const };
+  const periodNote = comparison
+    ? `공식 자료와 보도 · 이전 ${comparison.early.start} ~ ${comparison.early.end} / 최근 ${comparison.recent.start} ~ ${comparison.recent.end} · 30일당 환산`
+    : '공식 자료와 보도 · 최근 90일과 그 이전을 비교할 자료가 부족합니다.';
+  const base = { axis: 'fade_out' as const, code: '04' as const, title: '언급 빈도 변화' as const, subtitle: 'MENTION FREQUENCY' as const, periodNote, comparison };
   const defaultCaveat = '길이가 다른 기간은 30일당 발언 밀도와 전체 발언 비중으로 보정했습니다. 언급 감소는 정책 포기가 아닌 단계 전환일 수 있습니다.';
 
-  if (matched.length < 4 || topic.subtopics.length < 2) {
+  if (!comparison || matched.length < 4 || topic.subtopics.length < 2) {
     return {
       ...base,
       status: 'insufficient',
       headline: `세부 의제 언급 감소를 판정할 표본 부족`,
-      summary: trimConciseSummary(`세부 의제별 기간 보정 밀도를 비교하기에는 확인된 ${topic.shortLabel} 발언 수(${matched.length}건)가 적습니다.`),
+      summary: '세부 의제별로 발언 횟수가 줄었는지 판단하기에는 비교 자료가 부족합니다.',
       items: [],
       caveat: defaultCaveat,
     };
   }
 
-  const recentStart = shiftDate(corpusMaxDate, -89);
-  const earlyEnd = shiftDate(recentStart, -1);
-  const earlyDays = daysBetween(corpusMinDate, earlyEnd);
-  const recentDays = daysBetween(recentStart, corpusMaxDate);
-  const totalEarlyAll = Math.max(1, allSegments.filter((s) => s.date <= earlyEnd).length);
-  const totalRecentAll = Math.max(1, allSegments.filter((s) => s.date >= recentStart).length);
+  const { early, recent } = comparison;
 
   const linkedTracker = trackers.find((t) => topic.trackerIds.includes(t.policy_id));
   const fadeItems: FadeOutAnalysis['items'] = [];
@@ -1245,14 +1319,12 @@ function buildFadeOut(
   for (const facet of topic.subtopics) {
     const subAll = matched.filter((m) => m.subtopics.includes(facet.label));
     if (subAll.length === 0) continue;
-    const earlyRows = subAll.filter((m) => m.e.date <= earlyEnd);
-    const recentRows = subAll.filter((m) => m.e.date >= recentStart);
+    const earlyRows = subAll.filter((m) => m.e.date >= early.start && m.e.date <= early.end);
+    const recentRows = subAll.filter((m) => m.e.date >= recent.start && m.e.date <= recent.end);
     if (earlyRows.length < 2) continue;
 
-    const earlyPer30d = Math.round((earlyRows.length / (earlyDays / 30)) * 100) / 100;
-    const recentPer30d = Math.round((recentRows.length / (recentDays / 30)) * 100) / 100;
-    const earlySharePct = Math.round((earlyRows.length / totalEarlyAll) * 10000) / 100;
-    const recentSharePct = Math.round((recentRows.length / totalRecentAll) * 10000) / 100;
+    const { per30d: earlyPer30d, sharePct: earlySharePct } = frequencyMetrics(earlyRows.length, early.days, early.total);
+    const { per30d: recentPer30d, sharePct: recentSharePct } = frequencyMetrics(recentRows.length, recent.days, recent.total);
 
     const dropped = recentRows.length === 0 || (earlyPer30d > 0 && recentPer30d <= earlyPer30d * 0.55);
     if (!dropped) continue;
@@ -1284,7 +1356,7 @@ function buildFadeOut(
       status: 'no_fadeout',
       headline: `최근 90일 뚜렷한 언급 감소 미확인`,
       summary: trimConciseSummary(
-        `이전 ${earlyDays}일과 최근 ${recentDays}일을 비교한 결과, 수록 발언에서 감소 기준을 충족한 세부 의제가 없습니다.`
+        `이전 ${early.days}일과 최근 ${recent.days}일을 비교한 결과, 수록 발언에서 감소 기준을 충족한 세부 의제가 없습니다.`
       ),
       items: [],
       caveat: defaultCaveat,

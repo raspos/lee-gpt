@@ -9,6 +9,7 @@
 import type { SegmentRecord } from '../../src/engine/eventBuilder';
 import type { EngineIndex } from '../../src/engine/resultReranker';
 import {
+  buildTopicFrequency,
   extractTopicFullRemarks,
   trimConciseSummary,
   type ConsistencyAnalysis,
@@ -126,10 +127,6 @@ function shiftIsoDate(iso: string, deltaDays: number): string {
   return new Date(Date.parse(iso) + deltaDays * 86400000).toISOString().slice(0, 10);
 }
 
-function daysBetweenIso(from: string, to: string): number {
-  return Math.max(1, Math.round((Date.parse(to) - Date.parse(from)) / 86400000) + 1);
-}
-
 export function buildFullTopicDossier(
   topic: TopicDefinition,
   baseReport: TopicAnalysisReport,
@@ -147,28 +144,22 @@ export function buildFullTopicDossier(
   const minDate = index.minDate || baseReport.stats.firstDate || '2025-06-04';
   const maxDate = index.maxDate || baseReport.stats.latestDate || '2026-11-30';
   const recentCutoffDate = shiftIsoDate(maxDate, -89);
-  const earlyEnd = shiftIsoDate(recentCutoffDate, -1);
-  const earlyDays = daysBetweenIso(minDate, earlyEnd);
-  const recentDays = daysBetweenIso(recentCutoffDate, maxDate);
-
-  const totalEarlyAll = Math.max(1, segmentsData.segments.filter((s) => s.date <= earlyEnd).length);
-  const totalRecentAll = Math.max(1, segmentsData.segments.filter((s) => s.date >= recentCutoffDate).length);
 
   const subtopicStats: SubtopicPeriodStat[] = [];
   for (const facet of topic.subtopics) {
-    const rows = remarks.filter((r) => r.policySubstantive && r.subtopics.includes(facet.label));
-    if (rows.length === 0) continue;
-    const earlyRows = rows.filter((r) => r.date <= earlyEnd);
-    const recentRows = rows.filter((r) => r.date >= recentCutoffDate);
+    const rows = remarks.filter((r) => r.subtopics.includes(facet.label));
+    const comparison = buildTopicFrequency(rows, segmentsData.segments, minDate, maxDate);
+    if (!comparison) continue;
+    const { early, recent } = comparison;
     subtopicStats.push({
       subtopic: facet.label,
       totalCount: rows.length,
-      earlyCount: earlyRows.length,
-      recentCount: recentRows.length,
-      earlyPer30d: Math.round((earlyRows.length / (earlyDays / 30)) * 100) / 100,
-      recentPer30d: Math.round((recentRows.length / (recentDays / 30)) * 100) / 100,
-      earlySharePct: Math.round((earlyRows.length / totalEarlyAll) * 10000) / 100,
-      recentSharePct: Math.round((recentRows.length / totalRecentAll) * 10000) / 100,
+      earlyCount: early.count,
+      recentCount: recent.count,
+      earlyPer30d: early.per30d,
+      recentPer30d: recent.per30d,
+      earlySharePct: early.sharePct,
+      recentSharePct: recent.sharePct,
       firstDate: rows[0].date,
       lastDate: rows[rows.length - 1].date,
     });

@@ -99,6 +99,18 @@ export function canReuseTopicAnalyses(report: TopicAnalysisReport, validDocIds: 
     auditTopicReport32(report, validDocIds, { requireStrictLengths: report.pipelineVersion === '3.2' }).ok;
 }
 
+/** Even a valid cached interpretation must use the current corpus denominators. */
+export function refreshTopicFrequency(cached: TopicAnalysisReport, fresh: TopicAnalysisReport): TopicAnalysisReport {
+  const { comparison, periodNote } = fresh.analyses.fadeOut;
+  return {
+    ...cached,
+    analyses: {
+      ...cached.analyses,
+      fadeOut: { ...cached.analyses.fadeOut, comparison, periodNote },
+    },
+  };
+}
+
 export function preserveAnalysesWithFreshStats(prev: TopicAnalysisReport, fresh: TopicAnalysisReport): TopicAnalysisReport {
   return {
     ...fresh,
@@ -177,7 +189,7 @@ async function main() {
     // 1. 기존 3.2 캐시 적중 확인 (강제 새로고침 아닐 때)
     if (!FORCE_REFRESH && (!ONLY_SLUGS || !ONLY_SLUGS.has(def.slug)) && prev && prev.contentHash === fresh.contentHash) {
       if (prevOk && (prev.aiEnriched || !ENRICH_AI || !apiKey)) {
-        topics[def.slug] = prev;
+        topics[def.slug] = refreshTopicFrequency(prev, fresh);
         reusedCount++;
         console.log(`[topic-cache] reused ${def.slug} (${fresh.stats.remarkCount}건, hash=${fresh.contentHash}, ai=${prev.aiEnriched}, v=${prev.pipelineVersion || '3.0'})`);
         continue;
@@ -193,7 +205,7 @@ async function main() {
       expReport.pipelineVersion === '3.2' &&
       auditTopicReport32(expReport, validDocIds, { requireStrictLengths: true }).ok
     ) {
-      topics[def.slug] = expReport;
+      topics[def.slug] = refreshTopicFrequency(expReport, fresh);
       reusedExpCount++;
       console.log(`[topic-exp] reused ${def.slug} (${chosenMode}, hash=${fresh.contentHash})`);
       continue;
@@ -240,7 +252,7 @@ async function main() {
           validDocIds,
         });
         ledger.recordTopicTotal(slug, chosenMode, result.totalUsage.costUsd, result.totalUsage.costKrw);
-        topics[slug] = result.report;
+        topics[slug] = refreshTopicFrequency(result.report, fresh);
         aiEnrichedCount++;
         console.log(
           `  -> ${slug}: remarks=${fresh.stats.remarkCount}, calls=${result.totalUsage.calls}, in=${result.totalUsage.inputTokens}, out=${result.totalUsage.outputTokens}, cost=${result.totalUsage.costKrw}원, auditOk=${result.audit.ok}${result.audit.errors.length ? ' [' + result.audit.errors.join(' | ') + ']' : ''}, headline="${result.report.analyses.policyShift.headline}"`
