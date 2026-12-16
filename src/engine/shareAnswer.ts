@@ -1,5 +1,4 @@
-import { paragraphText } from './streamPlan';
-import type { AnswerBlock, ComposedAnswer } from './types';
+import type { AnswerBlock, ComposedAnswer, InlineSegment } from './types';
 
 type Scope = NonNullable<ComposedAnswer['scope']>;
 type SharedSource = { n: number; evidenceId: string; date: string; label: string; url: string; excerpt: string };
@@ -20,13 +19,37 @@ export function queryHash(query: string, officialOnly = false) {
   return `ask?q=${encodeURIComponent(query)}${officialOnly ? '&source=official' : ''}`;
 }
 
+// Stream offsets count only prose. Keep each reference next to the words it
+// belongs to, including when a Korean particle immediately follows it.
+export function inlineParts(segments: InlineSegment[], end = -1): InlineSegment[] {
+  const parts: InlineSegment[] = [];
+  let remaining = end < 0 ? Infinity : end;
+  for (const segment of segments) {
+    if (segment.t === 'cite') {
+      if (parts[parts.length - 1]?.t === 'cite') parts.push({ t: 'text', text: ' ' });
+      parts.push(segment);
+    } else if (segment.text.length > remaining) {
+      if (remaining) parts.push({ t: 'text', text: segment.text.slice(0, remaining) });
+      break;
+    } else if (segment.text) {
+      parts.push(segment);
+      remaining -= segment.text.length;
+    }
+  }
+  return parts;
+}
+
+function inlineText(segments: InlineSegment[]): string {
+  return inlineParts(segments).map(s => s.t === 'text' ? s.text : `[${s.n}]`).join('');
+}
+
 function blockText(b: AnswerBlock): string {
   switch (b.type) {
-    case 'paragraph': return paragraphText(b) + b.segments.map(s => s.t === 'cite' ? ` [${s.n}]` : '').join('');
+    case 'paragraph': return inlineText(b.segments);
     case 'heading': case 'uncertainty_notice': return b.text;
     case 'quotation': return b.text.split('\n').map(l => `“${l}”`).join(' ') + ` [${b.cite}]`;
     case 'report': return `${b.text} [${b.cite}]`;
-    case 'bullet_list': return b.items.map(row => '• ' + row.map(s => s.t === 'cite' ? `[${s.n}]` : s.text).join('')).join('\n');
+    case 'bullet_list': return b.items.map(row => '• ' + inlineText(row)).join('\n');
     case 'chart': return [b.caption, ...b.points.map(p => `${p.label} ${p.display}`), b.note].filter(Boolean).join('\n');
     case 'table': return [b.caption, b.columns.join(' | '), ...b.rows.map(r => r.join(' | ')), b.note].filter(Boolean).join('\n');
     case 'link_row': return '';

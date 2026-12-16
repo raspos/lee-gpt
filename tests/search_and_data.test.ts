@@ -200,10 +200,13 @@ describe('LEE GPT Data Integrity & 105 Natural Language Question Verification Su
   });
 
   it('3. Verifies Policy Implementation Tracker (TRACKER) evidence and candidate separation', () => {
-    expect(trackerData.policies.length).toBe(20);
-    for (const tp of trackerData.policies) {
+    const confirmed = trackerData.policies.filter((p: any) => p.task_status === 'confirmed');
+    expect(confirmed.length).toBe(trackerData.summary.total_tracked_policies);
+    const ids = new Set(trackerData.policies.flatMap((p: any) => p.directives.map((d: any) => d.paragraph_id)));
+    expect(ids.size).toBe(trackerData.summary.total_directive_paragraphs_in_corpus);
+    for (const tp of confirmed) {
       expect(tp.first_directive_date >= '2025-06-04').toBe(true);
-      expect(tp.ministries.length).toBeGreaterThan(0);
+      expect(tp.directives.every((d: any) => d.target && d.action && d.speaker)).toBe(true);
       expect(tp.stages.length).toBeGreaterThanOrEqual(2);
       expect(tp.verification_reason.length).toBeGreaterThan(15);
       // Verify related speeches are linked to real corpus items

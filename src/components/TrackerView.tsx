@@ -1,276 +1,303 @@
-import React, { useMemo, useState } from 'react';
-import { TrackedPolicy, TrackerDataset } from '../types';
+import { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { ArrowLeft, ArrowUpRight, ChevronRight, RotateCcw, Search } from 'lucide-react';
+import type { TrackedPolicy, TrackerDataset, TrackerDirective } from '../types';
+import './trackerReport.css';
 
 interface TrackerViewProps {
   trackerData: TrackerDataset | null;
   selectedPolicyId: string;
   onSelectPolicyId: (id: string) => void;
-  onOpenDocument: (docId: string, highlightKeyword?: string) => void;
+  onOpenDocument: (docId: string) => void;
 }
 
-export const TrackerView: React.FC<TrackerViewProps> = ({
-  trackerData,
-  selectedPolicyId,
-  onSelectPolicyId,
-  onOpenDocument,
-}) => {
-  const [filterStage, setFilterStage] = useState<string>('');
-  const [filterCategory, setFilterCategory] = useState<string>('');
+const labels = {
+  paragraphs: '검토한 지시 문단',
+  confirmed: '추적 과제',
+  direct: '직접 연결 확인',
+  unverified: '후속 조치 미확인',
+  candidate: '검토 후보',
+  archived: '이전 기록',
+};
+type View = keyof typeof labels;
+const count = (n: number) => n.toLocaleString('ko-KR') + '건';
+const date = (s: string) => s ? s.replace(/-/g, '.') : '미확인';
+const unique = (entries: string[]) => [...new Set(entries.filter(Boolean))].sort((a, b) => a.localeCompare(b, 'ko'));
+const defaults = { query: '', days: '', ministry: '', category: '', stage: '', flag: '' };
+const filters = [
+  ['repeat', '반복 지시', (p: TrackedPolicy) => p.repeat_directive_count > 1],
+  ['overdue', '명시 기한 경과', (p: TrackedPolicy) => p.overdue],
+  ['announced', '발표 후 시행 미확인', (p: TrackedPolicy) => p.announced_not_implemented],
+  ['recent', '최근 확인된 후속 조치 · 30일', (p: TrackedPolicy) => p.recent_followup],
+] as const;
 
-  const filteredPolicies = useMemo(() => {
-    if (!trackerData) return [];
-    return trackerData.policies.filter((p) => {
-      if (filterStage && p.current_stage !== filterStage) return false;
-      if (filterCategory && p.policy_major !== filterCategory) return false;
-      return true;
-    });
-  }, [trackerData, filterStage, filterCategory]);
+function Source({ url, label = '원문 보기' }: { url?: string; label?: string }) {
+  return url ? <a href={url} target="_blank" rel="noopener noreferrer">
+    {label} <ArrowUpRight size={15} aria-hidden />
+  </a> : null;
+}
 
-  const activePolicy: TrackedPolicy | null = useMemo(() => {
-    if (!trackerData || trackerData.policies.length === 0) return null;
-    if (selectedPolicyId) {
-      const found = filteredPolicies.find(
-        (p) => p.policy_id === selectedPolicyId
-      );
-      if (found) return found;
+function Directive({ row, open }: { row: TrackerDirective; open: (id: string) => void }) {
+  return <>
+    {row.directive_date && row.directive_date !== row.date && <p className="pt-muted">자료 게시일 · {date(row.date)}</p>}
+    <p>{row.text}</p>
+    {(row.target || row.action) && <p className="pt-meta">
+      {row.target && <span>지시 대상 · {row.target}</span>}
+      {row.action && <span>요청 사항 · {row.action}</span>}
+    </p>}
+    {row.target_evidence && <blockquote>{row.target_evidence} <Source url={row.target_source_url} label="지시 대상 근거" /></blockquote>}
+    {row.deadline && <p className="pt-muted">명시 기한 · {date(row.deadline)} {row.deadline_text}</p>}
+    {row.reason && <p className="pt-muted">{row.reason}</p>}
+    <div className="pt-links">
+      {row.doc_id && <button type="button" onClick={() => open(row.doc_id)}>전문 보기</button>}
+      <Source url={row.url} />
+      {row.secondary_urls?.map((url, i) => <Source key={url} url={url} label={'추가 출처 ' + (i + 1)} />)}
+    </div>
+  </>;
+}
+
+function PolicyDetail({ policy: p, coverage, open, back }: {
+  policy: TrackedPolicy; coverage: TrackerDataset['coverage']; open: (id: string) => void; back: () => void;
+}) {
+  const confirmed = p.task_status === 'confirmed';
+  const pending = p.stages.filter(s => s.status === 'pending');
+  const records = [
+    ...p.directives.map(row => ({ date: row.directive_date || row.date, row })),
+    ...p.events.map(event => ({ date: event.date, event })),
+  ].sort((a, b) => a.date.localeCompare(b.date));
+  const docs = [...p.related_followup_docs].sort((a, b) =>
+    Number(b.explicit_citation) - Number(a.explicit_citation) || a.published_date.localeCompare(b.published_date));
+  return <>
+    <button type="button" className="pt-back" onClick={back}><ArrowLeft size={17} aria-hidden /> 목록으로</button>
+    <div className="pt-meta">{labels[p.task_status]} · {p.policy_major}</div>
+    <h1>{p.title}</h1>
+    {!confirmed && <p className="pt-warning">추적 과제 집계에서 제외한 {labels[p.task_status]}입니다.</p>}
+    {p.verification_reason && !(confirmed && p.unverified) && <p>{p.verification_reason}</p>}
+    <dl className="pt-info">
+      <div><dt>최초 지시일</dt><dd>{date(p.first_directive_date)}</dd></div>
+      <div><dt>최근 지시일</dt><dd>{date(p.latest_directive_date)}</dd></div>
+      <div><dt>마지막 자료 확인일</dt><dd>{date(p.last_verified_date)}</dd></div>
+      <div><dt>확인된 담당 부처</dt><dd>{p.ministries.join(' · ') || '미확인'}</dd></div>
+      <div><dt>명시 기한</dt><dd>{p.has_explicit_deadline ? (p.directives.find(d => d.deadline === p.target_deadline)?.deadline_text || date(p.target_deadline)) : '미확인'}
+        {p.overdue && <span className="pt-warning"> · 명시 기한 경과</span>}</dd></div>
+      <div><dt>최초 지시 후 경과</dt><dd>{p.first_directive_date ? p.elapsed_days_since_first_directive + '일' : '미확인'}</dd></div>
+    </dl>
+    <div className="pt-note">
+      {confirmed && p.unverified && <strong>공개 자료에서 후속 조치 미확인</strong>}
+      {confirmed && p.announced_not_implemented && <strong>발표 후 시행 미확인</strong>}
+      <p>조회 범위 · {date(coverage.from)} ~ {date(coverage.to)}<br />{coverage.description}</p>
+      <p>마지막 확인일 · {date(p.last_verified_date)}</p>
+      {confirmed && p.unverified && <p>조회한 공개 자료에서 확인되지 않았으며, 미이행을 뜻하지 않습니다.</p>}
+    </div>
+    {records.length > 0 && <section>
+      <h2>지시와 관련 사건</h2>
+      <p className="pt-muted">날짜순으로 정리했습니다. 지시와 직접 연결된 자료는 근거 문장을 함께 표시합니다.</p>
+      <ol className="pt-sequence">
+        {records.map((record, i) => 'row' in record ?
+          <li key={record.row.paragraph_id} data-record-date={record.date} data-directive={record.row.paragraph_id}>
+            <div className="pt-meta"><time>{date(record.date)}</time><b>{confirmed ? '지시' : '검토 문단'}</b>
+              {record.row.speaker} · {record.row.kind}</div>
+            <h3>{record.row.title}</h3>
+            <Directive row={record.row} open={open} />
+          </li> :
+          <li key={i} data-record-date={record.date} data-event={record.event.stage}>
+            <div className="pt-meta"><time>{date(record.date)}</time><b>{record.event.stage}</b>{record.event.scope}</div>
+            <p>{record.event.detail}</p>
+            {record.event.evidence && record.event.evidence !== record.event.detail &&
+              <blockquote>{record.event.evidence}</blockquote>}
+            <Source url={record.event.url} label="사건 근거" />
+          </li>)}
+      </ol>
+    </section>}
+    {pending.length > 0 && <section>
+      <h2>근거 미확인 단계</h2>
+      {pending.map(s => <p key={s.stage}><strong>{s.stage}</strong> · {s.detail}</p>)}
+    </section>}
+    {docs.length > 0 && <section>
+      <h2>공식 문서와 연결 근거</h2>
+      {docs.map(d => {
+        const direct = p.direct_link && d.explicit_citation && d.evidence && d.speech_url && d.url;
+        return <article key={d.doc_id} className="pt-doc" data-link-type={direct ? 'direct' : 'related'}>
+          <div className="pt-meta"><b>{direct ? '직접 연결 확인' : '관련 자료 · 직접 연결 미확인'}</b>
+            <time>{date(d.published_date)}</time>{d.ministry}</div>
+          <h3>{d.title}</h3>
+          {direct ? <>
+            <Source url={d.speech_url} label="대통령 지시 근거" />
+            <blockquote>{d.speech_excerpt}</blockquote>
+            <Source url={d.url} label="후속 조치 근거" />
+            {d.evidence_context && <blockquote>{d.evidence_context}</blockquote>}
+            <blockquote>{d.evidence}</blockquote>
+            {d.corroboration_excerpt && <>
+              <Source url={d.corroboration_url} label="지시일 확인 자료" />
+              <blockquote>{d.corroboration_excerpt}</blockquote>
+            </>}
+          </> : <>
+            {d.other_basis && <blockquote>별도 근거 · {d.other_basis}</blockquote>}
+            <p className="pt-muted">{d.summary}</p>
+            <Source url={d.url} label="공식 문서" />
+          </>}
+        </article>;
+      })}
+    </section>}
+    {(p.legislation_bill || p.budget_status) && <section>
+      <h2>법령과 예산</h2>
+      {p.legislation_bill && <p>{p.legislation_bill}</p>}
+      {p.budget_status && <p>{p.budget_status}</p>}
+    </section>}
+    <button type="button" className="pt-back" onClick={back}><ArrowLeft size={17} aria-hidden /> 목록으로</button>
+  </>;
+}
+
+export function TrackerView({ trackerData, selectedPolicyId, onSelectPolicyId, onOpenDocument }: TrackerViewProps) {
+  const [view, setView] = useState<View>('confirmed');
+  const [filter, setFilter] = useState(defaults);
+  const root = useRef<HTMLDivElement>(null);
+  const returning = useRef('');
+  const detail = selectedPolicyId && trackerData?.policies.find(p =>
+    p.policy_id === selectedPolicyId || p.aliases?.includes(selectedPolicyId));
+  useLayoutEffect(() => {
+    const row = !detail && returning.current && document.getElementById(returning.current);
+    if (row) {
+      row.focus({ preventScroll: true });
+      row.scrollIntoView({ block: 'center' });
+      returning.current = '';
+    } else root.current?.scrollIntoView({ block: 'start' });
+  }, [detail, trackerData]);
+
+  const groups = useMemo(() => {
+    const all = trackerData?.policies ?? [];
+    const confirmed = all.filter(p => p.task_status === 'confirmed');
+    // A paragraph can carry distinct directives for more than one task.
+    const byParagraph = new Map<string, { row: TrackerDirective; tasks: TrackedPolicy[] }>();
+    for (const policy of all) {
+      for (const row of policy.directives || []) {
+        const entry = byParagraph.get(row.paragraph_id);
+        if (entry) entry.tasks.push(policy);
+        else byParagraph.set(row.paragraph_id, { row, tasks: [policy] });
+      }
     }
-    return filteredPolicies[0] || trackerData.policies[0];
-  }, [trackerData, selectedPolicyId, filteredPolicies]);
+    return {
+      confirmed,
+      direct: confirmed.filter(p => p.direct_link),
+      unverified: confirmed.filter(p => p.unverified),
+      candidate: all.filter(p => p.task_status === 'candidate'),
+      archived: all.filter(p => p.task_status === 'archived'),
+      paragraphs: [...byParagraph.values()].sort((a, b) => b.row.date.localeCompare(a.row.date)),
+    };
+  }, [trackerData]);
 
-  if (!trackerData) {
-    return (
-      <div className="max-w-4xl mx-auto px-4 py-12 text-sm text-[#737373]">
-        데이터를 불러오는 중입니다...
-      </div>
-    );
+  if (!trackerData) return <p role="status" className="p-8">추적 자료를 불러오는 중입니다…</p>;
+  const { coverage, methodology_note, summary, exclusion_reasons } = trackerData;
+  if (!coverage) return <p role="alert" className="p-8">새 추적 자료가 필요합니다. 페이지를 새로고침해 주세요.</p>;
+  const back = () => onSelectPolicyId('');
+  if (detail) return <div className="tracker-report pt-detail" ref={root}>
+    <PolicyDetail policy={detail} coverage={coverage} open={onOpenDocument} back={back} />
+  </div>;
+  if (selectedPolicyId) return <div className="tracker-report" ref={root}>
+    <p role="alert">이 주소의 과제를 찾을 수 없습니다.</p><button type="button" onClick={back}>목록으로</button>
+  </div>;
+
+  const show = (id: string, row: string) => { returning.current = row; onSelectPolicyId(id); };
+  const selectView = (next: View) => { setView(next); setFilter(defaults); };
+  const isTask = view === 'confirmed' || view === 'direct' || view === 'unverified';
+  const base = view === 'paragraphs' ? [] : groups[view];
+  const needle = filter.query.replace(/\s/g, '').toLowerCase();
+  const matches = (text: string) => text.replace(/\s/g, '').toLowerCase().includes(needle);
+  const predicate = filters.find(([id]) => filter.flag === id)?.[2];
+  const policies = base.filter(p =>
+    (!filter.days || (p.unverified && p.elapsed_days_since_first_directive >= Number(filter.days))) &&
+    (!filter.ministry || p.ministries.includes(filter.ministry)) &&
+    (!filter.category || p.policy_major === filter.category) &&
+    (!filter.stage || p.current_stage === filter.stage) &&
+    (!predicate || predicate(p)) &&
+    (!needle || matches([p.title, ...p.ministries, ...p.directives.map(d => d.text)].join(' '))));
+  const paragraphs = view === 'paragraphs' ? groups.paragraphs.filter(({ row }) =>
+    !needle || matches([row.title, row.text, row.target].join(' '))) : [];
+
+  function metric(key: View) {
+    return <button type="button" key={key} data-tracker-view={key} aria-pressed={view === key}
+      onClick={() => selectView(key)}><span>{labels[key]}</span> <b>{count(groups[key].length)}</b></button>;
+  }
+  function options(key: 'category' | 'stage' | 'ministry', label: string, values: string[]) {
+    return <select aria-label={label} value={filter[key]}
+      onChange={e => setFilter({ ...filter, [key]: e.target.value })}>
+      <option value="">{label} 전체</option>
+      {unique(values).map(value => <option key={value}>{value}</option>)}
+    </select>;
   }
 
-  const { summary } = trackerData;
-
-  return (
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 py-8 space-y-10 text-[#171717]">
-      {/* Header & Core Metrics */}
-      <header className="space-y-4 border-b border-[#E5E5E5] pb-5">
-        <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2">
-          <h1 className="text-2xl font-bold tracking-tight">정책 이행 추적</h1>
-          <span className="text-xs text-[#737373]">
-            추적 과제 {summary.total_tracked_policies}건 · 직접 연결 근거 확인{' '}
-            {summary.followup_confirmed_count}건 · 지시부터 발표까지 평균{' '}
-            {summary.avg_days_to_followup_announcement}일
-          </span>
-        </div>
-
-        <p className="text-xs leading-relaxed text-[#525252]">{trackerData.methodology_note}</p>
-        <div className="flex flex-wrap gap-1.5">
-          <button
-            type="button"
-            onClick={() => {
-              setFilterStage('');
-              setFilterCategory('');
-            }}
-            className={`px-3 py-1.5 text-xs font-medium rounded-full transition-colors ${
-              !filterStage
-                ? 'bg-[#171717] text-[#FFFFFF]'
-                : 'bg-[#F4F4F4] text-[#737373] hover:text-[#171717]'
-            }`}
-          >
-            전체 ({summary.total_tracked_policies})
-          </button>
-          {summary.stage_distribution
-            .filter((s) => s.count > 0)
-            .map((sd) => (
-              <button
-                key={sd.stage}
-                type="button"
-                onClick={() =>
-                  setFilterStage(filterStage === sd.stage ? '' : sd.stage)
-                }
-                className={`px-3 py-1.5 text-xs font-medium rounded-full transition-colors ${
-                  filterStage === sd.stage
-                    ? 'bg-[#171717] text-[#FFFFFF]'
-                    : 'bg-[#F4F4F4] text-[#737373] hover:text-[#171717]'
-                }`}
-              >
-                {sd.stage} ({sd.count})
-              </button>
-            ))}
-        </div>
-      </header>
-
-      {/* Policy Selector List */}
-      <section className="space-y-2">
-        <div className="text-xs text-[#737373]">추적 대상 정책 과제 선택</div>
-        <div className="divide-y divide-[#E5E5E5] border-t border-b border-[#E5E5E5] max-h-72 overflow-y-auto">
-          {filteredPolicies.map((tp) => {
-            const isSelected = activePolicy?.policy_id === tp.policy_id;
-            return (
-              <button
-                key={tp.policy_id}
-                type="button"
-                onClick={() => onSelectPolicyId(tp.policy_id)}
-                className={`w-full text-left py-3 px-2.5 flex items-center justify-between gap-3 transition-colors ${
-                  isSelected ? 'bg-[#F4F4F4] font-semibold' : 'hover:bg-[#F9F9F9]'
-                }`}
-              >
-                <div className="truncate text-sm text-[#171717]">
-                  <span className="text-xs text-[#737373] mr-2">
-                    [{tp.policy_major}]
-                  </span>
-                  {tp.title}
-                </div>
-                <span className="text-xs text-[#737373] shrink-0">
-                  {tp.current_stage}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* Selected Policy Detail & Timeline */}
-      {activePolicy && (
-        <section className="space-y-8 pt-2">
-          <div className="space-y-3">
-            <div className="flex flex-wrap items-center gap-2 text-xs text-[#737373]">
-              <span>{activePolicy.policy_major}</span>
-              <span>·</span>
-              <span>소관: {activePolicy.ministries.join(', ')}</span>
-              <span>·</span>
-              <span>
-                추적 기준 지시 {activePolicy.first_directive_date} (
-                {activePolicy.elapsed_days_since_first_directive}일 경과)
-              </span>
-            </div>
-            <h2 className="text-xl font-bold text-[#171717]">
-              {activePolicy.title}
-            </h2>
-            <p className="text-sm text-[#737373] leading-relaxed">
-              {activePolicy.verification_reason}
-              {!activePolicy.confirmed_speech_ids?.length && <span className="block mt-1">단계별 기록과 대통령 지시 사이의 직접 연결은 미확인입니다.</span>}
-            </p>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1 text-xs text-[#737373]">
-              <div className="p-3 rounded-xl bg-[#F9F9F9]">
-                <strong className="text-[#171717] block mb-0.5">
-                  관련 법령 및 의안
-                </strong>
-                {activePolicy.legislation_bill}
-              </div>
-              <div className="p-3 rounded-xl bg-[#F9F9F9]">
-                <strong className="text-[#171717] block mb-0.5">
-                  예산 및 추진 기한
-                </strong>
-                {activePolicy.budget_status} ({activePolicy.target_deadline})
-              </div>
-            </div>
-          </div>
-
-          {/* Step-by-Step Implementation Timeline (Newest stage first) */}
-          <div className="space-y-3">
-            <h3 className="text-sm font-semibold">이행 단계별 타임라인 (최신순)</h3>
-            <div className="relative pl-5 border-l border-[#171717] space-y-5">
-              {[...activePolicy.stages]
-                .sort((a, b) => b.date.localeCompare(a.date))
-                .map((st, idx) => (
-                <div
-                  key={`${activePolicy.policy_id}-st-${idx}`}
-                  className="relative space-y-1"
-                >
-                  <span
-                    className={`absolute -left-[25px] top-1 w-2.5 h-2.5 rounded-full border border-[#171717] ${
-                      st.status === 'completed'
-                        ? 'bg-[#171717]'
-                        : 'bg-[#FFFFFF]'
-                    }`}
-                  />
-                  <div className="flex items-center gap-2 text-xs">
-                    <strong className="text-[#171717]">{st.stage}</strong>
-                    <span className="text-[#737373]">{st.date || '일자 미확인'} · {st.status === 'pending' ? '근거 미확인' : st.status === 'in_progress' ? '진행 중' : '기록 확인'}</span>
-                    {st.source_url && <a className="underline" href={st.source_url} target="_blank" rel="noreferrer">단계 근거 ↗</a>}
-                  </div>
-                  <p className="text-sm text-[#171717] leading-relaxed">
-                    {st.detail}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Related Presidential Remarks (Newest first) */}
-          {activePolicy.related_speeches.length > 0 && (
-            <div className="space-y-3">
-              <h3 className="text-sm font-semibold">근거 대통령 발언 (최신순)</h3>
-              <div className="divide-y divide-[#E5E5E5] border-t border-b border-[#E5E5E5]">
-                {[...activePolicy.related_speeches]
-                  .sort((a, b) => b.speech_date.localeCompare(a.speech_date))
-                  .slice(0, 4)
-                  .map((rs) => (
-                  <div key={rs.paragraph_id} className="py-3 space-y-1">
-                    <div className="flex items-center justify-between text-xs text-[#737373]">
-                      <span>
-                        {rs.speech_date} · {rs.title}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => onOpenDocument(rs.doc_id)}
-                        className="underline text-[#171717]"
-                      >
-                        전문 보기
-                      </button>
-                    </div>
-                    <p className="text-sm text-[#171717] leading-relaxed">
-                      {rs.quotable ? <>“{rs.quote}”</> : <>간접 전달 · {rs.quote}</>}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* Related Ministry Follow-up Documents (Newest first) */}
-          {activePolicy.related_followup_docs.length > 0 && (
-            <div className="space-y-3">
-              <h3 className="text-sm font-semibold">관계 부처 자료와 연결 근거 (최신순)</h3>
-              <div className="divide-y divide-[#E5E5E5] border-t border-b border-[#E5E5E5]">
-                {[...activePolicy.related_followup_docs]
-                  .sort((a, b) => b.published_date.localeCompare(a.published_date))
-                  .map((fdoc) => (
-                  <div key={fdoc.doc_id} className="py-3 space-y-1">
-                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#737373]">
-                      <span>
-                        {fdoc.published_date} · {fdoc.ministry} ·{' '}
-                        {fdoc.match_status}
-                      </span>
-                      <a
-                        href={fdoc.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="underline text-[#171717]"
-                      >
-                        공식 문서 ↗
-                      </a>
-                    </div>
-                    <div className="text-sm font-medium text-[#171717]">
-                      {fdoc.title}
-                    </div>
-                    {fdoc.other_basis && <blockquote className="text-sm">원문에 명시된 별도 근거 · {fdoc.other_basis}</blockquote>}
-                    {fdoc.explicit_citation && fdoc.evidence && fdoc.speech_url && (
-                      <div className="border-l-2 border-[#D4D4D4] pl-3 text-sm space-y-2">
-                        <a className="underline" href={fdoc.speech_url} target="_blank" rel="noreferrer">대통령 지시 근거 ↗</a>
-                        <blockquote>{fdoc.speech_excerpt}</blockquote>
-                        <a className="underline" href={fdoc.url} target="_blank" rel="noreferrer">후속 조치 근거 ↗</a>
-                        <blockquote>{fdoc.evidence}</blockquote>
-                      </div>
-                    )}
-                    <p className="text-xs text-[#737373] leading-relaxed">
-                      {fdoc.summary}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-        </section>
-      )}
+  return <div className="tracker-report" ref={root}>
+    <h1>정책 이행 추적</h1>
+    <p className="pt-muted">조회 기간 · {date(coverage.from)} ~ {date(coverage.to)}</p>
+    <nav className="pt-counts" aria-label="집계별 근거 목록">
+      {metric('paragraphs')}{metric('confirmed')}{metric('direct')}
+    </nav>
+    <div className="pt-modes">
+      {metric('unverified')}{metric('candidate')}{!!groups.archived.length && metric('archived')}
     </div>
-  );
-};
+    <details>
+      <summary>집계 기준과 조회 범위</summary>
+      <p>지시로 표시된 문단 {count(summary.raw_directive_paragraphs)} 중 {count(summary.excluded_directive_paragraphs)}을 제외하고
+        {' '}{count(groups.paragraphs.length)}을 검토했습니다.</p>
+      {!!exclusion_reasons?.length && <p>제외 사유 · {exclusion_reasons.map(r => r.reason + ' ' + count(r.count)).join(' · ')}</p>}
+      <p>같은 지시를 묶어 과제 하나로 셉니다. 검토 후보와 이전 기록은 추적 과제에서 제외합니다.</p>
+      <p>{coverage.description}</p>
+      <p>{methodology_note}</p>
+    </details>
+
+    <section aria-label="목록 필터">
+      <div className="pt-meta pt-filter-head">
+        <h2>{labels[view]} <span data-tracker-count>{count(policies.length + paragraphs.length)}</span></h2>
+        <button type="button" onClick={() => setFilter(defaults)}><RotateCcw size={14} aria-hidden /> 조건 초기화</button>
+      </div>
+      <div className="pt-search">
+        <Search size={17} aria-hidden />
+        <input type="search" aria-label="근거 목록 검색" value={filter.query}
+          placeholder={view === 'paragraphs' ? '지시 내용·제목 검색' : '과제명·담당 부처·지시 내용 검색'}
+          onChange={e => setFilter({ ...filter, query: e.target.value })} />
+      </div>
+      {isTask && <>
+        <div className="pt-controls">
+          <select aria-label="후속 조치 미확인 기간" value={filter.days}
+            onChange={e => setFilter({ ...filter, days: e.target.value })}>
+            <option value="">미확인 기간 전체</option>
+            {[30, 60, 90].map(n => <option key={n} value={n}>지시 후 {n}일 이상 미확인</option>)}
+          </select>
+          {options('ministry', '담당 부처', base.flatMap(p => p.ministries))}
+          {options('category', '분야', base.map(p => p.policy_major))}
+          {options('stage', '단계', base.map(p => p.current_stage))}
+        </div>
+        <div className="pt-modes" role="group" aria-label="취재 조건">
+          {filters.map(([id, label]) => <button type="button" key={id} data-tracker-filter={id}
+            aria-pressed={filter.flag === id} onClick={() => setFilter({ ...filter, flag: filter.flag === id ? '' : id })}>
+            {label}</button>)}
+        </div>
+      </>}
+    </section>
+
+    <div className="pt-results">
+      {!paragraphs.length && !policies.length && <p role="status">조건에 맞는 기록이 없습니다.</p>}
+      {paragraphs.map(({ row, tasks }) => <article key={row.paragraph_id} data-paragraph-id={row.paragraph_id}>
+        <div className="pt-meta"><time>{date(row.date)}</time>{row.speaker} · {row.kind}</div>
+        <h3>{row.title}</h3>
+        <Directive row={row} open={onOpenDocument} />
+        {tasks.map((policy, i) => <button key={policy.policy_id} type="button" id={'paragraph-' + row.paragraph_id + '-' + i}
+          onClick={() => show(policy.policy_id, 'paragraph-' + row.paragraph_id + '-' + i)}>
+          {labels[policy.task_status]} {tasks.length > 1 ? i + 1 : ''} 보기 <ChevronRight size={16} aria-hidden /></button>)}
+      </article>)}
+      {policies.map(p => <button type="button" key={p.policy_id} className="pt-result" data-policy-id={p.policy_id}
+        id={'policy-' + p.policy_id} onClick={() => show(p.policy_id, 'policy-' + p.policy_id)}>
+        <span>
+          <span className="pt-meta">{p.policy_major} · {p.ministries.join(' · ') || '담당 부처 미확인'}</span>
+          <strong>{p.title}</strong>
+          <span className="pt-meta">
+            {p.first_directive_date && <span>{date(p.first_directive_date)}부터 {p.elapsed_days_since_first_directive}일 경과</span>}
+            {p.direct_link && <b>직접 연결 확인</b>}
+            {p.unverified && isTask && <span>후속 조치 미확인</span>}
+            {p.overdue && <b className="pt-warning">명시 기한 경과</b>}
+            {p.repeat_directive_count > 1 && <span>지시 {p.repeat_directive_count}회</span>}
+          </span>
+        </span><ChevronRight size={18} aria-hidden />
+      </button>)}
+    </div>
+  </div>;
+}

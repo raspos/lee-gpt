@@ -1,6 +1,6 @@
 import React from 'react';
-import type { AnswerBlock, CitationRef } from '../../engine/types';
-import { paragraphText } from '../../engine/streamPlan';
+import type { AnswerBlock, CitationRef, InlineSegment } from '../../engine/types';
+import { inlineParts } from '../../engine/shareAnswer';
 
 export type ViewTarget = 'TIMELINE' | 'TRACKER' | 'SIGNAL' | 'ARCHIVE';
 
@@ -24,11 +24,11 @@ function CiteButton({ n, active, onClick }: { n: number; active: boolean; onClic
       onClick={onClick}
       aria-label={`출처 ${n} 보기`}
       aria-expanded={active}
-      className={`ml-1 inline-flex items-center justify-center min-w-[20px] h-[18px] px-1 rounded-md text-[11px] font-semibold align-[2px] transition-colors ${
+      className={`select-text inline-flex items-center justify-center min-w-[20px] h-[18px] px-1 rounded-md text-[11px] font-semibold align-[2px] transition-colors ${
         active ? 'bg-[#171717] text-white' : 'bg-[#F4F4F4] text-[#737373] hover:bg-[#E5E5E5] hover:text-[#171717]'
       }`}
     >
-      {n}
+      {`[${n}]`}
     </button>
   );
 }
@@ -99,6 +99,10 @@ export const AnswerRenderer: React.FC<Props> = ({ blocks, vis, streaming, citati
     const c = citations.find((x) => x.n === n);
     return c ? <CitationCard c={c} onOpenDocument={onOpenDocument} /> : null;
   };
+  const inline = (parts: InlineSegment[]) => parts.map((s, k) => s.t === 'text' ? s.text :
+    <CiteButton key={k} n={s.n} active={activeCite === s.n} onClick={() => onCite(s.n)} />);
+  const activeCard = (parts: InlineSegment[]) => activeCite !== null &&
+    parts.some(s => s.t === 'cite' && s.n === activeCite) && citeCard(activeCite);
 
   return (
     <div className="lee-answer text-[16px] leading-[1.8] text-[#171717]">
@@ -108,14 +112,12 @@ export const AnswerRenderer: React.FC<Props> = ({ blocks, vis, streaming, citati
         const isTail = streaming && i === lastVisible;
         switch (b.type) {
           case 'paragraph': {
-            const text = paragraphText(b);
-            const shownText = v.end >= 0 ? text.slice(0, v.end) : text;
+            const parts = inlineParts(b.segments, v.end);
             return (
-              <div key={i} className="my-3"><p>
-                {shownText}
-                {(v.end<0||v.end>=text.length)&&b.segments.map((s,k)=>s.t==='cite'?<CiteButton key={k} n={s.n} active={activeCite===s.n} onClick={()=>onCite(s.n)}/>:null)}
-                {isTail && <Cursor />}
-              </p>{(v.end<0||v.end>=text.length)&&b.segments.map((s,k)=>s.t==='cite'?<React.Fragment key={k}>{citeCard(s.n)}</React.Fragment>:null)}</div>
+              <div key={i} className="my-3">
+                <p>{inline(parts)}{isTail && <Cursor />}</p>
+                {activeCard(parts)}
+              </div>
             );
           }
           case 'heading':
@@ -135,7 +137,7 @@ export const AnswerRenderer: React.FC<Props> = ({ blocks, vis, streaming, citati
                     if (!line && !lineDone) return null;
                     const open = /^[“"]/.test(line) ? '' : '“';
                     const close = lineDone && !/[”"]$/.test(line) ? '”' : '';
-                    return <p key={li} className="my-1">{open}{line}{close}{complete && li === arr.length - 1 && <CiteButton n={b.cite} active={activeCite === b.cite} onClick={() => onCite(b.cite)} />}{isTail && !complete && li === arr.length - 1 && <Cursor />}</p>;
+                    return <p key={li} className="my-1">{open}{line}{close}{complete && li === arr.length - 1 && <> <CiteButton n={b.cite} active={activeCite === b.cite} onClick={() => onCite(b.cite)} /></>}{isTail && !complete && li === arr.length - 1 && <Cursor />}</p>;
                   })}
                   {complete && <div className="text-[12px] text-[#737373] leading-snug">{b.meta}</div>}
                 </blockquote>
@@ -152,7 +154,7 @@ export const AnswerRenderer: React.FC<Props> = ({ blocks, vis, streaming, citati
                 <div className="border-l-[3px] border-[#D4D4D4] pl-4 py-0.5">
                   <p className="my-1 text-[#404040]">
                     {shownText}
-                    {complete && <CiteButton n={b.cite} active={activeCite === b.cite} onClick={() => onCite(b.cite)} />}
+                    {complete && <> <CiteButton n={b.cite} active={activeCite === b.cite} onClick={() => onCite(b.cite)} /></>}
                     {isTail && <Cursor />}
                   </p>
                   {complete && <div className="text-[12px] text-[#737373] leading-snug">{b.meta} · 브리핑·보도가 전한 요지</div>}
@@ -164,9 +166,10 @@ export const AnswerRenderer: React.FC<Props> = ({ blocks, vis, streaming, citati
           case 'bullet_list':
             return (
               <ul key={i} className="my-3 list-disc pl-5 space-y-1 lee-fade-in">
-                {b.items.map((it, k) => (
-                  <li key={k}>{it.map((s) => (s.t === 'text' ? s.text : `[${s.n}]`)).join('')}</li>
-                ))}
+                {b.items.map((it, k) => {
+                  const parts = inlineParts(it);
+                  return <li key={k}>{inline(parts)}{activeCard(parts)}</li>;
+                })}
               </ul>
             );
           case 'table':

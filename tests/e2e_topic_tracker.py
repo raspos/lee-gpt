@@ -14,6 +14,8 @@ def check(browser, url):
     expect.set_options(timeout=45000)
     page.goto(url)
     page.get_by_role("link", name="정책 이행 과정").click()
+    expect(page.locator('[data-tracker-view="confirmed"]')).to_be_visible()
+    page.goto(url + "#tracker/TRK-2025-001")
     page.get_by_text("공급 목표 발표", exact=True).first.wait_for()
     body = page.locator("body")
     for text in ["예산 반영", "발주 계획", "발주 실적", "착공 실적", "준공·입주 사례", "현장 방문",
@@ -22,8 +24,10 @@ def check(browser, url):
     expect(body).not_to_contain_text("확정 연결 · 지시와 후속 조치 대조")
     expect(page.locator('a[href$="148972735"]')).to_have_count(1)
     page.goto(url + "#tracker/TRK-2025-006")
-    expect(page.get_by_role("link", name="대통령 지시 근거")).to_have_attribute("href", re.compile("GEnsQ1U9$"))
-    expect(page.get_by_role("link", name="후속 조치 근거")).to_have_attribute("href", re.compile("148976775$"))
+    links = page.get_by_role("link", name="대통령 지시 근거")
+    expect(links.first).to_have_attribute("href", re.compile("GEnsQ1U9$"))
+    linked = page.get_by_role("link", name="후속 조치 근거").evaluate_all("els => els.map(a => a.href)")
+    assert all(any(link.endswith(id) for link in linked) for id in ["148975668", "148976775"]), linked
     expect(body).to_contain_text("포인트의 활용 방안을 검토하도록 대통령이 지시한 데 따른 후속 조치")
     print("PASS policy evidence, other basis and separate stages")
 

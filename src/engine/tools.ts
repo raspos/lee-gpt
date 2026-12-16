@@ -8,7 +8,7 @@ import { CONCEPTS, ORG_ALIASES, type Concept } from './conceptLexicon';
 import { COUNTRY_TERMS } from './countryQuery';
 import { pickDisplaySentences } from './evidenceFilter';
 import { buildSegments } from './eventBuilder';
-import { focusAliases } from './comparisonContext';
+import { couponFocusPattern, couponTerms, focusAliases, isCouponFocus } from './comparisonContext';
 import { formatDateKo, hasTerm } from './normalize';
 import { detectConcepts, planQuery, type QueryPlan } from './queryIntent';
 import { scoreEvidence, type EngineIndex } from './resultReranker';
@@ -66,6 +66,12 @@ const GROUPS: [RegExp, Concept['group']][] = [
   [/국정|행정|사법|안전/, 'governance'],
 ];
 
+// A named program has its own evidence pool. Keep it out of broad topic rankings.
+const couponConcept: Concept = {
+  id: 'livelihood_coupon', label: '민생회복 소비쿠폰', category: '경제',
+  triggers: couponFocusPattern, core: couponTerms,
+};
+
 export function createTools(index: EngineIndex) {
   let seg: Map<string, string> | undefined;
   const segOf = (id: string) => (seg ??= buildSegments(index.evidence).segmentOf).get(id) || id;
@@ -106,9 +112,14 @@ export function createTools(index: EngineIndex) {
     const cached = memo.get(key);
     if (cached) return cached;
     const base = planQuery(topic || focus, index.maxDate, null);
+    // Fiscal keywords miss implementation reports, while livelihood keywords include
+    // unrelated markets and small businesses. Never widen a named program with AI aliases.
+    const coupon = isCouponFocus(focus || topic);
+    const programScope = coupon && (!focus || !topic || isCouponFocus(topic) ||
+      base.concepts.some(c => c.id === 'fiscal' || c.id === 'livelihood'));
     const p: QueryPlan = {
       ...base,
-      concepts: concepts ?? base.concepts,
+      concepts: concepts ?? (programScope ? [couponConcept] : base.concepts),
       dateFrom: from || index.minDate,
       dateTo: to || index.maxDate,
       intent: 'direct_quote',
@@ -122,7 +133,7 @@ export function createTools(index: EngineIndex) {
       residualTerms: concepts || base.concepts.length ? [] : base.residualTerms,
       events: [],
     };
-    const fterms = focusTerms(focus, topic, aliases);
+    const fterms = coupon ? couponTerms : focusTerms(focus, topic, aliases);
     const matches=(sentence:string,t:string)=>t.split('+').every(part=>hasTerm(sentence,part)|| (part.replace(/\s/g,'').length>=3&&sentence.replace(/\s/g,'').includes(part.replace(/\s/g,''))));
     const out: Hit[] = [];
     const seen = new Set<string>();
@@ -343,10 +354,16 @@ export function createTools(index: EngineIndex) {
         const priority=(h:Hit)=>h.text.split('\n').reduce((n,s)=>Math.max(n,cues.filter(c=>c.split('+').every(k=>hasTerm(s,k))).length),0);
         const byPriority=(a:Hit,b:Hit)=>priority(b)-priority(a)||b.score-a.score||byDateDesc(a,b);
         const cut=shift(to,-89);const older=hs.filter(h=>h.e.date<cut);const recent=hs.filter(h=>h.e.date>=cut);
+        // Show the proposal and the first payment instructions alongside later evidence.
+        const milestones = isCouponFocus(plan.focus || plan.topic) ? [
+          { hits: chrono.filter(h => /편성|예산안/.test(h.text)), n: 1 },
+          { hits: chrono.filter(h => /집행|지급\s*(?:과정|계획|절차)/.test(h.text)), n: 1 },
+          { hits: [chrono[0], chrono[chrono.length - 1]], n: 2 },
+        ] : [];
         const ev = pickEvidence(
-          change
+          [...milestones, ...(change
             ? [{ hits: [chrono[0], chrono[chrono.length - 1]], n: 2 }, { hits: chrono.slice(0, Math.ceil(chrono.length / 2)).sort(byScore), n: 8 }, { hits: chrono.slice(Math.ceil(chrono.length / 2)).sort(byScore), n: 8 }, { hits: [...hs].sort(byScore), n: 6 }]
-            : plan.analysis ? [{hits:[...recent].sort(byPriority),n:6},{hits:[...older].sort(byPriority),n:5},{hits:[...hs].sort(byPriority),n:8},{hits:chrono,n:3}] : [{ hits: [...hs].sort(byDateDesc), n: 6 }, { hits: [...hs].sort(byScore), n: 10 }, { hits: chrono, n: 4 }],
+            : plan.analysis ? [{hits:[...recent].sort(byPriority),n:6},{hits:[...older].sort(byPriority),n:5},{hits:[...hs].sort(byPriority),n:8},{hits:chrono,n:3}] : [{ hits: [...hs].sort(byDateDesc), n: 6 }, { hits: [...hs].sort(byScore), n: 10 }, { hits: chrono, n: 4 }])],
         );
         const facts = { total: hs.length, first: chrono[0].e.date, latest: chrono[chrono.length - 1].e.date, from, to };
         return finish({ blocks: [], metrics: [], facts, topicLabel: label, noEvidence: false, followUps: ['의미는?', '이전 발언과 달라진 점은?', '최근 3개월은?'] }, ev, change ? 5 : 4, change);

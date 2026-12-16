@@ -1,6 +1,7 @@
 import type { ComposedAnswer, ConversationContextState, AnswerBlock, PolicyRanking, PolicySubtopic, CitationRef } from './engine/types';
 import { breakdownCandidates, validSubtopics } from './engine/policyBreakdown';
-import { chartFacts, cleanAiText, chartInterpretationSafe, isDirectFrequency, isInterpretationFollowup } from './engine/metricFollowup';
+import { chartFacts, chartInterpretationSafe, isDirectFrequency, isInterpretationFollowup } from './engine/metricFollowup';
+import { groundedText } from './engine/groundedAnalysis';
 import { formatDateKo } from './engine/normalize';
 import { validateSearchTerms } from './engine/analysisPlan';
 
@@ -90,7 +91,7 @@ export async function addAiExplanation(query:string,a:ComposedAnswer,prev:Conver
  const fallback=()=>{const blocks:AnswerBlock[]=[{type:'uncertainty_notice',text:'AI 분석을 완료하지 못해 기존 검색 결과를 표시합니다.'},...a.blocks];return {...a,blocks,context:{...a.context,lastAnswer:{blocks,citations:a.citations}}};};
  if(!Array.isArray(r?.sections))return fallback();
  const valid=new Set(evidence.map(e=>e.n)),cited=new Set<number>(),texts:string[]=[];const blocks:AnswerBlock[]=[];
- for(const x of r.sections.slice(0,8)){if(!x||typeof x.heading!=='string'||typeof x.text!=='string'||!x.text.trim()||!Array.isArray(x.sources))continue;const ids=[...new Set<number>(x.sources.filter((n:unknown):n is number=>typeof n==='number'&&valid.has(n)))];const t=cleanAiText(x.text);const heading=cleanAiText(x.heading);if(!t||(!ids.length&&(!preserve||monthly))||(monthly&&!chartInterpretationSafe(heading+' '+t)))continue;ids.forEach(n=>cited.add(n));texts.push(t);if(heading.trim())blocks.push({type:'heading',text:heading.slice(0,70)});blocks.push({type:'paragraph',segments:[{t:'text',text:t.slice(0,1500)+' '},...ids.map(n=>({t:'cite' as const,n}))]});}
+ for(const x of r.sections.slice(0,8)){if(!x||typeof x.heading!=='string'||typeof x.text!=='string'||!x.text.trim()||!Array.isArray(x.sources))continue;const ids=[...new Set<number>(x.sources.filter((n:unknown):n is number=>typeof n==='number'&&valid.has(n)))];const sources=evidence.filter(e=>ids.includes(e.n));const t=groundedText(x.text,sources);const heading=groundedText(x.heading,sources);if(!t||(!ids.length&&(!preserve||monthly))||(monthly&&!chartInterpretationSafe(heading+' '+t)))continue;ids.forEach(n=>cited.add(n));texts.push(t);if(heading.trim())blocks.push({type:'heading',text:heading.slice(0,70)});blocks.push({type:'paragraph',segments:[{t:'text',text:t.slice(0,1500)+' '},...ids.map(n=>({t:'cite' as const,n}))]});}
  if(!texts.length)return fallback();
  const ordered=evidenceFirst(a,refs,cited,blocks,query);
  const displayed=new Set(ordered.flatMap(b=>b.type==='quotation'||b.type==='report'?[b.cite]:[]));
@@ -155,7 +156,7 @@ export async function analyzeTools(question: string, a: ComposedAnswer, prev: Co
   const comparison = plan?.operation === 'compare_periods' && plan.periods.length >= 2
     ? { focus: plan.focus, earlyFrom: plan.periods[0].from, earlyTo: plan.periods[0].to, recentFrom: plan.periods[plan.periods.length - 1].from, recentTo: plan.periods[plan.periods.length - 1].to }
     : undefined;
-  const payload={ task:'analyze',operation:plan?.operation,goal:plan?.goal,question,topic:a.topicLabel,resolved:a.resolvedQuery,period,comparison,history,metrics };
+  const payload={ task:'analyze',operation:plan?.operation,goal:plan?.goal,focus:plan?.focus,question,topic:a.topicLabel,resolved:a.resolvedQuery,period,comparison,history,metrics };
   let r=await call({...payload,evidence,allowResearch:!!exec&&!!plan&&plan.operation==='search'&&usage.calls===1});
   addUsage(usage,r);
   // One bounded, same-scope evidence search. The AI proposes priority phrases, not
@@ -182,19 +183,21 @@ export async function analyzeTools(question: string, a: ComposedAnswer, prev: Co
   const valid = new Set(evidence.map((e) => e.n));
   const cited = new Set<number>();
   const analysis: AnswerBlock[] = [];
+  const seen = new Set<string>();
   const texts: string[] = [];
   const hasTables = a.blocks.some((b) => b.type === 'table' || b.type === 'chart');
   for (const x of r.sections.slice(0, 8)) {
     if (!x || typeof x.text !== 'string' || !Array.isArray(x.sources)) continue;
     const ids = [...new Set<number>(x.sources.filter((n: unknown): n is number => typeof n === 'number' && valid.has(n)))];
-    const t = cleanAiText(x.text);
+    const sources = evidence.filter(e => ids.includes(e.n));
+    const t = groundedText(x.text, sources, seen);
     if (!t || (!ids.length && (evidence.length>0||!hasTables))) continue;
     // 계산된 표가 있는 답변에서 AI가 건수·순위를 새로 쓰면 그 문단은 버린다
     if (hasTables && !chartInterpretationSafe((typeof x.heading==='string'?x.heading:'')+' '+t)) continue;
     ids.forEach((n) => cited.add(n));
     texts.push(t);
-    const heading = typeof x.heading === 'string' ? cleanAiText(x.heading).slice(0, 70) : '';
-    if (heading) analysis.push({ type: 'heading', text: heading });
+    const heading = typeof x.heading === 'string' ? groundedText(x.heading, sources).slice(0, 70) : '';
+    if (heading && !/^(?:핵심 답변|AI 해석|정책s*수단의 의미|실제 발언|분석|해석)$/.test(heading)) analysis.push({ type: 'heading', text: heading });
     analysis.push({ type: 'paragraph', segments: [{ t: 'text', text: t.slice(0, 1500) + ' ' }, ...ids.map((n) => ({ t: 'cite' as const, n }))] });
   }
   if (!texts.length) return withNotice(a, 'AI 해석을 완료하지 못해 검증된 검색·집계 결과만 표시합니다.');
@@ -214,18 +217,28 @@ export async function analyzeTools(question: string, a: ComposedAnswer, prev: Co
   const firstParagraph=analysis.findIndex(b=>b.type==='paragraph');
   const lead=firstParagraph>=0?analysis[firstParagraph]:null;
   const detail=analysis.slice(firstParagraph+1);
+  if (detail[0]?.type === 'heading') detail.shift();
   const quotes:AnswerBlock[]=selected.map(c=>({type:c.quotable?'quotation':'report',text:c.excerpt,cite:c.n,meta:formatDateKo(c.date)+' · '+c.kindLabel+(c.venue&&c.venue!==c.kindLabel?' · '+c.venue:'')}));
   const blocks:AnswerBlock[]=[...base,...(lead?[{type:'heading' as const,text:'핵심 답변'},lead]:[]),...(quotes.length?[{type:'heading' as const,text:'실제 발언'},...quotes]:[]),...(detail.length?[{type:'heading' as const,text:'AI 해석'},...detail]:[])];
   const citations=refs.filter(c=>cited.has(c.n));
+  // Model evidence IDs refer to the larger retrieval pool. Number only the visible references.
+  const ids = new Map<number,number>();
+  const renumber = (n:number) => { if (!ids.has(n)) ids.set(n, ids.size + 1); return ids.get(n)!; };
+  for (const block of blocks) {
+    if (block.type === 'quotation' || block.type === 'report') block.cite = renumber(block.cite);
+    const rows = block.type === 'paragraph' ? [block.segments] : block.type === 'bullet_list' ? block.items : [];
+    for (const row of rows) for (const seg of row) if (seg.t === 'cite') seg.n = renumber(seg.n);
+  }
+  const visible = citations.map(c => ({ ...c, n: renumber(c.n) })).sort((a,b)=>a.n-b.n);
   const aiFollow = Array.isArray(r.followUps) ? r.followUps.filter((x: unknown): x is string => typeof x === 'string' && x.length <= 60) : [];
   const same = (x: string) => x.replace(/[\s?.!]/g, '') === question.replace(/[\s?.!]/g, '');
   const followUps = [...new Set([...aiFollow.slice(0, 2), ...a.followUps])].filter((x) => !same(x)).slice(0, 3);
   return {
     ...a,
     blocks,
-    citations,
+    citations: visible,
     followUps,
-    context: { ...a.context, evidenceIds: citations.map((c) => c.evidenceId), aiHistory: [...history, { question, answer: texts.join('\n').slice(0, 1800) }].slice(-3), lastAnswer: { blocks, citations } },
+    context: { ...a.context, evidenceIds: visible.map((c) => c.evidenceId), aiHistory: [...history, { question, answer: texts.join('\n').slice(0, 1800) }].slice(-3), lastAnswer: { blocks, citations: visible } },
   };
 }
 
@@ -266,6 +279,16 @@ export async function aiToolAnswer(
   const usage: Usage = { calls: 0, inputTokens: 0, outputTokens: 0, cached: 0 };
   let plan = inherit(await planTools(question, prev, range, usage), prev);
   plan=ensureAnalysisIntent(question,plan);
+  // An explicit narrowing must not inherit a broad parent synonym or a new period.
+  const narrow = question.trim().match(/^(.{2,40}?)(?:으)?로\s*좁히면[?？.\s]*$/);
+  const prior = prev?.analysisState?.plan;
+  if (narrow && prior?.operation === 'search') {
+    const focus = narrow[1].trim();
+    const proposed = plan as Record<string,unknown> | null;
+    plan = { ...prior, focus, analysis: true, goal: 'meaning',
+      aliases: proposed?.focus === focus ? proposed.aliases : [],
+      evidenceTerms: proposed?.focus === focus ? proposed.evidenceTerms : [focus] };
+  }
   let a = plan ? await exec(plan) : null;
   if (!a || a.noEvidence) {
     // A second planning attempt is the entire retry budget. A zero-result retry may change

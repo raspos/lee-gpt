@@ -392,7 +392,7 @@ function dedupeStrings(arr: string[]): string[] {
 }
 
 /** 전체 코퍼스 검증: 같은 문서의 직전 문단 화자를 이어받는다 */
-export function validateCorpus(paragraphs: SearchParagraph[]): {
+export function validateCorpus(paragraphs: SearchParagraph[], onExclude?: (p: SearchParagraph, reason: string) => void): {
   evidence: ValidatedEvidence[];
   stats: Record<string, number>;
 } {
@@ -418,6 +418,7 @@ export function validateCorpus(paragraphs: SearchParagraph[]): {
         evidence.push(r.evidence);
         stats[r.evidence.attribution] = (stats[r.evidence.attribution] || 0) + 1;
       } else {
+        onExclude?.(p, r.reason || 'unverified_quote');
         const key = `excluded_${r.reason}`;
         stats[key] = (stats[key] || 0) + 1;
       }

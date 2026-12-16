@@ -13,8 +13,14 @@ export function refinementTerm(q:string):string|undefined {
  return m?.[1].trim()||undefined;
 }
 export const comparisonRefinement=(q:string,prev?:ConversationContextState|null)=>!!previousComparison(prev)&&!!refinementTerm(q);
+// The program name can appear with or without the policy-area prefix in a follow-up.
+export const couponFocusPattern = /^(?:재정정책|재정·예산)?(?:(?:민생회복)?소비쿠폰|민생회복지원금)$/;
+export const isCouponFocus = (term: string): boolean =>
+  couponFocusPattern.test((refinementTerm(term) || term).replace(/\s/g, ''));
+export const couponTerms = ['소비쿠폰', '소비 쿠폰', '민생회복지원금', '민생회복 지원금', '민생 회복지원금', '민생 회복 지원금'];
 export function focusAliases(term:string):string[]{
  const k=term.replace(/\s/g,'');
+ if(isCouponFocus(term))return [...couponTerms];
  if(/^(?:주택가격|집값|아파트값|아파트가격|부동산가격)$/.test(k))return ['주택가격','주택 가격','집값','아파트값','아파트 가격','아파트가격','부동산 가격','부동산가격'];
  return [...new Set([term,k])];
 }

@@ -63,7 +63,7 @@ export const TopicHome: React.FC<TopicHomeProps> = ({
             대통령의 말, 일관성을 추적합니다.
           </h1>
           <p className="text-center text-[13px] leading-6 text-[#626262] mb-6 text-balance">
-            {referenceDate ? '2025.06.04 ~ ' + referenceDate.replace(/-/g, '.') : '2025년 6월 4일 취임 이후'} · 공식 발언록, 브리핑, SNS와 연합뉴스 보도를 검색하고
+            {referenceDate ? '2025.06.04 ~ ' + referenceDate.replace(/-/g, '.') : '2025년 6월 4일 취임 이후'} · 공식 발언록, 브리핑, SNS와 뉴스를 검색하고
             {' '}<a className="underline underline-offset-2" href="#tracker">정책 이행 과정</a>을 확인하세요.
           </p>
 

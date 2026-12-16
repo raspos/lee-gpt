@@ -16,7 +16,7 @@ const pub = path.resolve(__dirname, '../public/data');
 const read = (name: string) => JSON.parse(fs.readFileSync(path.join(pub, name), 'utf8'));
 const corpus: SearchParagraph[] = read('search_corpus.json').paragraphs;
 const taxonomy: { categories: { major: string; keywords: string[] }[] } = read('taxonomy.json');
-const tracker: TrackedPolicy[] = read('tracker.json').policies;
+const tracker: TrackedPolicy[] = read('tracker.json').policies.filter((p: TrackedPolicy) => p.task_status === 'confirmed');
 const previous: { domains: TimelineDomain[] } = read('timelines.json');
 const { evidence } = validateCorpus(corpus);
 const { segments } = buildSegments(evidence);

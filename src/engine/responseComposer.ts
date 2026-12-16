@@ -205,6 +205,19 @@ export function composeAnswer(input: ComposeInput): ComposeOutput {
         blocks.push({ type: 'link_row', links: [{ label: '정책 이행 추적에서 자세히 보기', view: 'TRACKER', param: t.policy_id }] });
       } else {
         para(picker.pick('intro_impl_none', commonVars));
+        const dates = selected.map(s => s.ev.date).filter(Boolean).sort();
+        blocks.push({
+          type: 'table',
+          caption: topic + ' 이행 근거 확인 범위',
+          columns: ['확인 항목', '결과'],
+          rows: [
+            ['관련 발언', dates.length ? formatDateKo(dates[0]) +
+              (dates[0] !== dates[dates.length - 1] ? ' ~ ' + formatDateKo(dates[dates.length - 1]) : '') : '날짜 미확인'],
+            ['추적 과제', '질문과 직접 연결된 과제를 찾지 못했습니다.'],
+            ['정책 시행·성과', '관련 발언만으로 판단할 수 없습니다.'],
+          ],
+          note: '발언 날짜는 이번 답변에서 선택한 근거 기준입니다. 직접 연결 미확인은 미이행을 뜻하지 않습니다.',
+        });
         selected.slice(0, 3).forEach((s, i, arr) => pushEvidence(s, arr[i - 1]));
         para(picker.pick('notice_impl', {}));
       }
@@ -404,7 +417,7 @@ function cleanSeries(st: OfficialStatIndicator) {
 
 export function trackersFor(concepts: Concept[], all: TrackedPolicy[]): TrackedPolicy[] {
   const ids = new Set(concepts.flatMap((c) => c.tracker || []));
-  return all.filter((t) => ids.has(t.policy_id));
+  return all.filter((t) => t.task_status === 'confirmed' && ids.has(t.policy_id));
 }
 
 export function statsFor(plan: QueryPlan, all: OfficialStatIndicator[]): OfficialStatIndicator[] {

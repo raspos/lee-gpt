@@ -94,6 +94,9 @@ export interface FollowupDoc {
   evidence?: string;
   speech_url?: string;
   speech_excerpt?: string;
+  evidence_context?: string;
+  corroboration_url?: string;
+  corroboration_excerpt?: string;
   speech_paragraph_id?: string;
   speech_id?: string;
   doc_id: string;
@@ -106,7 +109,48 @@ export interface FollowupDoc {
   match_status: string;
 }
 
+export interface TrackerDirective {
+  directive_date?: string;
+  target_evidence?: string;
+  target_source_url?: string;
+  paragraph_id: string;
+  doc_id: string;
+  date: string;
+  url: string;
+  title: string;
+  text: string;
+  speaker: string;
+  target: string;
+  action: string;
+  kind: string;
+  deadline: string;
+  deadline_text?: string;
+  secondary_urls?: string[];
+  attribution?: string;
+  reason: string;
+  status: string;
+}
+
+export interface TrackerEvent {
+  date: string;
+  stage: string;
+  detail: string;
+  url: string;
+  evidence: string;
+  scope: string;
+  completed: boolean;
+}
+
 export interface TrackedPolicy {
+  task_status: 'confirmed' | 'candidate' | 'archived';
+  directives: TrackerDirective[];
+  events: TrackerEvent[];
+  aliases: string[];
+  direct_link: boolean;
+  unverified: boolean;
+  overdue: boolean;
+  announced_not_implemented: boolean;
+  recent_followup: boolean;
   confirmed_speech_ids?: string[];
   policy_id: string;
   title: string;
@@ -135,10 +179,15 @@ export interface TrackedPolicy {
 }
 
 export interface TrackerDataset {
+  coverage: { from: string; to: string; description: string };
+  exclusion_reasons?: { reason: string; count: number }[];
   updated_at: string;
   methodology_note: string;
   summary: {
     total_tracked_policies: number;
+    candidate_count: number;
+    raw_directive_paragraphs: number;
+    excluded_directive_paragraphs: number;
     total_directive_paragraphs_in_corpus: number;
     followup_confirmed_count: number;
     followup_unconfirmed_count: number;

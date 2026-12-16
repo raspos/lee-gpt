@@ -47,10 +47,23 @@ def test_27_required_fields_in_processed_paragraphs():
 
 def test_policy_tracker_evidence_and_stages():
     tracker = json.loads((PUBLIC_DATA / "tracker.json").read_text(encoding="utf-8"))
-    assert len(tracker["policies"]) == 20
-    has_unconfirmed = any(p["current_stage"] == "후속 자료 미확인" for p in tracker["policies"])
-    has_confirmed = any(p["current_stage"] == "후속 결과 확인" for p in tracker["policies"])
-    assert has_unconfirmed and has_confirmed
+    summary = tracker["summary"]
+    rows = tracker["policies"]
+    ids = [p["policy_id"] for p in rows]
+    assert len(ids) == len(set(ids))
+    confirmed = [p for p in rows if p["task_status"] == "confirmed"]
+    assert len(confirmed) == summary["total_tracked_policies"]
+    assert summary["candidate_count"] == sum(p["task_status"] == "candidate" for p in rows)
+    assert sum(p["direct_link"] for p in confirmed) == summary["followup_confirmed_count"]
+    assert sum(p["unverified"] for p in confirmed) == summary["followup_unconfirmed_count"]
+    assert summary["followup_unconfirmed_count"] + summary["followup_confirmed_count"] == len(confirmed)
+    assert summary["raw_directive_paragraphs"] - summary["excluded_directive_paragraphs"] == len(
+        {d["paragraph_id"] for p in rows for d in p["directives"]})
+    assert all(p["direct_link"] == any(x["explicit_citation"] for x in p["related_followup_docs"]) for p in rows)
+    for p in confirmed:
+        assert p["events"] == sorted(p["events"], key=lambda e: e["date"])
+        assert all(e["url"].startswith("https://") and e["evidence"] and e["scope"] for e in p["events"])
+        assert all(d["target"] and d["action"] and d["status"] == "confirmed" for d in p["directives"])
 
 
 def test_zero_external_ai_api_in_frontend():

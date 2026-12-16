@@ -160,4 +160,4 @@ def test_every_public_confirmation_has_both_originals_and_summary_reconciles(
     assert summary["candidate_links_count"] == len(related)
     confirmed_policies = {policy_id for policy_id, _, _ in confirmed}
     assert summary["followup_confirmed_count"] == len(confirmed_policies)
-    assert summary["followup_unconfirmed_count"] == len(policies) - len(confirmed_policies)
+    assert summary["followup_unconfirmed_count"] == sum(p["task_status"] == "confirmed" for p in policies.values()) - len(confirmed_policies)

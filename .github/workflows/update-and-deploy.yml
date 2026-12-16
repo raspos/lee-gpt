@@ -33,6 +33,15 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install frontend dependencies
+        run: npm ci
+
       - name: Set up Python 3.12
         if: github.event_name != 'push' || contains(github.event.head_commit.message, '[refresh-data]')
         uses: actions/setup-python@v5
@@ -68,15 +77,6 @@ jobs:
         if: github.event_name != 'push' || contains(github.event.head_commit.message, '[refresh-data]')
         run: |
           pytest tests/ -q
-
-      - name: Set up Node.js 22
-        uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-          cache: 'npm'
-
-      - name: Install frontend dependencies
-        run: npm ci
 
       - name: Build speech events, dedupe remarks & recompute policy signal (speaker-validated)
         run: npx vite-node scripts/build_events.ts

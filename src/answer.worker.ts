@@ -37,7 +37,7 @@ self.onmessage = async (e: MessageEvent) => {
       };
       const [corpus, tracker, stats] = await Promise.all([
         get('search_corpus.json'),
-        get('tracker.json'),
+        get('tracker_lookup.json'),
         get('stats_verification.json'),
       ]);
       data = { paragraphs: corpus.paragraphs || [], trackers: tracker.policies || [], stats: stats.indicators || [] };

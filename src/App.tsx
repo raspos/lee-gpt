@@ -101,7 +101,7 @@ export const App: React.FC = () => {
   const { threads, upsert, remove, clearAll } = useConversationHistory();
 
   const [timelineSlug, setTimelineSlug] = useState('real-estate');
-  const [trackerId, setTrackerId] = useState('TRK-2025-001');
+  const [trackerId, setTrackerId] = useState('');
   const [archiveFilter, setArchiveFilter] = useState('');
   const [modalDocId, setModalDocId] = useState('');
 
@@ -673,7 +673,7 @@ export const App: React.FC = () => {
       if (p) setTimelineSlug(p);
     } else if (head === 'tracker') {
       setView('TRACKER');
-      if (p) setTrackerId(p);
+      setTrackerId(p || '');
     } else if (head === 'archive') {
       setView('ARCHIVE');
       if (p) setModalDocId(p);
@@ -701,7 +701,7 @@ export const App: React.FC = () => {
       setTimelineSlug(slug);
       setHashSilently(`timeline/${slug}`);
     } else if (v === 'TRACKER') {
-      if (param) setTrackerId(param);
+      setTrackerId(param || '');
       setHashSilently(param ? `tracker/${param}` : 'tracker');
     } else if (v === 'ARCHIVE') {
       if (param) setArchiveFilter(param);
@@ -940,7 +940,7 @@ export const App: React.FC = () => {
                 selectedPolicyId={trackerId}
                 onSelectPolicyId={(id) => {
                   setTrackerId(id);
-                  setHashSilently(`tracker/${id}`);
+                  setHashSilently(id ? `tracker/${id}` : 'tracker');
                 }}
                 onOpenDocument={openDoc}
               />

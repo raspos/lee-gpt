@@ -882,9 +882,9 @@ export function buildTopicAnalysisReport(
 
   const suggestedFollowUps = buildTopicFollowUps(topic, policyShift, wordsAndActions);
 
-  const linkedTrackers = trackers.filter((t) => topic.trackerIds.includes(t.policy_id));
+  const linkedTrackers = trackers.filter((t) => t.task_status === 'confirmed' && topic.trackerIds.includes(t.policy_id));
   const hashSeed = JSON.stringify({
-    rulesVersion: 5,
+    rulesVersion: 6,
     coverage: [corpusMinDate, corpusMaxDate, segmentsData.segments.length],
     slug: topic.slug,
     count: matched.length,
@@ -1313,7 +1313,7 @@ function buildFadeOut(
 
   const { early, recent } = comparison;
 
-  const linkedTracker = trackers.find((t) => topic.trackerIds.includes(t.policy_id));
+  const linkedTracker = trackers.find((t) => t.task_status === 'confirmed' && topic.trackerIds.includes(t.policy_id));
   const fadeItems: FadeOutAnalysis['items'] = [];
 
   for (const facet of topic.subtopics) {
@@ -1389,7 +1389,7 @@ function buildWordsAndActions(
   pickDistinct: (pool: MatchedRemark[], n: number) => MatchedRemark[]
 ): WordsAndActionsAnalysis {
   const base = { axis: 'words_and_actions' as const, code: '05' as const, title: '말과 행동' as const, subtitle: 'WORDS & ACTIONS' as const };
-  const linked = trackers.filter((t) => topic.trackerIds.includes(t.policy_id));
+  const linked = trackers.filter((t) => t.task_status === 'confirmed' && topic.trackerIds.includes(t.policy_id));
   const evByDoc = new Map<string, ValidatedEvidence[]>();
   for (const e of evidence) {
     const arr = evByDoc.get(e.docId) || [];
@@ -1468,7 +1468,7 @@ function buildWordsAndActions(
       headline: housing ? '공적주택 공급 목표와 발주 계획 발표' : `‘${cleanSnippet(lead.title, 28)}’, 현재 ‘${lead.statusStage}’ 확인`,
       summary: trimConciseSummary(
         housing ? '연평균 24만 호는 공급 목표이며 건설형 50만 호는 발주 계획입니다. 은평구 72세대는 방문한 단지의 사례로 전국 착공·입주 실적과 목표 달성률은 별도 집계가 필요합니다.'
-          : `${lead.ministries.slice(0, 2).join('·')} 소관 과제의 기록상 단계는 ‘${lead.statusStage}’입니다. 지시와 후속 조치의 직접 연결 여부는 과제별 근거를 확인하세요.`
+          : `이 과제의 기록상 단계는 ‘${lead.statusStage}’입니다. 지시와 후속 조치의 직접 연결 여부는 과제별 근거를 확인하세요.`
       ),
       items,
       caveat: '정책 이행 추적 데이터에 수록된 공식 문서만 연결하며 미확인 단계를 미이행으로 단정하지 않습니다.',

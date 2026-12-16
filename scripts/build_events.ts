@@ -48,14 +48,25 @@ for (const policy of tracker.policies) {
       throw new Error('재검증이 필요한 정책 연결 ' + policy.policy_id + ' ' + link.doc_id);
     }
   }
-  policy.repeat_directive_count = segments.filter(s => s.dir && s.members.some(m => {
-    const p = evById.get(m)!.p;
-    return p.dir && policy.keywords.some(k => p.text.includes(k));
-  })).length;
+  for (const d of policy.directives) {
+    const source = evById.get(d.paragraph_id);
+    if (!source?.p.dir || source.docId !== d.doc_id || source.p.url !== d.url ||
+        source.date !== d.date || source.p.text.trim() !== d.text.trim()) {
+      throw new Error('지시 근거 불일치 ' + d.paragraph_id);
+    }
+  }
 }
-tracker.summary.total_directive_paragraphs_in_corpus = evidence.filter(e => e.p.dir).length;
-tracker.summary.repeat_directive_policies_count = tracker.policies.filter(p => p.repeat_directive_count >= 2).length;
+// Count actual task members only. A keyword hit is neither a directive nor a repeat.
+const reviewedIds = new Set(tracker.policies.flatMap(t => t.directives.map(d => d.paragraph_id)));
+if (reviewedIds.size !== evidence.filter(e => e.p.dir).length ||
+    reviewedIds.size !== tracker.summary.total_directive_paragraphs_in_corpus)
+  throw new Error('지시 문단 집계와 추적 근거가 다릅니다. Python 집계부터 다시 실행하세요.');
 fs.writeFileSync(trackerPath, JSON.stringify(tracker));
+// Search and topic analysis need confirmed records only. Load the full review
+// queue, including every candidate paragraph, on the tracker page itself.
+const lookup = tracker.policies.filter(p => p.task_status === 'confirmed')
+  .map(p => ({ ...p, directives: [], events: [], related_followup_docs: p.related_followup_docs.filter(d => d.explicit_citation) }));
+fs.writeFileSync(path.join(PUB, 'tracker_lookup.json'), JSON.stringify({policies: lookup}));
 
 const signalRows = makeSignalRows(segments, evById);
 fs.writeFileSync(path.join(PUB, 'signal_evidence.json'), JSON.stringify(signalRows));
