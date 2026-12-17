@@ -16,6 +16,7 @@ const queue: { id: string; query: string; prev: ConversationContextState | null;
 
 function answer(id: string, query: string, prev: ConversationContextState | null, analysisQuestion?:string, officialOnly?: boolean) {
   if (!engine) return;
+  self.postMessage({ type: 'ANSWER_STARTED', id });
   try {
     const index = searchEngine(officialOnly);
     const result = analysisQuestion===undefined?index.answer(query,prev):index.analyze(analysisQuestion,query,prev);

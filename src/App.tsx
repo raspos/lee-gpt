@@ -37,6 +37,7 @@ import {
 } from './types';
 
 const DATA_VERSION = 'evidence-v4';
+const SEARCH_PREPARE_TIMEOUT_MS = 60000;
 const ANSWER_TIMEOUT_MS = 10000;
 const HOME_TITLE = '이재명GPT — 대통령의 말, 일관성을 추적합니다';
 type AnswerReply = { answer?: ComposedAnswer; error?: string };
@@ -116,6 +117,7 @@ export const App: React.FC = () => {
 
   const workerRef = useRef<Worker | null>(null);
   const pending = useRef(new Map<string, (r: AnswerReply) => void>());
+  const awaitingSearch = useRef(new Map<string, () => void>());
   const pendingTopic = useRef(new Map<string, (r: TopicReply) => void>());
   const controls = useRef(new Map<string, { stop: () => void; finish: () => void }>());
   const turnsRef = useRef<Turn[]>([]);
@@ -205,6 +207,8 @@ export const App: React.FC = () => {
       if (m.type === 'READY') {
         setEngineReady(true);
         if (m.minDate && m.maxDate) rangeRef.current = { min: m.minDate, max: m.maxDate };
+      } else if (m.type === 'ANSWER_STARTED') {
+        awaitingSearch.current.get(m.id)?.();
       } else if (m.type === 'INIT_ERROR') {
         resetWorker('발언 자료 초기화에 실패했습니다. 다시 시도해 주세요.');
       } else if (m.type === 'TOPIC_REPORT') {
@@ -366,10 +370,20 @@ export const App: React.FC = () => {
       }
       return new Promise<AnswerReply>((resolve) => {
         const id = newId('q');
-        const timer = window.setTimeout(() => {
-          resetWorker('검색 시간이 10초를 초과했습니다. 다시 시도해 주세요.');
-        }, analysisQuestion === undefined ? ANSWER_TIMEOUT_MS : 25000);
+        // Cold starts fetch the corpus and tracker index before the worker can run a query.
+        let timer = window.setTimeout(() => {
+          resetWorker('발언 자료 준비 시간이 60초를 초과했습니다. 다시 시도해 주세요.');
+        }, SEARCH_PREPARE_TIMEOUT_MS);
+        awaitingSearch.current.set(id, () => {
+          awaitingSearch.current.delete(id);
+          window.clearTimeout(timer);
+          const limit = analysisQuestion === undefined ? ANSWER_TIMEOUT_MS : 25000;
+          timer = window.setTimeout(() => {
+            resetWorker(`검색 시간이 ${limit / 1000}초를 초과했습니다. 다시 시도해 주세요.`);
+          }, limit);
+        });
         pending.current.set(id, (reply) => {
+          awaitingSearch.current.delete(id);
           window.clearTimeout(timer);
           resolve(reply);
         });
