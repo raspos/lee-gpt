@@ -1,14 +1,74 @@
 {
-  "added": 2,
-  "checked_at": "2026-12-17T14:02:22+09:00",
+  "added": 3,
+  "checked_at": "2026-12-18T02:51:30+09:00",
   "handle": "Jaemyung_Lee",
   "indexes": {
     "www.jaemayhem.com": 201,
-    "반론노트": 386,
-    "추가 공개 목록": 40
+    "반론노트": 388,
+    "추가 공개 목록": 41
   },
   "pending": 0,
   "posts": [
+    {
+      "content_kind": "text",
+      "edit_ids": [
+        "2133457182184325323"
+      ],
+      "id": "2133457182184325323",
+      "kind": "quote",
+      "metrics": {
+        "bookmarks": 108,
+        "likes": 3824,
+        "quotes": 26,
+        "replies": 514,
+        "reposts": 742,
+        "views": 93403
+      },
+      "metrics_at": "2026-12-18T02:51:27+09:00",
+      "text": "좋은 글 좋은 기사입니다.\n세인파움 멕시코 대통령님@Claudiashein 께서 이렇게 빨리 공식화 해 주시니 감사합니다.\n우리 실무부서도 신속하게 나서겠습니다.",
+      "url": "https://x.com/Jaemyung_Lee/status/2133457182184325323",
+      "verification": "crosschecked_with_embed"
+    },
+    {
+      "content_kind": "text",
+      "edit_ids": [
+        "2133452458097553661"
+      ],
+      "id": "2133452458097553661",
+      "kind": "quote",
+      "metrics": {
+        "bookmarks": 90,
+        "likes": 3141,
+        "quotes": 112,
+        "replies": 518,
+        "reposts": 836,
+        "views": 114370
+      },
+      "metrics_at": "2026-12-18T02:51:28+09:00",
+      "text": "<뇌기능을 누군가에 의탁중이라면?>\n인공지능 시대는 피할 길이 없고, 뇌기능 상당부분을 누군가의 인공지능에 의탁해야 합니다.\n\n그런데 그가 갑자기 \n뇌기능을 정지시킨다면?\n뇌기능 사용료를 멋대로 올리면? \n뇌기능 사용 데이터를 악용하면?\n\n그래서 우리의 뇌, 우리AI가 필요합니다. 시간과 관심과 사랑이 우리AI를 똑똑하고 충직하게 키웁니다.\n\n#잘키운_모두아이_열끌로드_안부럽다",
+      "url": "https://x.com/Jaemyung_Lee/status/2133452458097553661",
+      "verification": "crosschecked_with_embed"
+    },
+    {
+      "content_kind": "text",
+      "edit_ids": [
+        "2133439827194577225"
+      ],
+      "id": "2133439827194577225",
+      "kind": "quote",
+      "metrics": {
+        "bookmarks": 50,
+        "likes": 4422,
+        "quotes": 63,
+        "replies": 614,
+        "reposts": 926,
+        "views": 178552
+      },
+      "metrics_at": "2026-12-18T02:51:30+09:00",
+      "text": "국세청 잘 하고 있습니다. \n남의 눈에 피눈물 흘리게 하면서 불법 불로소득 누리는거 그냥 두면 안되겠지요?",
+      "url": "https://x.com/Jaemyung_Lee/status/2133439827194577225",
+      "verification": "crosschecked_with_embed"
+    },
     {
       "content_kind": "text",
       "edit_ids": [
