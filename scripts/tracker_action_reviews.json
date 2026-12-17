@@ -468,5 +468,425 @@
     "evidence": "체납액 징수 강화를 위해 기존에 운영하던 인력을 29명으로 늘리고, 소액체납과 세외수입까지 관리 범위를 넓혔다.",
     "scope": "제주 본청 사례다. 29명은 증원 후 총인원이며 신규 일자리 수와 전국 고용 실적은 확인되지 않는다.",
     "directive_hash": "87fcd0bf23f5e22e8c5272eef3b64243816c2fcebfa96c893672bcc6d091303a"
+  },
+  {
+    "policy_id": "DIR-8577A81812213BD0",
+    "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156791202",
+    "published_date": "2026-11-27",
+    "stage": "부처 검토",
+    "detail": "고용노동부의 국가자격제도 점검 TF가 시험이 끝난 뒤 부정행위 의심 사례를 확인할 수단과 부처 간 협력 방안을 논의했다.",
+    "evidence": "이에 부정행위자를 사후에  찾아내고, 부정행위가 의심되는 사례를 면밀히 확인할 수 있는 실효적 수단과 부처 간 협업 방안 등을 논의했다.",
+    "scope": "국가자격시험 관련 회의에서 논의한 단계다. 인공지능 기업과의 협력이나 전체 의심 사례 조사 결과는 확인되지 않는다.",
+    "directive_hash": "ba9a61f39bb8552afc66e555d6f01dbf48b3b98c9724a759d420ec03370c2892"
+  },
+  {
+    "policy_id": "DIR-5476D774B67B427E",
+    "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156774706",
+    "published_date": "2026-08-18",
+    "stage": "정책 발표",
+    "detail": "행정안전부가 중수청 청사 마련과 시스템 구축 등 개청 준비를 분야별로 점검할 계획을 밝혔다.",
+    "evidence": "아울러, 청사 마련과 시스템 구축 등 개청 준비 상황을 분야별로 면밀히 점검해 오는 10월 2일 중수청이 안정적으로 출범할 수 있도록 총력을 다할 계획이다.",
+    "scope": "지시와 같은 날 공개된 점검 계획이다. 발표와 지시의 선후 관계나 점검 완료 여부는 확인되지 않는다.",
+    "directive_hash": "6234c739bcbd32963af10a15f012c5a657fcdd8df9308f64fa26d8fe1a863e69"
+  },
+  {
+    "policy_id": "DIR-EE06599E83E4BB9A",
+    "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156793979",
+    "published_date": "2026-12-16",
+    "stage": "시행",
+    "detail": "행정안전부가 햇빛소득마을 조성에 장흥군의 폐교 부지를 활용한 사례를 공개했다.",
+    "evidence": "장흥군은 장기간 방치된 폐교 부지를 활용하였다. 해당 학교 출신 마을 주민들이 주축이 되어 햇빛소득마을 사업에 참여하면서 지역의 역사적 자원을 되살리고 마을에 활력을 더했다.",
+    "scope": "한 지역의 부지 활용 사례다. 전국 부지 확보 실적이나 발전소 가동 여부는 확인되지 않는다.",
+    "directive_hash": "5fe8476d4855639e23e9d7df3b96b8156f9e44f4b131b9d821c833fbad88aecf"
+  },
+  {
+    "policy_id": "DIR-EE06599E83E4BB9A",
+    "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156793979",
+    "published_date": "2026-12-16",
+    "stage": "정책 발표",
+    "detail": "행정안전부는 햇빛소득마을 사업을 추진한 우수 지방정부에 특별교부세 총 100억 원을 지원한다고 발표했다.",
+    "evidence": "행정안전부(장관 한준호)는 국정과제로 추진 중인 햇빛소득마을의 전국 확산을 위해 지방정부에 대한 사업 추진 노력을 평가하고, 우수 지방정부에 총 100억 원의 특별교부세를 지원한다고 밝혔다.",
+    "scope": "지방정부에 대한 지원 계획이다. 실제 교부액이나 기후부의 예산 증액 규모는 확인되지 않는다.",
+    "directive_hash": "5fe8476d4855639e23e9d7df3b96b8156f9e44f4b131b9d821c833fbad88aecf"
+  },
+  {
+    "policy_id": "DIR-3CE3397C51E08C90",
+    "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156733265",
+    "published_date": "2025-12-04",
+    "stage": "시행",
+    "detail": "행정안전부는 거동이 불편한 취약계층의 소비쿠폰 신청과 지급을 돕기 위해 지방정부가 찾아가는 신청을 운영했다고 밝혔다.",
+    "evidence": "한편, 거동이 불편한 노인, 장애인 등 취약계층이 신청·지급 과정에서 소외되지 않도록 ‘찾아가는 신청*’을 적극 운영하는 등 지방정부 별로 소비쿠폰 신청·지급률 제고를 위한 다양한 노력이 이루어졌다.",
+    "scope": "취약계층의 신청을 지원한 조치다. 전체 지급 과정에서 혼선이 없었다고 판단할 수는 없다.",
+    "directive_hash": "39f01493439017a982e2ef786be9e8024014a822d870a43a23cf60f1c0d572a8"
+  },
+  {
+    "policy_id": "DIR-FC8A70371A059960",
+    "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156730064",
+    "published_date": "2025-09-01",
+    "stage": "시행",
+    "detail": "소방이 국가소방동원령을 발령하고 강릉에 소방차 70여 대를 동원했다.",
+    "evidence": "소방은 국가소방동원령을 발령하여 어제까지 70여 대의 소방차를 동원하여 2,500톤을 공급하는 등 지속 확대 지원하고, 군은 400여 대의 물탱크 차량을 동원할 예정이다.",
+    "scope": "문서가 대통령 지시와 직접 연결한 대상은 재난사태 선포다. 동원령은 별도 조치로 확인했다.",
+    "directive_hash": "a1d34ab550a9d12d0515c7d2c34576a7460aeb27a04adece7ce00ac606a8ccd8"
+  },
+  {
+    "policy_id": "DIR-253302C01B7221A4",
+    "url": "https://www.korea.kr/news/policyNewsView.do?newsId=148948743",
+    "published_date": "2025-09-05",
+    "stage": "시행",
+    "detail": "경기 화성시, 인천시, 대구시 등 지방정부가 강릉에 병물과 급수차를 지원했다.",
+    "evidence": "뿐만 아니라 경기 화성시, 인천시, 대구시 등 각 지자체서는 지속적으로 병물과 급수차를 지원하는 등 추가 용수 확보를 위해 힘을 보태고 있다.",
+    "scope": "지방정부의 급수 지원 사례다. 군과 소방의 전체 동원 규모는 포함하지 않는다.",
+    "directive_hash": "854c27101c442f9f6286b19255900678c4ae684071f09609e012d99d7de5126f"
+  },
+  {
+    "policy_id": "DIR-8BA468BAA9123284",
+    "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156750188",
+    "published_date": "2026-03-22",
+    "stage": "부처 검토",
+    "detail": "대전 공장 화재 중앙재난안전대책본부가 사고 원인 조사에서 유가족 참여를 보장하는 문제를 논의했다.",
+    "evidence": "이번 회의는 신속한 신원확인 등 유가족 및 피해자 지원, 사고원인 조사에 있어서 유가족의 참여 보장, 재난특교세 지원 등 재정지원, 재발방지 대책 마련을 위한 부처간의 역할과 협업체계 구축 등을 논의하였다.",
+    "scope": "참여 보장 논의 단계다. 실제 임석 여부와 인원은 확인되지 않는다.",
+    "directive_hash": "c202b65e3e571dd98b10531ae3465eaf94704587752dae6f13647d2abbc47915"
+  },
+  {
+    "policy_id": "DIR-1A8297C6DFCDA427",
+    "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156750392",
+    "published_date": "2026-03-21",
+    "stage": "성과",
+    "detail": "소방청이 대전 대덕구 공장 화재 실종자 14명 전원을 수습했다고 밝혔다.",
+    "evidence": "소방청(청장 김승룡)은 대전 대덕구 문평동 소재 자동차 부품 제조 공장에서 발생한 화재와 관련하여, 실종자로 분류되었던 14명을 모두 발견·수습하고 수색·구조 활동을 종료했다고 밝혔다.",
+    "scope": "같은 날의 수색 종료 발표다. 지시와 수습의 시간상 선후관계는 단정하지 않는다.",
+    "directive_hash": "1dc48252f4b91bb6fe15e09bd9f6919d74a1e919184fc5ca9fd8d44ae4f45586"
+  },
+  {
+    "policy_id": "DIR-4DB2D8BC833D58C4",
+    "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156750821",
+    "published_date": "2026-03-25",
+    "stage": "부처 검토",
+    "detail": "행정안전부 재난안전관리본부장이 대전시청에서 공장 화재 중대본 6차 회의를 주재했다.",
+    "evidence": "정부는 중앙재난안전대책본부 차장(행정안전부 재난안전관리본부장 김광용) 주재로 3월 25일(수) 14시 대전광역시청에서 대전 대덕구 공장 화재 중앙재난안전대책본부 6차 회의를 개최했다.",
+    "scope": "본부장의 현지 회의 주재를 확인했다. 현장 상주나 안정 시점까지의 관리 전체는 확인되지 않는다.",
+    "directive_hash": "5da00045070a12aa3b094d1d11cc5dd41b45d6ee075807198017c9b9a811e558"
+  },
+  {
+    "policy_id": "DIR-2C4197CCC6E1FA9B",
+    "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156723658",
+    "published_date": "2025-09-30",
+    "stage": "시행",
+    "detail": "행정정보시스템 장애를 악용한 금융회사 사칭 스미싱에 대해 소비자경보가 발령됐다.",
+    "evidence": "이에, 동 상황을 악용하여 금융 앱을 가장한 악성 앱 설치*, 신분증 사진 등 개인정보 요구 스미싱 발생이 우려됨에 따라 소비자경보(주의)를 발령합니다.",
+    "scope": "금융 분야 예방 조치다. 같은 날짜의 대통령 지시와 발표의 선후관계 및 실제 피해 방지 효과는 확인되지 않는다.",
+    "directive_hash": "a1d5f1986f3b8d824e12ae499e0d4cd857dd1cb4d264aea10ed83b5ec23869b3"
+  },
+  {
+    "policy_id": "DIR-3ED9643509B76BF6",
+    "url": "https://www.korea.kr/news/policyNewsView.do?newsId=148953565",
+    "published_date": "2025-10-31",
+    "stage": "성과",
+    "detail": "행정안전부가 국민생활과 밀접한 1등급 행정정보시스템의 복구 완료를 발표했다.",
+    "evidence": "대전 국가정보자원관리원 화재로 중단됐던 정부 행정정보시스템 중 국민생활과 밀접한 1등급 시스템이 100% 복구 완료됐다.",
+    "scope": "1등급 시스템에 한정한다. 전체 시스템 복구를 뜻하지 않는다.",
+    "directive_hash": "af63965f4e090c3ff643d8448397a54e81cd5fc5615fecfadaadf7a57188f76c"
+  },
+  {
+    "policy_id": "DIR-3ED9643509B76BF6",
+    "url": "https://www.korea.kr/news/policyNewsView.do?newsId=148954747",
+    "published_date": "2025-11-14",
+    "stage": "성과",
+    "detail": "행정안전부가 대전센터에서 복구할 시스템 693개를 모두 복구했다고 밝혔다.",
+    "evidence": "정부는 14일 11시 기준으로 '개인정보보호위원회 대표홈페이지'가 복구되면서, 대전센터 내에서 복구 예정이던 시스템 693개가 당초 목표인 오는 20일보다 일주일 앞당겨 복구됐다고 전했다.",
+    "scope": "대전센터 내 복구 대상만 포함한다. 대구센터 이전 대상 13개 시스템은 당시 복구가 남아 있었다.",
+    "directive_hash": "af63965f4e090c3ff643d8448397a54e81cd5fc5615fecfadaadf7a57188f76c"
+  },
+  {
+    "policy_id": "DIR-F3E535C42ED87178",
+    "url": "https://www.korea.kr/news/policyNewsView.do?newsId=148952707",
+    "published_date": "2025-10-21",
+    "stage": "정책 발표",
+    "detail": "소방청이 국가정보자원관리원 화재 이후 전국 데이터센터 178곳에 대한 특별소방검사 계획을 밝혔다.",
+    "evidence": "소방청은 대전 국가정보자원관리원 화재와 같은 유사 사고를 예방하기 위해 이달 31일까지 전국 데이터센터 178곳을 대상으로 특별소방검사를 한다고 21일 밝혔다.",
+    "scope": "화재 안전 점검 계획이다. 실제 점검 완료나 모든 부처의 보안 조치 여부는 확인되지 않는다.",
+    "directive_hash": "294b17b5eee76eb1d31993597f21304bd932f83b24e7ae425571e1b744c688aa"
+  },
+  {
+    "policy_id": "DIR-2E068C01C2AA2F36",
+    "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156780180",
+    "published_date": "2026-09-03",
+    "stage": "부처 검토",
+    "detail": "외교부가 네팔 현지 대사관 및 대응팀과 실종자 9명의 수색·구조 상황을 점검했다.",
+    "evidence": "외교부는 9.3.(목) 밤 김진아 2차관 주재로 주네팔대사관, 신속대응팀 및 해외긴급구호대(KDRT), 경찰청 등에서 참석한 가운데 본부-현지 합동 상황점검회의를 화상으로 개최하여 네팔 홍수로 연락 두절된 우리 국민 9명에 대한 수색·구조 활동 추진 상황을 점검했다.",
+    "scope": "본부와 현지 합동 점검까지 확인했다. 실종자 발견 여부와 기업의 참여는 확인되지 않는다.",
+    "directive_hash": "c52195693cc26de278fa17edd9973d2e4e5cc91dcb98fab6cf66a596ee59be6c"
+  },
+  {
+    "policy_id": "DIR-2E068C01C2AA2F36",
+    "url": "https://www.korea.kr/news/policyNewsView.do?newsId=148971360",
+    "published_date": "2026-09-07",
+    "stage": "시행",
+    "detail": "외교부 장관이 네팔 정부에 실종된 한국인 9명의 수색을 요청했다.",
+    "evidence": "조현 외교부 장관이 지난 6일 네팔 정부에 홍수로 인해 실종된 한국인 9명에 대한 철저한 수색을 요청했다.",
+    "scope": "정부 간 수색 협조 요청 단계다. 실종자 발견을 뜻하지 않는다.",
+    "directive_hash": "c52195693cc26de278fa17edd9973d2e4e5cc91dcb98fab6cf66a596ee59be6c"
+  },
+  {
+    "policy_id": "DIR-6AF73B57236573E2",
+    "url": "https://www.korea.kr/news/policyNewsView.do?newsId=148971235",
+    "published_date": "2026-09-04",
+    "stage": "정책 발표",
+    "detail": "외교부가 네팔 홍수 피해 이재민에게 보온담요를 지원하기로 했다.",
+    "evidence": "외교부에 따르면 4일 긴급구호 물품으로 보온담요를 신속 지원키로 했으며 구호품은 오는 5일 민항기편으로 네팔에 도착할 예정이다.",
+    "scope": "추가 긴급구호 물품 지원 계획이다. 실제 인도 여부나 대통령 지시 이전의 금전 지원은 포함하지 않는다.",
+    "directive_hash": "1bdcaa285773bd397d5f38716f0be0ce22ad9fd6642bf90e04d177fff6337d4d"
+  },
+  {
+    "policy_id": "DIR-D3CB952E8A3C322A",
+    "url": "https://www.korea.kr/news/policyNewsView.do?newsId=148950422",
+    "published_date": "2025-09-29",
+    "stage": "정책 발표",
+    "detail": "금융권이 연체 채무를 전액 상환한 서민·소상공인을 대상으로 9월 30일부터 신용회복 지원 조치를 시행한다고 발표했다.",
+    "evidence": "금융권이 추석 연휴에 앞서 연체 채무를 전액 상환한 서민과 소상공인을 지원하기 위한 신용회복지원 조치를 9월 30일부터 전격 시행한다.",
+    "scope": "대상과 기간에 제한이 있는 신용회복 지원 발표다. 실제 전체 수혜자 수로 환산하지 않았다.",
+    "directive_hash": "458c7d692e6d3daef7919fee8523c1a0944c24bc81288190c3d90d9c8e592d56"
+  },
+  {
+    "policy_id": "DIR-73B6C6AEE1E3A99D",
+    "url": "https://www.korea.kr/news/policyNewsView.do?newsId=148946461",
+    "published_date": "2025-07-23",
+    "stage": "시행",
+    "detail": "농림축산식품부가 집중호우 피해가 큰 지역에 손해 평가 인력을 추가 배치했다.",
+    "evidence": "이를 위해 농식품부는 호우에 대비해 손해 평가 인력 배치계획을 사전에 수립했고, 피해가 큰 지역에 대해서는 인력을 추가 배치했다.",
+    "scope": "농가 손해 평가 인력 지원 사례다. 범정부 자원 동원 전체 규모나 보험금 지급 완료 여부는 확인되지 않는다.",
+    "directive_hash": "09408a5c503789cb713c7eea13d87165dac6d4c352da9a2859db9ee40b496c08"
+  },
+  {
+    "policy_id": "DIR-1CA4F8A28A96330D",
+    "url": "https://www.korea.kr/news/policyNewsView.do?newsId=148974031",
+    "published_date": "2026-10-21",
+    "stage": "시행",
+    "detail": "정부가 초국가범죄 특별대응TF를 중심으로 해외 범죄 거점에 대응하고 검거·송환에 주력했다고 밝혔다.",
+    "evidence": "지난 1년 동안 정부는 TF를 중심으로 기관 간 공조를 강화해 해외 범죄거점을 직접 타격하고 핵심 조직원과 도피사범을 검거·송환하는 것에 주력했다.",
+    "scope": "1년간의 대응 내역에는 1월 26일 이전 활동도 포함된다. 해당 지시 이후만의 실적과 인과는 확인되지 않는다.",
+    "directive_hash": "463b612edc15ae3965c14cdde8b61f0209b8fb753666fc4baddf691172e64ffe"
+  },
+  {
+    "policy_id": "DIR-294D758FDE5FBA90",
+    "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156750188",
+    "published_date": "2026-03-22",
+    "stage": "정책 발표",
+    "detail": "중앙재난안전대책본부가 대전 공장 화재 유가족에게 수습 상황을 정례 브리핑할 계획을 밝혔다.",
+    "evidence": "또한, 수습 등 진행 상황에 대한 정례브리핑, 사고원인 조사에 있어서 유가족의 참여를 보장하여 사고 수습 과정에 유가족이 소외되지 않도록 할 계획이다.",
+    "scope": "정례 브리핑 계획이다. 실제 정례 실시와 현장 책임자 상주 여부는 확인되지 않는다.",
+    "directive_hash": "efff6f4f360b6b49cd5dff7f8da3178fd0b2852293d57778673e881d436e90b5"
+  },
+  {
+    "policy_id": "DIR-C48F51BFBF3B2E4A",
+    "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156784886",
+    "published_date": "2026-10-12",
+    "stage": "정책 발표",
+    "detail": "정부가 제6차 자살예방기본계획에 지자체 평가와 포상·재정지원을 연계하는 방침을 담았다.",
+    "evidence": "지방자치단체에 대해서는 자살률뿐만 아니라 자살예방을 위한 정책 추진 노력까지 함께 평가하고, 그 결과를 공개한다. 평가 결과에 따른 포상과 재정지원 등 인센티브도 연계하여 지자체의 적극적인 참여를 유도할 계획이다.",
+    "scope": "평가와 인센티브 연계 계획이다. 실제 지급 여부와 사망자 감소 효과는 확인되지 않는다.",
+    "directive_hash": "4482199f713085bacbcd79cefa4107f7b9f2a8efda0fdfe9e5416ee5186bdfa0"
+  },
+  {
+    "policy_id": "DIR-13AE56A014391592",
+    "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156735956",
+    "published_date": "2025-12-19",
+    "stage": "시행",
+    "detail": "금융위원회가 주가조작 근절 합동대응단 설치와 개인기반 감시체계 가동을 밝혔다.",
+    "evidence": "주가조작 근절 합동대응단 설치(7.30) 및 1호‧2호 사건 적발, 과징금 부과기준 상향 및 개인기반 감시체계 가동 등 불공정거래에 대해 “원스트라이크-아웃”을 실행해 나가고 있다.",
+    "scope": "불공정거래 감시체계 운영 사례다. 거래소 자체 조사 인력 증원 규모는 확인되지 않는다.",
+    "directive_hash": "dc295f9b68516600d6511464638c903def47f603f7fc6c939f499f369dce400e"
+  },
+  {
+    "policy_id": "DIR-D3CB952E8A3C322A",
+    "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156735956",
+    "published_date": "2025-12-19",
+    "stage": "시행",
+    "detail": "금융위원회가 9월 30일 추진한 신용사면으로 11월 말까지 286만 2천 명의 재기를 지원했다고 밝혔다.",
+    "evidence": "새도약기금(10.1)을 설치하여, 113만명을 대상으로 별도 신청 없이 장기 연체채권의 일괄 매입‧심사‧소각을 개시하는 한편, 역대 최대규모의 신용사면(9.30)을 추진해 11월말 기준 286.2만명의 재기를 지원하였다.",
+    "scope": "신용사면 지원 인원이다. 새도약기금 지원 대상과 구분하며 카드·대출 이용 개선 여부는 확인되지 않는다.",
+    "directive_hash": "458c7d692e6d3daef7919fee8523c1a0944c24bc81288190c3d90d9c8e592d56"
+  },
+  {
+    "policy_id": "DIR-5161B736FAAC5D37",
+    "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156783048",
+    "published_date": "2026-09-23",
+    "stage": "부처 검토",
+    "detail": "재외동포청이 제도 개선 후보 8건을 발굴하고 전담조직 심의를 거쳐 4건을 선정했다.",
+    "evidence": "재외동포청은 국민과 재외동포의 의견을 수렴하고, 내부 제안을 포함해 8개 후보 과제를 발굴한 뒤, 내·외부 전문가가 참여한 자체 특별전담조직의 검토와 심의를 거쳐 이번 4개 과제를 선정했다.",
+    "scope": "재외동포청 한 곳의 과제 선정이다. 문서는 3월 6일 지시를 근거로 들며 5월 6일 재점검 지시와의 직접 연결은 확인되지 않는다.",
+    "directive_hash": "d67d4a54c5829794a7b0d23fbc11d4ef9cf14b58981abadcc4067238fa4ee4eb"
+  },
+  {
+    "policy_id": "DIR-31EC19CF58E1BDEE",
+    "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156787387",
+    "published_date": "2026-10-30",
+    "stage": "부처 검토",
+    "detail": "국무총리가 은평구 불광동 도심복합사업 추진 상황을 점검하고 전문가·주민 의견을 들었다.",
+    "evidence": "한성숙 국무총리는 10월 30일(금), 8·13 주택 신속공급 대책에 따른 여덟 번째 현장점검으로, 도심 공공주택 복합사업(이하 ‘도심복합사업’) 현장인 서울 은평구 불광동 329-32 일대를 찾아 사업 추진현황을 점검하고, 전문가 및 지역주민들과 간담회를 개최했다.",
+    "scope": "8월 13일 주택 신속공급 대책에 따른 개별 현장 점검이다. 추가 공급 실적과 구분한다.",
+    "directive_hash": "c98df1a7e30ba95fb65366c4e875211c89955e7f15d3307ad4246a93d138f071"
+  },
+  {
+    "policy_id": "DIR-1BD444352E84A219",
+    "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156784974",
+    "published_date": "2026-10-13",
+    "stage": "부처 검토",
+    "detail": "금융위원회 등 관계기관이 부동산 PF 현황과 주택공급 촉진을 위한 금융지원 대책을 점검했다.",
+    "evidence": "금융위원회, 금융감독원, 재정경제부, 국토교통부 등 관계기관은 「부동산 PF 상황 점검회의」를 개최하고, 부동산 PF 익스포저와 연체율 동향, 사업성 평가 결과, PF 자기자본비율규제 실행방안 및 주택공급 촉진을 위한 금융지원 대책 등에 대해 논의하였습니다.",
+    "scope": "공급 대책 가운데 금융지원 분야의 점검이다. 전체 대책 재점검 완료 여부는 확인되지 않는다.",
+    "directive_hash": "8806fadae49aa4b13251454e23d847dadf82827af70339759b3190e75f09760f"
+  },
+  {
+    "policy_id": "DIR-1CA4F8A28A96330D",
+    "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156785963",
+    "published_date": "2026-10-21",
+    "stage": "시행",
+    "detail": "정부가 카자흐스탄 현지 당국과 공조해 스캠 조직원 14명을 검거·송환했다고 밝혔다.",
+    "evidence": "정부는 캄보디아 단속 이후 카자흐스탄에 새로운 거점을 구축한 한국인 \n스캠 조직을 현지 당국과 공조하여 추적했으며, 지난 7월 23일 조직원 14명을 \n검거해 국내로 송환했다.",
+    "scope": "해외 수사 공조 한 사례다. 동남아 현지 언론과의 홍보 협력 여부는 별개다.",
+    "directive_hash": "463b612edc15ae3965c14cdde8b61f0209b8fb753666fc4baddf691172e64ffe"
+  },
+  {
+    "policy_id": "DIR-9E26E8EEA02CF342",
+    "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156785963",
+    "published_date": "2026-10-21",
+    "stage": "시행",
+    "detail": "관계기관이 공동보도자료에서 캄보디아 스캠 관련 납치·감금 등 피해 신고 건수의 변화를 공개했다.",
+    "evidence": "캄보디아 스캠 관련 납치·감금 등 피해신고는 386건에서 19건으로 95.1% \n급감했다.",
+    "scope": "사건 현황 공개 사례다. 최초 설명 시점이나 소개된 수치 변화의 원인을 입증하지 않는다.",
+    "directive_hash": "b2b51513c4233e450c6e0f7892b2797fe1007945d36912ba20e9f02cb1ccb1a0"
+  },
+  {
+    "policy_id": "DIR-54E21FCF0199BEA9",
+    "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156780072",
+    "published_date": "2026-09-03",
+    "stage": "정책 발표",
+    "detail": "고용노동부가 기업이익 연동 경영성과급의 노동쟁의 대상 여부에 관한 판단 기준을 담은 시행지침을 발표했다.",
+    "evidence": "지침은 기업이익과 일정비율로 연동하는 방식의 경영성과급은 노동조합법에 따른 의무적 교섭대상 및 조정ㆍ쟁의행위 대상으로 보기 어려움을 명확히 했다.",
+    "scope": "경영성과급 판단 기준 명시 사례다. 개별 사건의 판단 결과와 구분한다.",
+    "directive_hash": "159eb9dad30e16fcc63d1aa471a168dee3328e22ec0bca66f7b5faa5de2dcfc7"
+  },
+  {
+    "policy_id": "DIR-0D433A13C22BD14B",
+    "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156775862",
+    "published_date": "2026-08-28",
+    "stage": "부처 검토",
+    "detail": "금융위원회와 국토교통부가 금융·건설업계와 주택공급 지원 및 금융 애로 해소를 논의했다.",
+    "evidence": "금융위원회와 국토교통부는 ｢금융·건설업계 정례 간담회 킥오프회의｣를 개최하고, 8.13일 부동산 금융대책의 추진상황, 민간 공급 생태계 복원을 위한 지원사항, PF·건설사 금융애로 해소센터 등에 대해 논의하였다.",
+    "scope": "8월 13일 부동산 금융대책 점검을 위한 관계기관 간담회다. 총리의 직접 면담과 요구 사항 해결까지 확인되지는 않는다.",
+    "directive_hash": "37a0f24644d4426145f028480cb80df8d2fdb0383fc1e053030095f0e56189cf"
+  },
+  {
+    "policy_id": "DIR-A5DDD554A3908ED5",
+    "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156778930",
+    "published_date": "2026-09-02",
+    "stage": "시행",
+    "detail": "경찰청은 해외 피싱 조직 수사에서 직접 국제공조를 주도하는 체계로 바꿨다고 밝혔다.",
+    "evidence": "(국제공조 강화) 경찰청은 해외 피싱조직 검거의 실효성을 높이기 위해 개별 국가에 공조를 요청하던 기존 방식에서 탈피하여 직접 국제공조를 주도하는 체계로 패러다임을 전환하였다.",
+    "scope": "경찰청의 국제공조 방식 변경이다. 검찰의 별도 수사 조치와 구분하며 부처 전체의 공조 결과는 확인되지 않는다.",
+    "directive_hash": "f29ad01cbc8323fbec1aaef5eae9f6c2bbcaeb93600a5caf915a71b3cc1c5fd0"
+  },
+  {
+    "policy_id": "DIR-8412A0DC7835D9D5",
+    "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156791949",
+    "published_date": "2026-12-02",
+    "stage": "시행",
+    "detail": "외교부는 전 재외공관을 거점공관 중심 체제로 재편했다고 보고했다.",
+    "evidence": "또한, 전략적 중요성과 권역별 특성을 \n고려하여 전 재외공관을 거점공관 중심 체제로 재편하여 개별 공관의 한계를 \n보완하고 운영 효율성을 극대화하고 있다고 설명하였다.",
+    "scope": "운영 체제의 재편을 보고한 자료다. 통합 관리의 효과나 지시 이행 완료는 확인되지 않는다.",
+    "directive_hash": "4b23a12c4596dca2fbd3df9a9274e3b1ce0a6ae97e77bd256b48a18147edafa2"
+  },
+  {
+    "policy_id": "DIR-6256A92D73755012",
+    "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156791949",
+    "published_date": "2026-12-02",
+    "stage": "부처 검토",
+    "detail": "외교부 1·2차관이 재외공관의 운영 변화와 활동 성과를 대통령에게 보고했다.",
+    "evidence": "업무보고는 먼저 박윤주 제1차관과 김진아 제2차관이 국민주권정부 \n출범 이후의 재외공관 변화 및 활동 성과 보고로 시작하였다.",
+    "scope": "공관의 운영과 성과 보고에 한정한다. 개별 직원의 근태 점검이나 감사 여부는 확인되지 않는다.",
+    "directive_hash": "99bced91ea1eb9b3bfd1bfdffcf848764162032f6dbe6e8b5969d14ffcdd4353"
+  },
+  {
+    "policy_id": "DIR-6256A92D73755012",
+    "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156791067",
+    "published_date": "2026-11-26",
+    "stage": "시행",
+    "detail": "외교부가 하반기 재외공관 업무 성과 우수 사례 23건을 선정했다.",
+    "evidence": "외교부는 국익중심 실용외교 기조 하에 재외공관이 K-이니셔티브 확산의 교두보이자 재외국민·동포 및 현지 진출 우리 기업을 위한 해외 소재 ‘작은 정부’로서 거듭나기 위한 「재외공관 역할 재창조」를 이행중이며, 금년 상반기에 이어 하반기에도 성과가 탁월한 우수사례 23건을 선정하여 11.26.(목) 재외공관 직원 총 38명에 대해 특별성과 포상금(총 5천만원)을 지급하였다.",
+    "scope": "포상 대상 선정에 한정한 성과 평가다. 전체 공관 근태·감사를 의미하지 않는다.",
+    "directive_hash": "99bced91ea1eb9b3bfd1bfdffcf848764162032f6dbe6e8b5969d14ffcdd4353"
+  },
+  {
+    "policy_id": "DIR-C82337C84C8167A9",
+    "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156791402",
+    "directive_hash": "85a7bfef2481b3e063afcabcb0a6c18e35aa3be4a6eed6219a8b0a4d980f68c9",
+    "published_date": "2026-11-30",
+    "stage": "시행",
+    "detail": "농림축산식품부가 11월 30일부터 두 달간 농업인 대상 CPTPP 온라인 의견수렴을 진행한다고 밝혔다.",
+    "scope": "농업인 설문에 한정한다. 어업인 의견 청취와 수렴 결과, 가입 절차 개시 여부는 이 자료로 확인되지 않는다.",
+    "evidence": "농림축산식품부(장관 송미령, 이하 ‘농식품부’)는 CPTPP*와 관련한 농업인에게 관련 정보를 제공하고 농업 현장의 다양한 의견을 듣기 위해 11월 30일부터 내년 1월 29일까지 약 2개월간 농업인 온라인 의견수렴을 실시한다고 밝혔다."
+  },
+  {
+    "policy_id": "DIR-F99FA9B7546531BD",
+    "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156783048",
+    "directive_hash": "130ee9dcfc26ac82915d15badc9263dcb448dbc50ff23286c09c4a5daa4914dc",
+    "published_date": "2026-09-23",
+    "stage": "부처 검토",
+    "detail": "재외동포청이 입양동포의 뿌리찾기 지원 창구를 하나로 모으는 방안을 제안했다.",
+    "scope": "9월에 국무조정실에 제출한 개선안이다. 채택이나 서비스 개통은 확인되지 않는다.",
+    "evidence": "이번에 제출한 과제는 ▲입양동포 뿌리찾기 지원체계 일원화 ▲국내 동포청년 학업·취업 사각지대 해소 ▲동포청년 국내기업 인턴십 신설 ▲국내청년 동포기업 인턴십 지원연령 연장이다."
+  },
+  {
+    "policy_id": "DIR-ADE5F714E035A048",
+    "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156790531",
+    "directive_hash": "ad900ddc3777aa00668ebbefa66312ed7a2f0b366bb7bb0e5acaff2eae0d8a9f",
+    "published_date": "2026-11-24",
+    "stage": "부처 검토",
+    "detail": "금융위원회가 2027년 정책금융 실무간담회에서 중소·중견기업 등을 위한 우대금융 공급 방향을 제시했다.",
+    "scope": "공급계획 확정 전 논의 단계다. 함께 나온 10월까지의 공급 실적은 11월 지시 전이어서 제외했다.",
+    "evidence": "또한, 해상풍력 등 에너지 전환과 기후기술 사업에 자금을 공급하여 “에너지대전환”과 “K-GX” 등 주요 정부정책이 원활히 이행되도록 뒷받침할 예정이며, 고금리·고물가·고환율로 경영애로를 겪는 소상공인과 고용 및 일자리 창출을 위한 우대금융을 공급하여 지역 및 중소·중견기업을 적극 지원할 계획이다."
+  },
+  {
+    "policy_id": "DIR-ADE5F714E035A048",
+    "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156793345",
+    "directive_hash": "ad900ddc3777aa00668ebbefa66312ed7a2f0b366bb7bb0e5acaff2eae0d8a9f",
+    "published_date": "2026-12-11",
+    "stage": "정책 발표",
+    "detail": "산업통상부가 미래차 전환 지원책으로 중소·중견 부품기업 대상 이차보전 사업 확대 계획을 발표했다.",
+    "scope": "자동차 부품기업 지원에 한정한다. 중소기업 전체에 대한 정책금융 집행 규모나 실적은 확인되지 않는다.",
+    "evidence": "산업부는 부품기업들이 각자의 여건에 맞게 미래차와 로봇, 방산 등 새로운 영역으로 신속하고 안정적으로 전환할 수 있도록 R&D, 인프라, 자금, 인력, 공정혁신 등을 패키지로 집중 지원할 계획이다. 미래차 기술확보와 사업화를 위한 R&D와 인프라 구축을 지원하고 중소·중견 부품기업에 대한 이차보전 사업의 규모도 대폭 확대한다."
+  },
+  {
+    "policy_id": "DIR-FE4E0010ED5884B3",
+    "url": "https://www.korea.kr/news/policyNewsView.do?newsId=148965849",
+    "directive_hash": "7962b3e9bb0cd3038ebb4c8c801e3c27d484c1c5ce6af93f8ff64211b2ffd67e",
+    "published_date": "2026-06-04",
+    "stage": "정책 발표",
+    "detail": "고용노동부가 이주노동자 인권침해 예방·감독·권리구제를 연계하는 종합 대응체계 구축 방침을 밝혔다.",
+    "scope": "고용노동부의 종합 대책 발표다. 대통령이 지시한 민정수석실의 조치나 대책 이행 완료 여부는 확인되지 않는다.",
+    "evidence": "이에 고용노동부는 인권침해를 사전에 포착하고, 확인된 사안을 신속히 감독·권리구제로 연계하는 종합 대응체계를 구축한다."
+  },
+  {
+    "policy_id": "DIR-3CE3397C51E08C90",
+    "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156730564",
+    "published_date": "2025-11-03",
+    "stage": "시행",
+    "detail": "행정안전부가 민생회복 소비쿠폰 2차 신청·지급 마감 결과로 신청자 4,453만 명과 지급액 4조 4,527억 원을 발표했다.",
+    "evidence": "○ 총 4,453만 명(97.5%) 신청, 44,527억 원 지급",
+    "scope": "2차 신청·지급 마감 집계다. 지급 과정의 혼선이 해소됐는지와 정책의 경제적 효과는 별도 확인이 필요하다.",
+    "directive_hash": "39f01493439017a982e2ef786be9e8024014a822d870a43a23cf60f1c0d572a8"
+  },
+  {
+    "policy_id": "DIR-6884683FAB10D8E7",
+    "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156789141",
+    "published_date": "2026-11-13",
+    "stage": "부처 검토",
+    "detail": "고용노동부가 반도체 연구개발 현장의 근로시간제도 운영과 애로사항을 논의하는 간담회를 열었다.",
+    "evidence": "지난 10월 23일 개최된 규제합리화위원회에서 이재명 대통령은 반도체 업계의 근로시간제도 활용의 어려움을 해결할 수 있는 방안을 충분히 논의할 것을 당부한 바 있다. 이번 간담회는 반도체 산업의 연구개발 특성과 현장의 애로를 보다 구체적으로 듣고 소통하기 위해 마련되었다.",
+    "scope": "간담회에서 현장 의견을 들은 단계다. 원 지시는 뉴스 인용이며 시행령 개정이나 절차 간소화 완료는 미확인이다.",
+    "directive_hash": "ef9096053fe1eae40effd2c2b1632c0f1877678ae584d8e7c8f621308f544883"
   }
 ]

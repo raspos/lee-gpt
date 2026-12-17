@@ -226,5 +226,419 @@
     "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156730875",
     "directive_hash": "39f01493439017a982e2ef786be9e8024014a822d870a43a23cf60f1c0d572a8",
     "reason": "사용 기한 안내로 신청과 지급 단계의 혼선 방지와 구별한다."
+  },
+  {
+    "policy_id": "DIR-712033C78973CC93",
+    "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156793524",
+    "directive_hash": "9c960cc29530a62d1c8a0f31ccb6328881344edce9bf7f77c5917362352515f6",
+    "reason": "지방공기업 경영평가 논의로 지원 기준과 집행의 공정성 점검과는 다르다."
+  },
+  {
+    "policy_id": "DIR-712033C78973CC93",
+    "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156792733",
+    "directive_hash": "9c960cc29530a62d1c8a0f31ccb6328881344edce9bf7f77c5917362352515f6",
+    "reason": "첨단 기술 성과공유회로 지원 기준과 집행의 공정성 점검과는 다르다."
+  },
+  {
+    "policy_id": "DIR-85B3EDED87FAF009",
+    "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156792176",
+    "reason": "위원회의 출범과 일반 보고 절차 간소화 발표다. 부처가 반대한 개혁안을 대통령실에 직접 보고하는 절차나 사례는 언급하지 않는다.",
+    "directive_hash": "0155b95353754b6ea3fc428b5c61922acc4662dc955dbfc84bfbb8d54e49b17e"
+  },
+  {
+    "policy_id": "DIR-8577A81812213BD0",
+    "url": "https://www.korea.kr/news/policyNewsView.do?newsId=148976672",
+    "reason": "고용노동부 보도자료 156791202와 같은 11월 27일 국가자격제도 점검 TF 회의다.",
+    "directive_hash": "ba9a61f39bb8552afc66e555d6f01dbf48b3b98c9724a759d420ec03370c2892"
+  },
+  {
+    "policy_id": "TRK-2026-005",
+    "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156789905",
+    "reason": "총리가 교육부에 작년도 시험지 보관을 지시했다. 과기정통부와 AI수석에게 요청한 시험 중 AI 업로드 전수조사와 대상·행동이 다르다.",
+    "directive_hash": "eb799e12c843a3e36d4cfede02d2a3e295333c19b466e64b3d37764eb67cdf5a"
+  },
+  {
+    "policy_id": "DIR-0EA03916451EC052",
+    "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156793193",
+    "reason": "개인정보보호위원회 전체 예산 확정 자료다. 개인정보 보호 의무 위반에 대한 제재 강화 대책은 제시하지 않는다.",
+    "directive_hash": "33ffdbffd3339c96c8f1ede8a9013ee234285d4d0aeeaa38d5b6e161afeae1ef"
+  },
+  {
+    "policy_id": "DIR-0EA03916451EC052",
+    "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156790910",
+    "reason": "기업결합 때 생길 수 있는 개인정보 침해 위험을 사전 점검한 자료다. 유출 사고 제재 강화와 목적이 다르다.",
+    "directive_hash": "33ffdbffd3339c96c8f1ede8a9013ee234285d4d0aeeaa38d5b6e161afeae1ef"
+  },
+  {
+    "policy_id": "DIR-0EA03916451EC052",
+    "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156788878",
+    "reason": "특정 기업의 기존 법규 위반에 대한 과징금 부과 사례로, 범부처 제재 강화 방안 수립과 구별한다.",
+    "directive_hash": "33ffdbffd3339c96c8f1ede8a9013ee234285d4d0aeeaa38d5b6e161afeae1ef"
+  },
+  {
+    "policy_id": "DIR-B7E1A7D68236DE70",
+    "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156785859",
+    "reason": "국민연금기금 운용계획과 수탁자 책임활동 등에 관한 안건으로 외국인 추후 납부 자격 심의가 아니다.",
+    "directive_hash": "7ac797da133d11b53df9253bf3303b25a8fc288bb8c09d6452283cbd183c9175"
+  },
+  {
+    "policy_id": "DIR-B7E1A7D68236DE70",
+    "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156781587",
+    "reason": "국민연금이 투자기업을 대상으로 수탁자 책임활동을 설명한 자료로 외국인 가입자의 추후 납부 요건과 무관하다.",
+    "directive_hash": "7ac797da133d11b53df9253bf3303b25a8fc288bb8c09d6452283cbd183c9175"
+  },
+  {
+    "policy_id": "DIR-EB5DD05607B7A80C",
+    "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156792344",
+    "reason": "지역별 외교 전략을 논의한 공관장 회의로 주재국에 파견된 기관·직원의 현황 조사와 의제가 다르다.",
+    "directive_hash": "9b2e6cbb24c28a9a0a20dd6bed8c5ec66be2286baf0a56e3f665c9a5961b1e8a"
+  },
+  {
+    "policy_id": "DIR-EB5DD05607B7A80C",
+    "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156791846",
+    "reason": "원전·방산 수출 지원을 다룬 회의다. 주재국에 파견된 기관·직원의 현황 조사와 관련된 내용이 없다.",
+    "directive_hash": "9b2e6cbb24c28a9a0a20dd6bed8c5ec66be2286baf0a56e3f665c9a5961b1e8a"
+  },
+  {
+    "policy_id": "DIR-6256A92D73755012",
+    "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156792344",
+    "reason": "지역별 외교 전략을 논의한 공관장 회의로 재외공관의 운영 상태·근태·업무 성과 검토와 의제가 다르다.",
+    "directive_hash": "99bced91ea1eb9b3bfd1bfdffcf848764162032f6dbe6e8b5969d14ffcdd4353"
+  },
+  {
+    "policy_id": "DIR-6256A92D73755012",
+    "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156791846",
+    "reason": "원전·방산 수출 지원을 다룬 회의다. 재외공관의 운영 상태·근태·업무 성과 검토와 관련된 내용이 없다.",
+    "directive_hash": "99bced91ea1eb9b3bfd1bfdffcf848764162032f6dbe6e8b5969d14ffcdd4353"
+  },
+  {
+    "policy_id": "DIR-8412A0DC7835D9D5",
+    "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156792344",
+    "reason": "지역별 외교 전략을 논의한 공관장 회의로 재외공관 통합 관리 방안 마련와 의제가 다르다.",
+    "directive_hash": "4b23a12c4596dca2fbd3df9a9274e3b1ce0a6ae97e77bd256b48a18147edafa2"
+  },
+  {
+    "policy_id": "DIR-8412A0DC7835D9D5",
+    "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156791846",
+    "reason": "원전·방산 수출 지원을 다룬 회의다. 재외공관 통합 관리 방안 마련와 관련된 내용이 없다.",
+    "directive_hash": "4b23a12c4596dca2fbd3df9a9274e3b1ce0a6ae97e77bd256b48a18147edafa2"
+  },
+  {
+    "policy_id": "DIR-34EFBEB5C7423A3B",
+    "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156775978",
+    "reason": "정부가 8월 13일 공급 대책의 후속 조치로 밝힌 총리의 현장 점검이다. 서울시장에게 주문한 재개발·재건축 지연 사유와 대책 보고와 구별한다.",
+    "directive_hash": "6eeeb574de5f18dea054e88fd4cdb58ae84014374479759f8ce9b554a24619c2"
+  },
+  {
+    "policy_id": "TRK-2025-006",
+    "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156791466",
+    "reason": "11월 30일 카드포인트 전환 협약의 공동 보도자료다. 이미 직접 연결한 148976775와 같은 사건으로 후보에 중복 표시하지 않는다.",
+    "directive_hash": "5d2e33f3eebabf41b9620c414af210cd6594d07aecd266ee2a3923521394c2fa"
+  },
+  {
+    "policy_id": "TRK-2025-006",
+    "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156791451",
+    "reason": "11월 30일 카드포인트 전환 협약의 공동 보도자료다. 이미 직접 연결한 148976775와 같은 사건으로 후보에 중복 표시하지 않는다.",
+    "directive_hash": "5d2e33f3eebabf41b9620c414af210cd6594d07aecd266ee2a3923521394c2fa"
+  },
+  {
+    "policy_id": "TRK-2025-006",
+    "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156789160",
+    "reason": "11월 13일 미사용 포인트 전환 추진방안 발표 자료다. 이미 직접 연결한 148975668과 같은 사건으로 후보에 중복 표시하지 않는다.",
+    "directive_hash": "5d2e33f3eebabf41b9620c414af210cd6594d07aecd266ee2a3923521394c2fa"
+  },
+  {
+    "policy_id": "DIR-25EBE25B32528E75",
+    "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156792220",
+    "reason": "10월 2차 가입 실적과 이듬해 예산을 다룬다. 6월 1차 신청 기간의 적격자 전원 처리와 추가 예산 확보 여부는 공개하지 않았다.",
+    "directive_hash": "2b43f5a41829db77641b7157c5976dc706460a27f3bc1b7519664040d9cbb301"
+  },
+  {
+    "policy_id": "DIR-03514F37222BA836",
+    "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156792688",
+    "reason": "복지 우수 지방정부 선정과 지원 사례를 다룬다. 위기가구 지원을 위한 시행령 활용은 확인되지 않는다.",
+    "directive_hash": "3fce625bf839935c304adf5106b87a06d2cfcfc5702a3400fbdb345f48923892"
+  },
+  {
+    "policy_id": "DIR-EE06599E83E4BB9A",
+    "url": "https://www.korea.kr/news/policyNewsView.do?newsId=148978112",
+    "reason": "12월 16일 햇빛소득마을 사업 특별교부세 지원 발표로 행정안전부 보도자료 156793979와 중복된다.",
+    "directive_hash": "5fe8476d4855639e23e9d7df3b96b8156f9e44f4b131b9d821c833fbad88aecf"
+  },
+  {
+    "policy_id": "DIR-7B719E3DC469F1B8",
+    "url": "https://www.korea.kr/news/policyNewsView.do?newsId=148978112",
+    "reason": "행정안전부가 지방정부에 특별교부세를 지원하겠다는 발표다. 기후부 장관에게 주문한 예산 확대와 법 개정의 근거로 사용하지 않는다.",
+    "directive_hash": "a24f1229663ea931fcac2ae888ff002e2d6ec7dff8580a95868ec4e3f2ecb555"
+  },
+  {
+    "policy_id": "DIR-7B719E3DC469F1B8",
+    "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156793979",
+    "reason": "행정안전부가 지방정부에 특별교부세를 지원하겠다는 발표다. 기후부 장관에게 주문한 예산 확대와 법 개정의 근거로 사용하지 않는다.",
+    "directive_hash": "a24f1229663ea931fcac2ae888ff002e2d6ec7dff8580a95868ec4e3f2ecb555"
+  },
+  {
+    "policy_id": "DIR-13AE56A014391592",
+    "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156790841",
+    "reason": "특정 부정거래에 관한 증권선물위원회 의결 자료다. 한국거래소 시장감시위원회의 적발 시스템 개선이나 조사 인력 확충 검토와 구별한다.",
+    "directive_hash": "dc295f9b68516600d6511464638c903def47f603f7fc6c939f499f369dce400e"
+  },
+  {
+    "policy_id": "DIR-9E26E8EEA02CF342",
+    "url": "https://www.korea.kr/news/policyNewsView.do?newsId=148953179",
+    "directive_hash": "b2b51513c4233e450c6e0f7892b2797fe1007945d36912ba20e9f02cb1ccb1a0",
+    "reason": "한·캄보디아 정상의 전담반 가동 합의 발표로, 관계부처의 대국민 사건 실태 설명과 구별한다."
+  },
+  {
+    "policy_id": "DIR-9E26E8EEA02CF342",
+    "url": "https://www.korea.kr/news/policyNewsView.do?newsId=148951568",
+    "directive_hash": "b2b51513c4233e450c6e0f7892b2797fe1007945d36912ba20e9f02cb1ccb1a0",
+    "reason": "캄보디아 당국의 단속 현황을 한국 정부합동대응팀이 청취한 자료다. 우리 국민 대상 실태 설명이 아니다."
+  },
+  {
+    "policy_id": "DIR-9E26E8EEA02CF342",
+    "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156719305",
+    "directive_hash": "b2b51513c4233e450c6e0f7892b2797fe1007945d36912ba20e9f02cb1ccb1a0",
+    "reason": "캄보디아 당국의 단속 현황을 한국 정부합동대응팀이 청취한 자료다. 우리 국민 대상 실태 설명이 아니다."
+  },
+  {
+    "policy_id": "DIR-85B3EDED87FAF009",
+    "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156792863",
+    "reason": "국제자문단 위촉에 관한 발표로 부처 간 이견 보고와 의제가 다르다.",
+    "directive_hash": "0155b95353754b6ea3fc428b5c61922acc4662dc955dbfc84bfbb8d54e49b17e"
+  },
+  {
+    "policy_id": "DIR-85B3EDED87FAF009",
+    "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156792501",
+    "reason": "다올투자증권 지분거래에 관한 위원회의 입장으로 정부 부처의 이견을 직보하는 절차와 구별한다.",
+    "directive_hash": "0155b95353754b6ea3fc428b5c61922acc4662dc955dbfc84bfbb8d54e49b17e"
+  },
+  {
+    "policy_id": "DIR-85B3EDED87FAF009",
+    "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156791724",
+    "reason": "합병가액 산정 관련 자본시장법 개정의 후속 시행령 의결이다. 위원회 이견 보고와 관련이 없다.",
+    "directive_hash": "0155b95353754b6ea3fc428b5c61922acc4662dc955dbfc84bfbb8d54e49b17e"
+  },
+  {
+    "policy_id": "DIR-EB5DD05607B7A80C",
+    "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156792239",
+    "reason": "재외공관장의 첨단산업 현장 방문 자료다. 공관 인사·조직이나 운영 실태와 무관하다.",
+    "directive_hash": "9b2e6cbb24c28a9a0a20dd6bed8c5ec66be2286baf0a56e3f665c9a5961b1e8a"
+  },
+  {
+    "policy_id": "DIR-6256A92D73755012",
+    "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156792239",
+    "reason": "재외공관장의 첨단산업 현장 방문 자료다. 공관 인사·조직이나 운영 실태와 무관하다.",
+    "directive_hash": "99bced91ea1eb9b3bfd1bfdffcf848764162032f6dbe6e8b5969d14ffcdd4353"
+  },
+  {
+    "policy_id": "DIR-8412A0DC7835D9D5",
+    "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156792239",
+    "reason": "재외공관장의 첨단산업 현장 방문 자료다. 공관 인사·조직이나 운영 실태와 무관하다.",
+    "directive_hash": "4b23a12c4596dca2fbd3df9a9274e3b1ce0a6ae97e77bd256b48a18147edafa2"
+  },
+  {
+    "policy_id": "DIR-EB5DD05607B7A80C",
+    "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156792229",
+    "reason": "지역 청년의 진출 경험과 진로 상담에 대한 행사로 공관 직원 관리나 조직 현황을 다루지 않는다.",
+    "directive_hash": "9b2e6cbb24c28a9a0a20dd6bed8c5ec66be2286baf0a56e3f665c9a5961b1e8a"
+  },
+  {
+    "policy_id": "DIR-6256A92D73755012",
+    "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156792229",
+    "reason": "지역 청년의 진출 경험과 진로 상담에 대한 행사로 공관 직원 관리나 조직 현황을 다루지 않는다.",
+    "directive_hash": "99bced91ea1eb9b3bfd1bfdffcf848764162032f6dbe6e8b5969d14ffcdd4353"
+  },
+  {
+    "policy_id": "DIR-8412A0DC7835D9D5",
+    "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156792229",
+    "reason": "지역 청년의 진출 경험과 진로 상담에 대한 행사로 공관 직원 관리나 조직 현황을 다루지 않는다.",
+    "directive_hash": "4b23a12c4596dca2fbd3df9a9274e3b1ce0a6ae97e77bd256b48a18147edafa2"
+  },
+  {
+    "policy_id": "DIR-EB5DD05607B7A80C",
+    "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156792228",
+    "reason": "공관장과 기업의 수출 지원 행사다. 공관 조직 운영이나 인력 현황 파악과 구별한다.",
+    "directive_hash": "9b2e6cbb24c28a9a0a20dd6bed8c5ec66be2286baf0a56e3f665c9a5961b1e8a"
+  },
+  {
+    "policy_id": "DIR-EB5DD05607B7A80C",
+    "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156792004",
+    "reason": "공관장과 기업의 수출 지원 행사다. 공관 조직 운영이나 인력 현황 파악과 구별한다.",
+    "directive_hash": "9b2e6cbb24c28a9a0a20dd6bed8c5ec66be2286baf0a56e3f665c9a5961b1e8a"
+  },
+  {
+    "policy_id": "DIR-6256A92D73755012",
+    "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156792228",
+    "reason": "공관장과 기업의 수출 지원 행사다. 공관 조직 운영이나 인력 현황 파악과 구별한다.",
+    "directive_hash": "99bced91ea1eb9b3bfd1bfdffcf848764162032f6dbe6e8b5969d14ffcdd4353"
+  },
+  {
+    "policy_id": "DIR-6256A92D73755012",
+    "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156792004",
+    "reason": "공관장과 기업의 수출 지원 행사다. 공관 조직 운영이나 인력 현황 파악과 구별한다.",
+    "directive_hash": "99bced91ea1eb9b3bfd1bfdffcf848764162032f6dbe6e8b5969d14ffcdd4353"
+  },
+  {
+    "policy_id": "DIR-8412A0DC7835D9D5",
+    "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156792228",
+    "reason": "공관장과 기업의 수출 지원 행사다. 공관 조직 운영이나 인력 현황 파악과 구별한다.",
+    "directive_hash": "4b23a12c4596dca2fbd3df9a9274e3b1ce0a6ae97e77bd256b48a18147edafa2"
+  },
+  {
+    "policy_id": "DIR-8412A0DC7835D9D5",
+    "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156792004",
+    "reason": "공관장과 기업의 수출 지원 행사다. 공관 조직 운영이나 인력 현황 파악과 구별한다.",
+    "directive_hash": "4b23a12c4596dca2fbd3df9a9274e3b1ce0a6ae97e77bd256b48a18147edafa2"
+  },
+  {
+    "policy_id": "DIR-EB5DD05607B7A80C",
+    "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156791017",
+    "reason": "공관장회의 일정을 사전 공지한 자료다. 공관 운영과 성과에 관한 실제 보고는 156791949에 있다.",
+    "directive_hash": "9b2e6cbb24c28a9a0a20dd6bed8c5ec66be2286baf0a56e3f665c9a5961b1e8a"
+  },
+  {
+    "policy_id": "DIR-6256A92D73755012",
+    "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156791017",
+    "reason": "공관장회의 일정을 사전 공지한 자료다. 공관 운영과 성과에 관한 실제 보고는 156791949에 있다.",
+    "directive_hash": "99bced91ea1eb9b3bfd1bfdffcf848764162032f6dbe6e8b5969d14ffcdd4353"
+  },
+  {
+    "policy_id": "DIR-8412A0DC7835D9D5",
+    "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156791017",
+    "reason": "공관장회의 일정을 사전 공지한 자료다. 공관 운영과 성과에 관한 실제 보고는 156791949에 있다.",
+    "directive_hash": "4b23a12c4596dca2fbd3df9a9274e3b1ce0a6ae97e77bd256b48a18147edafa2"
+  },
+  {
+    "policy_id": "DIR-EB5DD05607B7A80C",
+    "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156791949",
+    "reason": "공관 체계 재편과 활동 성과 보고서로 주재국별 파견 기관과 직원 현황을 파악한 결과는 없다.",
+    "directive_hash": "9b2e6cbb24c28a9a0a20dd6bed8c5ec66be2286baf0a56e3f665c9a5961b1e8a"
+  },
+  {
+    "policy_id": "DIR-EB5DD05607B7A80C",
+    "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156791067",
+    "reason": "우수 성과에 따른 포상 결과 공개로 공관 조직 개편과 파견 기관·직원 현황 조사를 다루지 않는다.",
+    "directive_hash": "9b2e6cbb24c28a9a0a20dd6bed8c5ec66be2286baf0a56e3f665c9a5961b1e8a"
+  },
+  {
+    "policy_id": "DIR-8412A0DC7835D9D5",
+    "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156791067",
+    "reason": "우수 성과에 따른 포상 결과 공개로 공관 조직 개편과 파견 기관·직원 현황 조사를 다루지 않는다.",
+    "directive_hash": "4b23a12c4596dca2fbd3df9a9274e3b1ce0a6ae97e77bd256b48a18147edafa2"
+  },
+  {
+    "policy_id": "DIR-6256A92D73755012",
+    "url": "https://www.president.go.kr/actually/zXObA2D7",
+    "reason": "12월 2일 재외공관 업무보고 개최 예고다. 같은 날 공개된 156791949로 보고 결과를 확인했다.",
+    "directive_hash": "99bced91ea1eb9b3bfd1bfdffcf848764162032f6dbe6e8b5969d14ffcdd4353"
+  },
+  {
+    "policy_id": "DIR-FE4E0010ED5884B3",
+    "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156782941",
+    "directive_hash": "7962b3e9bb0cd3038ebb4c8c801e3c27d484c1c5ce6af93f8ff64211b2ffd67e",
+    "reason": "고흥의 개별 폭행 사건에 대한 여수지청의 사업장 감독이다. 민정수석실에 주문한 외국인 노동자 인권보호 대책 추진과 범위와 주체가 다르다."
+  },
+  {
+    "policy_id": "DIR-EBABEBF93B292D3B",
+    "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156793332",
+    "directive_hash": "609fe7f511d04fd7c3da75b64d9ee1d34ee8f0202c7bd9d8e2d7d27e3dd83709",
+    "reason": "국민권익위원회의 적극행정 우수 유공자 시상식이다. 총리에게 요청한 공무원 처벌 부담 완화 검토와 행위가 다르다."
+  },
+  {
+    "policy_id": "DIR-8577A81812213BD0",
+    "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156791251",
+    "directive_hash": "8b7e8cf21325aab1b05727680019c97a45eef55c5765053fad4c270cdceaed99",
+    "reason": "치과기공사 시험장 사전 점검이며 AI 기업과의 공조를 통한 사후 의심 사례 추적은 다루지 않는다."
+  },
+  {
+    "policy_id": "DIR-4C4582852C08A962",
+    "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156789906",
+    "directive_hash": "03d2fc7c557cf813f6b5136af1029391ee3ac2c9c2882c6f0140669031602e39",
+    "reason": "특수식 지원과 의료비 경감 대책의 SNS 홍보는 별개다."
+  },
+  {
+    "policy_id": "DIR-69D882A9A7C1A3DB",
+    "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156789750",
+    "directive_hash": "f79cc17105fb1a2f636166674b34db1bc989160870c702fbdc49e986ece398e2",
+    "reason": "한수원 관련 단일 추진계획을 다룬 문서로 부처별 재원 조달 점검 사실이 명시되지 않았다."
+  },
+  {
+    "policy_id": "DIR-953AB41BD6F5A3E2",
+    "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156790336",
+    "directive_hash": "b4db3cfc64bf435344dd140595f09d46e9eab11b3b804f68dc57de866972e8cd",
+    "reason": "중앙아시아 경제협력체와 한·중앙아시아 정상회의는 다른 행사다."
+  },
+  {
+    "policy_id": "DIR-0EA03916451EC052",
+    "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156793080",
+    "directive_hash": "33ffdbffd3339c96c8f1ede8a9013ee234285d4d0aeeaa38d5b6e161afeae1ef",
+    "reason": "특정 유출 사건의 처분으로 제재 강화 대책 수립과는 다르다."
+  },
+  {
+    "policy_id": "DIR-0EA03916451EC052",
+    "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156792519",
+    "directive_hash": "33ffdbffd3339c96c8f1ede8a9013ee234285d4d0aeeaa38d5b6e161afeae1ef",
+    "reason": "개인정보 전송요구권 확대와 제재 실효성 대책의 내용이 다르다."
+  },
+  {
+    "policy_id": "DIR-0EA03916451EC052",
+    "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156793173",
+    "directive_hash": "33ffdbffd3339c96c8f1ede8a9013ee234285d4d0aeeaa38d5b6e161afeae1ef",
+    "reason": "침해 예방·대응 체계를 다룬 자료로 제재 강화를 위한 범부처 대책과는 구별한다."
+  },
+  {
+    "policy_id": "DIR-0EA03916451EC052",
+    "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156788460",
+    "directive_hash": "33ffdbffd3339c96c8f1ede8a9013ee234285d4d0aeeaa38d5b6e161afeae1ef",
+    "reason": "침해 예방·대응 체계를 다룬 자료로 제재 강화를 위한 범부처 대책과는 구별한다."
+  },
+  {
+    "policy_id": "DIR-92F1C700F49ED659",
+    "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156782029",
+    "directive_hash": "ac41061cd6fd51e8b7aea87953f79f79950a13053cb30f94350225250c3b618f",
+    "reason": "성평등가족부가 공동 발표한 제14회 국가정책조정회의 보고로 직접 연결 자료 156781866과 같은 사건이다."
+  },
+  {
+    "policy_id": "DIR-03514F37222BA836",
+    "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156792719",
+    "directive_hash": "3fce625bf839935c304adf5106b87a06d2cfcfc5702a3400fbdb345f48923892",
+    "reason": "위기가구 지원 사례와 계획이지만 시행령 활용 근거가 없다."
+  },
+  {
+    "policy_id": "DIR-03514F37222BA836",
+    "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156792717",
+    "directive_hash": "3fce625bf839935c304adf5106b87a06d2cfcfc5702a3400fbdb345f48923892",
+    "reason": "위기가구 지원 사례와 계획이지만 시행령 활용 근거가 없다."
+  },
+  {
+    "policy_id": "DIR-03514F37222BA836",
+    "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156788539",
+    "directive_hash": "3fce625bf839935c304adf5106b87a06d2cfcfc5702a3400fbdb345f48923892",
+    "reason": "위기가구 지원 사례와 계획이지만 시행령 활용 근거가 없다."
+  },
+  {
+    "policy_id": "DIR-1B7B64F35F1FE2F6",
+    "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156778930",
+    "directive_hash": "f4e20b45af945d63fc24ee7ea7eeaeb63e88d3f928548b4caf797d2e0868d424",
+    "reason": "같은 날 동일한 범정부 공동 발표를 156778911에서 확인했다."
+  },
+  {
+    "policy_id": "DIR-1B7B64F35F1FE2F6",
+    "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156778921",
+    "directive_hash": "f4e20b45af945d63fc24ee7ea7eeaeb63e88d3f928548b4caf797d2e0868d424",
+    "reason": "같은 날 동일한 범정부 공동 발표를 156778911에서 확인했다."
+  },
+  {
+    "policy_id": "DIR-28CEDADE97B04F95",
+    "url": "https://www.korea.kr/news/policyNewsView.do?newsId=148948459",
+    "directive_hash": "541a7ed0a9842a91384888ab4b20434f1d2942271abc24e42dd4514c6fb79c94",
+    "reason": "직접 연결된 선포 자료와 같은 재난사태를 설명하는 정책뉴스다. 자원 동원 지시의 근거로 표시한다."
+  },
+  {
+    "policy_id": "DIR-13AE56A014391592",
+    "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156779891",
+    "directive_hash": "dc295f9b68516600d6511464638c903def47f603f7fc6c939f499f369dce400e",
+    "reason": "개별 불공정거래 사건의 제재로 감시 체계·조사 인력 개선과는 다른 조치다."
   }
 ]

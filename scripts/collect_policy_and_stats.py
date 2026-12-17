@@ -74,6 +74,38 @@ def clean_html_text(html_or_text: str) -> str:
 _REPRINT = re.compile(r'^[\W_]*이자료는.{1,60}의보도자료를전재하여제공함을알려드립니다[\W_]*$')
 
 
+def press_publisher(notice):
+    """Use the credited publisher, including agencies missing from the title-based fallback."""
+    match = re.fullmatch(r'[\W_]*이자료는([가-힣·]{2,48})의보도자료를전재하여제공함을알려드립니다[\W_]*',
+                         "".join((notice or "").split()))
+    return match.group(1) if match else ""
+
+
+def policy_news_author(html, published):
+    """Read the credited organization on this dated article, not the site's publisher."""
+    for attrs, block in re.findall(r"<script\b([^>]*)>(.*?)</script>", html, re.I | re.S):
+        if "application/ld+json" not in attrs.lower():
+            continue
+        try:
+            obj = json.loads(block)
+        except ValueError:
+            continue
+        if not isinstance(obj, dict) or str(obj.get("datePublished", ""))[:10] != published:
+            continue
+        author = obj.get("author")
+        if not isinstance(author, dict) or author.get("@type") != "Organization":
+            continue
+        name = (author.get("name") or "").strip() if isinstance(author.get("name"), str) else ""
+        if re.fullmatch(r"[가-힣A-Z· ]{2,40}", name):
+            return name
+    return ""
+
+
+def credit_publisher(doc):
+    name = press_publisher(doc.get("page_text") or doc.get("full_text")) if doc.get("doc_type") == "press_release" else ""
+    return {**doc, "ministry": name} if name else doc
+
+
 def _hwpx_body(data: bytes) -> str:
     """Read paragraph runs in section order, without extracting files or embedded images."""
     if len(data) > 6_000_000 or not data.startswith(b"PK"):
@@ -107,27 +139,95 @@ def _read_sections(data):
         return "\n\n".join(lines)
 
 
-def _press_attachment(soup, page_url):
-    # Never combine a main release with separate appendices or follow third-party links.
-    paths = {a["href"] for a in soup.select("a[href]")
-             if a.get_text(strip=True).lower().endswith(".hwpx")
-             and re.fullmatch(r"/common/download\.do\?fileId=\d+&tblKey=GMN", a["href"])}
-    if len(paths) != 1:
-        return "", ""
-    url = "https://www.korea.kr" + paths.pop()
+def same_subject(title, body):
+    """Reject unrelated files even when they really were attached to the official page."""
+    def compact(text):
+        return re.sub("[^가-힣a-z0-9]", "", text.lower())
+    name = _headline_key(title)
+    intro = compact(body[:2500])
+    if len(name) < 4:
+        return len(name) >= 2 and name in intro
+    # Allow a paraphrased headline while requiring distinctive shared terms.
+    grams = {name[i:i+4] for i in range(len(name)-3)} - {"정책브리", "대한민국", "자료배포", "보도시점", "개최한다"}
+    return any(g in intro for g in grams)
+
+
+def legacy_date_match(old, new):
+    """Recognize only the former first-digit-of-day parsing error."""
+    try:
+        date = datetime.strptime(new, "%Y-%m-%d")
+    except (ValueError, TypeError):
+        return False
+    return date.day >= 10 and old == new[:8] + "0" + new[8]
+
+
+def _headline_key(text):
+    return re.sub("[^가-힣a-z0-9]", "", re.sub(
+        "보도자료|보도참고자료|보도참고|보도설명자료|보도설명|보도해명|동정자료|브리핑", "", text.lower()))
+
+
+def press_files(soup, title=None):
+    """Return only the main release, in order of format preference. Never combine files."""
+    by_type = {ext: {} for ext in (".hwpx", ".hwp", ".pdf")}
+    for a in soup.select("a[href]"):
+        path = a["href"]
+        if not re.fullmatch(r"/common/download\.do\?fileId=\d+&tblKey=GMN", path):
+            continue
+        name = "".join(a.get_text(strip=True).lower().split())
+        ext = Path(name).suffix
+        if ext not in by_type or re.search(r"별첨|붙임|참고자료집|설명자료집|첨부(?:[0-9]|자료|\])|축사\.|발표자료|인포그래픽|카드뉴스|사진자료|모두발언|행사사진", name):
+            continue
+        by_type[ext][path] = name
+    marked = {path for files in by_type.values() for path, name in files.items()
+              if re.search(r"보도자료|보도참고|보도설명|보도해명", name)}
+    # Some pages bundle other ministries' releases or meeting agendas. Use a unique
+    # headline match within a format, never the first attachment by position.
+    if title and any(len(v) > 1 for v in by_type.values()):
+        key = _headline_key(title)
+        anchors = {key[i:i+9] for i in range(len(key)-8)}
+        matches = {path for files in by_type.values() for path, name in files.items()
+                   if any(anchor in _headline_key(name) for anchor in anchors)}
+        if matches:
+            marked = matches
+    choices = []
+    for ext, files in by_type.items():
+        paths = set(files).intersection(marked) if marked else set(files)
+        if len(paths) > 1:
+            continue
+        if paths:
+            choices.append(("https://www.korea.kr" + paths.pop(), ext))
+    return choices
+
+
+def _read_attachment(url, page_url, ext):
     with requests.get(url, headers={**HEADERS, "Referer": page_url, "Accept-Encoding": "identity"}, timeout=15,
                       stream=True, allow_redirects=False) as response:
         if response.status_code != 200 or response.headers.get("Content-Encoding", "identity") != "identity":
-            return "", ""
+            return ""
         buf = bytearray()
         for chunk in response.iter_content(65536):
             buf.extend(chunk)
             if len(buf) > 6_000_000:
-                return "", ""
-        return _hwpx_body(buf), url
+                return ""
+        if ext == ".hwpx":
+            return _hwpx_body(buf)
+        from press_formats import extract_attachment
+        return extract_attachment(bytes(buf), ext)
 
 
-def fetch_koreakr_article(url: str, default_type: str) -> Optional[Dict[str, Any]]:
+def _press_attachment(soup, page_url, title=None):
+    for url, ext in press_files(soup, title):
+        try:
+            body = _read_attachment(url, page_url, ext)
+        except requests.RequestException:
+            continue
+        if (len(body) >= 100 and not _REPRINT.fullmatch("".join(body.split()))
+                and (title is None or same_subject(title, body))):
+            return body, url
+    return "", ""
+
+
+def fetch_koreakr_article(url: str, default_type: str, *, keep_notice=False) -> Optional[Dict[str, Any]]:
     """Fetch a single press release or policy news detail page from korea.kr."""
     if default_type == "press_release" and not re.fullmatch(
             r"https://www\.korea\.kr/briefing/pressReleaseView\.do\?newsId=\d+", url):
@@ -180,12 +280,23 @@ def fetch_koreakr_article(url: str, default_type: str) -> Optional[Dict[str, Any
                         ministry = dept
                         break
             source = {}
+            if default_type == "policy_news":
+                ministry = policy_news_author(r.text, dt) or ministry
             if default_type == "press_release" and _REPRINT.fullmatch("".join(body_text.split())):
                 page_text = body_text
-                body_text, attachment_url = _press_attachment(soup, url)
+                body_text, attachment_url = _press_attachment(soup, url, title)
+                ministry = press_publisher(page_text) or ministry
                 if len(body_text) < 100:
-                    return None  # Do not overwrite an existing full document with a reprint notice.
-                source = {"attachment_url": attachment_url, "page_text": page_text}
+                    if not keep_notice:
+                        return None
+                    body_text = page_text
+                else:
+                    source = {"attachment_url": attachment_url, "page_text": page_text}
+                    # Only an archived notice with the known truncation can use this cross-check.
+                    published = re.search(r'"datePublished"\s*:\s*"(\d{4}-\d\d-\d\d)T', r.text)
+                    if published and published[1] == dt and any(
+                            normalize_date(n.get_text(strip=True)) == dt for n in soup.select(".variety .info span")):
+                        source["verified_publication_date"] = dt
             paras = [p.strip() for p in body_text.split("\n\n") if len(p.strip()) >= 8]
             return {
                 "doc_id": f"koreakr_{default_type}_{news_id}",
@@ -195,7 +306,7 @@ def fetch_koreakr_article(url: str, default_type: str) -> Optional[Dict[str, Any
                 "title": title,
                 "published_date": dt,
                 "url": f"https://www.korea.kr/{'briefing/pressReleaseView.do' if default_type == 'press_release' else 'news/policyNewsView.do'}?newsId={news_id}",
-                "summary": "\n".join(paras[:4])[:800],
+                "summary": press_summary(paras) if source else "\n".join(paras[:4])[:800],
                 "full_text": body_text if source else "\n\n".join(paras[:15]),
                 **source,
             }
@@ -214,12 +325,63 @@ def recover_press_release(item: Dict[str, Any]) -> Optional[Dict[str, Any]]:
     fresh = fetch_koreakr_article(url, "press_release")
     if not fresh or not fresh.get("attachment_url"):
         return None
-    if any(item.get(key) != fresh[key] for key in ("url", "doc_id", "news_id", "published_date")):
+    if any(item.get(key) != fresh[key] for key in ("url", "doc_id", "news_id")):
         return None
     if "".join((item.get("title") or "").split()) != "".join(fresh["title"].split()):
         return None
-    return {**item, "page_text": item["full_text"], "full_text": fresh["full_text"],
-            "summary": fresh["summary"], "attachment_url": fresh["attachment_url"]}
+    # The release must come from the same credited publisher as the archived notice.
+    if press_publisher(item["full_text"]) != press_publisher(fresh["page_text"]):
+        return None
+    if item.get("published_date") != fresh["published_date"]:
+        if (fresh.get("verified_publication_date") != fresh["published_date"]
+                or not legacy_date_match(item.get("published_date"), fresh["published_date"])):
+            return None
+        item = {**item, "original_published_date": item["published_date"], "published_date": fresh["published_date"],
+                "verified_publication_date": fresh["published_date"]}
+    return credit_publisher({**item, "page_text": item["full_text"], "full_text": fresh["full_text"],
+                             "summary": fresh["summary"], "attachment_url": fresh["attachment_url"]})
+
+
+def press_summary(paras):
+    # Contact sheets and release embargoes are not a summary of the measure.
+    lines = [p for p in paras if len(p) >= 32 and not re.search(
+        r"보도시점|배포시점|담당자|담당부서|전화번호|[\w.-]+@|0\d{1,2}[-) ]\s*\d{3,4}[- ]\d{4}", p)]
+    return "\n".join(lines[:3])[:800]
+
+
+def retry_batch(items, day, limit):
+    """Rotate through notice-only records without retrying the same failed prefix every day."""
+    pending = sorted([r for r in items if r.get("doc_type") == "press_release"
+                      and press_publisher(r.get("full_text"))], key=lambda r: r["news_id"])
+    if not pending or limit <= 0:
+        return []
+    start = (datetime.fromisoformat(day).toordinal() * limit) % len(pending)
+    return (pending[start:] + pending[:start])[:limit]
+
+
+def merge_press_results(existing, fresh):
+    """Only replace an archived notice with its own verified body, never a shorter fallback."""
+    current = {item["doc_id"]: credit_publisher(item) for item in existing}
+    for row in fresh:
+        if not row:
+            continue
+        row = credit_publisher(row)
+        old = current.get(row["doc_id"])
+        if old and old.get("doc_type") == "press_release":
+            if not press_publisher(old.get("full_text")):
+                continue
+            if old["published_date"] != row["published_date"] and not (
+                    legacy_date_match(old["published_date"], row["published_date"])
+                    and row.get("original_published_date") == old["published_date"]
+                    and row.get("verified_publication_date") == row["published_date"]):
+                continue
+            if (not row.get("attachment_url") or row.get("page_text") != old["full_text"]
+                    or not row.get("full_text") or press_publisher(row["full_text"])
+                    or not same_subject(row["title"], row["full_text"])
+                    or any(old.get(k) != row.get(k) for k in ("news_id", "url", "title"))):
+                continue
+        current[row["doc_id"]] = row
+    return sorted(current.values(), key=lambda r: (r["published_date"], r["doc_id"]), reverse=True)
 
 
 def collect_ministry_followup_docs() -> int:
@@ -299,15 +461,23 @@ def collect_ministry_followup_docs() -> int:
         except Exception:
             pass
 
-    print(f"  Found {len(candidate_urls)} unique candidate ministry documents on korea.kr. Fetching details...")
-    if os.environ.get("LEEGPT_INCREMENTAL"):
-        known = RAW_DIR / "ministry_followup_docs.json"
-        if known.exists():
-            urls = {d["url"] for d in json.loads(known.read_text(encoding="utf-8"))}
-            candidate_urls = {k: v for k, v in candidate_urls.items() if v[0] not in urls}
+    known = RAW_DIR / "ministry_followup_docs.json"
+    existing = json.loads(known.read_text(encoding="utf-8")) if known.exists() else []
+    urls = {d["url"] for d in existing}
+    incremental = bool(os.environ.get("LEEGPT_INCREMENTAL"))
+    from ministry_discovery import discover_candidates
+    candidate_urls.update(discover_candidates(session, ROOT / "public/data/tracker.json", urls,
+                                               today_kst(), limit=6 if incremental else 12))
+    # A notice needs identity checks on retry. An existing attachment needs no repeat download.
+    candidate_urls = {k: v for k, v in candidate_urls.items()
+                      if v[0] not in urls or (not incremental and v[1] != "press_release")}
+    retries = retry_batch(existing, today_kst(), 10 if incremental else 40)
+    print(f"  Fetching {len(candidate_urls)} ministry documents and retrying {len(retries)} notices")
     docs_out = []
-    with ThreadPoolExecutor(max_workers=12) as ex:
-        futures = [ex.submit(fetch_koreakr_article, url, dtype) for url, dtype in candidate_urls.values()]
+    with ThreadPoolExecutor(max_workers=4) as ex:
+        futures = [ex.submit(fetch_koreakr_article, url, dtype, keep_notice=True)
+                   for url, dtype in candidate_urls.values()]
+        futures += [ex.submit(recover_press_release, row) for row in retries]
         for fut in as_completed(futures):
             res = fut.result()
             if res:
@@ -350,7 +520,10 @@ def collect_ministry_followup_docs() -> int:
     except Exception as e:
         print("  Warning fetching /actually:", e)
 
-    docs_out.sort(key=lambda x: x["published_date"], reverse=True)
+    original = {row["doc_id"]: row for row in existing}
+    downloaded = {row["doc_id"] for row in docs_out}
+    docs_out = [row for row in merge_press_results(existing, docs_out)
+                if row["doc_id"] in downloaded or row != original.get(row["doc_id"])]
     safe_write_raw("ministry_followup_docs.json", docs_out, key="doc_id", sort_key="published_date", source_label="관계 부처 후속 자료")
     print(f"  Saved {len(docs_out)} verified ministry follow-up documents")
     return len(docs_out)
@@ -377,18 +550,29 @@ def recover_press_releases(items, *, limit=10, after_id=0, urls=None):
 def _main():
     import argparse
 
-    parser = argparse.ArgumentParser(description="Collect new policy documents or preview recovered HWPX texts.")
-    parser.add_argument("--recover-press", action="store_true", help="Read-only HWPX retry; prints JSON, no raw writes")
+    parser = argparse.ArgumentParser(description="Collect ministry releases or recover HWPX, HWP and PDF attachments.",
+                                     epilog="본 제품은 한글과컴퓨터의 한글 문서 파일(.hwp) 공개 문서를 참고하여 개발하였습니다.")
+    parser.add_argument("--recover-press", action="store_true", help="Preview attachment recovery. Use --apply-recovered to save verified documents.")
     parser.add_argument("--urls", type=Path, help="Optional UTF-8 file containing one official article URL per line")
     parser.add_argument("--after-id", type=int, default=0, help="Resume after the last_attempted_id")
     parser.add_argument("--limit", type=int, default=10, help="Maximum retry batch size (1..100)")
+    parser.add_argument("--apply-recovered", action="store_true", help="Save reviewed-source attachments for --recover-press")
     args = parser.parse_args()
     if args.recover_press:
         old = json.loads((RAW_DIR / "ministry_followup_docs.json").read_text(encoding="utf-8"))
         urls = args.urls.read_text(encoding="utf-8-sig").splitlines() if args.urls else None
-        print(json.dumps(recover_press_releases(old, urls=urls, limit=args.limit, after_id=args.after_id),
-                         ensure_ascii=False))
-    elif args.urls is not None or args.after_id or args.limit != 10:
+        result = recover_press_releases(old, urls=urls, limit=args.limit, after_id=args.after_id)
+        if args.apply_recovered:
+            fresh = result.pop("documents")
+            merged = merge_press_results(old, fresh)
+            before = {d["doc_id"]: d for d in old}
+            changes = [r for r in merged if r != before.get(r["doc_id"])]
+            if changes:
+                safe_write_raw("ministry_followup_docs.json", changes, key="doc_id",
+                               sort_key="published_date", source_label="관계 부처 후속 자료 원문 복구")
+            result.update(recovered=len(fresh), changed=len(changes))
+        print(json.dumps(result, ensure_ascii=False))
+    elif args.apply_recovered or args.urls is not None or args.after_id or args.limit != 10:
         parser.error("--urls, --after-id and --limit require --recover-press")
     else:
         collect_ministry_followup_docs()

@@ -183,8 +183,19 @@ export interface TrackedPolicy {
   last_verified_date: string;
 }
 
+interface CoverageCounts {
+  collected: number;
+  usable: number;
+  skipped: number;
+}
+
 export interface TrackerDataset {
-  coverage: { from: string; to: string; description: string };
+  coverage: CoverageCounts & {
+    from: string;
+    to: string;
+    description: string;
+    by_ministry?: (CoverageCounts & { ministry: string; last_usable_published: string })[];
+  };
   exclusion_reasons?: { reason: string; count: number }[];
   updated_at: string;
   methodology_note: string;

@@ -69,6 +69,45 @@ function Source({ url, label = '원문 보기' }: { url?: string; label?: string
   </a> : null;
 }
 
+function MinistryCoverage({ coverage }: { coverage: TrackerDataset['coverage'] }) {
+  if (!coverage.by_ministry?.length) return null;
+  return <details className="pt-coverage">
+    <summary>부처·기관별 본문 확보 현황</summary>
+    <p>수집한 후속 자료를 문서 주소별로 한 번씩 셌습니다. 최근 공개일은 본문을 확보한 문서 중 가장 최근의 공개일입니다.</p>
+    <p>미확보 건수가 많은 순입니다. 기관이 명확하지 않은 자료는 미분류로 모았습니다.</p>
+    <div className="pt-coverage-scroll" role="region" aria-label="부처·기관별 문서 수" tabIndex={0}>
+      <table aria-label="부처·기관별 본문 확보 현황">
+        <thead><tr>
+          <th scope="col">기관명</th>
+          <th scope="col">수집</th>
+          <th scope="col">확보</th>
+          <th scope="col">미확보</th>
+          <th scope="col">최근 공개일</th>
+        </tr></thead>
+        <tbody>{coverage.by_ministry.map(row => (
+          <tr key={row.ministry} data-coverage-ministry={row.ministry}>
+            <th scope="row">{row.ministry}</th>
+            <td>{row.collected.toLocaleString('ko-KR')}</td>
+            <td>{row.usable.toLocaleString('ko-KR')}</td>
+            <td>{row.skipped.toLocaleString('ko-KR')}</td>
+            <td>{row.last_usable_published
+              ? <time dateTime={row.last_usable_published}>{date(row.last_usable_published)}</time>
+              : '미확인'}</td>
+          </tr>
+        ))}</tbody>
+        <tfoot><tr>
+          <th scope="row">합계</th>
+          <td>{coverage.collected.toLocaleString('ko-KR')}</td>
+          <td>{coverage.usable.toLocaleString('ko-KR')}</td>
+          <td>{coverage.skipped.toLocaleString('ko-KR')}</td>
+          <td>{date(coverage.to)}</td>
+        </tr></tfoot>
+      </table>
+    </div>
+    <p>본 제품은 한글과컴퓨터의 한글 문서 파일(.hwp) 공개 문서를 참고하여 개발하였습니다.</p>
+  </details>;
+}
+
 function Directive({ row, open }: { row: TrackerDirective; open: (id: string) => void }) {
   return <>
     {row.directive_date && row.directive_date !== row.date && <p className="pt-muted">자료 게시일 · {date(row.date)}</p>}
@@ -179,7 +218,7 @@ function PolicyDetail({ policy: p, coverage, open, back, related, select }: {
             <Source url={d.speech_url} label="대통령 지시 근거" />
             <blockquote>{d.speech_excerpt}</blockquote>
             <Source url={d.url} label="후속 조치 근거" />
-            {d.evidence_context && <blockquote>{d.evidence_context}</blockquote>}
+            {d.evidence_context && d.evidence_context !== d.evidence && <blockquote>{d.evidence_context}</blockquote>}
             <blockquote>{d.evidence}</blockquote>
             {d.corroboration_excerpt && <>
               <Source url={d.corroboration_url} label="지시일 확인 자료" />
@@ -292,7 +331,7 @@ export function TrackerView({ trackerData, selectedPolicyId, onSelectPolicyId, o
 
   return <div className="tracker-report" ref={root}>
     <h1>정책 이행 추적</h1>
-    <p className="pt-muted">후속 자료 본문 조회 기간 · {date(coverage.from)} ~ {date(coverage.to)}</p>
+    <p className="pt-muted">본문을 확보한 후속 자료의 공개 기간 · {date(coverage.from)} ~ {date(coverage.to)}</p>
     <p className="pt-muted pt-definition">{coverage.description}</p>
     <nav className="pt-counts" aria-label="집계별 근거 목록">
       {metric('paragraphs')}{metric('confirmed')}
@@ -305,6 +344,7 @@ export function TrackerView({ trackerData, selectedPolicyId, onSelectPolicyId, o
     <div className="pt-modes">
       {metric('unverified')}{metric('reviewed')}{metric('candidate')}{!!groups.archived.length && metric('archived')}
     </div>
+    <MinistryCoverage coverage={coverage} />
     <details>
       <summary>집계 기준과 조회 범위</summary>
       <p>지시로 표시된 문단 {count(summary.raw_directive_paragraphs)} 중 {count(summary.excluded_directive_paragraphs)}을 제외하고

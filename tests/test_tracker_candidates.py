@@ -83,3 +83,8 @@ def test_no_promotional_or_empty_reprint_articles():
         article("통학버스 노선 아이디어 공모전", "통학버스 노선 아이디어를 모집한다."),
         article("통학버스 노선 확대", "이 자료는 교육부의 보도자료를 전재하여 제공함을 알려드립니다."),
     ])
+
+
+def test_personal_information_forum_does_not_evidence_enforcement():
+    order = task("개인정보 보호 제재 실효성 강화 대책 수립", ["개인정보"])
+    assert not related(order, [article("개인정보 미래포럼", "개인정보 보호 제도 운영 방안을 논의했다.")])

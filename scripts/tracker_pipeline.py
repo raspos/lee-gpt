@@ -7,7 +7,7 @@ import re
 import subprocess
 
 from tracker_directives import build_directive_tasks
-from tracker_followups import match_followups, usable_body
+from tracker_followups import _date, match_followups, usable_body
 from tracker_review import apply_reviews
 from tracker_actions import action_index, independent_events
 
@@ -180,6 +180,48 @@ def enrich(task, raw, followups, as_of, briefings, reviewed_actions=None):
     )
 
 
+def followup_coverage(followups, as_of):
+    """Count source documents by URL, independently of the tasks they might match."""
+    collected = {}
+    for doc in followups:
+        url = (doc.get("url") or "").strip()
+        published = _date(doc.get("published_date"))
+        if not url or not published or published > as_of:
+            continue
+        ministry = (doc.get("ministry") or "").strip()
+        if ministry == "정부 합동·관계부처":
+            ministry = ""  # Collector fallback, not an identified joint release.
+        # A later reprint notice must not displace a recovered body for the same URL.
+        record = (bool(usable_body(doc.get("full_text"))), published, ministry)
+        if url not in collected or record > collected[url]:
+            collected[url] = record
+
+    groups = {}
+    available = []
+    for has_body, published, ministry in collected.values():
+        name = ministry or "기관 미분류"
+        group = groups.setdefault(name, {"ministry": name, "collected": 0, "usable": 0,
+                                         "skipped": 0, "last_usable_published": ""})
+        group["collected"] += 1
+        if has_body:
+            available.append(published)
+            group["usable"] += 1
+            group["last_usable_published"] = max(published, group["last_usable_published"])
+        else:
+            group["skipped"] += 1
+
+    skipped = len(collected) - len(available)
+    description = (f"수집 문서 {len(collected):,}건 중 {len(available):,}건의 본문을 확보했습니다. "
+                   f"본문이 없거나 전재 안내만 있는 {skipped:,}건은 대조에서 제외했습니다.")
+    return {
+        "from": min(available, default=""), "to": max(available, default=""),
+        "collected": len(collected), "usable": len(available), "skipped": skipped,
+        "description": description,
+        "by_ministry": sorted(groups.values(), key=lambda r: (r["ministry"] == "기관 미분류",
+                                                            -r["skipped"], -r["collected"], r["ministry"])),
+    }
+
+
 def make_tracker(docs, paragraphs, followups, as_of, attribution, briefings=None):
     eligible = set(attribution["accepted"])
     rejected = attribution["rejected"]
@@ -226,18 +268,10 @@ def make_tracker(docs, paragraphs, followups, as_of, attribution, briefings=None
         "by_category": summaries("category", (t["policy_major"] for t in verified)),
         "by_ministry": summaries("ministry", (m for t in verified for m in t["ministries"])),
     }
-    collected = {d["url"]: d for d in followups if d.get("url") and d.get("published_date")
-                 and d["published_date"] <= as_of}
-    available = sorted(d["published_date"] for d in collected.values() if usable_body(d.get("full_text")))
-    skipped = len(collected) - len(available)
-    description = (f"수집한 문서 {len(collected):,}건 중 본문이 있는 {len(available):,}건을 대조했습니다. "
-                   f"본문이 없거나 전재 안내만 있는 {skipped:,}건은 제외했습니다.")
     return {
         "updated_at": as_of, "summary": summary,
         "exclusion_reasons": [{"reason": k, "count": v} for k, v in sorted(reasons.items())],
-        "coverage": {"from": available[0] if available else "", "to": available[-1] if available else "",
-                     "collected": len(collected), "usable": len(available), "skipped": skipped,
-                     "description": description},
+        "coverage": followup_coverage(followups, as_of),
         "methodology_note": "검토 결과는 판정 당시의 발언, 화자와 출처가 일치할 때만 적용합니다. "
                             "대통령 발언에서 요청한 행동과 대상이 확인되는 경우를 과제로 묶습니다. "
                             "같은 날 복수 출처는 반복 지시로 세지 않습니다. 한 문단에 다른 요청이 있으면 과제를 나눕니다. "

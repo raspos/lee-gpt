@@ -156,11 +156,17 @@ _GENERIC = set("정부 대통령 국무회의 국가 국민 지원 정책 방안
                " 종합대책 수립 점검 대응 개선 지역 활성화 지시 당부 요청 관계부처 제도 운영 확인 지원방안".split())
 
 
+@lru_cache(maxsize=128)
+def _response_sentences(body):
+    # A long joint press release is compared with hundreds of tasks in the same run.
+    return tuple(s for s in _SPLIT.split(body) if _CAUSE.search(s))
+
+
 def _explicit_link(doc, originals):
     """New articles must identify one directive by date, attributed quotation and causal language."""
     found = {}
-    for sentence in _SPLIT.split(doc["full_text"]):
-        if not _CAUSE.search(sentence) or re.search(r"아니|부인|사실과\s*다|무관|정정", sentence):
+    for sentence in _response_sentences(doc["full_text"]):
+        if re.search(r"아니|부인|사실과\s*다|무관|정정", sentence):
             continue
         dates = _DAY.findall(sentence)
         if len(dates) != 1:
@@ -324,6 +330,10 @@ def _matches(docs, task, paragraphs, as_of, limit):
         ministry = "".join((doc.get("ministry") or "").split())
         title_terms = {t for t in terms if t != ministry and t in titles[i]}
         body_terms = {t for t in terms if t != ministry and t in bodies[i]}
+        # A privacy conference or data portability rule cannot establish a sanctions proposal.
+        if (not link and "제재" in (task.get("title") or "")
+                and not re.search("제재|과징금|과태료|처벌|처분|벌칙|벌금|형량", titles[i] + bodies[i])):
+            continue
         if not link and not _related_match(title_terms, body_terms, task.get("title"), terms):
             continue
         if not _official(url):
