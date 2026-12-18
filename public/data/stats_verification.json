@@ -830,6 +830,19 @@
       "observation_status": "upstream_response_only",
       "matched_presidential_statements": [
         {
+          "doc_id": "DOC-20261218-4082",
+          "paragraph_id": "DOC-20261218-4082-P02",
+          "speech_date": "2026-12-18",
+          "title": "李대통령 \"한-페루 FTA 성과 바탕 교역확대…방산 지속협력\"",
+          "event_name": "李대통령 \"한-페루 FTA 성과 바탕 교역확대…방산 지속협력\"",
+          "statement_text": "페루를 공식 방문한 이재명 대통령은 17일(현지시간) 게이코 후지모리 페루 대통령과 정상회담을 갖고 \"15년 간의 한-페루 자유무역협정(FTA) 성과를 바탕으로 무역과 산업, 인프라, 핵심광물 등 경제협력을 한층 발전시키기로 했다\"고 밝혔다.",
+          "extracted_numbers": [
+            "15년"
+          ],
+          "url": "https://www.yna.co.kr/view/AKR20261218004000001",
+          "source_org": "연합뉴스 (대통령 발언 보도)"
+        },
+        {
           "doc_id": "DOC-20261218-4075",
           "paragraph_id": "DOC-20261218-4075-P04",
           "speech_date": "2026-12-18",
@@ -842,6 +855,19 @@
           ],
           "url": "https://www.yna.co.kr/view/AKR20261218002500001",
           "source_org": "연합뉴스 (대통령 발언 보도)"
+        },
+        {
+          "doc_id": "DOC-20261218-4087",
+          "paragraph_id": "DOC-20261218-4087-P06",
+          "speech_date": "2026-12-18",
+          "title": "12/17(목) 한-페루 공동언론발표문",
+          "event_name": "한-페루 공동언론발표문",
+          "statement_text": "두 번째, 15년간의 한-페루 FTA 성과를 바탕으로, 무역과 산업, 인프라, 핵심광물 등 경제협력을 한층 더 발전시켜 나가기로 하였습니다. 오늘 체결된「무역촉진 MOU」를 계기로 고위급 대화채널을 재가동하여 양국 간 교역과 투자를 한층 더 확대해 나가기로 하였습니다.",
+          "extracted_numbers": [
+            "15년"
+          ],
+          "url": "https://www.president.go.kr/speeches/g9JWrSI9",
+          "source_org": "대통령실 홈페이지 (연설문)"
         },
         {
           "doc_id": "DOC-20261217-4074",
@@ -882,32 +908,6 @@
           ],
           "url": "https://x.com/Jaemyung_Lee/status/2131224828229394526",
           "source_org": "대통령 공식 X (@Jaemyung_Lee)"
-        },
-        {
-          "doc_id": "DOC-20261210-3055",
-          "paragraph_id": "DOC-20261210-3055-P03",
-          "speech_date": "2026-12-10",
-          "title": "李대통령 \"지역별 강점살려 성장동력…미래대응기금으로 뒷받침\"(종합)",
-          "event_name": "李대통령 \"지역별 강점살려 성장동력…미래대응기금으로 뒷받침\"(종합)",
-          "statement_text": "이 대통령은 이날 충북 청주오스코에서 열린 '2026 지방시대 엑스포 개막식'에 참석, 기념사를 통해 \"지난달 대한민국은 사상 처음으로 수출 1조 달러 시대를 열었다. 이 성과에 안주하지 않고 대한민국의 성장 기반을 전국으로 넓힐 것\"이라며 이같이 말했다.",
-          "extracted_numbers": [
-            "1조 달러"
-          ],
-          "url": "https://www.yna.co.kr/view/AKR20261210112351001",
-          "source_org": "연합뉴스 (대통령 발언 보도)"
-        },
-        {
-          "doc_id": "DOC-20261210-3057",
-          "paragraph_id": "DOC-20261210-3057-P08",
-          "speech_date": "2026-12-10",
-          "title": "12/10(목) 2026 대한민국 지방시대 엑스포 개막식",
-          "event_name": "2026 대한민국 지방시대 엑스포 개막식",
-          "statement_text": "국민 누구나 사는 곳과 관계없이 성장의 기회와 결실을 함께 누리는 나라로 나아가야 합니다. 그럴 때야 비로소 우리 모두에게 미래와 희망이 있습니다. 지난달 대한민국은 사상 처음으로 수출 1조 달러 시대를 열었습니다.",
-          "extracted_numbers": [
-            "1조 달러"
-          ],
-          "url": "https://www.president.go.kr/speeches/dqdGmJE3",
-          "source_org": "대통령실 홈페이지 (연설문)"
         }
       ]
     },
