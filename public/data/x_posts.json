@@ -1,6 +1,6 @@
 {
-  "added": 4,
-  "checked_at": "2026-12-18T13:36:09+09:00",
+  "added": 2,
+  "checked_at": "2026-12-19T02:38:33+09:00",
   "handle": "Jaemyung_Lee",
   "indexes": {
     "www.jaemayhem.com": 201,
@@ -9,6 +9,46 @@
   },
   "pending": 0,
   "posts": [
+    {
+      "content_kind": "text",
+      "edit_ids": [
+        "2133939606697689323"
+      ],
+      "id": "2133939606697689323",
+      "kind": "quote",
+      "metrics": {
+        "bookmarks": 22,
+        "likes": 1541,
+        "quotes": 17,
+        "replies": 224,
+        "reposts": 387,
+        "views": 35072
+      },
+      "metrics_at": "2026-12-19T02:38:32+09:00",
+      "text": "정책 신뢰를 위해 반드시 실행할 수 있는 것만 발표하도록 지시했습니다.",
+      "url": "https://x.com/Jaemyung_Lee/status/2133939606697689323",
+      "verification": "crosschecked_with_embed"
+    },
+    {
+      "content_kind": "text",
+      "edit_ids": [
+        "2133841991784075523"
+      ],
+      "id": "2133841991784075523",
+      "kind": "quote",
+      "metrics": {
+        "bookmarks": 464,
+        "likes": 6216,
+        "quotes": 296,
+        "replies": 705,
+        "reposts": 1055,
+        "views": 454714
+      },
+      "metrics_at": "2026-12-19T02:38:33+09:00",
+      "text": "세계의 여행자 여러분, \n스페인 관광객이 쓴 이 글을 한번 보십시오.\n\n깨끗하고 안전하며 친절하고, 맛있으며 볼거리 많은 한국은 나라 전체가 거대한 최신 호텔처럼 느껴지는 것을 매우 잘 표현했습니다.\n\n삶의 의미를 찾고 여유를 최고로 즐기시려면 한국을 체험하러 오십시오. \n\n다만 여행이 끝난후 일부 여행자들이 겪는, 한국이 그리워 잠 못드는 병에 시달리는 것은 책임지지 못합니다.",
+      "url": "https://x.com/Jaemyung_Lee/status/2133841991784075523",
+      "verification": "crosschecked_with_embed"
+    },
     {
       "content_kind": "text",
       "edit_ids": [

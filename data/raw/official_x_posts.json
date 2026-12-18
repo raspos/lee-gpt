@@ -1,5 +1,82 @@
 [
   {
+    "source_id": "x_post_2133939606697689323",
+    "post_id": "2133939606697689323",
+    "source_org": "대통령 공식 X (@Jaemyung_Lee)",
+    "source_type": "official_x",
+    "kind": "quote",
+    "title": "정책 신뢰를 위해 반드시 실행할 수 있는 것만 발표하도록 지시했습니다.",
+    "speech_date": "2026-12-18",
+    "published_date": "2026-12-18",
+    "url": "https://x.com/Jaemyung_Lee/status/2133939606697689323",
+    "speaker": "이재명 대통령",
+    "paragraphs": [
+      "정책 신뢰를 위해 반드시 실행할 수 있는 것만 발표하도록 지시했습니다."
+    ],
+    "full_text": "정책 신뢰를 위해 반드시 실행할 수 있는 것만 발표하도록 지시했습니다.",
+    "collection_method": "public_x_crosscheck",
+    "discovery_url": "https://www.nitter.cf/Jaemyung_Lee/status/2133939606697689323",
+    "text_verification": "crosschecked_with_embed",
+    "content_kind": "text",
+    "raw_post_text": "정책 신뢰를 위해 반드시 실행할 수 있는 것만 발표하도록 지시했습니다.",
+    "edit_ids": [
+      "2133939606697689323"
+    ],
+    "verification_urls": [
+      "https://api.fxtwitter.com/Jaemyung_Lee/status/2133939606697689323",
+      "https://api.vxtwitter.com/Jaemyung_Lee/status/2133939606697689323"
+    ],
+    "metrics": {
+      "views": 35072,
+      "likes": 1541,
+      "reposts": 387,
+      "replies": 224,
+      "quotes": 17,
+      "bookmarks": 22
+    },
+    "metrics_at": "2026-12-19T02:38:32+09:00"
+  },
+  {
+    "source_id": "x_post_2133841991784075523",
+    "post_id": "2133841991784075523",
+    "source_org": "대통령 공식 X (@Jaemyung_Lee)",
+    "source_type": "official_x",
+    "kind": "quote",
+    "title": "세계의 여행자 여러분, ",
+    "speech_date": "2026-12-18",
+    "published_date": "2026-12-18",
+    "url": "https://x.com/Jaemyung_Lee/status/2133841991784075523",
+    "speaker": "이재명 대통령",
+    "paragraphs": [
+      "세계의 여행자 여러분, \n스페인 관광객이 쓴 이 글을 한번 보십시오.",
+      "깨끗하고 안전하며 친절하고, 맛있으며 볼거리 많은 한국은 나라 전체가 거대한 최신 호텔처럼 느껴지는 것을 매우 잘 표현했습니다.",
+      "삶의 의미를 찾고 여유를 최고로 즐기시려면 한국을 체험하러 오십시오.",
+      "다만 여행이 끝난후 일부 여행자들이 겪는, 한국이 그리워 잠 못드는 병에 시달리는 것은 책임지지 못합니다."
+    ],
+    "full_text": "세계의 여행자 여러분, \n스페인 관광객이 쓴 이 글을 한번 보십시오.\n\n깨끗하고 안전하며 친절하고, 맛있으며 볼거리 많은 한국은 나라 전체가 거대한 최신 호텔처럼 느껴지는 것을 매우 잘 표현했습니다.\n\n삶의 의미를 찾고 여유를 최고로 즐기시려면 한국을 체험하러 오십시오. \n\n다만 여행이 끝난후 일부 여행자들이 겪는, 한국이 그리워 잠 못드는 병에 시달리는 것은 책임지지 못합니다.",
+    "collection_method": "public_x_crosscheck",
+    "discovery_url": "https://www.nitter.cf/Jaemyung_Lee/status/2133841991784075523",
+    "text_verification": "crosschecked_with_embed",
+    "content_kind": "text",
+    "raw_post_text": "세계의 여행자 여러분, \n스페인 관광객이 쓴 이 글을 한번 보십시오.\n\n깨끗하고 안전하며 친절하고, 맛있으며 볼거리 많은 한국은 나라 전체가 거대한 최신 호텔처럼 느껴지는 것을 매우 잘 표현했습니다.\n\n삶의 의미를 찾고 여유를 최고로 즐기시려면 한국을 체험하러 오십시오. \n\n다만 여행이 끝난후 일부 여행자들이 겪는, 한국이 그리워 잠 못드는 병에 시달리는 것은 책임지지 못합니다.",
+    "edit_ids": [
+      "2133841991784075523"
+    ],
+    "verification_urls": [
+      "https://api.fxtwitter.com/Jaemyung_Lee/status/2133841991784075523",
+      "https://api.vxtwitter.com/Jaemyung_Lee/status/2133841991784075523"
+    ],
+    "metrics": {
+      "views": 454714,
+      "likes": 6216,
+      "reposts": 1055,
+      "replies": 705,
+      "quotes": 296,
+      "bookmarks": 464
+    },
+    "metrics_at": "2026-12-19T02:38:33+09:00"
+  },
+  {
     "source_id": "x_post_2133771466282058042",
     "post_id": "2133771466282058042",
     "source_org": "대통령 공식 X (@Jaemyung_Lee)",
