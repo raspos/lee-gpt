@@ -1,11 +1,11 @@
 {
-  "started_at": "2026-12-21T13:29:36+09:00",
-  "completed_at": "2026-12-21T13:57:57+09:00",
+  "started_at": "2026-12-21T15:49:45+09:00",
+  "completed_at": "2026-12-21T16:19:16+09:00",
   "status": "partial",
-  "event": "schedule",
-  "schedule": "0 0,12 * * *",
-  "commit": "85181ac9d0dcad2c648b509d02ab67478d20255f",
-  "url": "https://github.com/raspos/lee-gpt/actions/runs/50728354772",
+  "event": "push",
+  "schedule": null,
+  "commit": "39d221ac6deaf72083fa7314eda2862ec552ef13",
+  "url": "https://github.com/raspos/lee-gpt/actions/runs/50745975316",
   "mode": "scheduled",
   "collectors": [
     {
