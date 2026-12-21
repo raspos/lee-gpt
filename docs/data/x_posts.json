@@ -1,11 +1,12 @@
 {
   "added": 0,
-  "checked_at": "2026-12-21T15:58:40+09:00",
+  "checked_at": "2026-12-21T17:37:00+09:00",
   "handle": "Jaemyung_Lee",
   "indexes": {
+    "Nitter": 40,
+    "Telegram": 0,
     "www.jaemayhem.com": 201,
-    "반론노트": 395,
-    "추가 공개 목록": 40
+    "반론노트": 395
   },
   "pending": 0,
   "posts": [
@@ -5946,9 +5947,11 @@
       "verification": "crosschecked_with_embed"
     }
   ],
-  "status": "partial",
+  "status": "ok",
+  "suspended_indexes": {
+    "www.instalker.org": "2026-12-21 공개 목록 HTTP 403",
+    "www.twstalker.com": "2026-12-21 robots.txt HTTP 403"
+  },
   "version": 1,
-  "warnings": [
-    "일부 수집 경로 오류 2건"
-  ]
+  "warnings": []
 }
