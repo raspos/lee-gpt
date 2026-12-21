@@ -18,6 +18,22 @@ BRIEFING_URL = "https://www.president.go.kr/briefings/GEnsQ1U9"
 HOUSING_BRIEFING = "https://www.president.go.kr/briefings/SexC8dhP"
 
 
+def test_followup_after_last_speech_advances_only_the_tracker(monkeypatch):
+    import build_analytics_and_tracker as build
+
+    monkeypatch.setattr(build, "REFERENCE_TODAY", "2026-12-20")
+    monkeypatch.setattr(build, "today_kst", lambda: "2026-12-22")
+    monkeypatch.setattr(build, "load_attribution", lambda root: {})
+    monkeypatch.setattr(build, "make_tracker", lambda docs, paras, rows, day, attribution: day)
+    rows = [{"url": NEWS + "156794702", "published_date": "2026-12-21"},
+            {"url": NEWS + "1", "published_date": "2026-12-25"},
+            {"url": NEWS + "2", "published_date": "2026-12-00"},
+            {"url": "", "published_date": "2026-12-22"}]
+    assert build.build_policy_tracker([], [], rows) == "2026-12-21"
+    assert build.build_policy_tracker([], [], rows[1:]) == "2026-12-20"
+    assert build.REFERENCE_TODAY == "2026-12-20"
+
+
 def read(path):
     return json.loads((ROOT / path).read_text(encoding="utf-8"))
 

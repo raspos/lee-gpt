@@ -50,12 +50,20 @@ def days_between(d1: str, d2: str) -> int:
 
 
 # Kept as public Python entry points for source-verification tests and maintenance.
-from tracker_followups import reviewed_link, find_matching_followups  # noqa: E402,F401
+from tracker_followups import _date as followup_date, reviewed_link, find_matching_followups  # noqa: E402,F401
 from tracker_pipeline import make_tracker, load_attribution  # noqa: E402
 
 
 def build_policy_tracker(docs, paras, followup_docs):
-    return make_tracker(docs, paras, followup_docs, REFERENCE_TODAY, load_attribution(ROOT))
+    # The last statement anchors signal windows, but ministries can publish later.
+    # Advance only the tracker, and only through dated, already released sources.
+    today = today_kst()
+    as_of = REFERENCE_TODAY
+    for doc in followup_docs:
+        published = followup_date(doc.get("published_date"))
+        if (doc.get("url") or "").strip() and as_of < published <= today:
+            as_of = published
+    return make_tracker(docs, paras, followup_docs, as_of, load_attribution(ROOT))
 
 
 def build_signal_analytics(docs: List[Dict[str, Any]], paras: List[Dict[str, Any]], taxonomy: Dict[str, Any]) -> Dict[str, Any]:
