@@ -117,7 +117,7 @@ def method_page(page, url, data):
         expect(tr).to_contain_text(row['latest'])
         if row['source'] == '대통령 공식 X':
             expect(tr).to_contain_text("공개 링크 대조")
-            expect(tr).to_contain_text("CSV 가져오기")
+            expect(tr).to_contain_text("트래커 공개 원장")
     latest = next(r['latest'] for r in s['raw_by_source'] if r['source'] == '대통령 공식 X')
     expect(main).to_contain_text(f'공식 X 원본의 최신 자료일은 {latest}')
     expect(main).to_contain_text('AI 심층 분석')

@@ -105,7 +105,7 @@ export const EventTransparency: React.FC<{ s: EventBasedSummary }> = ({ s }) => 
             <tbody>
               {s.raw_by_source.map((r) => {
                 const sources = r.source === '대통령 공식 X'
-                  ? [['공개 링크 대조', '대통령 공식 X (공개 링크·원문 확인)'], ['CSV 가져오기', r.source]]
+                  ? [['공개 링크 대조', '대통령 공식 X (공개 링크·원문 확인)'], ['트래커 공개 원장', r.source]]
                   : [['', r.source]];
                 return (
                   <tr key={r.source} className="align-top">
@@ -117,11 +117,12 @@ export const EventTransparency: React.FC<{ s: EventBasedSummary }> = ({ s }) => 
                         const log = s.collection_log[name];
                         const status = log?.status === 'ok' ? '수집 ' + log.fetched + '건'
                           : log?.status === 'unavailable' ? '수집 불가'
+                          : log?.status === 'unchanged' ? '대조 완료 · 신규 본문 없음'
                           : log?.status === 'empty' ? '가져온 자료 없음' : '수집 상태 확인 필요';
                         return <div key={name} className="break-words">
                           {label && <strong>{label} · </strong>}
                           {log ? collectionTime(log.last_run) + ' · ' + status : '기록 없음'}
-                          {!label && log?.note && <p className="text-xs text-neutral-600">{log.note}</p>}
+                          {(!label || name === '대통령 공식 X') && log?.note && <p className="text-xs text-neutral-600">{log.note}</p>}
                         </div>;
                       })}
                     </td>

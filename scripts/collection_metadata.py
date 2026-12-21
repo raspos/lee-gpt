@@ -31,6 +31,8 @@ def source_evidence(entry, run):
     status = entry.get("status")
     if status in ("unavailable", "error", "partial"):
         return status, n, None
+    if status == "unchanged" and n == 0:
+        return "unchanged", 0, 0
     if status == "empty" and n == 0:
         return "empty", 0, None
     if status != "ok" or n == 0 or timestamp(entry.get("last_success")) != attempt:
@@ -82,7 +84,7 @@ def collection_metadata(docs, raw_dir=RAW_DIR, now=None):
     if not valid(completed):
         completed = None
     rows = []
-    statuses = {"ok": "수집 기록 있음", "empty": "가져온 자료 없음 · 기존 자료 보존",
+    statuses = {"unchanged": "대조 완료 · 신규 본문 없음", "ok": "수집 기록 있음", "empty": "가져온 자료 없음 · 기존 자료 보존",
                 "unavailable": "수집 불가 · 기존 자료 보존", "partial": "부분 수집 · 기존 자료 보존",
                 "error": "수집 실패 · 기존 자료 보존"}
     checked_run = run if completed else {}

@@ -21,7 +21,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Tuple, Union
 
 import requests
 from bs4 import BeautifulSoup
@@ -102,7 +102,7 @@ def fetch_president_board_list(session: requests.Session, menu_cd: str, board_se
     return payload.get("list", [])
 
 
-def fetch_president_detail(url: str) -> Tuple[str, str, List[str]]:
+def fetch_president_detail(url: str, *, sns=False) -> Union[Tuple[str, str, List[str]], Tuple[str, str, List[str], bool]]:
     """Fetch full article text and registration date from a president.go.kr detail page."""
     for attempt in range(3):
         try:
@@ -117,14 +117,17 @@ def fetch_president_detail(url: str) -> Tuple[str, str, List[str]]:
             reg_date = normalize_date(date_el.get_text(" ", strip=True) if date_el else "")
             view_txt = soup.select_one(".view_txt")
             if not view_txt:
-                return title, reg_date, []
+                return (title, reg_date, [], False) if sns else (title, reg_date, [])
             # Extract paragraphs cleanly
             raw_text = clean_html_text(str(view_txt))
             paragraphs = [p.strip() for p in raw_text.split("\n\n") if len(p.strip()) >= 5]
+            if sns:
+                image_only = bool(view_txt.find("img")) and not raw_text.strip()
+                return title, reg_date, paragraphs, image_only
             return title, reg_date, paragraphs
         except Exception:
             time.sleep(0.5 * (attempt + 1))
-    return "", "", []
+    return ("", "", [], False) if sns else ("", "", [])
 
 
 def is_relevant_president_briefing(subject: str) -> bool:
@@ -246,6 +249,7 @@ def collect_president_go_kr() -> Dict[str, Any]:
     print(f"  Found {len(sns_list)} SNS items on president.go.kr")
     # Fetch details for recent posts (or use CONTENTS from list if complete, fetch detail when len >= 500 or SUBJECT present)
     sns_out = []
+    excluded = image_only = unverified = 0
     # Treat the SNS board separately. It does not supply X post IDs.
     # 증분 수집: 이미 저장된 게시물(bbs_cd)은 다시 받지 않는다
     stored_ids = set()
@@ -266,19 +270,27 @@ def collect_president_go_kr() -> Dict[str, Any]:
         for item in recent_sns:
             bbs_cd = item.get("BBS_CD")
             write_dt = normalize_date(item.get("WRITE_DT") or item.get("WRITE_DATE", ""))
+            if any(v in (item.get("SUBJECT") or "") for v in ("2부속실", "김혜경 여사")):
+                excluded += 1
+                continue
             url = f"https://www.president.go.kr/social-media/{bbs_cd}"
-            future_map[ex.submit(fetch_president_detail, url)] = (item, url, write_dt)
+            future_map[ex.submit(fetch_president_detail, url, sns=True)] = (item, url, write_dt)
 
         for fut in as_completed(future_map):
             item, url, write_dt = future_map[fut]
-            title, reg_date, paras = fut.result()
+            title, reg_date, paras, only_image = fut.result()
             final_date = write_dt or reg_date
             if not final_date or final_date < INAUGURATION_DATE or not paras:
+                if only_image:
+                    image_only += 1
+                else:
+                    unverified += 1
                 continue
             # Exclude 2부속실 (First Lady office) posts
             subj = title or item.get("SUBJECT") or ""
             full_t = "\n\n".join(paras)
             if "2부속실" in subj or "김혜경 여사" in subj:
+                excluded += 1
                 continue
             sns_out.append({
                 "source_id": f"pres_sns_{item.get('BBS_CD')}",
@@ -295,7 +307,14 @@ def collect_president_go_kr() -> Dict[str, Any]:
             })
 
     sns_out.sort(key=lambda x: x["speech_date"], reverse=True)
-    safe_write_raw("president_sns_board.json", sns_out, source_label="대통령실 공식 SNS 게시판")
+    label = "대통령실 공식 SNS 게시판"
+    if sns_out:
+        safe_write_raw("president_sns_board.json", sns_out, source_label=label)
+    if not sns_out or unverified:
+        status = "unavailable" if not sns_list else ("partial" if unverified else "unchanged")
+        record_run(label, fetched=len(sns_out), status=status,
+                   note=(f"목록 {len(sns_list)}건 · 상세 후보 {len(recent_sns)}건 · "
+                         f"이미지만 {image_only}건 · 대상 외 {excluded}건 · 원문 미확인 {unverified}건"))
     log["social_media"] = len(sns_out)
     print(f"  Saved {len(sns_out)} recent SNS posts from president.go.kr")
     return log
@@ -456,6 +475,8 @@ if __name__ == "__main__":
     t0 = time.time()
     p_log = collect_president_go_kr()
     k_cnt = collect_koreakr_speeches()
-    x_cnt = collect_x_posts()
+    # The normal X collector consumes the existing tracker response once.
+    # Private CSV import remains available locally only when requested explicitly.
+    x_cnt = collect_x_posts() if not os.environ.get("GITHUB_ACTIONS") and os.environ.get("LEEGPT_X_CSV_IMPORT") == "1" else 0
     elapsed = round(time.time() - t0, 1)
     print(f"\nDone in {elapsed}s: president.go.kr={p_log}, korea.kr_speeches={k_cnt}, official_x={x_cnt}")

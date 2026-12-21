@@ -16,6 +16,7 @@ from urllib.robotparser import RobotFileParser
 
 import requests
 from bs4 import BeautifulSoup
+from tracker_archive import TRACKER, SOURCE as TRACKER_SOURCE, sync_archive
 from x_text import NON_TEXT, content_kind, embed_body
 from raw_store import ROOT, RAW_DIR, record_run, safe_write_raw
 
@@ -168,7 +169,6 @@ def x_record(body, pid, discovery_url):
         "text_verification": "official_embed_text_no_visible_truncation",
     }
 
-TRACKER = "https://leex.databrew.co.kr/data/dashboard.json"
 FEED = ROOT / "public/data/x_posts.json"
 ID = re.compile(r"[1-9][0-9]{16,19}")
 
@@ -216,9 +216,16 @@ def alias_index(session, errors):
     try:
         response = session.get(TRACKER, timeout=20, allow_redirects=False)
         response.raise_for_status()
-        return tracker_index(response.json())
+        if response.status_code != 200:
+            raise ValueError("unexpected archive response")
+        data = response.json()
+        index = tracker_index(data)
+        sync_archive(data, RAW_DIR / "official_x_posts.json")
+        return index
     except (requests.RequestException, ValueError, KeyError, TypeError, AttributeError):
-        errors.append("X 트래커 수정 이력 조회 실패")
+        note = "X 트래커 공개 원장 확인 불가 · 기존 원본 보존"
+        record_run(TRACKER_SOURCE, fetched=0, status="unavailable", note=note)
+        errors.append(note)
         return {}, set()
 
 
