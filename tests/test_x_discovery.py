@@ -55,7 +55,9 @@ def test_exact_account_links_only_and_first_source_wins():
         + FEED.replace("batbat_field", "foreign").replace(OTHER, "4" * 19)
         + '<a href="/s/another_channel?before=15">bad</a>'
     )
-    links, errors = xd.discover_additional(session)
+    counts = {}
+    links, errors = xd.discover_additional(session, counts=counts)
+    assert counts == {"Nitter": 1, "Telegram": 2}
     assert not errors
     assert links == {PID: xd.PROFILE + "/status/" + PID, OTHER: "https://t.me/batbat_field/12"}
 
@@ -82,7 +84,9 @@ def test_bounds_and_cycle_protection(monkeypatch):
 def test_robots_blocks_access_without_disabling_other_origin(robots):
     session = Session()
     session.pages[urljoin(xd.PROFILE, "/robots.txt")] = robots
-    links, errors = xd.discover_additional(session)
+    counts = {}
+    links, errors = xd.discover_additional(session, counts=counts)
+    assert counts == {"Telegram": 1}
     assert xd.PROFILE not in session.calls and set(links) == {OTHER}
     assert len(errors) == 1 and "Nitter" in errors[0]
 

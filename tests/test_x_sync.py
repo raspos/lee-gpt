@@ -1,3 +1,4 @@
+import json
 import sys
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -50,10 +51,37 @@ def test_replay_deduplicates_without_erasing_history(tmp_path, monkeypatch):
     assert feed["posts"][0]["kind"] == "unknown"
     assert feed["posts"][0]["metrics"] is None
     assert ingest([OLD])["added"] == 0 and calls == [PID]
+    assert json.loads(raw_store.LOG_PATH.read_text(encoding="utf8"))[collector.SOURCE]["status"] == "unchanged"
     original = archive.read_bytes()
+    partial = collector.process_batch(None, {PID: "profile"}, {}, ["경로 오류"], {}, set(),
+                                      False, lambda *_: {}, lookup)
+    assert partial["status"] == "partial" and partial["posts"] == feed["posts"]
+    assert json.loads(raw_store.LOG_PATH.read_text(encoding="utf8"))[collector.SOURCE]["status"] == "partial"
     failed = ingest([])
     assert failed["status"] == "failed" and failed["posts"] == feed["posts"]
     assert archive.read_bytes() == original
+
+
+def test_blocked_indexes_are_not_polled_and_active_index_failures_are_visible(monkeypatch):
+    from types import SimpleNamespace
+    import x_discovery
+    monkeypatch.setattr(collector, "sitemap_candidates", lambda _: {PID: "sitemap"})
+    monkeypatch.setattr(x_discovery, "discover_additional", lambda _, counts: ({}, []))
+    checked = []
+    class Session:
+        def get(self, url, **kwargs):
+            assert kwargs["allow_redirects"] is False
+            checked.append(url)
+            return SimpleNamespace(status_code=403, text="denied")
+    for host in collector.SUSPENDED:
+        with pytest.raises(ValueError):
+            collector.get_public_index(Session(), f"https://{host}/Jaemyung_Lee")
+    candidates, counts, errors = collector.discover_all(Session())
+    assert checked == ["https://www.jaemayhem.com/robots.txt"]
+    assert counts == {"반론노트": 1} and candidates == {PID: "sitemap"}
+    assert len(errors) == 1 and "403" in errors[0]
+    monkeypatch.setattr(collector, "get_public_index", lambda *_: set())
+    assert "링크 없음" in collector.discover_all(Session())[2][0]
 
 
 def test_sync_monitor_accepts_partial_but_detects_outages():

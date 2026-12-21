@@ -22,11 +22,13 @@ from raw_store import ROOT, RAW_DIR, record_run, safe_write_raw
 
 HANDLE = "jaemyung_lee"
 UA = "DataBrew-LeeGPT/1.0 (+https://leegpt.databrew.co.kr/)"
-SOURCES = (
-    "https://www.instalker.org/Jaemyung_Lee",
-    "https://www.twstalker.com/Jaemyung_Lee",
-    "https://www.jaemayhem.com/x",
-)
+SOURCES = ("https://www.jaemayhem.com/x",)
+# Historical link parsers still accept the old domains. Do not contact these
+# indexes again unless the operators explicitly allow access.
+SUSPENDED = {
+    "www.instalker.org": "2026-12-21 공개 목록 HTTP 403",
+    "www.twstalker.com": "2026-12-21 robots.txt HTTP 403",
+}
 X_HOSTS = {"x.com", "www.x.com", "twitter.com", "www.twitter.com"}
 INDEX_HOSTS = {"instalker.org", "www.instalker.org", "twstalker.com", "www.twstalker.com", "jaemayhem.com", "www.jaemayhem.com"}
 KST = timezone(timedelta(hours=9))
@@ -99,20 +101,23 @@ def discover(html, url):
     return found
 
 def get_public_index(session, url):
+    if url not in SOURCES:
+        raise ValueError("수집 대상 외 경로")
     root = urlparse(url)
     robots = f"{root.scheme}://{root.netloc}/robots.txt"
-    r = session.get(robots, timeout=10)
+    r = session.get(robots, timeout=10, allow_redirects=False)
     if r.status_code == 200:
+        if re.search(r"<(?:html|!doctype html)\b", r.text, re.I):
+            raise ValueError("robots.txt 응답 형식 오류")
         rp = RobotFileParser()
         rp.parse(r.text.splitlines())
         if not rp.can_fetch(UA, url):
             raise ValueError("robots.txt disallows collection")
     elif r.status_code not in (404, 410):
         raise ValueError(f"robots.txt unavailable: {r.status_code}")
-    r = session.get(url, timeout=15)
-    r.raise_for_status()
-    if urlparse(r.url).hostname not in INDEX_HOSTS:
-        raise ValueError("unexpected index redirect")
+    r = session.get(url, timeout=15, allow_redirects=False)
+    if r.status_code != 200:
+        raise ValueError(f"목록 HTTP {r.status_code}")
     return discover(r.text, r.url)
 
 def verified_record(data, pid, discovery_url):
@@ -199,14 +204,17 @@ def discover_all(session):
     ]:
         try:
             ids = fetch()
+            if not ids:
+                raise ValueError("대상 계정 링크 없음")
             counts[name] = len(ids)
             for pid, origin in ids.items():
                 candidates.setdefault(pid, origin)
-        except (requests.RequestException, ValueError) as exc:
+        except requests.RequestException as exc:
             errors.append(f"{name} 조회 실패 ({type(exc).__name__})")
-    more, warnings = discover_additional(session)
+        except ValueError as exc:
+            errors.append(f"{name} 조회 실패 ({exc})")
+    more, warnings = discover_additional(session, counts=counts)
     errors.extend(warnings)
-    counts["추가 공개 목록"] = len(more)
     for pid, url in more.items():
         candidates.setdefault(pid, url)
     return candidates, counts, errors
@@ -342,7 +350,7 @@ def publish_feed(rows, review, counts, errors, checked, added, available, failed
     status = "failed" if not available or failed else "partial" if warnings else "ok"
     feed = {"version": 1, "handle": "Jaemyung_Lee", "status": status,
             "checked_at": checked, "added": added, "pending": len(review),
-            "indexes": counts, "warnings": warnings, "posts": posts}
+              "indexes": counts, "suspended_indexes": SUSPENDED, "warnings": warnings, "posts": posts}
     write_json(FEED, feed)
     return feed
 
@@ -350,6 +358,9 @@ def publish_feed(rows, review, counts, errors, checked, added, available, failed
 def collect(session, *, refresh=False, retry_held=False):
     from x_discovery import find_edits
     candidates, counts, errors = discover_all(session)
+    # Do not issue a second request to a failed profile for edit history.
+    if "Nitter" not in counts:
+        find_edits = lambda *_: {}
     latest, reposts = alias_index(session, errors)
     return process_batch(session, candidates, counts, errors, latest, reposts, refresh, find_edits, probe,
                          retry_held=retry_held)
@@ -458,7 +469,9 @@ def process_batch(session, candidates, counts, errors, latest, reposts, refresh,
             f"신규 {len(rows)}건, 기존 정보 보완 {len(enriched)}건, 검증 보류 {len(review)}건. "
             "X 공식 임베드 또는 공개 원문 두 경로의 작성자·ID·본문을 대조합니다. "
             "공개 목록이 모든 게시물을 포함하지는 않습니다.")
-    status = "ok" if updates else ("unavailable" if feed["status"] == "failed" else "empty")
+    note += " 자동 요청 중단 · " + " · ".join(f"{k} {v}" for k, v in SUSPENDED.items())
+    status = {"failed": "unavailable", "partial": "partial",
+              "ok": "ok" if updates else "unchanged"}[feed["status"]]
     record_run(SOURCE, fetched=len(updates), new=len(rows), total=total, status=status,
                note=note + (" " + " · ".join(errors)[:360] if errors else ""))
     print(f"[public-x] added={len(rows)} enriched={len(enriched)} held={len(review)} status={feed['status']} {stats}")

@@ -62,7 +62,7 @@ def _feed_page(soup):
     return links, urljoin(FEED, older["href"]) if older else None
 
 
-def discover_additional(session):
+def discover_additional(session, *, counts=None):
     """Return candidate ID -> discovery URL and a separate list of failures."""
     backfill = os.getenv("LEEGPT_X_BACKFILL") == "1"
     sources = (
@@ -73,6 +73,7 @@ def discover_additional(session):
     errors = []
     for name, url, parse, limit in sources:
         seen = set()
+        source_ids = set()
         try:
             policy = RobotFileParser()
             policy.parse(_read(session, urljoin(url, "/robots.txt"), robots=True).splitlines())
@@ -85,8 +86,11 @@ def discover_additional(session):
                     time.sleep(0.6)
                 seen.add(url)
                 links, url = parse(BeautifulSoup(_read(session, url), "html.parser"))
+                source_ids.update(links)
                 for pid, origin in links.items():
                     candidates.setdefault(pid, origin)
+            if counts is not None:
+                counts[name] = len(source_ids)
         except requests.RequestException as exc:
             errors.append(f"{name} 공개 목록 조회 실패 ({type(exc).__name__})")
         except ValueError as exc:
