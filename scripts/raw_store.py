@@ -67,7 +67,7 @@ def record_run(source: str, fetched: int, status: str = "ok", note: str = "", ne
     LOG_PATH.write_text(json.dumps(log, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
-def safe_write_raw(filename: str, items: List[Dict[str, Any]], key: str = "source_id", sort_key: str = "speech_date", source_label: Optional[str] = None) -> int:
+def safe_write_raw(filename: str, items: List[Dict[str, Any]], key: str = "source_id", sort_key: str = "speech_date", source_label: Optional[str] = None, *, partial_note: str = "") -> int:
     """기존 원본과 병합 저장. 반환값: 저장 후 전체 건수"""
     path = RAW_DIR / filename
     existing: List[Dict[str, Any]] = []
@@ -75,6 +75,8 @@ def safe_write_raw(filename: str, items: List[Dict[str, Any]], key: str = "sourc
         try:
             existing = json.loads(path.read_text(encoding="utf-8"))
         except Exception:
+            if partial_note:
+                raise  # Never replace an unreadable archive with a partial result.
             existing = []
     merged: Dict[str, Dict[str, Any]] = {}
     for it in existing:
@@ -86,14 +88,16 @@ def safe_write_raw(filename: str, items: List[Dict[str, Any]], key: str = "sourc
         k = it.get(key)
         if not k:
             continue
+        if partial_note and k in merged:
+            continue  # Incomplete batches may add verified rows but never replace existing originals.
         if k not in merged:
             new_count += 1
         merged[k] = it
     out = list(merged.values())
     out.sort(key=lambda x: (x.get(sort_key) or "", x.get(key) or ""), reverse=True)
-    status = "ok" if items else "empty"
-    if items or not path.exists():
+    status = "partial" if partial_note else ("ok" if items else "empty")
+    if (new_count if partial_note else items) or not path.exists():
         path.write_text(json.dumps(out, ensure_ascii=False, indent=2), encoding="utf-8")
     record_run(source_label or filename, fetched=len(items), status=status, new=new_count, total=len(out),
-               note="" if items else "이번 실행에서 가져온 자료가 없어 기존 원본을 그대로 보존")
+               note=partial_note or ("" if items else "이번 실행에서 가져온 자료가 없어 기존 원본을 그대로 보존"))
     return len(out)

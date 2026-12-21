@@ -320,6 +320,17 @@ def collect_president_go_kr() -> Dict[str, Any]:
     return log
 
 
+def _korea_get(client, url):
+    """Retry the same page once on transport failure. Never retry an HTTP denial."""
+    try:
+        response = client.get(url, headers=HEADERS, timeout=15)
+    except (requests.Timeout, requests.ConnectionError):
+        time.sleep(1)
+        response = client.get(url, headers=HEADERS, timeout=15)
+    response.raise_for_status()
+    return response
+
+
 def fetch_koreakr_speech_detail(item_meta: Tuple[str, str, str]) -> Optional[Dict[str, Any]]:
     """Fetch a single presidential speech from korea.kr/briefing/speechView.do."""
     dt_raw, title_raw, href = item_meta
@@ -329,44 +340,51 @@ def fetch_koreakr_speech_detail(item_meta: Tuple[str, str, str]) -> Optional[Dic
     m_id = re.search(r"newsId=(\d+)", href)
     news_id = m_id.group(1) if m_id else href
     url = f"https://www.korea.kr/briefing/speechView.do?newsId={news_id}"
-    for attempt in range(3):
-        try:
-            r = requests.get(url, headers=HEADERS, timeout=15)
-            if r.status_code != 200:
-                time.sleep(0.5)
-                continue
-            soup = BeautifulSoup(r.text, "html.parser")
-            view_cont = soup.select_one(".view_cont, .article_body")
-            if not view_cont:
-                return None
-            text = clean_html_text(str(view_cont))
-            paras = [p.strip() for p in text.split("\n\n") if len(p.strip()) >= 5]
-            # Remove duplicate title line if first paragraph is just title
-            if paras and paras[0].replace(" ", "") == title_raw.replace(" ", ""):
-                paras = paras[1:]
-            if not paras:
-                return None
-            return {
-                "source_id": f"koreakr_speech_{news_id}",
-                "news_id": news_id,
-                "source_org": "대한민국 정책브리핑 (연설문)",
-                "source_type": "koreakr_speeches",
-                "title": title_raw,
-                "speech_date": speech_date,
-                "published_date": speech_date,
-                "url": url,
-                "speaker": "이재명 대통령",
-                "paragraphs": paras,
-                "full_text": "\n\n".join(paras),
-            }
-        except Exception:
-            time.sleep(0.5 * (attempt + 1))
-    return None
+    try:
+        r = _korea_get(requests, url)
+    except requests.HTTPError as exc:
+        if exc.response is not None and exc.response.status_code in (404, 410):
+            return None  # A removed individual record does not close the entire origin.
+        raise
+    soup = BeautifulSoup(r.text, "html.parser")
+    view_cont = soup.select_one(".view_cont, .article_body")
+    if not view_cont:
+        return None
+    text = clean_html_text(str(view_cont))
+    paras = [p.strip() for p in text.split("\n\n") if len(p.strip()) >= 5]
+    # Remove duplicate title line if first paragraph is just title
+    if paras and paras[0].replace(" ", "") == title_raw.replace(" ", ""):
+        paras = paras[1:]
+    if not paras:
+        return None
+    return {
+        "source_id": f"koreakr_speech_{news_id}",
+        "news_id": news_id,
+        "source_org": "대한민국 정책브리핑 (연설문)",
+        "source_type": "koreakr_speeches",
+        "title": title_raw,
+        "speech_date": speech_date,
+        "published_date": speech_date,
+        "url": url,
+        "speaker": "이재명 대통령",
+        "paragraphs": paras,
+        "full_text": "\n\n".join(paras),
+    }
 
 
 def collect_koreakr_speeches() -> int:
-    """Collect all 409 presidential speeches/opening remarks from korea.kr."""
-    print("[4/5] Fetching korea.kr presidential speech list (pages 1..48)...")
+    """Keep the previous archive on an incomplete or unreachable source."""
+    print("[4/5] Fetching korea.kr presidential speech list...")
+    label = "정책브리핑 연설문"
+
+    def stop(stage, error, fetched=0):
+        if isinstance(error, requests.RequestException):
+            error = f"HTTP {error.response.status_code}" if error.response is not None else type(error).__name__
+        note = f"{stage} · {error} · 수집 중단, 기존 원본 보존"
+        print(f"  korea.kr: {note}")
+        record_run(label, fetched=fetched, status="partial" if fetched else "error", note=note)
+        return 0
+
     session = requests.Session()
     session.headers.update(HEADERS)
     metas: List[Tuple[str, str, str]] = []
@@ -374,13 +392,12 @@ def collect_koreakr_speeches() -> int:
 
     for page in range(1, 3 if os.environ.get("LEEGPT_INCREMENTAL") else 50):
         try:
-            r = session.get(
-                f"https://www.korea.kr/briefing/speechList.do?pageIndex={page}&startDate=2025-06-04&endDate={today_kst()}",
-                timeout=15,
-            )
+            r = _korea_get(session, f"https://www.korea.kr/briefing/speechList.do?pageIndex={page}&startDate=2025-06-04&endDate={today_kst()}")
             soup = BeautifulSoup(r.text, "html.parser")
             rows = soup.select("table.table_list tbody tr")
             if not rows:
+                if page == 1 or not soup.select_one("table.table_list"):
+                    return stop(f"목록 {page}쪽", "목록 구조 미확인")
                 break
             for tr in rows:
                 tds = tr.find_all("td")
@@ -393,20 +410,33 @@ def collect_koreakr_speeches() -> int:
                     if speaker == "대통령" and dt >= "2025.06.04" and href and href not in seen_hrefs:
                         seen_hrefs.add(href)
                         metas.append((dt, title, href))
-        except Exception as e:
-            print(f"  Warning on korea.kr speechList page {page}: {e}")
+        except requests.RequestException as e:
+            return stop(f"목록 {page}쪽", e)
 
     print(f"  Found {len(metas)} presidential speeches on korea.kr. Fetching full text...")
     speeches_out = []
     with ThreadPoolExecutor(max_workers=12) as ex:
-        futures = [ex.submit(fetch_koreakr_speech_detail, m) for m in metas]
-        for fut in as_completed(futures):
-            res = fut.result()
-            if res:
-                speeches_out.append(res)
+        # Only one bounded batch may be in flight when the source closes.
+        for start in range(0, len(metas), 12):
+            futures = [ex.submit(fetch_koreakr_speech_detail, m) for m in metas[start:start + 12]]
+            error = None
+            for fut in as_completed(futures):
+                try:
+                    res = fut.result()
+                    if res:
+                        speeches_out.append(res)
+                except requests.RequestException as exc:
+                    error = exc
+            if error:
+                return stop("본문", error, len(speeches_out))
+
+    missing = len(metas) - len(speeches_out)
+    if missing and not speeches_out:
+        return stop("본문", f"{missing}건 미확인")
 
     speeches_out.sort(key=lambda x: (x["speech_date"], x["news_id"]), reverse=True)
-    safe_write_raw("koreakr_speeches.json", speeches_out, source_label="정책브리핑 연설문")
+    safe_write_raw("koreakr_speeches.json", speeches_out, source_label=label,
+                   partial_note=f"본문 {missing}건 미확인 · 기존 원본 보존" if missing else "")
     print(f"  Saved {len(speeches_out)} full presidential speeches from korea.kr")
     return len(speeches_out)
 
