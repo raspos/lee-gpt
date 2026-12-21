@@ -68,6 +68,23 @@ describe('자연어 검색과 실제 근거', () => {
     expect(last.citations[0]?.date).toBe(dates.at(-1));
   }, 60000);
 
+  it('같은 발언이 다음 날 다시 실려도 최근 언급일을 바꾸지 않는다', () => {
+    const sample = corpus.paragraphs.find((p: { attribution: string }) => p.attribution === 'direct');
+    const text = '금리 인상이 가계와 중소기업에 끼치는 영향을 종합적으로 점검해야 합니다.';
+    const paragraphs = ['2026-03-01', '2026-03-02'].map((date, i) => ({
+      ...sample, date, id: 'DUP-' + i + '-P01', doc_id: 'DUP-' + i, text, quotes: [text],
+    }));
+    const local = createEngine({ paragraphs, trackers: [], stats: [] });
+    const timeline = local.topicReport('금리').timeline;
+    expect(timeline.map(row => row.date)).toEqual(['2026-03-01']);
+    const count = local.answer('금리 얘기를 몇 번이나 했어?');
+    expect(answerText(count)).toContain('1건');
+    const recent = local.answer('제일 최근은?', count.context);
+    expect(recent.citations[0]?.date).toBe('2026-03-01');
+    const narrowed = local.answer('2026년 3월 2일 금리 언급은 언제야?');
+    expect(narrowed.citations[0]?.date).toBe('2026-03-02');
+  });
+
   it('이전 답변의 표본 밖에서 검색하고 새 주제에서는 출처와 기간을 초기화한다', async () => {
     const a = engine.answer('2026년 11월에 수능에 대해 뭐라고 말했어?');
     const b = engine.answer('그중 SNS는?', a.context);

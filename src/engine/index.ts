@@ -92,6 +92,23 @@ export function createEngine(data: EngineData): Engine {
       });
       recordCount = seen.size;
       if (scored.length && plan.record !== 'count') {
+        // Count and date the same distinct remarks. A later article may repeat
+        // an earlier statement, but must not move its date. Never reintroduce
+        // an item excluded by the user's source, period or phrase filters.
+        if (scored.length > recordCount) {
+          const representatives = new Map<string, (typeof scored)[number]>();
+          const preferred = new Set(getSegments().segments.map(seg => seg.rep));
+          for (const row of scored) {
+            const id = segmentOf.get(row.ev.id) || row.ev.id;
+            const current = representatives.get(id);
+            if (!current || preferred.has(row.ev.id) ||
+                (!preferred.has(current.ev.id) && (row.ev.trust > current.ev.trust ||
+                  (row.ev.trust === current.ev.trust && row.ev.date < current.ev.date)))) {
+              representatives.set(id, row);
+            }
+          }
+          scored = [...representatives.values()];
+        }
         const dates = scored.map(s => s.ev.date).sort();
         const endpoint = plan.record === 'first' ? dates[0] : dates[dates.length - 1];
         scored = scored.filter(s => s.ev.date === endpoint);
