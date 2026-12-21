@@ -1,5 +1,42 @@
 [
   {
+    "source_id": "x_post_2135007339552141529",
+    "post_id": "2135007339552141529",
+    "source_org": "대통령 공식 X (@Jaemyung_Lee)",
+    "source_type": "official_x",
+    "kind": "quote",
+    "title": "새로 오신 안덕수 국세청장께서도 열심히 하고 계십니다.",
+    "speech_date": "2026-12-21",
+    "published_date": "2026-12-21",
+    "url": "https://x.com/Jaemyung_Lee/status/2135007339552141529",
+    "speaker": "이재명 대통령",
+    "paragraphs": [
+      "새로 오신 안덕수 국세청장께서도 열심히 하고 계십니다.\n성실하게 세금 내시는 우리 국민 여러분들 억울한 마음 들지 않게 해야지요 #조세정의구현"
+    ],
+    "full_text": "새로 오신 안덕수 국세청장께서도 열심히 하고 계십니다.\n성실하게 세금 내시는 우리 국민 여러분들 억울한 마음 들지 않게 해야지요 #조세정의구현",
+    "collection_method": "public_x_crosscheck",
+    "discovery_url": "https://www.nitter.cf/Jaemyung_Lee/status/2135007339552141529",
+    "text_verification": "crosschecked_with_embed",
+    "content_kind": "text",
+    "raw_post_text": "새로 오신 안덕수 국세청장께서도 열심히 하고 계십니다.\n성실하게 세금 내시는 우리 국민 여러분들 억울한 마음 들지 않게 해야지요 #조세정의구현",
+    "edit_ids": [
+      "2135007339552141529"
+    ],
+    "verification_urls": [
+      "https://api.fxtwitter.com/Jaemyung_Lee/status/2135007339552141529",
+      "https://api.vxtwitter.com/Jaemyung_Lee/status/2135007339552141529"
+    ],
+    "metrics": {
+      "views": 78291,
+      "likes": 2667,
+      "reposts": 556,
+      "replies": 646,
+      "quotes": 32,
+      "bookmarks": 25
+    },
+    "metrics_at": "2026-12-22T05:55:08+09:00"
+  },
+  {
     "source_id": "x_post_2134581432123072698",
     "post_id": "2134581432123072698",
     "source_org": "대통령 공식 X (@Jaemyung_Lee)",
