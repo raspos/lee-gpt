@@ -1,5 +1,717 @@
 [
   {
+    "doc_id": "DOC-20261222-4116",
+    "paragraph_id": "DOC-20261222-4116-P02",
+    "speech_date": "2026-12-22",
+    "published_date": "2026-12-22",
+    "meeting_type": "",
+    "chair": "",
+    "author": "",
+    "source_type": "yonhap_news",
+    "speaker": "이재명 대통령",
+    "attribution": "reported_quote",
+    "speaker_role": "대통령 직접 인용 보도(연합뉴스)",
+    "location": "청와대",
+    "event_name": "李대통령 \"태양광발전, 반드시 해야할 일…말만 하고 진척 안돼\"",
+    "speech_type": "언론 보도",
+    "title": "李대통령 \"태양광발전, 반드시 해야할 일…말만 하고 진척 안돼\"",
+    "text": "이재명 대통령은 22일 기후에너지환경부 김성환 장관에게 태양광 발전과 관련해 \"효과가 너무 많고 반드시 해야 할 일인데 말만 하고 진척이 안 되는 것 같다\"고 지적했다.",
+    "direct_quotes": [
+      "효과가 너무 많고 반드시 해야 할 일인데 말만 하고 진척이 안 되는 것 같다"
+    ],
+    "policy_major": [
+      "에너지·환경"
+    ],
+    "policy_sub": [
+      "재생에너지",
+      "기후"
+    ],
+    "keywords": [
+      "에너지",
+      "태양광",
+      "기후",
+      "환경"
+    ],
+    "morph_terms": [
+      "이재명",
+      "대통령",
+      "22",
+      "기후에너지환경부",
+      "김성환",
+      "장관",
+      "태양광",
+      "발전",
+      "관련",
+      "효과",
+      "진척",
+      "지적"
+    ],
+    "is_directive": false,
+    "directive_types": [],
+    "directive_expressions": [],
+    "mentioned_orgs": [
+      "환경부",
+      "기후에너지환경부"
+    ],
+    "mentioned_persons": [
+      "김성환"
+    ],
+    "mentioned_numbers": [],
+    "deadlines": [],
+    "url": "https://www.yna.co.kr/view/AKR20261222118200001",
+    "secondary_urls": [],
+    "video_url": "",
+    "video_timestamp": "",
+    "source_org": "연합뉴스 (대통령 발언 보도)",
+    "collected_at": "2026-12-22",
+    "updated_at": "2026-12-22",
+    "verification_status": "reported_news",
+    "is_duplicate": false
+  },
+  {
+    "doc_id": "DOC-20261222-4116",
+    "paragraph_id": "DOC-20261222-4116-P03",
+    "speech_date": "2026-12-22",
+    "published_date": "2026-12-22",
+    "meeting_type": "",
+    "chair": "",
+    "author": "",
+    "source_type": "yonhap_news",
+    "speaker": "이재명 대통령",
+    "attribution": "reported_quote",
+    "speaker_role": "대통령 직접 인용 보도(연합뉴스)",
+    "location": "청와대",
+    "event_name": "李대통령 \"태양광발전, 반드시 해야할 일…말만 하고 진척 안돼\"",
+    "speech_type": "언론 보도",
+    "title": "李대통령 \"태양광발전, 반드시 해야할 일…말만 하고 진척 안돼\"",
+    "text": "이 대통령은 이날 청와대에서 주재한 국무회의에서 김 장관에게 \"기후부 장관이 열심히 뛴다고 그러셨죠. 버스 안에서 열심히 뛰어도 똑같다\"며 \"버스가 빨리 가야 된다. 앞바퀴만 빨리 가면 되나, 네 바퀴가 다 빨리빨리 가야 한다\"며 속도감 있는 정책 실행을 강조했다.",
+    "direct_quotes": [
+      "기후부 장관이 열심히 뛴다고 그러셨죠. 버스 안에서 열심히 뛰어도 똑같다",
+      "버스가 빨리 가야 된다. 앞바퀴만 빨리 가면 되나, 네 바퀴가 다 빨리빨리 가야 한다"
+    ],
+    "policy_major": [
+      "에너지·환경"
+    ],
+    "policy_sub": [
+      "기후"
+    ],
+    "keywords": [
+      "기후"
+    ],
+    "morph_terms": [
+      "대통령",
+      "이날",
+      "청와대",
+      "주재",
+      "국무",
+      "회의",
+      "장관",
+      "기후",
+      "버스",
+      "앞바퀴",
+      "바퀴",
+      "속도감",
+      "정책",
+      "실행",
+      "강조"
+    ],
+    "is_directive": false,
+    "directive_types": [],
+    "directive_expressions": [],
+    "mentioned_orgs": [],
+    "mentioned_persons": [
+      "기후부"
+    ],
+    "mentioned_numbers": [],
+    "deadlines": [],
+    "url": "https://www.yna.co.kr/view/AKR20261222118200001",
+    "secondary_urls": [],
+    "video_url": "",
+    "video_timestamp": "",
+    "source_org": "연합뉴스 (대통령 발언 보도)",
+    "collected_at": "2026-12-22",
+    "updated_at": "2026-12-22",
+    "verification_status": "reported_news",
+    "is_duplicate": false
+  },
+  {
+    "doc_id": "DOC-20261222-4116",
+    "paragraph_id": "DOC-20261222-4116-P04",
+    "speech_date": "2026-12-22",
+    "published_date": "2026-12-22",
+    "meeting_type": "",
+    "chair": "",
+    "author": "",
+    "source_type": "yonhap_news",
+    "speaker": "이재명 대통령",
+    "attribution": "reported_quote",
+    "speaker_role": "대통령 직접 인용 보도(연합뉴스)",
+    "location": "청와대",
+    "event_name": "李대통령 \"태양광발전, 반드시 해야할 일…말만 하고 진척 안돼\"",
+    "speech_type": "언론 보도",
+    "title": "李대통령 \"태양광발전, 반드시 해야할 일…말만 하고 진척 안돼\"",
+    "text": "그러면서 \"할아버지, 할머니 농사짓다가 버려놓은 묵답에 가서 태양광 농사를 짓겠다고 마음 먹으면, 업자 불러다 대충 꽂으면 할 수 있게 만들어줘야 한다\"면서 \"'내가 가지고 있는 1천평에다 태양광해서 먹고살아야지' 하는 사람에게 기회를 줘야 한다\"고 말했다.",
+    "direct_quotes": [
+      "할아버지, 할머니 농사짓다가 버려놓은 묵답에 가서 태양광 농사를 짓겠다고 마음 먹으면, 업자 불러다 대충 꽂으면 할 수 있게 만들어줘야 한다",
+      "'내가 가지고 있는 1천평에다 태양광해서 먹고살아야지' 하는 사람에게 기회를 줘야 한다"
+    ],
+    "policy_major": [
+      "에너지·환경"
+    ],
+    "policy_sub": [
+      "재생에너지"
+    ],
+    "keywords": [
+      "태양광"
+    ],
+    "morph_terms": [
+      "할아버지",
+      "할머니",
+      "농사",
+      "묵답",
+      "태양광",
+      "마음",
+      "업자",
+      "사람",
+      "기회"
+    ],
+    "is_directive": false,
+    "directive_types": [],
+    "directive_expressions": [],
+    "mentioned_orgs": [],
+    "mentioned_persons": [],
+    "mentioned_numbers": [],
+    "deadlines": [],
+    "url": "https://www.yna.co.kr/view/AKR20261222118200001",
+    "secondary_urls": [],
+    "video_url": "",
+    "video_timestamp": "",
+    "source_org": "연합뉴스 (대통령 발언 보도)",
+    "collected_at": "2026-12-22",
+    "updated_at": "2026-12-22",
+    "verification_status": "reported_news",
+    "is_duplicate": false
+  },
+  {
+    "doc_id": "DOC-20261222-4116",
+    "paragraph_id": "DOC-20261222-4116-P06",
+    "speech_date": "2026-12-22",
+    "published_date": "2026-12-22",
+    "meeting_type": "",
+    "chair": "",
+    "author": "",
+    "source_type": "yonhap_news",
+    "speaker": "이재명 대통령",
+    "attribution": "reported_quote",
+    "speaker_role": "대통령 직접 인용 보도(연합뉴스)",
+    "location": "청와대",
+    "event_name": "李대통령 \"태양광발전, 반드시 해야할 일…말만 하고 진척 안돼\"",
+    "speech_type": "언론 보도",
+    "title": "李대통령 \"태양광발전, 반드시 해야할 일…말만 하고 진척 안돼\"",
+    "text": "그러자 이 대통령은 \"특정 지역을 선도 시범지구로 만들어서 집중 투자를 하라\"며 \"송배전 시설 만드는 회사들을 동원해서 우선적으로 공급을 받든지 이런 것도 확보해야 한다\"고 주문했다.",
+    "direct_quotes": [
+      "특정 지역을 선도 시범지구로 만들어서 집중 투자를 하라",
+      "송배전 시설 만드는 회사들을 동원해서 우선적으로 공급을 받든지 이런 것도 확보해야 한다"
+    ],
+    "policy_major": [
+      "경제"
+    ],
+    "policy_sub": [
+      "투자"
+    ],
+    "keywords": [
+      "투자",
+      "지역"
+    ],
+    "morph_terms": [
+      "대통령",
+      "특정",
+      "지역",
+      "선도",
+      "시범",
+      "지구",
+      "집중",
+      "투자",
+      "배전",
+      "시설",
+      "회사",
+      "동원",
+      "우선",
+      "공급",
+      "확보",
+      "주문"
+    ],
+    "is_directive": true,
+    "directive_types": [
+      "기타 지시"
+    ],
+    "directive_expressions": [
+      "그러자 이 대통령은 \"특정 지역을 선도 시범지구로 만들어서 집중 투자를 하라\"며 \"송배전 시설 만드는 회사들을 동원해서 우선적으로 공급을 받든지 이런 것도 확보해야 한다\"고 주문했다."
+    ],
+    "mentioned_orgs": [],
+    "mentioned_persons": [],
+    "mentioned_numbers": [],
+    "deadlines": [],
+    "url": "https://www.yna.co.kr/view/AKR20261222118200001",
+    "secondary_urls": [],
+    "video_url": "",
+    "video_timestamp": "",
+    "source_org": "연합뉴스 (대통령 발언 보도)",
+    "collected_at": "2026-12-22",
+    "updated_at": "2026-12-22",
+    "verification_status": "reported_news",
+    "is_duplicate": false
+  },
+  {
+    "doc_id": "DOC-20261222-4116",
+    "paragraph_id": "DOC-20261222-4116-P07",
+    "speech_date": "2026-12-22",
+    "published_date": "2026-12-22",
+    "meeting_type": "",
+    "chair": "",
+    "author": "",
+    "source_type": "yonhap_news",
+    "speaker": "이재명 대통령",
+    "attribution": "reported_quote",
+    "speaker_role": "대통령 직접 인용 보도(연합뉴스)",
+    "location": "청와대",
+    "event_name": "李대통령 \"태양광발전, 반드시 해야할 일…말만 하고 진척 안돼\"",
+    "speech_type": "언론 보도",
+    "title": "李대통령 \"태양광발전, 반드시 해야할 일…말만 하고 진척 안돼\"",
+    "text": "또한 이 대통령은 \"태양광, 풍력 등 자연 에너지를 최대한 발굴해서 에너지를 보급하는 것이 정말로 큰 국가적 과제인데 기존의 행정 조직으로 할 수 있겠는가\"라며 \"필요하면 태양전력공사를 만들어서 전담 인력을 배치하라\"고 말했다.",
+    "direct_quotes": [
+      "태양광, 풍력 등 자연 에너지를 최대한 발굴해서 에너지를 보급하는 것이 정말로 큰 국가적 과제인데 기존의 행정 조직으로 할 수 있겠는가",
+      "필요하면 태양전력공사를 만들어서 전담 인력을 배치하라"
+    ],
+    "policy_major": [
+      "에너지·환경"
+    ],
+    "policy_sub": [
+      "재생에너지",
+      "전력"
+    ],
+    "keywords": [
+      "에너지",
+      "전력",
+      "태양광",
+      "풍력",
+      "행정"
+    ],
+    "morph_terms": [
+      "대통령",
+      "태양광",
+      "풍력",
+      "자연",
+      "에너지",
+      "최대한",
+      "발굴",
+      "보급",
+      "국가",
+      "과제",
+      "기존",
+      "행정",
+      "조직",
+      "필요",
+      "태양전력공사",
+      "전담",
+      "인력",
+      "배치"
+    ],
+    "is_directive": true,
+    "directive_types": [
+      "기타 지시"
+    ],
+    "directive_expressions": [
+      "또한 이 대통령은 \"태양광, 풍력 등 자연 에너지를 최대한 발굴해서 에너지를 보급하는 것이 정말로 큰 국가적 과제인데 기존의 행정 조직으로 할 수 있겠는가\"라며 \"필요하면 태양전력공사를 만들어서 전담 인력을 배치하라\"고 말했다."
+    ],
+    "mentioned_orgs": [],
+    "mentioned_persons": [],
+    "mentioned_numbers": [],
+    "deadlines": [],
+    "url": "https://www.yna.co.kr/view/AKR20261222118200001",
+    "secondary_urls": [],
+    "video_url": "",
+    "video_timestamp": "",
+    "source_org": "연합뉴스 (대통령 발언 보도)",
+    "collected_at": "2026-12-22",
+    "updated_at": "2026-12-22",
+    "verification_status": "reported_news",
+    "is_duplicate": false
+  },
+  {
+    "doc_id": "DOC-20261222-4117",
+    "paragraph_id": "DOC-20261222-4117-P02",
+    "speech_date": "2026-12-22",
+    "published_date": "2026-12-22",
+    "meeting_type": "",
+    "chair": "",
+    "author": "",
+    "source_type": "yonhap_news",
+    "speaker": "이재명 대통령",
+    "attribution": "reported_quote",
+    "speaker_role": "대통령 직접 인용 보도(연합뉴스)",
+    "location": "청와대",
+    "event_name": "李대통령 \"전월세 씨 안 말랐다…물량 오히려 늘어나고 있어\"",
+    "speech_type": "언론 보도",
+    "title": "李대통령 \"전월세 씨 안 말랐다…물량 오히려 늘어나고 있어\"",
+    "text": "이재명 대통령은 22일 \"전월세가 씨가 말랐다는 식의 보도가 자꾸 나오는데, 제가 본 통계로는 전월세 물량이 오히려 늘어나고 있다\"고 말했다.",
+    "direct_quotes": [
+      "전월세가 씨가 말랐다는 식의 보도가 자꾸 나오는데, 제가 본 통계로는 전월세 물량이 오히려 늘어나고 있다"
+    ],
+    "policy_major": [
+      "부동산"
+    ],
+    "policy_sub": [],
+    "keywords": [
+      "월세",
+      "전월세"
+    ],
+    "morph_terms": [
+      "이재명",
+      "대통령",
+      "22",
+      "전월세",
+      "보도",
+      "통계",
+      "물량"
+    ],
+    "is_directive": false,
+    "directive_types": [],
+    "directive_expressions": [],
+    "mentioned_orgs": [],
+    "mentioned_persons": [],
+    "mentioned_numbers": [],
+    "deadlines": [],
+    "url": "https://www.yna.co.kr/view/AKR20261222100900001",
+    "secondary_urls": [
+      "https://www.yna.co.kr/view/AKR20261222097500001",
+      "https://www.yna.co.kr/view/AKR20261222076700001",
+      "https://www.yna.co.kr/view/AKR20261222069900001"
+    ],
+    "video_url": "",
+    "video_timestamp": "",
+    "source_org": "연합뉴스 (대통령 발언 보도)",
+    "collected_at": "2026-12-22",
+    "updated_at": "2026-12-22",
+    "verification_status": "reported_news",
+    "is_duplicate": true
+  },
+  {
+    "doc_id": "DOC-20261222-4117",
+    "paragraph_id": "DOC-20261222-4117-P03",
+    "speech_date": "2026-12-22",
+    "published_date": "2026-12-22",
+    "meeting_type": "",
+    "chair": "",
+    "author": "",
+    "source_type": "yonhap_news",
+    "speaker": "이재명 대통령",
+    "attribution": "reported_quote",
+    "speaker_role": "대통령 직접 인용 보도(연합뉴스)",
+    "location": "청와대",
+    "event_name": "李대통령 \"전월세 씨 안 말랐다…물량 오히려 늘어나고 있어\"",
+    "speech_type": "언론 보도",
+    "title": "李대통령 \"전월세 씨 안 말랐다…물량 오히려 늘어나고 있어\"",
+    "text": "이 대통령은 이날 청와대에서 주재한 국무회의에서 홍지선 국토교통부 장관에게 이같이 말한 뒤 \"적정한 요구 수준에 맞는 전월세가 없다고 하면 이해가 되는데, 전월세 전체가 마치 없어져 버린 것처럼 보도하니 다들 불안해한다\"고 지적했다.",
+    "direct_quotes": [
+      "적정한 요구 수준에 맞는 전월세가 없다고 하면 이해가 되는데, 전월세 전체가 마치 없어져 버린 것처럼 보도하니 다들 불안해한다"
+    ],
+    "policy_major": [
+      "부동산"
+    ],
+    "policy_sub": [],
+    "keywords": [
+      "월세",
+      "전월세"
+    ],
+    "morph_terms": [
+      "대통령",
+      "이날",
+      "청와대",
+      "주재",
+      "국무",
+      "회의",
+      "홍지선",
+      "국토",
+      "교통부",
+      "장관",
+      "적정",
+      "요구",
+      "수준",
+      "전월세",
+      "이해",
+      "전체",
+      "보도",
+      "불안",
+      "지적"
+    ],
+    "is_directive": false,
+    "directive_types": [],
+    "directive_expressions": [],
+    "mentioned_orgs": [
+      "국토교통부"
+    ],
+    "mentioned_persons": [
+      "토교통부"
+    ],
+    "mentioned_numbers": [],
+    "deadlines": [],
+    "url": "https://www.yna.co.kr/view/AKR20261222100900001",
+    "secondary_urls": [
+      "https://www.yna.co.kr/view/AKR20261222097500001",
+      "https://www.yna.co.kr/view/AKR20261222076700001",
+      "https://www.yna.co.kr/view/AKR20261222069900001"
+    ],
+    "video_url": "",
+    "video_timestamp": "",
+    "source_org": "연합뉴스 (대통령 발언 보도)",
+    "collected_at": "2026-12-22",
+    "updated_at": "2026-12-22",
+    "verification_status": "reported_news",
+    "is_duplicate": true
+  },
+  {
+    "doc_id": "DOC-20261222-4117",
+    "paragraph_id": "DOC-20261222-4117-P04",
+    "speech_date": "2026-12-22",
+    "published_date": "2026-12-22",
+    "meeting_type": "",
+    "chair": "",
+    "author": "",
+    "source_type": "yonhap_news",
+    "speaker": "이재명 대통령",
+    "attribution": "reported_quote",
+    "speaker_role": "대통령 직접 인용 보도(연합뉴스)",
+    "location": "청와대",
+    "event_name": "李대통령 \"전월세 씨 안 말랐다…물량 오히려 늘어나고 있어\"",
+    "speech_type": "언론 보도",
+    "title": "李대통령 \"전월세 씨 안 말랐다…물량 오히려 늘어나고 있어\"",
+    "text": "이 대통령은 \"객관적인 수치는 우상향으로 늘어나고 있는데 마치 없어져 버린 것처럼 자꾸 (보도) 하니 수요자들은 마음이 급해져서 전월세 가격이 올라가는 요인이 되고 있다\"며 \"그런 사실과 어긋나는 보도에 신속히 대응하면 좋겠다\"고 당부했다.",
+    "direct_quotes": [
+      "객관적인 수치는 우상향으로 늘어나고 있는데 마치 없어져 버린 것처럼 자꾸 (보도) 하니 수요자들은 마음이 급해져서 전월세 가격이 올라가는 요인이 되고 있다",
+      "그런 사실과 어긋나는 보도에 신속히 대응하면 좋겠다"
+    ],
+    "policy_major": [
+      "부동산"
+    ],
+    "policy_sub": [],
+    "keywords": [
+      "월세",
+      "전월세"
+    ],
+    "morph_terms": [
+      "대통령",
+      "객관",
+      "수치",
+      "우상향",
+      "보도",
+      "수요자",
+      "마음",
+      "전월세",
+      "가격",
+      "요인",
+      "사실",
+      "대응",
+      "당부"
+    ],
+    "is_directive": true,
+    "directive_types": [
+      "기타 지시"
+    ],
+    "directive_expressions": [
+      "이 대통령은 \"객관적인 수치는 우상향으로 늘어나고 있는데 마치 없어져 버린 것처럼 자꾸 (보도) 하니 수요자들은 마음이 급해져서 전월세 가격이 올라가는 요인이 되고 있다\"며 \"그런 사실과 어긋나는 보도에 신속히 대응하면 좋겠다\"고 당부했다."
+    ],
+    "mentioned_orgs": [],
+    "mentioned_persons": [],
+    "mentioned_numbers": [],
+    "deadlines": [],
+    "url": "https://www.yna.co.kr/view/AKR20261222100900001",
+    "secondary_urls": [
+      "https://www.yna.co.kr/view/AKR20261222097500001",
+      "https://www.yna.co.kr/view/AKR20261222076700001",
+      "https://www.yna.co.kr/view/AKR20261222069900001"
+    ],
+    "video_url": "",
+    "video_timestamp": "",
+    "source_org": "연합뉴스 (대통령 발언 보도)",
+    "collected_at": "2026-12-22",
+    "updated_at": "2026-12-22",
+    "verification_status": "reported_news",
+    "is_duplicate": true
+  },
+  {
+    "doc_id": "DOC-20261222-4117",
+    "paragraph_id": "DOC-20261222-4117-P05",
+    "speech_date": "2026-12-22",
+    "published_date": "2026-12-22",
+    "meeting_type": "",
+    "chair": "",
+    "author": "",
+    "source_type": "yonhap_news",
+    "speaker": "이재명 대통령",
+    "attribution": "reported_quote",
+    "speaker_role": "대통령 직접 인용 보도(연합뉴스)",
+    "location": "청와대",
+    "event_name": "李대통령 \"전월세 씨 안 말랐다…물량 오히려 늘어나고 있어\"",
+    "speech_type": "언론 보도",
+    "title": "李대통령 \"전월세 씨 안 말랐다…물량 오히려 늘어나고 있어\"",
+    "text": "그러면서 \"씨가 마르지 않았다. 가격이 오르는지는 별도의 문제인데, 씨가 지금 늘어나고 있다\"고 강조했다.",
+    "direct_quotes": [
+      "씨가 마르지 않았다. 가격이 오르는지는 별도의 문제인데, 씨가 지금 늘어나고 있다"
+    ],
+    "policy_major": [],
+    "policy_sub": [],
+    "keywords": [],
+    "morph_terms": [
+      "가격",
+      "별도",
+      "문제",
+      "강조"
+    ],
+    "is_directive": false,
+    "directive_types": [],
+    "directive_expressions": [],
+    "mentioned_orgs": [],
+    "mentioned_persons": [],
+    "mentioned_numbers": [],
+    "deadlines": [],
+    "url": "https://www.yna.co.kr/view/AKR20261222100900001",
+    "secondary_urls": [
+      "https://www.yna.co.kr/view/AKR20261222097500001",
+      "https://www.yna.co.kr/view/AKR20261222076700001",
+      "https://www.yna.co.kr/view/AKR20261222069900001"
+    ],
+    "video_url": "",
+    "video_timestamp": "",
+    "source_org": "연합뉴스 (대통령 발언 보도)",
+    "collected_at": "2026-12-22",
+    "updated_at": "2026-12-22",
+    "verification_status": "reported_news",
+    "is_duplicate": true
+  },
+  {
+    "doc_id": "DOC-20261222-4117",
+    "paragraph_id": "DOC-20261222-4117-P06",
+    "speech_date": "2026-12-22",
+    "published_date": "2026-12-22",
+    "meeting_type": "",
+    "chair": "",
+    "author": "",
+    "source_type": "yonhap_news",
+    "speaker": "이재명 대통령",
+    "attribution": "reported_indirect",
+    "speaker_role": "대통령 발언·지시 보도(연합뉴스)",
+    "location": "청와대",
+    "event_name": "李대통령 \"전월세 씨 안 말랐다…물량 오히려 늘어나고 있어\"",
+    "speech_type": "언론 보도",
+    "title": "李대통령 \"전월세 씨 안 말랐다…물량 오히려 늘어나고 있어\"",
+    "text": "또 유사한 언론 보도가 반복되고 있다며 부동산 매물에 관한 보도는 오히려 최근 잘 이뤄지지 않는다고도 말했다.",
+    "direct_quotes": [],
+    "policy_major": [
+      "부동산"
+    ],
+    "policy_sub": [],
+    "keywords": [
+      "부동산"
+    ],
+    "morph_terms": [
+      "유사",
+      "언론",
+      "보도",
+      "반복",
+      "부동산",
+      "매물",
+      "최근"
+    ],
+    "is_directive": false,
+    "directive_types": [],
+    "directive_expressions": [],
+    "mentioned_orgs": [],
+    "mentioned_persons": [],
+    "mentioned_numbers": [],
+    "deadlines": [],
+    "url": "https://www.yna.co.kr/view/AKR20261222100900001",
+    "secondary_urls": [
+      "https://www.yna.co.kr/view/AKR20261222097500001",
+      "https://www.yna.co.kr/view/AKR20261222076700001",
+      "https://www.yna.co.kr/view/AKR20261222069900001"
+    ],
+    "video_url": "",
+    "video_timestamp": "",
+    "source_org": "연합뉴스 (대통령 발언 보도)",
+    "collected_at": "2026-12-22",
+    "updated_at": "2026-12-22",
+    "verification_status": "reported_news",
+    "is_duplicate": true
+  },
+  {
+    "doc_id": "DOC-20261222-4117",
+    "paragraph_id": "DOC-20261222-4117-P07",
+    "speech_date": "2026-12-22",
+    "published_date": "2026-12-22",
+    "meeting_type": "",
+    "chair": "",
+    "author": "",
+    "source_type": "yonhap_news",
+    "speaker": "이재명 대통령",
+    "attribution": "reported_quote",
+    "speaker_role": "대통령 직접 인용 보도(연합뉴스)",
+    "location": "청와대",
+    "event_name": "李대통령 \"전월세 씨 안 말랐다…물량 오히려 늘어나고 있어\"",
+    "speech_type": "언론 보도",
+    "title": "李대통령 \"전월세 씨 안 말랐다…물량 오히려 늘어나고 있어\"",
+    "text": "이 대통령은 \"예를 들어 매물이 지금 상당히 많이 늘어나고 있지 않느냐. 반대로 거래량은 줄고 경매 물량이 늘어나고 있다든지 하는 객관적 수치들을 국민에게 알려줘야 거래하는 국민들이 판단에 참고할 텐데, 팩트와 어긋나게 자꾸 불안감을 조성하는 보도만 하니 시장 가격 결정이 왜곡된다\"고 비판했다.",
+    "direct_quotes": [
+      "예를 들어 매물이 지금 상당히 많이 늘어나고 있지 않느냐. 반대로 거래량은 줄고 경매 물량이 늘어나고 있다든지 하는 객관적 수치들을 국민에게 알려줘야 거래하는 국민들이 판단에 참고할 텐데, 팩트와 어긋나게 자꾸 불안감을 조성하는 보도만 하니 시장 가격 결정이 왜곡된다"
+    ],
+    "policy_major": [],
+    "policy_sub": [],
+    "keywords": [],
+    "morph_terms": [
+      "대통령",
+      "매물",
+      "반대",
+      "거래량",
+      "경매",
+      "물량",
+      "객관",
+      "수치",
+      "국민",
+      "거래",
+      "판단",
+      "참고",
+      "팩트",
+      "불안감",
+      "조성",
+      "보도",
+      "시장",
+      "가격",
+      "결정",
+      "왜곡",
+      "비판"
+    ],
+    "is_directive": false,
+    "directive_types": [],
+    "directive_expressions": [],
+    "mentioned_orgs": [],
+    "mentioned_persons": [],
+    "mentioned_numbers": [],
+    "deadlines": [],
+    "url": "https://www.yna.co.kr/view/AKR20261222100900001",
+    "secondary_urls": [
+      "https://www.yna.co.kr/view/AKR20261222097500001",
+      "https://www.yna.co.kr/view/AKR20261222076700001",
+      "https://www.yna.co.kr/view/AKR20261222069900001"
+    ],
+    "video_url": "",
+    "video_timestamp": "",
+    "source_org": "연합뉴스 (대통령 발언 보도)",
+    "collected_at": "2026-12-22",
+    "updated_at": "2026-12-22",
+    "verification_status": "reported_news",
+    "is_duplicate": true
+  },
+  {
     "doc_id": "DOC-20261221-4115",
     "paragraph_id": "DOC-20261221-4115-P01",
     "speech_date": "2026-12-21",
