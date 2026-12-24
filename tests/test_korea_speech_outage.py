@@ -61,3 +61,68 @@ def test_stop_and_keep_last_archive(tmp_path, monkeypatch, fault, expected_calls
         assert state["status"] == ("partial" if fault == "partial" else "error")
         assert state["fetched"] == int(fault == "partial")
         assert ("403" if fault == "partial" else str(fault)) in state["note"]
+
+
+def test_policy_speech_incremental_plan_checks_all_new_and_rotates_saved():
+    items = [("2026.12.15", "제목", f"?newsId={i}") for i in range(1, 416)]
+    archive = {}
+    for i in range(1, 414):
+        key = f"koreakr_speech_{i}"
+        archive[key] = dict(source_id=key, news_id=str(i), source_type="koreakr_speeches",
+                            title="제목", published_date="2026-12-15", speech_date="2026-12-15",
+                            url=f"https://www.korea.kr/briefing/speechView.do?newsId={i}",
+                            paragraphs=["이전 검증 본문"], full_text="이전 검증 본문")
+    archive["koreakr_speech_10"]["title"] = "수정 전"
+    archive["koreakr_speech_11"]["full_text"] = ""
+    archive["koreakr_speech_12"]["speech_date"] = "2026-12-14"
+    seen = set()
+    for d in range(1, 29):
+        planned = speeches._speech_plan(items, archive, f"2026-12-{d:02}")
+        ids = {int(speeches._speech_id(meta[2])) for meta in planned}
+        assert {1, 2, 3, 4, 5, 6, 10, 11, 12, 414, 415} <= ids
+        assert len(ids) <= 26
+        seen.update(ids)
+    assert seen == set(range(1, 416))
+
+
+@pytest.mark.parametrize("blocked", [True, False])
+def test_serial_requests_count_only_real_bodies(tmp_path, monkeypatch, blocked):
+    archive = tmp_path / "koreakr_speeches.json"
+    log = tmp_path / "log.json"
+    monkeypatch.setattr(raw_store, "RAW_DIR", tmp_path)
+    monkeypatch.setattr(raw_store, "LOG_PATH", log)
+    monkeypatch.setattr(speeches.time, "sleep", lambda _: None)
+    monkeypatch.setattr(speeches, "today_kst", lambda: "2026-12-24")
+    queried = []
+
+    def request(session, url, **kwargs):
+        response = requests.Response()
+        response.status_code = 200
+        response.encoding = "utf-8"
+        if "List" in url:
+            body = ""
+            if "pageIndex=1&" in url:
+                body = "".join(f'<tr><td>대통령</td><td><a href="?newsId={i}">제목</a></td>'
+                               '<td>2026.12.15</td></tr>' for i in range(1, 51))
+            html = f'<table class="table_list"><tbody>{body}</tbody></table>'
+        else:
+            queried.append(url)
+            html = '<div class="view_cont">검증용 본문 문단입니다.</div>'
+            if blocked and len(queried) == 2:
+                response.status_code = 429
+        response._content = html.encode()
+        return response
+
+    monkeypatch.setattr(requests.Session, "get", request)
+    if blocked:
+        archive.write_bytes(b'[{"source_id":"existing"}]')
+        assert speeches.collect_koreakr_speeches() == 0
+        assert len(queried) == 2 and archive.read_bytes() == b'[{"source_id":"existing"}]'
+        assert "429" in json.loads(log.read_text(encoding="utf-8"))["정책브리핑 연설문"]["note"]
+    else:
+        assert speeches.collect_koreakr_speeches() == 50
+        queried.clear()
+        count = speeches.collect_koreakr_speeches()
+        assert count == len(queried) < 10
+        state = json.loads(log.read_text(encoding="utf-8"))["정책브리핑 연설문"]
+        assert state["fetched"] == count and state["total"] == 50 and state["new"] == 0
