@@ -1,15 +1,55 @@
 {
-  "added": 0,
-  "checked_at": "2026-12-25T03:27:31+09:00",
+  "added": 2,
+  "checked_at": "2026-12-25T14:00:51+09:00",
   "handle": "Jaemyung_Lee",
   "indexes": {
     "Nitter": 40,
-    "Telegram": 0,
+    "Telegram": 1,
     "www.jaemayhem.com": 201,
     "반론노트": 396
   },
   "pending": 0,
   "posts": [
+    {
+      "content_kind": "text",
+      "edit_ids": [
+        "2136324629144928446"
+      ],
+      "id": "2136324629144928446",
+      "kind": "original",
+      "metrics": {
+        "bookmarks": 5,
+        "likes": 353,
+        "quotes": 6,
+        "replies": 37,
+        "reposts": 120,
+        "views": 8242
+      },
+      "metrics_at": "2026-12-25T14:00:49+09:00",
+      "text": "<우리 모두 한번 생각해 봐요.\n생각도 판단도 학습도 생산도 안보국방도 모든 것을 해외 무료 AI에 의존하다가 어느날 갑자기..>\n\n#잘키운모두아이_열끌로도안부럽다.\n\n‘핵무기’에 비견된 AI…외신이 주목하는 ‘모두아이’[송종호의 국정쏙쏙]",
+      "url": "https://x.com/Jaemyung_Lee/status/2136324629144928446",
+      "verification": "crosschecked_with_embed"
+    },
+    {
+      "content_kind": "text",
+      "edit_ids": [
+        "2136265679900754418"
+      ],
+      "id": "2136265679900754418",
+      "kind": "original",
+      "metrics": {
+        "bookmarks": 98,
+        "likes": 6502,
+        "quotes": 98,
+        "replies": 1311,
+        "reposts": 1166,
+        "views": 167457
+      },
+      "metrics_at": "2026-12-25T14:00:50+09:00",
+      "text": "가장 낮은 곳으로 오셔서 \n가장 약한 이들의 곁을 지키신 예수님의 \n크나큰 사랑을 되새기는 성탄절입니다.\n\n국민의 목소리에 귀 기울이고\n소외된 이들의 삶을 보듬으며 \n모두가 사랑과 평화로 충만할 수 있는 세상을 만드는 것은 정치의 책임이기도 합니다.\n\n모든 국민이 평화롭고 안전한 일상을 누리고, 오늘보다 더 나은 내일을 꿈꾸며 지낼 수 있는 나라를 만들기 위해 매 순간 더욱 치열하게 국정에 임하겠습니다.\n\n위대한 국민 여러분 덕분에 대한민국은 숱한 위기 속에서도 길을 잃지 않고 전진할 수 있었습니다.\n언제나 국정의 나침반이 되어주신 국민 여러분께 성과로 보답할 수 있도록 최선을 다해 일하겠습니다.\n\n성탄의 기쁨이 모든 이의 마음에 닿고, \n온 세상에 사랑과 평화가 가득하기를 진심으로 기원합니다.",
+      "url": "https://x.com/Jaemyung_Lee/status/2136265679900754418",
+      "verification": "crosschecked_with_embed"
+    },
     {
       "content_kind": "text",
       "edit_ids": [
