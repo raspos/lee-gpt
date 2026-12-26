@@ -1,15 +1,54 @@
 {
-  "added": 7,
-  "checked_at": "2026-12-26T13:58:46+09:00",
+  "added": 2,
+  "checked_at": "2026-12-27T02:29:07+09:00",
   "handle": "Jaemyung_Lee",
   "indexes": {
-    "Nitter": 40,
-    "Telegram": 7,
+    "Telegram": 8,
     "www.jaemayhem.com": 201,
-    "반론노트": 402
+    "반론노트": 405
   },
   "pending": 0,
   "posts": [
+    {
+      "content_kind": "text",
+      "edit_ids": [
+        "2136704326894862723"
+      ],
+      "id": "2136704326894862723",
+      "kind": "original",
+      "metrics": {
+        "bookmarks": 126,
+        "likes": 7302,
+        "quotes": 230,
+        "replies": 1515,
+        "reposts": 2065,
+        "views": 565075
+      },
+      "metrics_at": "2026-12-27T02:29:05+09:00",
+      "text": "<국민의힘에 드리는 공개질의>\n한국은행 춘천이전을 공약했던 국민의힘이 이번 세종 이전은 극력 반대하고 있습니다.\n\n춘천 이전 공약이 대국민 거짓말은 아닐테니, 춘천 이전은 되고 세종 이전은 안되는 이유가 궁금합니다.\n\n국민의힘이 춘천이전과 세종이전의 차이, 세종이전불가 이유를 납득할 수 있도록 설명하시면 이전을 재검토할 수도 있습니다.\n\n국민의힘 지도부에서 공식적으로 반대이유를 제시해 주시기를 정식으로 요청드립니다.",
+      "url": "https://x.com/Jaemyung_Lee/status/2136704326894862723",
+      "verification": "crosschecked_with_embed"
+    },
+    {
+      "content_kind": "text",
+      "edit_ids": [
+        "2136691447088992646"
+      ],
+      "id": "2136691447088992646",
+      "kind": "quote",
+      "metrics": {
+        "bookmarks": 273,
+        "likes": 10494,
+        "quotes": 483,
+        "replies": 860,
+        "reposts": 3140,
+        "views": 838562
+      },
+      "metrics_at": "2026-12-27T02:29:07+09:00",
+      "text": "35명중 6명이 출근 포기이면 대거라기 보다는 일부 소수 아닐까요? 오히려 \"지방이전에도 포기없이 대거 출근\"이 더 합리적일듯 합니다.\n기초사실에는 허위나 조작이 없고 평가는 언론사의 의견일뿐이니 이해합니다.\n\n다만, 지방도 대한국민이 사는 대한민국의 일부이고, 공공기관은 국가발전과 국민을 위해 존재하는 것이니 이해와 수용을 바랍니다.\n\n모두가 동의하여 반발이 없는 일은 정책일 수 없고 권한도 불필요합니다. \n\n반대를 무릅쓰고 반발을 이겨내며 필요한 일을 하라고 국민들께서 권한을 주신 것이니, 개인의 인기를 관리하는 것보다 국민과 나라에 필요한 일, 국민들께 약속드린 일들을 해내는데 더욱 심혈을 기울이겠습니다.",
+      "url": "https://x.com/Jaemyung_Lee/status/2136691447088992646",
+      "verification": "crosschecked_with_embed"
+    },
     {
       "content_kind": "text",
       "edit_ids": [
@@ -6187,11 +6226,13 @@
       "verification": "crosschecked_with_embed"
     }
   ],
-  "status": "ok",
+  "status": "partial",
   "suspended_indexes": {
     "www.instalker.org": "2026-12-21 공개 목록 HTTP 403",
     "www.twstalker.com": "2026-12-21 robots.txt HTTP 403"
   },
   "version": 1,
-  "warnings": []
+  "warnings": [
+    "일부 수집 경로 오류 1건"
+  ]
 }

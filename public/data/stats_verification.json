@@ -57,19 +57,6 @@
       ],
       "matched_presidential_statements": [
         {
-          "doc_id": "DOC-20261226-4141",
-          "paragraph_id": "DOC-20261226-4141-P08",
-          "speech_date": "2026-12-26",
-          "title": "李대통령 \"핵잠 건조절차 이미 시작…강력한 자력방위 시대열것\"",
-          "event_name": "李대통령 \"핵잠 건조절차 이미 시작…강력한 자력방위 시대열것\"",
-          "statement_text": "그러면서 \"북한 GDP(국내총생산)의 1.5배에 이르는 국방비 지출로, 세계 5위의 군사력과 세계 10위권 경제력을 자랑하는 대한민국\"이라고 언급하고 '자력방위 대한민국'이라는 해시태그를 붙였다.",
-          "extracted_numbers": [
-            "1.5배"
-          ],
-          "url": "https://www.yna.co.kr/view/AKR20261226031200001",
-          "source_org": "연합뉴스 (대통령 발언 보도)"
-        },
-        {
           "doc_id": "DOC-20261226-4145",
           "paragraph_id": "DOC-20261226-4145-P06",
           "speech_date": "2026-12-26",
@@ -134,6 +121,20 @@
           ],
           "url": "https://www.yna.co.kr/view/AKR20261201068100001",
           "source_org": "연합뉴스 (대통령 발언 보도)"
+        },
+        {
+          "doc_id": "DOC-20261124-0051",
+          "paragraph_id": "DOC-20261124-0051-P05",
+          "speech_date": "2026-11-24",
+          "title": "제50회 국무회의 결과 관련 김성완 대변인 서면 브리핑",
+          "event_name": "제50회 국무회의 결과",
+          "statement_text": "이 대통령은 모두 발언에서 연간 수출액이 사상 처음으로 1조 달러를 돌파한 데 이어 올해 경제성장률이 4%에 가까울 거란 전망을 공유하면서 “성장의 불씨를 더욱 키우고, 민생 회복의 온기가 국민 일상에 퍼져나갈 수 있게 해야 한다”고 강조했습니다.",
+          "extracted_numbers": [
+            "1조 달러",
+            "4%"
+          ],
+          "url": "https://www.president.go.kr/briefings/cmzYXOZ1",
+          "source_org": "대통령실 홈페이지 (브리핑)"
         }
       ]
     },
