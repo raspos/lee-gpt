@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-26",
+  "updated_at": "2026-12-28",
   "verification_principle": "저장된 통계 자료와 발언을 함께 보여줍니다. ECOS는 인증키와 수집 성공 여부에 따라 갱신하며 KOSIS 직접 수집은 지원하지 않습니다. 기준일과 단위, 모집단을 확인하세요. 통계의 정의나 기준 시점이 다를 경우 직접적인 단순 수치 비교를 피하며, 자동 대조 결과를 곧바로 ‘사실’ 또는 ‘거짓’으로 판정하지 않고 사용자가 발언 원문과 공식 통계 원문을 직접 대조·검증할 수 있도록 제공합니다.",
   "indicators": [
     {
@@ -648,6 +648,20 @@
       "official_series": [],
       "matched_presidential_statements": [
         {
+          "doc_id": "DOC-20261227-4160",
+          "paragraph_id": "DOC-20261227-4160-P03",
+          "speech_date": "2026-12-27",
+          "title": "망국적 부동산투기공화국은 반드시 바로잡아야 하고 또 반드시 바로잡을 것입니다.",
+          "event_name": "망국적 부동산투기공화국은 반드시 바로잡아야 하고 또 반드시 바로잡을 것입니다.",
+          "statement_text": "22년부터 25년까지 갑자기 급감한 서울의 주택 인허가와 착공때문에 공급절벽이 발생해 최근년 집값 폭등의 빌미가 되었지만, 지금은 인허가와 착공이 정상화되고 있어 조만간 공급도 정상화될 것입니다.",
+          "extracted_numbers": [
+            "22년",
+            "25년"
+          ],
+          "url": "https://x.com/Jaemyung_Lee/status/2137109174874169701",
+          "source_org": "대통령 공식 X (@Jaemyung_Lee)"
+        },
+        {
           "doc_id": "DOC-20261125-0032",
           "paragraph_id": "DOC-20261125-0032-P19",
           "speech_date": "2026-11-25",
@@ -717,20 +731,6 @@
           ],
           "url": "https://www.president.go.kr/briefings/SexC8dhP",
           "source_org": "대통령실 홈페이지 (브리핑)"
-        },
-        {
-          "doc_id": "DOC-20261104-3671",
-          "paragraph_id": "DOC-20261104-3671-P04",
-          "speech_date": "2026-11-04",
-          "title": "한국일보 2차 가짜뉴스입니다",
-          "event_name": "한국일보 2차 가짜뉴스입니다",
-          "statement_text": "현재 서울 집값이 장기간 오르고 있는 것은 사실이지만 상승추세는 주당 0.09%로 약화되고 있고, 대한민국 집값 상승을 선도해온 강남3구의 집값은 십수주간 주당 0.3% 넘도록 크게 하락하고 있는 것이 사실입니다.",
-          "extracted_numbers": [
-            "0.09%",
-            "0.3%"
-          ],
-          "url": "https://x.com/Jaemyung_Lee/status/2117966795588145177",
-          "source_org": "대통령 공식 X (@Jaemyung_Lee)"
         }
       ]
     },
