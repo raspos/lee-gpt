@@ -1,5 +1,79 @@
 [
   {
+    "source_id": "x_post_2137518533932425359",
+    "post_id": "2137518533932425359",
+    "source_org": "대통령 공식 X (@Jaemyung_Lee)",
+    "source_type": "official_x",
+    "kind": "quote",
+    "title": "#마약제로 김종철 경찰청장님 그리고 경찰 수사관 여러분 감사합니다.",
+    "speech_date": "2026-12-28",
+    "published_date": "2026-12-28",
+    "url": "https://x.com/Jaemyung_Lee/status/2137518533932425359",
+    "speaker": "이재명 대통령",
+    "paragraphs": [
+      "#마약제로 김종철 경찰청장님 그리고 경찰 수사관 여러분 감사합니다."
+    ],
+    "full_text": "#마약제로 김종철 경찰청장님 그리고 경찰 수사관 여러분 감사합니다.",
+    "collection_method": "public_x_crosscheck",
+    "discovery_url": "https://www.nitter.cf/Jaemyung_Lee/status/2137518533932425359",
+    "text_verification": "crosschecked_with_embed",
+    "content_kind": "text",
+    "raw_post_text": "#마약제로 김종철 경찰청장님 그리고 경찰 수사관 여러분 감사합니다.",
+    "edit_ids": [
+      "2137518533932425359"
+    ],
+    "verification_urls": [
+      "https://api.fxtwitter.com/Jaemyung_Lee/status/2137518533932425359",
+      "https://api.vxtwitter.com/Jaemyung_Lee/status/2137518533932425359"
+    ],
+    "metrics": {
+      "views": 67951,
+      "likes": 2749,
+      "reposts": 594,
+      "replies": 616,
+      "quotes": 16,
+      "bookmarks": 16
+    },
+    "metrics_at": "2026-12-29T07:07:46+09:00"
+  },
+  {
+    "source_id": "x_post_2137481285916569917",
+    "post_id": "2137481285916569917",
+    "source_org": "대통령 공식 X (@Jaemyung_Lee)",
+    "source_type": "official_x",
+    "kind": "quote",
+    "title": "한성숙 총리님 이하 공직자들이 열심히 애써주신 덕분에 어쩌면 돌아가셨을 1400여분이 살아남으셨습니다. ",
+    "speech_date": "2026-12-28",
+    "published_date": "2026-12-28",
+    "url": "https://x.com/Jaemyung_Lee/status/2137481285916569917",
+    "speaker": "이재명 대통령",
+    "paragraphs": [
+      "한성숙 총리님 이하 공직자들이 열심히 애써주신 덕분에 어쩌면 돌아가셨을 1400여분이 살아남으셨습니다. \n감사합니다."
+    ],
+    "full_text": "한성숙 총리님 이하 공직자들이 열심히 애써주신 덕분에 어쩌면 돌아가셨을 1400여분이 살아남으셨습니다. \n감사합니다.",
+    "collection_method": "public_x_crosscheck",
+    "discovery_url": "https://www.nitter.cf/Jaemyung_Lee/status/2137481285916569917",
+    "text_verification": "crosschecked_with_embed",
+    "content_kind": "text",
+    "raw_post_text": "한성숙 총리님 이하 공직자들이 열심히 애써주신 덕분에 어쩌면 돌아가셨을 1400여분이 살아남으셨습니다. \n감사합니다.",
+    "edit_ids": [
+      "2137481285916569917"
+    ],
+    "verification_urls": [
+      "https://api.fxtwitter.com/Jaemyung_Lee/status/2137481285916569917",
+      "https://api.vxtwitter.com/Jaemyung_Lee/status/2137481285916569917"
+    ],
+    "metrics": {
+      "views": 144146,
+      "likes": 4184,
+      "reposts": 853,
+      "replies": 664,
+      "quotes": 59,
+      "bookmarks": 43
+    },
+    "metrics_at": "2026-12-29T07:07:48+09:00"
+  },
+  {
     "source_id": "x_post_2137412462932889651",
     "post_id": "2137412462932889651",
     "source_org": "대통령 공식 X (@Jaemyung_Lee)",

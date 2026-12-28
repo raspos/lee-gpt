@@ -1,15 +1,55 @@
 {
-  "added": 3,
-  "checked_at": "2026-12-28T14:13:03+09:00",
+  "added": 2,
+  "checked_at": "2026-12-29T07:07:48+09:00",
   "handle": "Jaemyung_Lee",
   "indexes": {
     "Nitter": 40,
-    "Telegram": 5,
+    "Telegram": 3,
     "www.jaemayhem.com": 201,
     "반론노트": 405
   },
   "pending": 0,
   "posts": [
+    {
+      "content_kind": "text",
+      "edit_ids": [
+        "2137518533932425359"
+      ],
+      "id": "2137518533932425359",
+      "kind": "quote",
+      "metrics": {
+        "bookmarks": 16,
+        "likes": 2749,
+        "quotes": 16,
+        "replies": 616,
+        "reposts": 594,
+        "views": 67951
+      },
+      "metrics_at": "2026-12-29T07:07:46+09:00",
+      "text": "#마약제로 김종철 경찰청장님 그리고 경찰 수사관 여러분 감사합니다.",
+      "url": "https://x.com/Jaemyung_Lee/status/2137518533932425359",
+      "verification": "crosschecked_with_embed"
+    },
+    {
+      "content_kind": "text",
+      "edit_ids": [
+        "2137481285916569917"
+      ],
+      "id": "2137481285916569917",
+      "kind": "quote",
+      "metrics": {
+        "bookmarks": 43,
+        "likes": 4184,
+        "quotes": 59,
+        "replies": 664,
+        "reposts": 853,
+        "views": 144146
+      },
+      "metrics_at": "2026-12-29T07:07:48+09:00",
+      "text": "한성숙 총리님 이하 공직자들이 열심히 애써주신 덕분에 어쩌면 돌아가셨을 1400여분이 살아남으셨습니다. \n감사합니다.",
+      "url": "https://x.com/Jaemyung_Lee/status/2137481285916569917",
+      "verification": "crosschecked_with_embed"
+    },
     {
       "content_kind": "text",
       "edit_ids": [
