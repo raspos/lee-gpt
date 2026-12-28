@@ -57,7 +57,11 @@ export function wordMatcher(term: string) {
       const startOffset = offsets[i], endOffset = offsets[end - 1] + 1;
       const insideEnglish = latin && (/[A-Za-z]/.test(quote[startOffset - 1] || '') ||
         /[A-Za-z]/.test(quote[endOffset] || ''));
-      const excluded = needle === '영화' && quote[startOffset - 1] === '민';
+      // Check each occurrence, not the whole quotation. A speaker can
+      // recommend something (권한다) while also discussing authority (권한).
+      const excluded = (needle === '영화' && quote[startOffset - 1] === '민') ||
+        (needle === '권한' && (/[집석복]/.test(quote[startOffset - 1] || '') ||
+          /^[다답]/.test(quote.slice(endOffset))));
       if (!insideEnglish && !excluded) spans.push([startOffset, endOffset]);
       i = search.indexOf(needle, insideEnglish || excluded ? i + 1 : end);
     }

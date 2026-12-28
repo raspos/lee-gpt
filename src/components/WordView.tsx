@@ -78,7 +78,7 @@ function PeriodCard({ p, label, peak, onSelect, selected }: {
     <strong>{count(p)}</strong>
     <span className="wu-rate">{p.total > 0 && <>{num(p.rows.length)}건 / {num(p.total)}건 · {share(p)}</>}</span>
     <span className="wu-track" aria-hidden><i style={{ width: ((p.share || 0) * 100 / peak) + '%' }} /></span>
-    {first ? <span className="wu-example"><small>{date(first.row.date)} · 마지막 사용 예</small>
+    {first ? <span className="wu-example"><small>{date(first.row.date)} · 최근 사용 예</small>
       <Excerpt hit={first} short /></span> : <span className="wu-example">{p.total ? '이 기간에는 해당 표현이 없습니다.' : '이 조건에 맞는 수록 발언이 없습니다.'}</span>}
   </button>;
 }
@@ -243,6 +243,7 @@ function Results({ result, options, update, docs, byId, onOpenDocument }: {
       <p>수록 범위 {range(all)} · {scopes[source]}. 발언록과 직접 작성한 SNS, 브리핑·뉴스에서 대통령이 직접 한 말로 확인된 인용문을 셉니다. 제목과 간접 설명은 제외합니다.</p>
       <p>같은 발언을 전한 여러 자료는 대표 문단 하나로 묶고 대표 출처로 분류합니다. 한 문단에 같은 표현이 세 번 나오면 사용 3회, 발언 1건입니다. 주제 분석의 관련어는 더하지 않습니다.</p>
       <p>띄어쓰기와 영문 대소문자는 구분하지 않습니다. ‘금리’에 ‘기준금리’처럼 합성어도 포함해 동음이의어가 섞일 수 있습니다. ‘전세’는 ‘전세계’를 제외하고 ‘전셋값’을 포함합니다. 영문 약어는 다른 영단어 안에서 세지 않습니다.</p>
+      {term.replace(/\s/g, '') === '권한' && <p>‘권한’은 ‘고유권한’과 ‘권한행사’를 포함하고, ‘권한다’나 ‘집권한’처럼 동사로 쓰인 일부 형태는 제외합니다.</p>}
       <p>수록일 기준이라 보도일과 실제 발언일이 다를 수 있습니다. 최신일은 수집 중일 수 있고, 출처별 수집량도 달라집니다. 빈도 변화만으로 정책이나 입장이 바뀌었다고 판단할 수 없습니다.</p>
     </details>
     {companions.length > 0 && <section className="wu-history">

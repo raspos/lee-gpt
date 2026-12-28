@@ -27,6 +27,13 @@ describe('단어 사용 횟수와 인용 위치', () => {
   const excerpts = (term: string, quote: string) =>
     wordMatcher(term)(quote).map(([a, b]) => quote.slice(a, b));
 
+  it('권한을 권하다의 활용이나 집권한과 구분하고 다른 일치는 유지한다', () => {
+    expect(excerpts('권한', '공당으로서 깊이 생각해 보시기를 권한다')).toEqual([]);
+    expect(excerpts('권한', '집권한 뒤 고유권한을 쓰길 권한다고 했다. 권한행사를 했다.')).toEqual(['권한', '권한']);
+    expect(excerpts('권한다', '생각해 보시기를 권한다')).toEqual(['권한다']);
+    expect(excerpts('권한', '권한대행에게 권한을 맡겼다.')).toEqual(['권한', '권한']);
+  });
+
   it('같은 발언의 여러 일치를 모두 찾아 띄어쓰기와 원문 위치를 보존한다', () => {
     expect(excerpts('금리', '“기준금리와 금 리, 금리”')).toEqual(['금리', '금 리', '금리']);
     expect(excerpts('공공 기관', '🏠 공공기관과 공공  기관')).toEqual(['공공기관', '공공  기관']);
@@ -137,8 +144,9 @@ it('공개 자료의 두 기간별 분모·횟수·문단 목록을 원문에서
     const base = rows.filter(r => r.quotable && r.quote.trim() && (source === 'all' || r.official));
     const check = (period: Period, start: string, end: string) => {
       const included = base.filter(r => start <= r.date && r.date <= end);
-      const hits = included.filter(r => /권\s*한/.test(r.quote));
-      const count = hits.reduce((n, r) => n + (r.quote.match(/권\s*한/g)?.length ?? 0), 0);
+      const uses = (q: string) => q.match(/(?<![집석복])권\s*한(?![다답])/g)?.length ?? 0;
+      const hits = included.filter(r => uses(r.quote));
+      const count = hits.reduce((n, r) => n + uses(r.quote), 0);
       expect(period).toMatchObject({ start, end, count, total: included.length });
       expect(period.rows.map(h => h.row.id).sort()).toEqual(hits.map(r => r.id).sort());
       if (included.length) expect(period.share).toBeCloseTo(100 * hits.length / included.length);

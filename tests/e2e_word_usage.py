@@ -1,5 +1,6 @@
 """Exercise the real comparison and compare each list with the served evidence."""
 from datetime import date, timedelta
+import re
 import sys
 from urllib.parse import urlsplit, parse_qs
 from playwright.sync_api import Error, expect, sync_playwright
@@ -44,8 +45,9 @@ def check(browser, url):
     def check_period(index, start, end, official=False):
         docs = [r for r in rows if r["quotable"] and start.isoformat() <= r["date"] <= end.isoformat()
                 and (not official or r["official"])]
-        hits = {r["id"]: r["quote"] for r in docs if "권한" in r["quote"].replace(" ", "")}
-        uses = sum(q.replace(" ", "").count("권한") for q in hits.values())
+        noun = re.compile(r"(?<![집석복])권\s*한(?![다답])")
+        hits = {r["id"]: r["quote"] for r in docs if noun.search(r["quote"])}
+        uses = sum(len(noun.findall(q)) for q in hits.values())
         card = page.locator(".wu-period").nth(index)
         expect(card.locator("strong")).to_have_text(f"{uses:,}회")
         expect(card.locator(".wu-rate")).to_contain_text(f"{len(hits):,}건 / {len(docs):,}건")
