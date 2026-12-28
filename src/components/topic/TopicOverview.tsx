@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, ArrowUpDown, Check, ChevronDown, Share2 } from 'lucide-react';
 import type { TopicAnalysisReport } from '../../engine/topicAnalysis';
 import { date, number, TopicSource, type OpenDocument } from './TopicSource';
+import { WordPreview } from '../WordView';
 
 type ListMode = 'closed' | 'featured' | 'all';
 
@@ -141,6 +142,7 @@ export function TopicOverview({ report, onOpenDocument, onBackHome }: {
         </div>)}
         {!!visible.length && <button type="button" onClick={closeList}>목록 접기</button>}
       </div>}
+      <WordPreview term={report.shortLabel || report.title} official={official} />
     </header>
   );
 }

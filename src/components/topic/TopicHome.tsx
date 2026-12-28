@@ -10,6 +10,7 @@ interface TopicHomeProps {
   onSubmitInput: (raw: string) => void;
   onOpenTopic: (slug: string) => void;
   onNavigateData: () => void;
+  officialOnly?: boolean;
 }
 
 export const TopicHome: React.FC<TopicHomeProps> = ({
@@ -19,6 +20,7 @@ export const TopicHome: React.FC<TopicHomeProps> = ({
   onSubmitInput,
   onOpenTopic,
   onNavigateData,
+  officialOnly,
 }) => {
   const GROUP_SIZE = 3;
   const groupCount = Math.max(1, Math.ceil(ROLLING_TOPICS.length / GROUP_SIZE));
@@ -63,8 +65,10 @@ export const TopicHome: React.FC<TopicHomeProps> = ({
             대통령의 말, 일관성을 추적합니다.
           </h1>
           <p className="text-center text-[13px] leading-6 text-[#626262] mb-6 text-balance">
-            {referenceDate ? '2025.06.04 ~ ' + referenceDate.replace(/-/g, '.') : '2025년 6월 4일 취임 이후'} · 공식 발언록, 브리핑, SNS와 뉴스를 검색하고
-            {' '}<a className="underline underline-offset-2" href="#tracker">정책 이행 과정</a>을 확인하세요.
+            {referenceDate ? '2025.06.04 ~ ' + referenceDate.replace(/-/g, '.') : '2025년 6월 4일 취임 이후'} · 공식 발언록, 브리핑, SNS와 뉴스
+            <br />
+            <a className="underline underline-offset-2" href={officialOnly ? '#words?source=official' : '#words'}>단어 빈도와 맥락</a>
+            {' · '}<a className="underline underline-offset-2" href="#tracker">정책 이행 과정</a>
           </p>
 
           <div className="w-full">

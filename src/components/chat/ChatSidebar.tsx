@@ -1,8 +1,8 @@
 import React from 'react';
-import { Activity, Archive, CheckCircle2, Clock, Database, ExternalLink, PanelLeftClose, SquarePen, Trash2 } from 'lucide-react';
+import { Activity, Archive, CheckCircle2, Clock, Database, ExternalLink, PanelLeftClose, SquarePen, Trash2, TextSearch } from 'lucide-react';
 import type { ThreadRecord } from '../../hooks/useConversationHistory';
 
-export type ViewId = 'ASK' | 'TOPIC' | 'SIGNAL' | 'TIMELINE' | 'TRACKER' | 'ARCHIVE' | 'DATA';
+export type ViewId = 'ASK' | 'TOPIC' | 'SIGNAL' | 'TIMELINE' | 'TRACKER' | 'ARCHIVE' | 'DATA' | 'WORDS';
 
 interface Props {
   open: boolean;
@@ -20,6 +20,7 @@ interface Props {
 const EXPLORE: { id: ViewId; label: string; icon: React.ReactNode }[] = [
   { id: 'SIGNAL', label: '정책 신호', icon: <Activity className="w-4 h-4" /> },
   { id: 'TIMELINE', label: '발언 타임라인', icon: <Clock className="w-4 h-4" /> },
+  { id: 'WORDS', label: '단어 빈도와 맥락', icon: <TextSearch className="w-4 h-4" /> },
   { id: 'TRACKER', label: '정책 이행 추적', icon: <CheckCircle2 className="w-4 h-4" /> },
   { id: 'ARCHIVE', label: '발언 아카이브', icon: <Archive className="w-4 h-4" /> },
 ];

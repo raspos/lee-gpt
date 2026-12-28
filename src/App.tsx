@@ -1,6 +1,9 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowDown, PanelLeft, SquarePen } from 'lucide-react';
 import { ArchiveView } from './components/ArchiveView';
+import { WordView } from './components/WordView';
+import { wordHash } from './engine/wordUsage';
+import { parseWordQuestion } from './engine/wordQuestion';
 import { DataTransparencyView } from './components/DataTransparencyView';
 import { SignalView } from './components/SignalView';
 import { SpeechDetailModal } from './components/SpeechDetailModal';
@@ -105,10 +108,12 @@ export const App: React.FC = () => {
   const [timelineSlug, setTimelineSlug] = useState('real-estate');
   const [trackerId, setTrackerId] = useState('');
   const [archiveFilter, setArchiveFilter] = useState('');
+  const [wordsRoute, setWordsRoute] = useState('#words');
   const [modalDocId, setModalDocId] = useState('');
 
   const [taxonomy, setTaxonomy] = useState<TaxonomyConfig | null>(null);
   const [documents, setDocuments] = useState<DocumentMeta[]>([]);
+  const [docError, setDocError] = useState(false);
   const [signalData, setSignalData] = useState<SignalDataset | null>(null);
   const [timelinesData, setTimelinesData] = useState<TimelinesDataset | null>(null);
   const [trackerData, setTrackerData] = useState<TrackerDataset | null>(null);
@@ -273,11 +278,15 @@ export const App: React.FC = () => {
         .then(receive)
         .catch(err => {
           requests.current.delete(file);
+          if (file === 'docs_meta') setDocError(true);
           console.error('자료를 불러오지 못했습니다', err);
         });
     };
-    if (modalDocId || ['ARCHIVE', 'SIGNAL', 'TIMELINE'].includes(view)) {
-      load<{documents: DocumentMeta[]}>('docs_meta', docs => setDocuments(docs.documents || []));
+    if (modalDocId || ['ARCHIVE', 'SIGNAL', 'TIMELINE', 'WORDS'].includes(view)) {
+      load<{documents: DocumentMeta[]}>('docs_meta', docs => {
+        setDocError(!docs.documents?.length);
+        setDocuments(docs.documents || []);
+      });
     }
     if (view === 'ARCHIVE') {
       load<TaxonomyConfig>('taxonomy', setTaxonomy);
@@ -459,6 +468,15 @@ export const App: React.FC = () => {
     return answered?.answer?.context || null;
   };
 
+  const compareQuestion = useCallback((query: string, fallback?: string, official = officialOnly) => {
+    const options = parseWordQuestion(query, fallback);
+    if (!options) return false;
+    if (official && (!options.source || options.source === 'all' || options.source === 'news')) options.source = 'official';
+    setInput('');
+    window.location.hash = wordHash(options);
+    return true;
+  }, [officialOnly]);
+
   const ask = useCallback(
     (q: string, opts?: { fresh?: boolean; official?: boolean }) => {
       const query = q.trim();
@@ -466,6 +484,7 @@ export const App: React.FC = () => {
       controls.current.forEach((c) => c.finish());
       const fresh = !!opts?.fresh;
       const prev = fresh ? null : lastContext();
+      if (compareQuestion(query, prev?.phrases?.[0] || prev?.terms[0] || prev?.topicLabel, opts?.official)) return;
       const turn: Turn = { id: newId('turn'), query, prev, status: 'pending', instant: false, runKey: 0 };
       const tid = fresh ? newId('t') : threadId;
       if (fresh) setThreadId(tid);
@@ -490,12 +509,13 @@ export const App: React.FC = () => {
         }
       });
     },
-    [askWorker, threadId, upsert]
+    [askWorker, threadId, upsert, compareQuestion]
   );
 
   // 메인 검색창 입력: 주제어면 주제별 5대 분석 페이지로, 자연어 질문이면 기존 대화형 분석으로 연결
   const handleMainSubmit = useCallback(
     (raw: string) => {
+      if (compareQuestion(raw)) return;
       const decision = classifyMainInput(raw);
       if (officialOnly) {
         ask(raw, { fresh: true });
@@ -505,7 +525,7 @@ export const App: React.FC = () => {
         ask(decision.query, { fresh: true });
       }
     },
-    [ask, openTopic, officialOnly]
+    [ask, openTopic, officialOnly, compareQuestion]
   );
 
   // 주제 분석 페이지 하단 추가 질문 (주제·기간·선택 분석 항목 맥락 자동 전달)
@@ -516,6 +536,7 @@ export const App: React.FC = () => {
       const rep = topicReportRef.current;
 
       // 새 주제어 또는 명시적인 분석 화면 요청만 새 페이지로 이동한다.
+      if (!analysisSection && compareQuestion(query, rep?.shortLabel)) return;
       const classified = classifyMainInput(query);
       if (
         !analysisSection && !officialOnly &&
@@ -584,7 +605,7 @@ export const App: React.FC = () => {
         );
       });
     },
-    [askWorker, openTopic, officialOnly]
+    [askWorker, openTopic, officialOnly, compareQuestion]
   );
 
   const retry = useCallback(
@@ -664,6 +685,13 @@ export const App: React.FC = () => {
       document.title = HOME_TITLE;
       return;
     }
+    if (raw === 'words' || raw.startsWith('words?')) {
+      setWordsRoute(window.location.hash);
+      setView('WORDS');
+      setSidebarOpen(false);
+      document.title = '단어 빈도와 맥락 — 이재명GPT';
+      return;
+    }
     if (raw.startsWith('topic/')) {
       const slug = raw.slice('topic/'.length);
       if (slug) void openTopic(slug, { skipHash: true });
@@ -704,6 +732,11 @@ export const App: React.FC = () => {
     setSnapshot(null);
     controls.current.forEach((c) => c.finish());
     if (window.innerWidth < 1024) setSidebarOpen(false);
+    if (v === 'WORDS') {
+      const hash = wordHash({ source: officialOnly ? 'official' : 'all' });
+      setWordsRoute(hash);
+      setHashSilently(hash.slice(1));
+    }
     if (v === 'TOPIC') {
       void openTopic(param || activeTopicSlug || 'real-estate');
       return;
@@ -722,10 +755,11 @@ export const App: React.FC = () => {
     } else if (v === 'ASK') {
       const last = turnsRef.current[turnsRef.current.length - 1];
       setHashSilently(last?.answer ? queryHash(last.answer.resolvedQuery, last.answer.context.officialOnly) : '');
-    } else setHashSilently(v.toLowerCase());
+    } else if (v !== 'WORDS') setHashSilently(v.toLowerCase());
     setView(v);
     const titles: Record<string, string> = {
       SIGNAL: '정책 신호',
+      WORDS: '단어 빈도와 맥락',
       TIMELINE: '발언 타임라인',
       TRACKER: '정책 이행 추적',
       ARCHIVE: '발언 아카이브',
@@ -862,6 +896,7 @@ export const App: React.FC = () => {
         ) : view === 'ASK' ? (
           empty ? (
             <TopicHome
+              officialOnly={officialOnly}
               referenceDate={transparencyData?.event_based?.updated_at}
               input={input}
               onChangeInput={setInput}
@@ -930,6 +965,9 @@ export const App: React.FC = () => {
           )
         ) : (
           <main className="flex-1 overflow-y-auto">
+            {view === 'WORDS' && (docError
+              ? <p role="alert" className="text-center p-8">출처 목록을 불러오지 못했습니다. <button className="underline" onClick={() => window.location.reload()}>다시 시도</button></p>
+              : <WordView key={wordsRoute} hash={wordsRoute} documents={documents} onOpenDocument={openDoc} />)}
             {view === 'SIGNAL' && (
               <SignalView
                 signalData={signalData}

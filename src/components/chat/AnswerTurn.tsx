@@ -6,6 +6,7 @@ import { measureLines } from '../../hooks/answerLines';
 import { prefersReducedMotion, StreamStatus, useStreamingResponse } from '../../hooks/useStreamingResponse';
 import { AnswerRenderer, ViewTarget } from './AnswerRenderer';
 import { SourceDrawer } from './SourceDrawer';
+import { wordHash, type Scope } from '../../engine/wordUsage';
 
 export interface Turn {
   id: string;
@@ -58,6 +59,9 @@ export const AnswerTurn: React.FC<Props> = ({
   onProgress,
 }) => {
   const answer = turn.answer;
+  const focus = answer?.context.phrases?.[0] || answer?.context.terms[0] || answer?.topicLabel;
+  const source = answer?.context.searchSource;
+  const scope: Scope = source || (answer?.context.officialOnly ? 'official' : 'all');
   const output = useRef<HTMLDivElement>(null);
   const key = `${turn.id}-${turn.runKey}`;
   const instant = turn.instant || !isLast;
@@ -209,6 +213,10 @@ export const AnswerTurn: React.FC<Props> = ({
           {shareError && <p role="alert" className="text-xs">{shareError}</p>}
           {manualCopy && <textarea readOnly aria-label="직접 복사할 내용" className="w-full text-xs" value={manualCopy} onFocus={e => e.target.select()} />}
           <SourceDrawer citations={answer.citations} open={sourcesOpen} onToggle={() => setSourcesOpen((o) => !o)} onOpenDocument={onOpenDocument} />
+          {focus && focus.length <= 60 && !answer.noEvidence && (
+            <a className="inline-block py-2 text-sm text-[#245793] underline underline-offset-4"
+              href={wordHash({ term: focus, source: scope })}>‘{focus}’ 단어 빈도와 맥락 비교</a>
+          )}
           {isLast && (answer.followUps.length > 0 || aiMode) && (
             <div className="mt-4 flex flex-col items-start gap-2">
               {[...new Set([...answer.followUps,...(aiMode?['맥락은?','의미는?','이전 발언과 달라진 점은?']:[])])].map((f) => (
