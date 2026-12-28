@@ -1501,6 +1501,19 @@
       ],
       "matched_presidential_statements": [
         {
+          "doc_id": "DOC-20261228-4174",
+          "paragraph_id": "DOC-20261228-4174-P03",
+          "speech_date": "2026-12-28",
+          "title": "\"위기를 극복하면 생색이 나지만 위기를 예방하면 체감이 안된다.\"",
+          "event_name": "\"위기를 극복하면 생색이 나지만 위기를 예방하면 체감이 안된다.\"",
+          "statement_text": "우리 정부 출범후 산업재해 사망자, 자살자, 안전사고 사망자, 산불 등 재난피해 사망자가 최소 1천명 이상 줄었습니다.\n그런데 이는 통계숫자로만 확인될 뿐 체감되지는 않습니다.",
+          "extracted_numbers": [
+            "1천명"
+          ],
+          "url": "https://x.com/Jaemyung_Lee/status/2137405620051693649",
+          "source_org": "대통령 공식 X (@Jaemyung_Lee)"
+        },
+        {
           "doc_id": "DOC-20261208-3035",
           "paragraph_id": "DOC-20261208-3035-P07",
           "speech_date": "2026-12-08",
@@ -1564,19 +1577,6 @@
           ],
           "url": "https://www.president.go.kr/briefings/DUg9J2gY",
           "source_org": "대통령실 홈페이지 (브리핑)"
-        },
-        {
-          "doc_id": "DOC-20261113-0139",
-          "paragraph_id": "DOC-20261113-0139-P01",
-          "speech_date": "2026-11-13",
-          "title": "범죄 혐의자 여러분, 이제 해외도 안전한 도피처가 못됩니다. 이제부터 새로운 대한민국에서는 법과 질서를 지키시기 바랍니다.",
-          "event_name": "범죄 혐의자 여러분, 이제 해외도 안전한 도피처가 못됩니다. 이제부터 새로운 대한민국에서는 법과 질서를 지키시기 바랍니다.",
-          "statement_text": "주가조작 '범LG가 3세' 구본현, 8년 해외 도피 끝 캄보디아서 검거",
-          "extracted_numbers": [
-            "8년"
-          ],
-          "url": "https://www.president.go.kr/social-media/96guUYVL",
-          "source_org": "대통령 공식 SNS (청와대 아카이브)"
         }
       ]
     },

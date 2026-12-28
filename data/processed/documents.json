@@ -77,6 +77,182 @@
     "author": "",
     "source_type": "official_x",
     "attribution": "sns_own",
+    "doc_id": "DOC-20261228-4172",
+    "source_id": "x_post_2137412462932889651",
+    "speech_date": "2026-12-28",
+    "published_date": "2026-12-28",
+    "speaker": "이재명 대통령",
+    "location": "장소 미확인",
+    "event_name": "이럴 줄 예상했습니다만,",
+    "speech_type": "공식 SNS 메시지",
+    "title": "이럴 줄 예상했습니다만,",
+    "full_text": "이럴 줄 예상했습니다만, \n환경미화원 임금 떼먹으면 과연 얼마나 더 잘 살까요?",
+    "paragraph_count": 1,
+    "paragraph_ids": [
+      "DOC-20261228-4172-P01"
+    ],
+    "key_quotes": [
+      "이럴 줄 예상했습니다만, \n환경미화원 임금 떼먹으면 과연 얼마나 더 잘 살까요?"
+    ],
+    "policy_major": [
+      "노동",
+      "에너지·환경"
+    ],
+    "policy_sub": [
+      "임금",
+      "기후"
+    ],
+    "keywords": [
+      "임금",
+      "환경"
+    ],
+    "is_directive": false,
+    "directive_types": [],
+    "mentioned_orgs": [],
+    "mentioned_persons": [],
+    "mentioned_numbers": [],
+    "deadlines": [],
+    "specificity_score": 0,
+    "url": "https://x.com/Jaemyung_Lee/status/2137412462932889651",
+    "secondary_urls": [],
+    "secondary_sources": [],
+    "video_url": "",
+    "video_timestamp": "",
+    "source_org": "대통령 공식 X (@Jaemyung_Lee)",
+    "collected_at": "2026-12-28",
+    "updated_at": "2026-12-28",
+    "verification_status": "verified_official",
+    "is_duplicate_merged": false
+  },
+  {
+    "meeting_type": "",
+    "chair": "",
+    "author": "",
+    "source_type": "official_x",
+    "attribution": "sns_own",
+    "doc_id": "DOC-20261228-4173",
+    "source_id": "x_post_2137409401275449680",
+    "speech_date": "2026-12-28",
+    "published_date": "2026-12-28",
+    "speaker": "이재명 대통령",
+    "location": "장소 미확인",
+    "event_name": "박 위원장님과 임명장 교부후 차담을 하며 필요시 총독부 기록, 토지조사부, 임야조사부 등 관련 역사기록의 조사 연구를",
+    "speech_type": "공식 SNS 메시지",
+    "title": "박 위원장님과 임명장 교부후 차담을 하며 필요시 총독부 기록, 토지조사부, 임야조사부 등 관련 역사기록의 조사 연구를",
+    "full_text": "박 위원장님과 임명장 교부후 차담을 하며 필요시 총독부 기록, 토지조사부, 임야조사부 등 관련 역사기록의 조사 연구를 강화하시도록 요청드렸습니다.\n\n인력과 예산이 필요하면 충분히 증원, 증액해 드리고 별도로 연구용역이 필요하면 의뢰할 예정입니다.\n\n위원장님 임기가 친일매국청산의 마지막 기회라 생각하시고 최선을 다해 주실 것을 요청드렸습니다.",
+    "paragraph_count": 3,
+    "paragraph_ids": [
+      "DOC-20261228-4173-P01",
+      "DOC-20261228-4173-P02",
+      "DOC-20261228-4173-P03"
+    ],
+    "key_quotes": [
+      "박 위원장님과 임명장 교부후 차담을 하며 필요시 총독부 기록, 토지조사부, 임야조사부 등 관련 역사기록의 조사 연구를 강화하시도록 요청드렸습니다.",
+      "인력과 예산이 필요하면 충분히 증원, 증액해 드리고 별도로 연구용역이 필요하면 의뢰할 예정입니다.",
+      "위원장님 임기가 친일매국청산의 마지막 기회라 생각하시고 최선을 다해 주실 것을 요청드렸습니다."
+    ],
+    "policy_major": [
+      "재정·조세"
+    ],
+    "policy_sub": [
+      "예산"
+    ],
+    "keywords": [
+      "예산"
+    ],
+    "is_directive": false,
+    "directive_types": [],
+    "mentioned_orgs": [],
+    "mentioned_persons": [],
+    "mentioned_numbers": [],
+    "deadlines": [],
+    "specificity_score": 0,
+    "url": "https://x.com/Jaemyung_Lee/status/2137409401275449680",
+    "secondary_urls": [],
+    "secondary_sources": [],
+    "video_url": "",
+    "video_timestamp": "",
+    "source_org": "대통령 공식 X (@Jaemyung_Lee)",
+    "collected_at": "2026-12-28",
+    "updated_at": "2026-12-28",
+    "verification_status": "verified_official",
+    "is_duplicate_merged": false
+  },
+  {
+    "meeting_type": "",
+    "chair": "",
+    "author": "",
+    "source_type": "official_x",
+    "attribution": "sns_own",
+    "doc_id": "DOC-20261228-4174",
+    "source_id": "x_post_2137405620051693649",
+    "speech_date": "2026-12-28",
+    "published_date": "2026-12-28",
+    "speaker": "이재명 대통령",
+    "location": "장소 미확인",
+    "event_name": "\"위기를 극복하면 생색이 나지만 위기를 예방하면 체감이 안된다.\"",
+    "speech_type": "공식 SNS 메시지",
+    "title": "\"위기를 극복하면 생색이 나지만 위기를 예방하면 체감이 안된다.\"",
+    "full_text": "\"위기를 극복하면 생색이 나지만 위기를 예방하면 체감이 안된다.\"\n\n전쟁으로 국제유가가 폭등했음에도 선제대응으로 한국 기름값이 안정되었지만 크게 체감이 안되는 것처럼 맞는 말씀입니다.\n\n우리 정부 출범후 산업재해 사망자, 자살자, 안전사고 사망자, 산불 등 재난피해 사망자가 최소 1천명 이상 줄었습니다.\n그런데 이는 통계숫자로만 확인될 뿐 체감되지는 않습니다.\n\n그럼에도 불구하고 이 정부는 출범직후부터 천수를 못누린 불의의 사망을 줄이는데 총력을 다했고, 그 결과 최소한 천 수백명이 목숨을 구했습니다.\n\n불의의 사망자 축소, 이 정부 출범후 여러 실적 중 가장 보람을 느끼는 부분입니다.\n\n살아있어야 재산도 복지도, 갈등도 다툼도 있는 것입니다.\n귀한 것이야 많고 많겠지만 사람 목숨만큼 귀한 것이 또 어디 있겠습니까? 앞으로도 사람 목숨 살리는 일에 최선을 다할 것입니다.",
+    "paragraph_count": 6,
+    "paragraph_ids": [
+      "DOC-20261228-4174-P01",
+      "DOC-20261228-4174-P02",
+      "DOC-20261228-4174-P03",
+      "DOC-20261228-4174-P04",
+      "DOC-20261228-4174-P05",
+      "DOC-20261228-4174-P06"
+    ],
+    "key_quotes": [
+      "\"위기를 극복하면 생색이 나지만 위기를 예방하면 체감이 안된다.\"",
+      "전쟁으로 국제유가가 폭등했음에도 선제대응으로 한국 기름값이 안정되었지만 크게 체감이 안되는 것처럼 맞는 말씀입니다.",
+      "우리 정부 출범후 산업재해 사망자, 자살자, 안전사고 사망자, 산불 등 재난피해 사망자가 최소 1천명 이상 줄었습니다.\n그런데 이는 통계숫자로만 확인될 뿐 체감되지는 않습니다.",
+      "그럼에도 불구하고 이 정부는 출범직후부터 천수를 못누린 불의의 사망을 줄이는데 총력을 다했고, 그 결과 최소한 천 수백명이 목숨을 구했습니다.",
+      "불의의 사망자 축소, 이 정부 출범후 여러 실적 중 가장 보람을 느끼는 부분입니다."
+    ],
+    "policy_major": [
+      "안전·재난",
+      "노동"
+    ],
+    "policy_sub": [
+      "산업안전",
+      "재난 대응"
+    ],
+    "keywords": [
+      "산업",
+      "산업재해",
+      "복지",
+      "안전",
+      "재난",
+      "재해",
+      "산불"
+    ],
+    "is_directive": false,
+    "directive_types": [],
+    "mentioned_orgs": [],
+    "mentioned_persons": [],
+    "mentioned_numbers": [
+      "1천명"
+    ],
+    "deadlines": [],
+    "specificity_score": 1,
+    "url": "https://x.com/Jaemyung_Lee/status/2137405620051693649",
+    "secondary_urls": [],
+    "secondary_sources": [],
+    "video_url": "",
+    "video_timestamp": "",
+    "source_org": "대통령 공식 X (@Jaemyung_Lee)",
+    "collected_at": "2026-12-28",
+    "updated_at": "2026-12-28",
+    "verification_status": "verified_official",
+    "is_duplicate_merged": false
+  },
+  {
+    "meeting_type": "",
+    "chair": "",
+    "author": "",
+    "source_type": "official_x",
+    "attribution": "sns_own",
     "doc_id": "DOC-20261228-4169",
     "source_id": "x_post_2137314889660273124",
     "speech_date": "2026-12-28",

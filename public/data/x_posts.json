@@ -1,15 +1,75 @@
 {
-  "added": 1,
-  "checked_at": "2026-12-28T11:58:47+09:00",
+  "added": 3,
+  "checked_at": "2026-12-28T14:13:03+09:00",
   "handle": "Jaemyung_Lee",
   "indexes": {
     "Nitter": 40,
-    "Telegram": 3,
+    "Telegram": 5,
     "www.jaemayhem.com": 201,
     "반론노트": 405
   },
   "pending": 0,
   "posts": [
+    {
+      "content_kind": "text",
+      "edit_ids": [
+        "2137412462932889651"
+      ],
+      "id": "2137412462932889651",
+      "kind": "quote",
+      "metrics": {
+        "bookmarks": 11,
+        "likes": 845,
+        "quotes": 20,
+        "replies": 89,
+        "reposts": 314,
+        "views": 16871
+      },
+      "metrics_at": "2026-12-28T14:12:59+09:00",
+      "text": "이럴 줄 예상했습니다만, \n환경미화원 임금 떼먹으면 과연 얼마나 더 잘 살까요?",
+      "url": "https://x.com/Jaemyung_Lee/status/2137412462932889651",
+      "verification": "crosschecked_with_embed"
+    },
+    {
+      "content_kind": "text",
+      "edit_ids": [
+        "2137409401275449680"
+      ],
+      "id": "2137409401275449680",
+      "kind": "quote",
+      "metrics": {
+        "bookmarks": 9,
+        "likes": 901,
+        "quotes": 9,
+        "replies": 113,
+        "reposts": 298,
+        "views": 19328
+      },
+      "metrics_at": "2026-12-28T14:13:01+09:00",
+      "text": "박 위원장님과 임명장 교부후 차담을 하며 필요시 총독부 기록, 토지조사부, 임야조사부 등 관련 역사기록의 조사 연구를 강화하시도록 요청드렸습니다.\n\n인력과 예산이 필요하면 충분히 증원, 증액해 드리고 별도로 연구용역이 필요하면 의뢰할 예정입니다.\n\n위원장님 임기가 친일매국청산의 마지막 기회라 생각하시고 최선을 다해 주실 것을 요청드렸습니다.",
+      "url": "https://x.com/Jaemyung_Lee/status/2137409401275449680",
+      "verification": "crosschecked_with_embed"
+    },
+    {
+      "content_kind": "text",
+      "edit_ids": [
+        "2137405620051693649"
+      ],
+      "id": "2137405620051693649",
+      "kind": "quote",
+      "metrics": {
+        "bookmarks": 13,
+        "likes": 1561,
+        "quotes": 20,
+        "replies": 239,
+        "reposts": 463,
+        "views": 28549
+      },
+      "metrics_at": "2026-12-28T14:13:02+09:00",
+      "text": "\"위기를 극복하면 생색이 나지만 위기를 예방하면 체감이 안된다.\"\n\n전쟁으로 국제유가가 폭등했음에도 선제대응으로 한국 기름값이 안정되었지만 크게 체감이 안되는 것처럼 맞는 말씀입니다.\n\n우리 정부 출범후 산업재해 사망자, 자살자, 안전사고 사망자, 산불 등 재난피해 사망자가 최소 1천명 이상 줄었습니다.\n그런데 이는 통계숫자로만 확인될 뿐 체감되지는 않습니다. \n\n그럼에도 불구하고 이 정부는 출범직후부터 천수를 못누린 불의의 사망을 줄이는데 총력을 다했고, 그 결과 최소한 천 수백명이 목숨을 구했습니다. \n\n불의의 사망자 축소, 이 정부 출범후 여러 실적 중 가장 보람을 느끼는 부분입니다.\n\n살아있어야 재산도 복지도, 갈등도 다툼도 있는 것입니다.\n귀한 것이야 많고 많겠지만 사람 목숨만큼 귀한 것이 또 어디 있겠습니까? 앞으로도 사람 목숨 살리는 일에 최선을 다할 것입니다.",
+      "url": "https://x.com/Jaemyung_Lee/status/2137405620051693649",
+      "verification": "crosschecked_with_embed"
+    },
     {
       "content_kind": "text",
       "edit_ids": [
