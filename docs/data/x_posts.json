@@ -1,15 +1,35 @@
 {
-  "added": 5,
-  "checked_at": "2026-12-28T02:54:31+09:00",
+  "added": 1,
+  "checked_at": "2026-12-28T11:58:47+09:00",
   "handle": "Jaemyung_Lee",
   "indexes": {
     "Nitter": 40,
-    "Telegram": 4,
+    "Telegram": 3,
     "www.jaemayhem.com": 201,
     "반론노트": 405
   },
   "pending": 0,
   "posts": [
+    {
+      "content_kind": "text",
+      "edit_ids": [
+        "2137314889660273124"
+      ],
+      "id": "2137314889660273124",
+      "kind": "quote",
+      "metrics": {
+        "bookmarks": 48,
+        "likes": 3626,
+        "quotes": 111,
+        "replies": 1061,
+        "reposts": 904,
+        "views": 117351
+      },
+      "metrics_at": "2026-12-28T11:58:46+09:00",
+      "text": "공직자의 권한이 강제하는 힘이라 설명한 것이 독재선언이라 주장하는 정당이 있는데, 모르고 흥분한 건지 알면서 선동하는 건지는 모르겠으나,\n공직자가 가진 권한의 기초개념은 #모두아이 에게 물어보셔도 금방 알 수 있습니다.\n\n교통경찰관이 교통신호 하는 것도 권한입니다.\n\n명색이 공당인데 어떻게 권한이란 단어의 의미를 가지고 시비를 거시는지 이해가 안됩니다.",
+      "url": "https://x.com/Jaemyung_Lee/status/2137314889660273124",
+      "verification": "crosschecked_with_embed"
+    },
     {
       "content_kind": "text",
       "edit_ids": [

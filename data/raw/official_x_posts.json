@@ -1,5 +1,44 @@
 [
   {
+    "source_id": "x_post_2137314889660273124",
+    "post_id": "2137314889660273124",
+    "source_org": "대통령 공식 X (@Jaemyung_Lee)",
+    "source_type": "official_x",
+    "kind": "quote",
+    "title": "공직자의 권한이 강제하는 힘이라 설명한 것이 독재선언이라 주장하는 정당이 있는데, 모르고 흥분한 건지 알면서 선동하는",
+    "speech_date": "2026-12-28",
+    "published_date": "2026-12-28",
+    "url": "https://x.com/Jaemyung_Lee/status/2137314889660273124",
+    "speaker": "이재명 대통령",
+    "paragraphs": [
+      "공직자의 권한이 강제하는 힘이라 설명한 것이 독재선언이라 주장하는 정당이 있는데, 모르고 흥분한 건지 알면서 선동하는 건지는 모르겠으나,\n공직자가 가진 권한의 기초개념은 #모두아이 에게 물어보셔도 금방 알 수 있습니다.",
+      "교통경찰관이 교통신호 하는 것도 권한입니다.",
+      "명색이 공당인데 어떻게 권한이란 단어의 의미를 가지고 시비를 거시는지 이해가 안됩니다."
+    ],
+    "full_text": "공직자의 권한이 강제하는 힘이라 설명한 것이 독재선언이라 주장하는 정당이 있는데, 모르고 흥분한 건지 알면서 선동하는 건지는 모르겠으나,\n공직자가 가진 권한의 기초개념은 #모두아이 에게 물어보셔도 금방 알 수 있습니다.\n\n교통경찰관이 교통신호 하는 것도 권한입니다.\n\n명색이 공당인데 어떻게 권한이란 단어의 의미를 가지고 시비를 거시는지 이해가 안됩니다.",
+    "collection_method": "public_x_crosscheck",
+    "discovery_url": "https://www.nitter.cf/Jaemyung_Lee/status/2137314889660273124",
+    "text_verification": "crosschecked_with_embed",
+    "content_kind": "text",
+    "raw_post_text": "공직자의 권한이 강제하는 힘이라 설명한 것이 독재선언이라 주장하는 정당이 있는데, 모르고 흥분한 건지 알면서 선동하는 건지는 모르겠으나,\n공직자가 가진 권한의 기초개념은 #모두아이 에게 물어보셔도 금방 알 수 있습니다.\n\n교통경찰관이 교통신호 하는 것도 권한입니다.\n\n명색이 공당인데 어떻게 권한이란 단어의 의미를 가지고 시비를 거시는지 이해가 안됩니다.",
+    "edit_ids": [
+      "2137314889660273124"
+    ],
+    "verification_urls": [
+      "https://api.fxtwitter.com/Jaemyung_Lee/status/2137314889660273124",
+      "https://api.vxtwitter.com/Jaemyung_Lee/status/2137314889660273124"
+    ],
+    "metrics": {
+      "views": 117351,
+      "likes": 3626,
+      "reposts": 904,
+      "replies": 1061,
+      "quotes": 111,
+      "bookmarks": 48
+    },
+    "metrics_at": "2026-12-28T11:58:46+09:00"
+  },
+  {
     "source_id": "x_post_2137202611543851214",
     "post_id": "2137202611543851214",
     "source_org": "대통령 공식 X (@Jaemyung_Lee)",
