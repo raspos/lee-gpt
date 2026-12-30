@@ -1,15 +1,75 @@
 {
-  "added": 6,
-  "checked_at": "2026-12-30T04:44:56+09:00",
+  "added": 3,
+  "checked_at": "2026-12-30T14:25:48+09:00",
   "handle": "Jaemyung_Lee",
   "indexes": {
     "Nitter": 40,
     "Telegram": 6,
     "www.jaemayhem.com": 201,
-    "반론노트": 409
+    "반론노트": 410
   },
   "pending": 0,
   "posts": [
+    {
+      "content_kind": "text",
+      "edit_ids": [
+        "2138109949951766842"
+      ],
+      "id": "2138109949951766842",
+      "kind": "quote",
+      "metrics": {
+        "bookmarks": 62,
+        "likes": 3387,
+        "quotes": 130,
+        "replies": 641,
+        "reposts": 942,
+        "views": 108723
+      },
+      "metrics_at": "2026-12-30T14:25:45+09:00",
+      "text": "찔끔이라구요? 하지만 그 찔끔으로 인한 세금 감면액이 2조 6천억원입니다.\n노동자들 세금 2조6천억원이 줄고 그만큼 실질소득이 증가하는데, 2조6천억원이 찔끔은 아닐 것입니다. \n\n이번 대선때 소득세 물가연동제를 공약하자는 제안도 있었지만, 결손 세수가 연간 2~3조원, 5년임기동안 무려 십수조원입니다.\n\n누구처럼 안지키면 그만인 공약이 아니고, 저는 공약하면 반드시 지켜야 하기 때문에 지킬 수 없을 것 같아 공약에서 뺐을 만큼 연간 2조 6천억원은 나라살림에서도 큰 돈입니다.\n\n다행히 세수 상황이 예상보다 대폭 개선되어, 약속한 건 아니지만 소득세물가연동제를 일부나마 시행할 수 있게 되어 다행입니다. 작으나마 이것도 양극화완화에 조금은 도움이 될 것입니다.",
+      "url": "https://x.com/Jaemyung_Lee/status/2138109949951766842",
+      "verification": "crosschecked_with_embed"
+    },
+    {
+      "content_kind": "text",
+      "edit_ids": [
+        "2138086184278687758"
+      ],
+      "id": "2138086184278687758",
+      "kind": "quote",
+      "metrics": {
+        "bookmarks": 38,
+        "likes": 2675,
+        "quotes": 25,
+        "replies": 487,
+        "reposts": 689,
+        "views": 52289
+      },
+      "metrics_at": "2026-12-30T14:25:46+09:00",
+      "text": "객관적인 지표는 많이 개선..삶의 현장체감은 아직.\n그래서 양극화 완화가 핵심과제입니다.",
+      "url": "https://x.com/Jaemyung_Lee/status/2138086184278687758",
+      "verification": "crosschecked_with_embed"
+    },
+    {
+      "content_kind": "text",
+      "edit_ids": [
+        "2138055497593044996"
+      ],
+      "id": "2138055497593044996",
+      "kind": "quote",
+      "metrics": {
+        "bookmarks": 24,
+        "likes": 2547,
+        "quotes": 22,
+        "replies": 391,
+        "reposts": 579,
+        "views": 58206
+      },
+      "metrics_at": "2026-12-30T14:25:48+09:00",
+      "text": "얌체 응급차 원천봉쇄..\n한성숙 총리님 참 잘 하셨습니다.",
+      "url": "https://x.com/Jaemyung_Lee/status/2138055497593044996",
+      "verification": "crosschecked_with_embed"
+    },
     {
       "content_kind": "text",
       "edit_ids": [

@@ -233,6 +233,20 @@
       "observation_status": "upstream_response_only",
       "matched_presidential_statements": [
         {
+          "doc_id": "DOC-20261230-4206",
+          "paragraph_id": "DOC-20261230-4206-P02",
+          "speech_date": "2026-12-30",
+          "title": "찔끔이라구요? 하지만 그 찔끔으로 인한 세금 감면액이 2조 6천억원입니다.",
+          "event_name": "찔끔이라구요? 하지만 그 찔끔으로 인한 세금 감면액이 2조 6천억원입니다.",
+          "statement_text": "이번 대선때 소득세 물가연동제를 공약하자는 제안도 있었지만, 결손 세수가 연간 2~3조원, 5년임기동안 무려 십수조원입니다.",
+          "extracted_numbers": [
+            "3조원",
+            "5년"
+          ],
+          "url": "https://x.com/Jaemyung_Lee/status/2138109949951766842",
+          "source_org": "대통령 공식 X (@Jaemyung_Lee)"
+        },
+        {
           "doc_id": "DOC-20260901-0894",
           "paragraph_id": "DOC-20260901-0894-P09",
           "speech_date": "2026-09-01",
@@ -295,20 +309,6 @@
             "200원"
           ],
           "url": "https://www.president.go.kr/briefings/8exgLYMn",
-          "source_org": "대통령실 홈페이지 (브리핑)"
-        },
-        {
-          "doc_id": "DOC-20250930-2440",
-          "paragraph_id": "DOC-20250930-2440-P09",
-          "speech_date": "2025-09-30",
-          "title": "제44회 국무회의 결과 관련 김남준 대변인 브리핑",
-          "event_name": "제44회 국무회의 결과",
-          "statement_text": "또한 농축산물·가공식품·외식 등 먹거리 물가가 지난 5년간 25% 상승했다면서, 중·장기적으로 과점적 시장구조와 비효율적 원재료 가격 결정 구조 등 구조적인 개선이 필요하다고 강조했습니다.",
-          "extracted_numbers": [
-            "5년",
-            "25%"
-          ],
-          "url": "https://www.president.go.kr/briefings/TKqXP9k3",
           "source_org": "대통령실 홈페이지 (브리핑)"
         }
       ]
